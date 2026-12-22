@@ -1,0 +1,23 @@
+---
+title: CWScript handbook
+description: CWScript turns a smart contract into a Rust project for cosmwasm-std 1.5. Use the handbook to check which parts of a contract can change without breaking an existing caller or losing access to saved data.
+order: 0
+---
+A contract has two audiences when you change it. A developer might still be able to compile the source after renaming a handler, while a client sending yesterday’s message gets an error. The [compatibility policy](/handbook/compatibility/) separates changes to source from changes to the messages and storage a running contract depends on.
+
+## Contract development
+
+- The [cookbook](/cookbook/) has editable examples, including a refund that leaves the contract’s earlier balance alone.
+- The [security handbook](/security/) pairs each faulty handler with a repair. Try the same request against both.
+- The [style guide](/handbook/style/) covers the formatter and the checks that `cwsc lint` can make.
+- The [contract glossary](/handbook/glossary/) explains terms used when comparing two builds.
+
+## Language maintenance
+
+Read the [design records](/handbook/records/) for the revisions behind the rules. The [changelog](/changelog/) covers the earlier compilers as well as this repository. The [roadmap](/roadmap/) identifies the checks still missing.
+
+[Project governance](/handbook/governance/) explains who makes decisions. The [contribution guide](/handbook/contributing/) describes the evidence to include with a proposed change.
+
+## CWScript Field Manual
+
+The [Department print collection](/department/print/) includes an illustrated reference for reading a handler and tracing its effects. The [site plan](/department/) links the tools used in the manual.

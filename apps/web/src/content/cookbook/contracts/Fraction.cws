@@ -1,0 +1,6 @@
+contract Fraction {
+  #instantiate() {}
+  query #fraction(n: U128, d: U128) -> Dec {
+    return Dec.ratio!(n, d);
+  }
+}

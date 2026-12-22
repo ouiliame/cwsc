@@ -18,19 +18,21 @@
     },
     "cwsc#build": {
       "dependsOn": ["^build"],
-      "inputs": ["src/**", "scripts/**", "grammar/**", "package.json", "$TURBO_ROOT$/LICENSE", "$TURBO_ROOT$/contracts/examples/counter/src/Counter.cws"],
+      "inputs": ["src/**", "scripts/**", "grammar/**", "package.json", "$TURBO_ROOT$/LICENSE", "$TURBO_ROOT$/contracts/examples/counter/{src/Counter.cws,counter.cwtest.cws}", "$TURBO_ROOT$/packages/{testing,client,lint,doc,fmt,engine}/*.ts"],
       "outputs": ["dist/**"]
     },
     "@cwscript/engine#build": {
       "dependsOn": ["^build"],
-      "inputs": ["*.ts", "tests/browser.ts", "package.json", "$TURBO_ROOT$/contracts/examples/counter/src/Counter.cws"],
+      "inputs": ["*.ts", "tests/browser.ts", "package.json", "$TURBO_ROOT$/contracts/examples/counter/{src/Counter.cws,counter.cwtest.cws}", "$TURBO_ROOT$/packages/{testing,client,lint,doc,fmt,engine}/*.ts"],
       "outputs": ["dist/**"]
     },
     "@cwscript/web#build": {
       "dependsOn": ["^build"],
       "env": ["CWS_BASE_PATH"],
       "inputs": [
-        "$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/examples/*/src/**"
+        "$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/examples/*/src/**",
+        "$TURBO_ROOT$/contracts/ports/**", "!$TURBO_ROOT$/contracts/ports/**/build/**",
+        "$TURBO_ROOT$/packages/{viz,engine,cwsimulate,brand}/**", "!$TURBO_ROOT$/packages/**/{node_modules,dist,.cache,.turbo}/**"
       ],
       "outputs": ["dist/**", "src/generated/**", "public/generated/**"]
     },
@@ -38,6 +40,7 @@
       "inputs": ["grammar.js", "tree-sitter.json", "package.json"],
       "outputs": ["src/**"]
     },
+    "@cwscript/viz#test": { "dependsOn": ["build"], "cache": false },
     "test": {
       "dependsOn": ["build"],
       "outputs": []

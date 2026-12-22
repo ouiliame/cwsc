@@ -1,0 +1,46 @@
+---
+title: CWScript cookbook
+description: "Run a short contract in your browser to try a CWScript operation. These examples target cosmwasm-std 1.5 and use local test accounts."
+order: 0
+---
+Use **Inputs** to change the preset arguments or the funds attached to a call. The result appears beside the code. **Trace** shows the steps that produced it. If you edit the code, the simulation starts again. [CWFiddle](/studio/) opens a larger editor with your source.
+
+## Contract storage
+
+- [Set an optional initial count](/cookbook/storage/#set-an-optional-initial-count)
+- [Read a missing item](/cookbook/storage/#read-a-missing-item)
+- [Count calls by sender](/cookbook/storage/#count-calls-by-sender)
+- [Update a field in a stored record](/cookbook/storage/#update-a-field-in-a-stored-record)
+- [Delete a map entry](/cookbook/storage/#delete-a-map-entry)
+
+## Message handlers
+
+- [Restrict an execute handler to the owner](/cookbook/messages/#restrict-an-execute-handler-to-the-owner)
+- [Validate an address before saving it](/cookbook/messages/#validate-an-address-before-saving-it)
+- [Emit an event with named fields](/cookbook/messages/#emit-an-event-with-named-fields)
+- [Accept a tuple query](/cookbook/messages/#accept-a-tuple-query)
+- [Return the contract version](/cookbook/messages/#return-the-contract-version)
+
+## Native coin payments
+
+- [Read the attached payment](/cookbook/payments/#read-the-attached-payment)
+- [Reject funds on a free operation](/cookbook/payments/#reject-funds-on-a-free-operation)
+- [Query the contract balance](/cookbook/payments/#query-the-contract-balance)
+- [Refund the current payment](/cookbook/payments/#refund-the-current-payment)
+- [Query the supply of a coin](/cookbook/payments/#query-the-supply-of-a-coin)
+
+## Numeric values and deadlines
+
+- [Check U128 subtraction](/cookbook/values/#check-u128-subtraction)
+- [Widen an integer product](/cookbook/values/#widen-an-integer-product)
+- [Convert a wide integer to U128](/cookbook/values/#convert-a-wide-integer-to-u128)
+- [Compute a decimal ratio](/cookbook/values/#compute-a-decimal-ratio)
+- [Check a block deadline](/cookbook/values/#check-a-block-deadline)
+
+## Map queries and contract calls
+
+- [Limit a page of map keys](/cookbook/calls/#limit-a-page-of-map-keys)
+- [Select a map prefix](/cookbook/calls/#select-a-map-prefix)
+- [Read a storage snapshot](/cookbook/calls/#read-a-storage-snapshot)
+- [Queue a self call](/cookbook/calls/#queue-a-self-call)
+- [Handle a submessage error](/cookbook/calls/#handle-a-submessage-error)

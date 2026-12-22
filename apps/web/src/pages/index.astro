@@ -1,4 +1,5 @@
 ---
+import Transactions from '@/components/simulate/Transactions.astro';
 import Shell from '@/layouts/Shell.astro';
 import Illustration from '@/components/Illustration.astro';
 import { source } from '@/generated/site.json';
@@ -23,14 +24,15 @@ const survey = new Date(date).toLocaleDateString('en-US',{timeZone:'UTC',dateSty
         <h1 data-pagefind-meta="title"><img src={asset('mark')} width="72" height="72" alt=""/>CWScript</h1>
         <p>A programming language for CosmWasm smart contracts.</p>
         <div class="hero-text">A smart contract decides who can change a shared record on a blockchain. In CWScript, you define each request alongside the rules for accepting it, and the compiler turns both into Rust.</div>
-        <a class="home-target" href={href('status/')}><img src={asset('cosmwasm')} width="22" height="22" alt=""/>Targets cosmwasm-std 1.5</a>
+        <a class="home-target" href={href('status/')}><img src={asset('cosmwasm')} width="22" height="22" alt=""/>Targets CosmWasm 1.5</a>
         <div class="actions">
-          <a class="primary" href={href('tour/')}>Take the tour <Icon name="arrow" size={17}/></a>
-          <a href={href('#counter')}>Run a contract ↓</a>
+          <a class="primary" rel="next" href={href('tour/')}>Take the tour <Icon name="arrow" size={17}/></a>
+          <a href={href('#trade')}>Try a swap ↓</a>
         </div>
       </div>
       <Illustration path="home" number="01" fallback="hero"/>
     </section>
+    <Transactions/>
     <section class="home-demo" id="counter">
       <div class="demo-heading">
         <h2>Run the Counter contract</h2><span class="rule"></span><span>Local simulation</span>
@@ -86,7 +88,7 @@ const survey = new Date(date).toLocaleDateString('en-US',{timeZone:'UTC',dateSty
     <section class="chapter">
       <div>
         <h2>Getting started with CWScript</h2>
-        <p>The <a href={href('tour/')}>illustrated tour</a> begins with a stored count. By the tenth example, one contract asks another to update that count. Each example runs in this tab.</p>
+        <p>The <a href={href('tour/')}>illustrated tour</a> opens with a trade. Ten smaller examples explain the language, starting with a stored count. Each example runs in this tab.</p>
         <p>For a first project of your own, the <a href={href('build/projects/')}>project guide</a> explains how source files fit together. The <a href={href('design/')}>design notes</a> explain why the language treats a message differently from a function call.</p>
         <nav><a href={href('start/cwscript/')}>Read the docs <Icon name="arrow" size={15}/></a><a href={href('language/contracts/')}>Language reference <Icon name="arrow" size={15}/></a></nav>
       </div>

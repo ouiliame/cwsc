@@ -1,0 +1,49 @@
+---
+import manual from '@cwscript/brand/print/field-manual.pdf?url';
+import sheets from '@cwscript/brand/print/department-posters.pdf?url';
+import subjects from '@cwscript/brand/print/posters.json';
+import plates from '@cwscript/brand/plates.json';
+interface Props { posters?: boolean }
+const { posters } = Astro.props;
+const file = posters ? sheets : manual;
+const pages = posters
+  ? subjects.map(([image, title], i) => ({image, title, page:i+1}))
+  : [
+      {image:'hero', title:'Front cover', page:1},
+      {image:'state', title:'Storage maps', page:10},
+      {image:'', title:'Map keys', page:11},
+    ];
+const images = import.meta.glob<string>('../../../../../packages/brand/print/previews/*.webp', {
+  query:'?url', import:'default', eager:true,
+});
+---
+<a href={file} class="pdf">{posters ? 'Open six Department posters (PDF)' : 'Open the Field Manual (PDF)'}</a>
+<div class:list={['proofs', {posters}]}>
+  {pages.map(({image, title, page}) => {
+    const id = (posters ? 'plate-' : 'page-') + page;
+    const src = images['../../../../../packages/brand/print/previews/'+id+'.webp'];
+    const alt = image ? plates.find(p => p.file === 'illustrations/'+image+'.webp')?.alt
+      : 'The Visits contract saves a separate count for each sender.';
+    if (!src || !alt) throw Error('Missing print preview or description for ' + id);
+    return <figure>
+      <!-- Link to the proof at its own size. The site checks fragments against HTML IDs. -->
+      <a href={src} aria-label={'Enlarge preview of ' + title}>
+        <img src={src} alt={alt} width={posters ? 760 : 530} height={posters ? 538 : 752} loading="lazy"/>
+      </a>
+      <figcaption>{String(page).padStart(2,'0')} · {title}</figcaption>
+    </figure>;
+  })}
+</div>
+<style>
+  .pdf { font:600 .98rem/1.6 var(--mono) }
+  .proofs { display:grid; grid-template-columns:repeat(3,1fr); align-items:start; gap:10px; margin-top:1.25rem }
+  .posters { grid-template-columns:repeat(2,1fr); row-gap:20px }
+  .proofs figure { margin:0 }
+  .proofs img { width:100%; height:auto; border:var(--rule); display:block }
+  figcaption { font:.78rem/1.5 var(--mono); color:var(--dim); padding-top:.6rem }
+  @media (max-width:560px) {
+    .proofs { grid-template-columns:repeat(2,1fr) }
+    .proofs figure:first-child { grid-column:1 / -1 }
+    .posters { grid-template-columns:1fr }
+  }
+</style>

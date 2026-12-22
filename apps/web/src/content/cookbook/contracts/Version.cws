@@ -1,0 +1,8 @@
+contract Version {
+  #instantiate() {
+    CW2.set_contract_version!(mut $, "ticket", "1");
+  }
+  query #info() -> ContractVersion {
+    return CW2.get_contract_version!();
+  }
+}

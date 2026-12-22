@@ -4,7 +4,9 @@ description: CWSimulate runs contracts on a simulated blockchain in your browser
 ---
 import Trade from '@/components/simulate/Trade.astro';
 
-Each example in the [scenario gallery](/simulate/) runs a sequence of transactions. The simulator records a separate block for each transaction so that you can inspect the result and the balances and storage at that point.
+The [scenario gallery](/simulate/) opens with a recording of a local run. The site build executes the contracts and checks which transactions succeeded. Each block shows one transaction and the balances and storage it left behind.
+
+Moving through the timeline reads the recording. When you change an input, the simulator runs the contracts in your tab. A custom query also starts a local chain so it can read each saved state.
 
 ## TerraSwap pool reserves
 

@@ -1,0 +1,28 @@
+---
+title: Payment validation
+description: "An instruction to buy a ticket can arrive with no payment at all. Even when the caller sends coins, a ticket office needs to check which coins arrived and how many."
+order: 2
+---
+import Trial from '@/content/cookbook/_Trial.astro'
+
+These are deliberately vulnerable teaching contracts paired with repairs. Each editor runs a separate local simulation. Keep both versions off live chains.
+
+## Missing payment check
+
+Each ticket costs 5 units of `uatom`. Press `#buy` without attaching funds. The vulnerable contract counts a sale because it trusts the number in the request.
+
+<Trial name="TicketsOpen" />
+
+The repair measures the payment attached to this call and requires the posted price. Run `#buy` without funds in the second editor. The count stays zero. Under **Inputs**, run `#buy` with `[{"denom":"uatom","amount":"5"}]` in **Attached funds**. The count reaches one.
+
+<Trial name="TicketsFixed" />
+
+## Unexpected funds
+
+Signing the visitor book is free. Press `#sign` to send one test coin with a signature. The bank has credited the contract before the handler runs. Read `#held` to find the coin. This contract has no withdrawal handler.
+
+<Trial name="VisitorsOpen" />
+
+The repaired operation calls `nonpayable!` before writing. Read `#held`, then use **Inputs** to attach `[{"denom":"uatom","amount":"1"}]` to `#sign`. After the rejection the bank still reports zero. Clear the funds to `[]` and sign again.
+
+<Trial name="VisitorsFixed" />

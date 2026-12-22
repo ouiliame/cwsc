@@ -1,0 +1,27 @@
+---
+title: Contract security handbook
+description: "A contract should enforce its rules even when someone skips the usual interface. These local exercises show how to test a rule with an unexpected message and verify a repair."
+order: 0
+---
+For each pair, try the request that breaks the rule, then repeat it against the repair. Check the saved value after an error. A trace includes attempted changes even when the transaction rolls back.
+
+These exercises run CWScript in a local interpreter with test accounts. Before relying on a repair, test the generated Rust with the same messages and check the target chain’s rules. The exercises cover specific mistakes and provide no audit assurance.
+
+## Sender authorization
+
+- [Missing owner check](/security/authority/#missing-owner-check)
+- [Forged sender field](/security/authority/#forged-sender-field)
+
+## Payment validation
+
+- [Missing payment check](/security/funds/#missing-payment-check)
+- [Unexpected funds](/security/funds/#unexpected-funds)
+
+## Transaction limits
+
+- [Duplicate registration](/security/limits/#duplicate-registration)
+- [Capacity check before a state update](/security/limits/#capacity-check-before-a-state-update)
+
+## Contract review sources
+
+The CosmWasm 1.5 [message context](https://github.com/CosmWasm/cosmwasm/blob/v1.5.11/packages/std/src/types.rs) defines the immediate sender and attached funds. The [payment helpers](https://docs.rs/cw-utils/1.0.3/src/cw_utils/payment.rs.html) distinguish an empty payment from a payment in the wrong denomination. For calls that queue work, check the [submessage rollback rules](https://github.com/CosmWasm/cosmwasm/blob/v1.5.11/packages/std/src/results/submessages.rs) and [run the recovery example](/cookbook/calls/#handle-a-submessage-error).

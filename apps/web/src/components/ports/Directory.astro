@@ -1,0 +1,47 @@
+---
+import { ports } from './catalog';
+import plots from '../../generated/plots.json';
+import recorded from '../../generated/port-traces.json';
+const traces: Record<string,{name:string; lines:number[]}> = recorded;
+interface Props { group: 'examples' | 'markets' | 'chains' }
+const { group } = Astro.props;
+const histories: Record<string,boolean[]> = plots;
+---
+<div class="port-grid">
+  {ports.filter(port => port.group === group).map(port => {
+    const series = port.scenarios && histories[port.scenarios[0]];
+    const trace = traces[port.slug];
+    const lines = trace?.lines;
+    const points = lines?.map((line, i) => {
+      const range = Math.max(...lines) - Math.min(...lines);
+      return [2 + i * 296 / Math.max(1, lines.length - 1), 2 + 28 * (line - Math.min(...lines)) / (range || 1)];
+    });
+    return <a href={port.url}>
+      <strong>{port.title}</strong>
+      {series ? <figure>
+        <div aria-hidden="true">{series.map(ok => <i class:list={{rejected: !ok}}/>)}</div>
+        <figcaption>{series.length} transactions · {series.filter(ok=>!ok).length} rejected</figcaption>
+      </figure> : <figure>
+        <svg viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points={points.map(p=>p.join(',')).join(' ')} fill="none" stroke="currentColor" stroke-width="1.5"/>
+          {points.map(([x,y]) => <circle cx={x} cy={y} r={2} fill="currentColor"/>)}
+        </svg>
+        <figcaption>{trace.name} · {lines.length} trace {lines.length === 1 ? 'entry' : 'entries'}</figcaption>
+      </figure>}
+      <span>{port.description}</span>
+    </a>;
+  })}
+</div>
+<style>
+  .port-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-block:20px }
+  .port-grid a { padding:20px;display:block;text-decoration:none;border:var(--rule);color:var(--ink);background:var(--surface) }
+  .port-grid a:hover {border-color:var(--accent)}
+  strong {font:600 17px/1.45 var(--mono)}
+  .port-grid figure {margin:18px 0 12px}
+  figure div {display:flex;align-items:end;gap:3px;height:32px}
+  figure i {flex:1;background:var(--orange);height:100%}
+  figure i.rejected {height:35%;background:var(--dim)}
+  figure svg {display:block;width:100%;height:32px;color:var(--accent)}
+  .port-grid figcaption {margin:7px 0 0;font:12px/1.5 var(--mono);color:var(--dim)}
+  .port-grid span {font-size:16px;line-height:1.5;color:var(--dim)}
+</style>

@@ -1,0 +1,37 @@
+---
+import { chains, chainUrl, groups, results } from './survey';
+const candidates = chains.filter(c => c.matched && c.upload === 'Everybody' && c.create === 'Everybody');
+---
+<h3>Testnets with matching Wasm settings</h3>
+<p>These test networks reported the same application revision and Wasm limits as their main networks. Each allowed public uploads and the creation of new instances at the time of the survey. Follow the chain link to check permissions again before deploying.</p>
+<ul>{candidates.map(row => <li>
+  <a href={chainUrl(row.slug) + '#deployment'}>{row.name}</a> · <code>{row.testnet}</code> · Block {Number(row.testHeight).toLocaleString('en-US')}
+</li>)}</ul>
+{Object.entries(groups).map(([kind, title]) => <section>
+  <h3>{title}</h3>
+  <div class="table-wrap" tabindex="0" role="region" aria-label={title}>
+    <table>
+      <thead><tr><th>Mainnet</th><th>Checker</th><th>Files accepted</th><th>Code uploads</th></tr></thead>
+      <tbody>{chains.filter(c => c.scope === kind).map(row =>
+        <tr>
+          <th scope="row"><a href={chainUrl(row.slug)}>{row.name}</a><small>{row.id}</small></th>
+          <td>{row.version ?? 'None'}</td>
+          <td>{results(row)}</td>
+          <td>{row.policy ? <a href={row.policy}>{row.access}</a> : row.access}</td>
+        </tr>)}</tbody>
+    </table>
+  </div>
+</section>)}
+<style>
+  small {display:block; margin-top:4px; color:var(--dim)}
+  .table-wrap table {table-layout:fixed; min-width:0; font-size:14px}
+  .table-wrap :is(td,th) {padding:11px; overflow-wrap:anywhere}
+  th:first-child {width:29%}
+  tr > :nth-child(2) {width:16%}
+  @media(max-width:620px) {
+    .table-wrap table {font-size:12px}
+    .table-wrap :is(td,th) {padding:8px 4px; line-height:1.45}
+    tr > :nth-child(2) {width:19%}
+    tr > :nth-child(3) {width:20%}
+  }
+</style>

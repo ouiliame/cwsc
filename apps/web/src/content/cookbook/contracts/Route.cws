@@ -1,0 +1,20 @@
+contract Route {
+  state {
+    caller: Addr
+  }
+  #instantiate() {
+    $state.caller = $info.sender;
+  }
+  exec #route() {
+    exec! $.#record();
+  }
+  exec #record() {
+    if $info.sender != $env.contract.address {
+      fail! "Self only";
+    }
+    $state.caller = $info.sender;
+  }
+  query #caller() -> Addr {
+    return $state.caller;
+  }
+}

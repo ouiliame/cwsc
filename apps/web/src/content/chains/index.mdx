@@ -1,33 +1,38 @@
 ---
 title: Chain compatibility checks
-description: A chain can reject a WebAssembly (Wasm) file even when the contract builds successfully. These offline checks compare the same files against the rules of different chains.
+description: A blockchain can reject a contract even after it compiles. These offline checks compare the same WebAssembly files with the features each chain provides. A separate permission controls who can upload code.
 ---
-import Profiles from '@/components/Profiles.astro'
+import Grid from '@/components/chains/Grid.astro'
+import Directory from '@/components/chains/Directory.astro'
+import { checked, count, chains } from '@/components/chains/survey'
 import { artifacts } from './_checks.json'
 
+<Grid />
+
+CWScript generates Rust for the older **cosmwasm-std 1.5** library. A newer virtual machine can still run that code. The [2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) describe changes to the Rust interface. For example, a contract built for 2.0 can send data to a reply handler in a new `payload` field.
+
 <span id="offline-checks-on-december-22-2026" class="heading-alias" />
+<span id="offline-wasm-checks-december-22-2026" class="heading-alias" />
 
-## Offline Wasm checks (December 22, 2026)
+## Offline Wasm checks
 
-CWScript generates Rust for the older **cosmwasm-std 1.5** library. The **Checker** column identifies the program that inspects the compiled file. A chain with a newer runtime can still accept code built against 1.5, so the version in this column can be higher.
+On **{checked}**, the survey covered {chains.length} networks. For {chains.filter(c => c.scope === 'matched').length} of them, public source matched the sampled node’s application revision and identified both its virtual machine dependency and its list of supported features. All {count} release files passed on each of those configurations.
 
-In the survey, all eight [original modules](https://github.com/ouiliame/cwsc/blob/b56d965060ad5734a01b304762c48923e1a5036c/packages/cwsimulate/artifacts/SHA256SUMS) failed validation because they used bulk memory instructions. The table reports a second test on copies that [Binaryen](https://registry.npmjs.org/binaryen/132.0.0) rewrote to use simpler instructions. The [file hashes](#wasm-files-and-checksums) identify those copies. The [release build](https://github.com/ouiliame/cwsc/blob/HEAD/docs/release.md) now rewrites bulk memory operations during compilation. A new build needs its own check.
+**Checked** means the named checker inspected a compiled file offline. The checker version can differ from the version of the Rust library. A comparison build substitutes public code for part of the sampled software. Historical results describe an earlier release.
 
-For a **matched** row, the checker uses the public settings and virtual machine version from the network software we sampled. A **comparison** build differs in at least one respect, such as the version of a private dependency. Historical and outdated rows describe earlier configurations.
+**Run in simulator** means the [example or port](/ports/) ran on a local chain. A simulation can supply a response that a real network would refuse. The survey sent no transactions to any network.
 
-**No contract was deployed in these tests.** A network can accept a file and still limit uploads to a list of approved addresses. The last column links to the network rules where available, so you can check for changes since the survey.
-
-<Profiles />
+<Directory />
 
 <span id="files-tested" class="heading-alias" />
 
 ## Wasm files and checksums
 
-A SHA-256 digest identifies the exact bytes of a file. The checker used these copies for every configuration in the table.
+The [release build](https://github.com/ouiliame/cwsc/blob/HEAD/docs/release.md) replaces unsupported memory operations before the checker runs. These checks cover the exact [Wasm files included with CWSimulate](https://github.com/ouiliame/cwsc/tree/HEAD/packages/cwsimulate/artifacts). A SHA-256 checksum identifies the bytes of each file.
 
 <details>
-  <summary>Show the {artifacts.length} digests</summary>
+  <summary>Show the {count} checked files and SHA-256 checksums</summary>
   {artifacts.map(file => <p><strong>{file.id}</strong><br/><code>{file.sha256}</code></p>)}
 </details>
 
-The [compiler profiles](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/cli/chains.json) list the host features and limits used for local checks. The [deployment guide](/build/deploy/) explains the evidence a live run would add.
+The [compiler profiles](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/cli/chains.json) record the settings for local checks. The [testnet deployment guide](/build/deploy/) explains how to verify an upload and a transaction.

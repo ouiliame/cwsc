@@ -1,0 +1,14 @@
+contract Receipt {
+  state {
+    amount: U128
+  }
+  #instantiate() {
+    $state.amount = 0;
+  }
+  exec #pay() {
+    $state.amount = must_pay!($info, "uatom");
+  }
+  query #last() -> U128 {
+    return $state.amount;
+  }
+}

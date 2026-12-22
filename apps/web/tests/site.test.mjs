@@ -64,6 +64,19 @@ test('Every page, section, fragment and local asset resolves under the configure
   assert(existsSync('dist/pagefind/pagefind.js'));
 });
 
+test('Each reading page has a next link and one open documentation group', () => {
+  for (const [path, { nodes }] of pages) {
+    if (redirect(nodes)) continue;
+    const next = nodes.filter(n => n.tag === 'a' && n.rel === 'next');
+    assert.equal(next.length, 1, path);
+    assert.notEqual(next[0].href, path, path);
+    const groups = nodes.filter(n => n.tag === 'details' && n.name === 'docs-desktop');
+    if (!groups.length) continue;
+    assert(groups.length <= 8, path);
+    assert.equal(groups.filter(n => 'open' in n).length, 1, path);
+  }
+});
+
 test('Only active navigation entries are marked current', () => {
   for (const [path, { nodes }] of pages) {
     const active = nodes.filter(n => n['aria-current'] === 'page');
@@ -122,9 +135,9 @@ test('Each CWFiddle and Rust playground link passes a complete source file to cw
   }
 });
 
-test('Only the four licensed web font files can enter the build', () => {
+test('Berkeley Mono stays local to the reader', () => {
   const fonts = readdirSync('dist', { recursive: true }).filter(file => /berkeley/i.test(file));
-  for (const file of fonts) assert.match(file, /^fonts\/berkeleymono-(regular|bold|italic|bolditalic)-webfont\.woff2$/);
+  assert.deepEqual(fonts, []);
   const ignored = readFileSync('.gitignore', 'utf8');
   assert.match(ignored, /public\/fonts\/berkeleymono-\*/);
 });

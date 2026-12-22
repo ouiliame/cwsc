@@ -1,0 +1,6 @@
+contract Product {
+  #instantiate() {}
+  query #double(n: U128) -> U256 {
+    return n.full_mul(2);
+  }
+}

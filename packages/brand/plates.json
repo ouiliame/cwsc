@@ -142,5 +142,19 @@
     "small": "illustrations/archivist-small.webp",
     "alt": "An archivist balances a stack of ledgers with one orange bookmark.",
     "caption": "The relevant entry is halfway down."
+  },
+  {
+    "section": "casebook",
+    "file": "illustrations/casebook.webp",
+    "small": "illustrations/casebook-small.webp",
+    "alt": "Inspectors study a working harbor on the open pages of a book. A crane lifts one orange square.",
+    "caption": "The harbor fits on two facing pages at low tide."
+  },
+  {
+    "section": "anchor",
+    "file": "illustrations/anchor.webp",
+    "small": "illustrations/anchor-small.webp",
+    "alt": "A surveyor watches an orange float as a dock crew lowers a large anchor into a shallow basin.",
+    "caption": "The float has requested a larger basin."
   }
 ]

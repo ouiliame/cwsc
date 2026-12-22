@@ -27,7 +27,7 @@ The documentation design puts an editable CWFiddle example beside the explanatio
 
 ## Contract ports
 
-The planned collection pairs examples for major CosmWasm chains with ports of open-source contracts. DAO DAO is the first large project proposed for that collection. Each [port](../../contracts/ports) needs an upstream revision, attribution, a description of the supported subset and tests against that subset. A port implies no endorsement or adoption by the upstream project.
+The collection pairs chain examples with ports of open-source contracts. The DAO DAO port includes a replay of a membership change during a vote. Each [port](../../contracts/ports) needs an upstream revision, attribution, a description of the supported subset and tests against that subset. A port implies no endorsement or adoption by the upstream project.
 
 ## Distribution
 

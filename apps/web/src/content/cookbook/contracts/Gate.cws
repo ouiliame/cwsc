@@ -1,0 +1,19 @@
+contract Gate {
+  state {
+    owner: Addr;
+    closed: Bool
+  }
+  #instantiate() {
+    $state.owner = $info.sender;
+    $state.closed = false;
+  }
+  exec #close() {
+    if $info.sender != $state.owner {
+      fail! "Owner only";
+    }
+    $state.closed = true;
+  }
+  query #closed() -> Bool {
+    return $state.closed;
+  }
+}

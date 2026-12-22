@@ -1,0 +1,19 @@
+contract MembersFixed {
+  state {
+    joined[Addr]: Bool;
+    total: U32
+  }
+  #instantiate() {
+    $state.total = 0;
+  }
+  exec #join() {
+    if $state.joined[$info.sender]? {
+      fail! "Already joined";
+    }
+    $state.joined[$info.sender] = true;
+    $state.total += 1;
+  }
+  query #total() -> U32 {
+    return $state.total;
+  }
+}

@@ -33,10 +33,13 @@ Choose an unused directory name for `my-counter`. The `new` command creates an o
 
 <Code lang="bash" title="Repository root" code={`bun run cwsc new my-counter
 bun run cwsc check my-counter
+bun run cwsc test my-counter
 bun run cwsc build my-counter
 cargo check --manifest-path my-counter/build/counter/Cargo.toml`} />
 
-`cwsc check` reports problems in the CWScript source without writing files. `cwsc build` writes the Rust crate and prints the path to its Cargo manifest, the file that lists the crate’s dependencies. The final command downloads missing dependencies and checks the Rust types. See the [command reference](/language/cli/) for other inputs.
+`cwsc check` reports problems in the CWScript source without writing files. `cwsc test` runs the two tests in `counter.cwtest.cws`. The first checks that an increment followed by a decrement returns to zero. The second checks that a rejected decrement leaves zero intact.
+
+`cwsc build` writes the Rust crate and prints the path to its Cargo manifest, the file that lists the crate’s dependencies. The final command downloads missing dependencies and checks the Rust types. See the [command reference](/language/cli/) for other inputs.
 
 <Callout title="Editable contract source">
   The next build replaces generated files. The editable contract is <code>my-counter/src/Counter.cws</code>. The [project layout](/build/projects/) lists what the compiler writes.

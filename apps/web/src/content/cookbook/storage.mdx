@@ -1,0 +1,38 @@
+---
+title: Contract storage
+description: "Use an item to keep one value between calls. A map lets you change one account’s value without reading every other account."
+order: 1
+---
+import Trial from '@/content/cookbook/_Trial.astro'
+
+Each editor starts a separate simulation. **Restart** restores the original source and starting state.
+
+## Set an optional initial count
+
+An omitted count should start at 7. Press `#count` to read it. In **Inputs**, run `#instantiate` with `{"start":0}` and read again. The explicit zero survives the default.
+
+<Trial name="InitialCount" />
+
+## Read a missing item
+
+Press `#reading` before anyone has recorded a value. The result is 12, but State stays empty. Replace 12 with 18 in the query and run it again to change the default without a storage write.
+
+<Trial name="Reading" />
+
+## Count calls by sender
+
+Press `#visit` twice as Alice, then once as Bob. Each address has its own count. The preset `#visits` query still asks for Alice, even while Bob is selected.
+
+<Trial name="Visits" />
+
+## Update a field in a stored record
+
+Press `#weigh` to increase the parcel’s weight from 2 to 3. Read `#parcel` to check that the route number is still 7. Initialize the whole record before updating one field.
+
+<Trial name="ParcelDesk" />
+
+## Delete a map entry
+
+Alice starts on the register. Run `#leave` and check `#listed`. The question mark tests whether the entry exists. Storing `false` would leave an entry in place.
+
+<Trial name="Register" />

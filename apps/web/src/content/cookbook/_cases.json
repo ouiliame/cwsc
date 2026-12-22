@@ -1,0 +1,984 @@
+{
+  "InitialCount": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "count": {}
+    },
+    "expected": 7,
+    "then": [
+      {
+        "call": "instantiate/instantiate",
+        "args": {
+          "start": 0
+        }
+      },
+      {
+        "expected": 0
+      }
+    ]
+  },
+  "Reading": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "reading": {}
+    },
+    "expected": 12
+  },
+  "Visits": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "visit": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "visits": {
+        "who": "alice"
+      }
+    },
+    "expected": 1,
+    "then": [
+      {
+        "call": "exec/visit"
+      },
+      {
+        "call": "exec/visit",
+        "sender": "bob"
+      },
+      {
+        "expected": 2
+      },
+      {
+        "expected": 1,
+        "args": {
+          "who": "bob"
+        }
+      }
+    ]
+  },
+  "ParcelDesk": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "weigh": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "parcel": {
+        "who": "alice"
+      }
+    },
+    "expected": {
+      "route": 7,
+      "weight": 3
+    }
+  },
+  "Register": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "leave": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "listed": {
+        "who": "alice"
+      }
+    },
+    "expected": false
+  },
+  "Gate": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "close": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "closed": {}
+    },
+    "expected": true,
+    "then": [
+      {
+        "call": "instantiate/instantiate"
+      },
+      {
+        "call": "exec/close",
+        "sender": "bob",
+        "error": "Owner only"
+      },
+      {
+        "expected": false
+      }
+    ]
+  },
+  "Contact": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "remember": {
+            "text": "bob"
+          }
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "contact": {}
+    },
+    "expected": "bob",
+    "then": [
+      {
+        "call": "exec/remember",
+        "args": {
+          "text": ""
+        },
+        "error": "StdError"
+      },
+      {
+        "expected": "bob"
+      }
+    ]
+  },
+  "Stamps": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "stamp": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "total": {}
+    },
+    "expected": 1,
+    "trace": "who=alice"
+  },
+  "PairSum": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "combine": [
+        8,
+        5
+      ]
+    },
+    "expected": 13,
+    "then": [
+      {
+        "call": "query/combine",
+        "args": {
+          "left": 8,
+          "right": 5
+        },
+        "error": "Expected a list"
+      }
+    ]
+  },
+  "Version": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "info": {}
+    },
+    "expected": {
+      "contract": "ticket",
+      "version": "1"
+    }
+  },
+  "Receipt": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "pay": {}
+        },
+        "sender": "alice",
+        "funds": [
+          {
+            "denom": "uatom",
+            "amount": "6"
+          }
+        ]
+      }
+    ],
+    "funds": [],
+    "query": {
+      "last": {}
+    },
+    "expected": "6",
+    "then": [
+      {
+        "call": "exec/pay",
+        "funds": [
+          {
+            "denom": "uatom",
+            "amount": "6"
+          }
+        ]
+      },
+      {
+        "expected": "6"
+      },
+      {
+        "call": "exec/pay",
+        "funds": [
+          {
+            "denom": "uosmo",
+            "amount": "6"
+          }
+        ],
+        "error": "Invalid payment"
+      },
+      {
+        "expected": "6"
+      }
+    ]
+  },
+  "FreeEntry": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "join": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "joined": {}
+    },
+    "expected": true,
+    "then": [
+      {
+        "call": "instantiate/instantiate"
+      },
+      {
+        "call": "exec/join",
+        "funds": [
+          {
+            "denom": "uatom",
+            "amount": "1"
+          }
+        ],
+        "error": "Unexpected funds"
+      },
+      {
+        "expected": false
+      }
+    ]
+  },
+  "Till": {
+    "init": {},
+    "execute": [],
+    "funds": [
+      {
+        "denom": "uatom",
+        "amount": "9"
+      }
+    ],
+    "query": {
+      "held": {
+        "denom": "uatom"
+      }
+    },
+    "expected": {
+      "denom": "uatom",
+      "amount": "9"
+    },
+    "then": [
+      {
+        "expected": {
+          "denom": "uosmo",
+          "amount": "0"
+        },
+        "args": {
+          "denom": "uosmo"
+        }
+      }
+    ]
+  },
+  "ReturnDesk": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "refund": {}
+        },
+        "sender": "alice",
+        "funds": [
+          {
+            "denom": "uatom",
+            "amount": "4"
+          }
+        ]
+      }
+    ],
+    "funds": [
+      {
+        "denom": "uatom",
+        "amount": "9"
+      }
+    ],
+    "query": {
+      "held": {}
+    },
+    "expected": {
+      "denom": "uatom",
+      "amount": "9"
+    }
+  },
+  "Supply": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "supply": {
+        "denom": "uatom"
+      }
+    },
+    "expected": {
+      "denom": "uatom",
+      "amount": "300"
+    }
+  },
+  "Allowance": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "remaining": {
+        "limit": "9",
+        "used": "4"
+      }
+    },
+    "expected": "5",
+    "then": [
+      {
+        "call": "query/remaining",
+        "args": {
+          "limit": "9",
+          "used": "10"
+        },
+        "error": "U128 overflow"
+      }
+    ]
+  },
+  "Product": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "double": {
+        "n": "340282366920938463463374607431768211455"
+      }
+    },
+    "expected": "680564733841876926926749214863536422910"
+  },
+  "Narrow": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "narrow": {
+        "n": "42"
+      }
+    },
+    "expected": "42",
+    "then": [
+      {
+        "call": "query/narrow",
+        "args": {
+          "n": "340282366920938463463374607431768211456"
+        },
+        "error": "U128 overflow"
+      }
+    ]
+  },
+  "Fraction": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "fraction": {
+        "n": "1",
+        "d": "3"
+      }
+    },
+    "expected": "0.333333333333333333",
+    "then": [
+      {
+        "call": "query/fraction",
+        "args": {
+          "n": "1",
+          "d": "0"
+        },
+        "error": "Division by zero"
+      }
+    ]
+  },
+  "Deadline": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "expired": {
+        "height": 1
+      }
+    },
+    "expected": true,
+    "then": [
+      {
+        "expected": false,
+        "args": {
+          "height": 2
+        }
+      }
+    ]
+  },
+  "Index": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "page": {
+        "after": null
+      }
+    },
+    "expected": [
+      4,
+      7
+    ],
+    "then": [
+      {
+        "expected": [
+          9
+        ],
+        "args": {
+          "after": 7
+        }
+      },
+      {
+        "expected": [],
+        "args": {
+          "after": 9
+        }
+      }
+    ]
+  },
+  "Seating": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "seats": {
+        "room": 2
+      }
+    },
+    "expected": [
+      [
+        7,
+        6
+      ]
+    ],
+    "then": [
+      {
+        "expected": [
+          [
+            7,
+            3
+          ]
+        ],
+        "args": {
+          "room": 1
+        }
+      }
+    ]
+  },
+  "History": {
+    "init": {},
+    "execute": [],
+    "funds": [],
+    "query": {
+      "before": {}
+    },
+    "expected": 0
+  },
+  "Route": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "route": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "caller": {}
+    },
+    "expected": "contract0",
+    "then": [
+      {
+        "call": "exec/record",
+        "error": "Self only"
+      },
+      {
+        "expected": "contract0"
+      }
+    ]
+  },
+  "Recovery": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "attempt": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "mark": {}
+    },
+    "expected": 4,
+    "then": [
+      {
+        "call": "exec/reject",
+        "error": "Rejected"
+      },
+      {
+        "expected": 4
+      }
+    ]
+  },
+  "SwitchOpen": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "stop": {}
+        },
+        "sender": "bob",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "stopped": {}
+    },
+    "expected": true
+  },
+  "SwitchFixed": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "stop": {}
+        },
+        "sender": "bob",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "stopped": {}
+    },
+    "expected": false,
+    "then": [
+      {
+        "call": "exec/stop",
+        "sender": "bob",
+        "error": "Owner only"
+      },
+      {
+        "expected": false
+      },
+      {
+        "call": "exec/stop"
+      },
+      {
+        "expected": true
+      }
+    ],
+    "suggest": "stopped"
+  },
+  "ClaimOpen": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "approve": {
+            "claimed": "alice"
+          }
+        },
+        "sender": "bob",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "approved": {}
+    },
+    "expected": true
+  },
+  "ClaimFixed": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "approve": {
+            "claimed": "alice"
+          }
+        },
+        "sender": "bob",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "approved": {}
+    },
+    "expected": false,
+    "then": [
+      {
+        "call": "exec/approve",
+        "sender": "bob",
+        "args": {
+          "claimed": "alice"
+        },
+        "error": "Wrong sender"
+      },
+      {
+        "expected": false
+      },
+      {
+        "call": "exec/approve",
+        "args": {
+          "claimed": "alice"
+        }
+      },
+      {
+        "expected": true
+      }
+    ],
+    "suggest": "approved"
+  },
+  "TicketsOpen": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "buy": {
+            "price": "5"
+          }
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "sold": {}
+    },
+    "expected": 1
+  },
+  "TicketsFixed": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "buy": {
+            "price": "5"
+          }
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "sold": {}
+    },
+    "expected": 0,
+    "then": [
+      {
+        "call": "exec/buy",
+        "args": {
+          "price": "5"
+        },
+        "error": "Invalid payment"
+      },
+      {
+        "expected": 0
+      },
+      {
+        "call": "exec/buy",
+        "args": {
+          "price": "5"
+        },
+        "funds": [
+          {
+            "denom": "uatom",
+            "amount": "4"
+          }
+        ],
+        "error": "Wrong amount"
+      },
+      {
+        "expected": 0
+      },
+      {
+        "call": "exec/buy",
+        "args": {
+          "price": "5"
+        },
+        "funds": [
+          {
+            "denom": "uatom",
+            "amount": "5"
+          }
+        ]
+      },
+      {
+        "expected": 1
+      }
+    ],
+    "suggest": "sold"
+  },
+  "VisitorsOpen": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "sign": {}
+        },
+        "sender": "alice",
+        "funds": [
+          {
+            "denom": "uatom",
+            "amount": "1"
+          }
+        ]
+      }
+    ],
+    "funds": [],
+    "query": {
+      "held": {}
+    },
+    "expected": {
+      "denom": "uatom",
+      "amount": "1"
+    }
+  },
+  "VisitorsFixed": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "sign": {}
+        },
+        "sender": "alice",
+        "funds": [
+          {
+            "denom": "uatom",
+            "amount": "1"
+          }
+        ]
+      }
+    ],
+    "funds": [],
+    "query": {
+      "held": {}
+    },
+    "expected": {
+      "denom": "uatom",
+      "amount": "0"
+    },
+    "then": [
+      {
+        "call": "exec/sign",
+        "funds": [
+          {
+            "denom": "uatom",
+            "amount": "1"
+          }
+        ],
+        "error": "Unexpected funds"
+      },
+      {
+        "expected": {
+          "denom": "uatom",
+          "amount": "0"
+        }
+      },
+      {
+        "call": "exec/sign"
+      },
+      {
+        "expected": {
+          "denom": "uatom",
+          "amount": "0"
+        }
+      }
+    ],
+    "suggest": "held"
+  },
+  "MembersOpen": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "join": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "total": {}
+    },
+    "expected": 1,
+    "then": [
+      {
+        "call": "exec/join"
+      },
+      {
+        "expected": 2
+      }
+    ]
+  },
+  "MembersFixed": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "join": {}
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "total": {}
+    },
+    "expected": 1,
+    "then": [
+      {
+        "call": "exec/join",
+        "error": "Already joined"
+      },
+      {
+        "expected": 1
+      },
+      {
+        "call": "exec/join",
+        "sender": "bob"
+      },
+      {
+        "expected": 2
+      }
+    ]
+  },
+  "RoomOpen": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "book": {
+            "seats": 3
+          }
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "taken": {}
+    },
+    "expected": 11
+  },
+  "RoomFixed": {
+    "init": {},
+    "execute": [
+      {
+        "msg": {
+          "book": {
+            "seats": 3
+          }
+        },
+        "sender": "alice",
+        "funds": []
+      }
+    ],
+    "funds": [],
+    "query": {
+      "taken": {}
+    },
+    "expected": 8,
+    "then": [
+      {
+        "call": "exec/book",
+        "args": {
+          "seats": 3
+        },
+        "error": "Too many"
+      },
+      {
+        "expected": 8
+      },
+      {
+        "call": "exec/book",
+        "args": {
+          "seats": 2
+        }
+      },
+      {
+        "expected": 10
+      }
+    ],
+    "suggest": "taken"
+  }
+}

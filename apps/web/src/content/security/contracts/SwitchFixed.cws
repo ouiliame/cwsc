@@ -1,0 +1,19 @@
+contract SwitchFixed {
+  state {
+    owner: Addr;
+    stopped: Bool
+  }
+  #instantiate() {
+    $state.owner = $info.sender;
+    $state.stopped = false;
+  }
+  exec #stop() {
+    if $info.sender != $state.owner {
+      fail! "Owner only";
+    }
+    $state.stopped = true;
+  }
+  query #stopped() -> Bool {
+    return $state.stopped;
+  }
+}

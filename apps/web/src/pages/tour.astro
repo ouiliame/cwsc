@@ -1,4 +1,5 @@
 ---
+import Transactions from '@/components/simulate/Transactions.astro';
 import Shell from '@/layouts/Shell.astro';
 import Nav from '@/components/marketing/Nav.astro';
 import Fiddle from '@/components/Fiddle.astro';
@@ -7,7 +8,7 @@ import { href } from '@/utils/site';
 import { plates } from '@/generated/site.json';
 import { readFileSync } from 'node:fs';
 
-const description = 'Run ten small CWScript contracts in your browser, from storing a count to asking a second contract for a result.';
+const description = 'Run a TerraSwap trade in your browser, then edit ten small contracts to learn how CWScript stores data and handles messages.';
 const steps = [
   ['Tally','increment','Shared state','state',
     'A contract uses storage to remember values between calls. Tally starts with a count of zero. Each time someone sends #increment, the code for that message, called a handler, adds one to the saved count.',
@@ -48,9 +49,10 @@ const num = (i:number) => String(i+1).padStart(2,'0');
     <Nav/>
     <div class="mk-head">
       <div><h1 data-pagefind-meta="title">CWScript tour</h1>
-        <p>A smart contract is a program that runs on a blockchain. CWScript lets you write the rules for each message the program accepts. These ten examples run on separate simulated chains in your browser.</p>
+        <p>A smart contract is a program that runs on a blockchain. CWScript lets you write the rules for each message the program accepts. The TerraSwap example runs compiled WebAssembly in your browser. The ten smaller examples below it use an interpreter so you can inspect individual lines of CWScript.</p>
       </div>
     </div>
+    <Transactions/>
     <nav class="contents" aria-label="Tour steps">
       {steps.map(([sample,,title],i) => <a href={href('tour/#'+id(sample))}><span>{num(i)}</span>{title}</a>)}
     </nav>
@@ -67,7 +69,7 @@ const num = (i:number) => String(i+1).padStart(2,'0');
         </div>
         <div class="lab">
           <Fiddle code={code} sample={sample} suggest={suggest} hint={hint} focusLine={sample==='examples/Counter'?24:undefined}/>
-          <a class="advance" href={next ? href('tour/#'+id(next[0])) : href('academy/')}>
+          <a class="advance" rel={!next ? "next" : undefined} href={next ? href('tour/#'+id(next[0])) : href('academy/')}>
             {next ? num(i+1)+' '+next[2] : 'Start the first Academy exercise'} <Icon name="arrow" size={16}/>
           </a>
         </div>

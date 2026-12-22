@@ -21,6 +21,7 @@
 .studio label :is(input,select,textarea) { color:var(--ink); margin-top:4px; font-size:13px }
 .studio label small { float:right; color:var(--cws-type) }
 .studio p { font:15px/1.45 var(--body); margin:7px 0; color:var(--dim) }
+.studio .st-section-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0 }
 .studio h2 { font-size:19px }
 .studio h3 { font:12px/1.45 var(--mono); color:var(--dim); letter-spacing:.055em; text-transform:uppercase; margin:0 0 8px }
 .studio small { font-size:11px; color:var(--dim) }

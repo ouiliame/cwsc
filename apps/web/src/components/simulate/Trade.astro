@@ -21,37 +21,60 @@ import './style.css';
   .cv-trade a{margin-top:16px}
 </style>
 <script>
-  import {backend} from './backend';
+  import {backend,type RecordedBundle} from './backend';
   import {figure,number,table} from '../../../../../packages/viz/figures';
-  import type {Bundle} from '../../../../../packages/viz';
+
 
   const root=document.querySelector<HTMLElement>('.cv-trade')!;
   const preview=root.querySelector<HTMLElement>('#cv-preview')!;
   async function trade(){
-    const data:Bundle=await fetch(root.dataset.source!).then(res=>res.json());
-    const create=await backend(data,new URL(root.dataset.host!,location.href));
-    const recorder=create();
+    const data:RecordedBundle=await fetch(root.dataset.source!).then(res=>res.json());
+    let ready: ReturnType<typeof backend> | undefined;
+    let recorder: ReturnType<Awaited<ReturnType<typeof backend>>> | undefined;
+    let run=data.history;
     const input=root.querySelector('input')!;
     const toggle=root.querySelector('button')!;
     const {min,max,step,value}=data.scenario.parameters!.offer;
     Object.assign(input,{min,max,step,value});
     const link=root.querySelector('a')!;
     const target=new URL(link.href);
+    let request=0;
+    const output=root.querySelector('output')!;
     function draw(){
-      const offer=input.valueAsNumber;
-      const run=recorder.run({offer});
+      const offer=run.controls.offer;
+
       const pos=run.frames.length-1;
       const f=figure(data.scenario,run,pos,'amm',preview.clientWidth,'',[]);
       preview.innerHTML=toggle.ariaPressed==='true'?table(f):f.html;
       const last=run.frames[pos];
-      root.querySelector('output')!.textContent=last.tx.ok
+      if (root.ariaBusy === 'true') return;
+      output.textContent=last.tx.ok
         ? number(offer)+' uaaa for '+number(last.values['Bob · ubbb'])+' ubbb'
         : last.tx.error ?? 'Trade rejected';
       target.searchParams.set('p.offer',String(offer));
       link.href=target.href;
     }
     root.querySelector<HTMLElement>('.cv-trade-controls')!.hidden=false;
-    input.oninput=draw;
+    input.oninput=async()=>{
+      const id=++request;
+      root.ariaBusy='true';
+      output.textContent='Running offer of '+number(input.valueAsNumber)+' uaaa…';
+      link.removeAttribute('href');
+      try {
+        ready ??= backend(data,new URL(root.dataset.host!,location.href));
+        const create=await ready;
+        if (id!==request) return;
+        recorder ??= create();
+        run=recorder.run({offer:input.valueAsNumber});
+        root.ariaBusy='false';
+        draw();
+      } catch {
+        if (id!==request) return;
+        root.ariaBusy='false';
+        output.textContent='Offer unavailable';
+        preview.textContent='Could not run this offer. Reload the page to try again.';
+      }
+    };
     toggle.onclick=()=>{toggle.ariaPressed=String(toggle.ariaPressed!=='true');draw()};
     new ResizeObserver(draw).observe(root.querySelector('label')!);
     draw();

@@ -1,0 +1,13 @@
+contract Visits {
+  state {
+    visits[Addr]: U32
+  }
+  #instantiate() {}
+  exec #visit() {
+    let who = $info.sender;
+    $state.visits[who] = ($state.visits[who] ?? 0) + 1;
+  }
+  query #visits(who: Addr) -> U32 {
+    return $state.visits[who] ?? 0;
+  }
+}

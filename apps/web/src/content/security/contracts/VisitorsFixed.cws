@@ -1,0 +1,15 @@
+contract VisitorsFixed {
+  state {
+    signed: Bool
+  }
+  #instantiate() {
+    $state.signed = false;
+  }
+  exec #sign() {
+    nonpayable!($info);
+    $state.signed = true;
+  }
+  query #held() -> Coin {
+    return query! Bank.#balance($env.contract.address, "uatom");
+  }
+}

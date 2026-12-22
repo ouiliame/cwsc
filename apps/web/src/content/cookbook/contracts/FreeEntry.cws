@@ -1,0 +1,15 @@
+contract FreeEntry {
+  state {
+    joined: Bool
+  }
+  #instantiate() {
+    $state.joined = false;
+  }
+  exec #join() {
+    nonpayable!($info);
+    $state.joined = true;
+  }
+  query #joined() -> Bool {
+    return $state.joined;
+  }
+}

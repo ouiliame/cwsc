@@ -1,0 +1,19 @@
+---
+title: CWScript project governance
+description: William Chen designed CWScript and is the sole maintainer of this repository. He decides which changes to merge and which compiler revisions to release.
+order: 4
+---
+## Language decisions
+
+Anyone can propose a change and offer a counterexample during review. The [design record process](/handbook/records/) keeps the proposed behavior separate from the maintainer’s decision and the implementation. An accepted proposal can still lack a working compiler change.
+
+Terran One’s illustrated Department of Public Works is a fictional setting for the [manual and posters](/department/print/). The artwork conveys no review authority or endorsement. CWScript is independent of CosmWasm.
+
+## CWScript contributors
+
+The names in the [contributor history](/credits/) span several repositories. Their roles describe past work.
+
+- In this repository, mconcat developed [symbol tables](https://github.com/ouiliame/cwsc/commit/ef06177271bf9ea5618d9f0ae0aa89b0595e3a7c) and tested type inference. Chen removed the experimental evaluator in December 2023.
+- Marco Cecconi contributed the [compile command](https://github.com/Terran-One/.cwsc-old/commit/c102c3cf6104dfcfe16a9958b6765d98735d6f7e) to Terran One’s earlier compiler. Brian Lee worked on syntax tree tests and Luke Wilson on execute syntax there. Bunchhieng contributed grammar and token work to the [Python prototype](https://github.com/Terran-One/cwscript-v0/commit/30571753e5f5b61800fee1f1b155ee4319c948ea).
+- Kiruse [moved the parser](https://github.com/Terran-One/cwsc.ts/commit/2ef0546d36b8ef6a68fc5794344438068a9581b1) to `cwsc.ts`. In the separate `hyperweb-io/cwsc` project, pyramation [updated the license and disclaimer](https://github.com/hyperweb-io/cwsc/commit/c4cf2081ff79b20c58e65f4e742bbb9706aa4c04).
+- Yogesh Dabral (dabralyogesh) [started the earlier documentation repository](https://github.com/ouiliame/cwscript-docs/commit/76201ff08abc9bab40aab33d7b80aa500484e6c7) and [integrated the CWFiddle editor](https://github.com/Terran-One/cw-fiddle-ui/commit/e62196d87cfa254990466570953c3123214e6662). In that editor project, zmarouf [added the static export command and pinned Node](https://github.com/Terran-One/cw-fiddle-ui/commit/9376b58157fd72c2fc42b12552bbb253518b2dc0).

@@ -1,0 +1,15 @@
+contract ParcelDesk {
+  struct Parcel { route: U32, weight: U64 }
+  state {
+    parcels[Addr]: Parcel
+  }
+  #instantiate() {
+    $state.parcels[$info.sender] = Parcel(7, 2);
+  }
+  exec #weigh() {
+    $state.parcels[$info.sender].weight += 1;
+  }
+  query #parcel(who: Addr) -> Parcel {
+    return $state.parcels[who];
+  }
+}

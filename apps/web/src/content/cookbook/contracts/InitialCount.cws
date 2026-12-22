@@ -1,0 +1,11 @@
+contract InitialCount {
+  state {
+    count: U32
+  }
+  #instantiate(start: U32?) {
+    $state.count = start ?? 7;
+  }
+  query #count() -> U32 {
+    return $state.count;
+  }
+}

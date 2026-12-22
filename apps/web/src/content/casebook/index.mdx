@@ -1,0 +1,34 @@
+---
+title: CosmWasm application casebook
+label: Application case studies
+description: Follow a transaction through the contracts of six CosmWasm applications. Each replay shows the changes the chain kept and the calls it rejected.
+order: 0
+---
+import Register from '@/components/casebook/Register.astro'
+import Target from '@/components/Target.astro'
+
+<Register>
+
+A smart contract is a program that keeps records on a blockchain. **CosmWasm** is software that runs these programs and lets them send messages to each other. One trade might go through two different markets before the trader receives any coins.
+
+A **transaction** groups those calls together. If the last call returns an error that nobody handles, the chain undoes the earlier changes in that transaction. This is called **rollback**. [TerraSwap](/casebook/terraswap/) is a good place to see it happen.
+
+</Register>
+
+## Transaction results and contract calls
+
+Each example uses a **port**, a CWScript implementation of selected operations from the original Rust contracts. When the site builds, a program called the interpreter reads the CWScript directly and runs the transactions on a simulated chain. Each study opens with the first recorded result. Choose another transaction to inspect its receipt, the record of the call and its effects.
+
+The table compares the state the chain kept before and after the selected transaction. Open **Transaction message and contract calls** to see the request and the order in which the contracts ran. Even a call whose changes were undone can appear in that list.
+
+The balances belong to local simulations. Each study links to a dated version of the project’s code so you can see which rules it used. The [port catalog](/ports/) describes the differences and the tests behind each comparison. These independent examples carry no endorsement from the original projects.
+
+## CosmWasm version
+
+<Target/>
+
+CWScript generates Rust for the older `cosmwasm-std` 1.5 library. In 2.0 a contract could attach a `payload` to a submessage, a request that can trigger a reply. Both `SubMsg` and `Reply` gained that field. The [official migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) also describe the change to `mul_floor` for multiplying an unsigned integer by a decimal and rounding down.
+
+The [compiler status](/status/) distinguishes the Rust and WebAssembly tests from the browser simulations. The [credits](/credits/) cover the language and tools.
+
+<time dateTime="2026-12-22">December 22, 2026</time>

@@ -1,0 +1,31 @@
+---
+import tools from '@cwscript/brand/print/tools.json';
+import { href } from '@/utils/site';
+const icons = import.meta.glob<string>('../../../../../packages/brand/print/pins/*.svg', {
+  query:'?url&no-inline', import:'default', eager:true,
+});
+---
+{tools.map(([id, label, path, purpose], i) => {
+  const icon = icons['../../../../../packages/brand/print/pins/'+id+'.svg'];
+  if (!icon) throw Error('Missing pin for ' + label);
+  return <div class="entry">
+    <img src={icon} alt="" width="72" height="72" loading="lazy" />
+    <div>
+      <span>{String(i+1).padStart(2,'0')}</span><a href={href(path)}>{label}</a>
+      <p>{purpose}</p>
+    </div>
+    <a download={id+'.svg'} href={icon} aria-label={'Download the ' + label + ' pin as SVG'}>Pin SVG</a>
+  </div>;
+})}
+<style>
+  .entry { display:grid; align-items:center; grid-template-columns:auto 1fr auto; gap:1.2rem; padding:20px 0; border-bottom:var(--rule) }
+  .entry span { font: .85rem var(--mono); color:var(--dim); margin-right:.8rem }
+  .entry img { width:clamp(48px,7vw,72px); height:auto }
+  .entry a { font:600 1rem var(--mono) }
+  .entry a[download] { color:var(--dim); font: .85rem var(--mono) }
+  .entry p { margin:6px 0 0; line-height:1.5; font-size:1rem }
+  @media(max-width: 550px) {
+    .entry { grid-template-columns:auto 1fr; gap:.7rem }
+    .entry a[download] { grid-column:2 }
+  }
+</style>

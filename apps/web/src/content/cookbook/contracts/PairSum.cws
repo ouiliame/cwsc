@@ -1,0 +1,6 @@
+contract PairSum {
+  #instantiate() {}
+  query #combine([left: U64, right: U64]) -> U64 {
+    return left.checked_add!(right);
+  }
+}

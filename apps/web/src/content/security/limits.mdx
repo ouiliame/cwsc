@@ -1,0 +1,28 @@
+---
+title: Transaction limits
+description: "A contract often has to enforce a rule across several calls. Repeating a successful request or changing the order of requests can expose checks that only work on the first call."
+order: 3
+---
+import Trial from '@/content/cookbook/_Trial.astro'
+
+These are deliberately vulnerable teaching contracts paired with repairs. Each editor runs a separate local simulation. Keep both versions off live chains.
+
+## Duplicate registration
+
+A register should count each sender once. Press `#join` twice as Alice. The map still contains one name, but the total reaches 2. A report that relies on that total overcounts members.
+
+<Trial name="MembersOpen" />
+
+Repeat the two calls below. The second call fails because the entry already exists. The total remains 1. A different sender can still join. This rule counts addresses, so a person controlling several addresses can have several entries.
+
+<Trial name="MembersFixed" />
+
+## Capacity check before a state update
+
+The room holds 10 people and 8 seats are taken. Press `#book` for 3 seats. The first contract checks that there is a vacancy, so the new total reaches 11.
+
+<Trial name="RoomOpen" />
+
+Check the proposed booking against the seats left. In the second editor use **Inputs** to run `#book` with `{"seats":3}`. The count stays at 8. A request for 2 fills the room exactly. The subtraction assumes the stored count never exceeds 10, including after migration.
+
+<Trial name="RoomFixed" />

@@ -1,0 +1,38 @@
+---
+title: Language editions and compatibility
+description: An edition names a set of source rules. CWScript has had several grammars. Pin a compiler revision when you need to rebuild a contract with the same rules.
+order: 2
+---
+import Target from '@/components/Target.astro'
+
+<Target />
+
+## CWScript source editions
+
+The edition names below identify examples in the archive. The compiler accepts its own grammar and has no edition switch. An older example can need a source edit even when the program it describes still makes sense.
+
+- **December 2021 notation.** The [Python prototype](https://github.com/Terran-One/.CWScript-old/blob/ee9e601464512408fcaccae5c79b27d87531ba9a/spec.md) could put a check after an argument. In that grammar a hash could introduce a check.
+- **Early language guide.** The [function declarations](https://github.com/ouiliame/cwscript-docs/blob/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/lang/functions.mdx) showed type parameters in angle brackets. Several different implementations existed at the same time.
+- **December 2026 compiler.** Use `exec #reset` for a handler and `[%T]` for a generic parameter list. The [language reference](/language/contracts/) and the cookbook follow this compiler.
+
+## Compatibility policy for language changes
+
+Treat a change as breaking on each surface where an existing consumer must adapt. Describe that change and its migration in a [design record](/handbook/records/). This policy guides review. There is no guaranteed support period for older compilers.
+
+- **Source.** Recompile the same file with both revisions. A newly reserved name can break source even if the generated messages would stay the same.
+- **Messages.** Replay the original JSON and decode the response with the old client. A field renamed in both the new client and contract can pass new tests while breaking the old client.
+- **Storage.** Start from bytes written by the old code. Preserve an existing key with `@key` or convert its value in a migration. Test a rejected conversion and check that the old value survives.
+- **Execution.** Compare the sender and funds at the receiving handler as well as the final state. A queue of messages can produce the same final count under different permissions.
+
+## CosmWasm 1.5 and 2.0
+
+The generated Rust manifest requests `cosmwasm-std ~1.5.0`. That older API is independent of the Rust language edition in the manifest. A chain’s virtual machine may accept modules built with several API versions. Check the [specific Wasm file and chain profile](/chains/) separately.
+
+The [official 1.5 to 2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) identify work a 2.x generator would need.
+
+- A manually constructed `SubMsg` gains `payload`. The host passes those bytes back in `Reply.payload`. Empty bytes preserve the old behavior.
+- Comparing `Addr` directly with `&str` goes away. Tests that validate addresses need valid Bech32 strings, which `MockApi::addr_make` can generate.
+- Multiplying a large unsigned integer by a decimal needs an explicit rounding choice such as `mul_floor`. Use `Binary::new` for a byte vector. Keep the integer wrappers when old JSON must still decode.
+- Remove the old `backtraces` feature. The previous `ibc3` behavior becomes the default, and code that used its implied `stargate` feature may need to request that feature explicitly.
+
+A new dependency line alone would leave these differences in the generated code and its tests. CWScript does not generate a 2.x crate.

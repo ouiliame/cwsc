@@ -1,0 +1,21 @@
+---
+import Trade from './Trade.astro';
+import { href } from '@/utils/site';
+---
+<section id="trade" class="transactions">
+  <div>
+    <h2>TerraSwap token exchange</h2>
+    <p>TerraSwap lets two people trade without having to be online at the same time. A contract holds a supply of each token in a pool. When Bob offers some of the first token, the contract calculates how much of the second he gets.</p>
+    <p>Change Bob’s offer to see where the pool’s balances end up. The <a href={href('simulate/')}>CWSimulate gallery</a> lets you compare two offers on the same graph.</p>
+    <h3>Contract case studies</h3>
+    <p>The <a href={href('casebook/terraswap/')}>TerraSwap</a> and <a href={href('casebook/astroport/')}>Astroport</a> examples follow a trade through two pools. You can also trace a vote in <a href={href('casebook/dao-dao/')}>DAO DAO</a>, an interest payment in <a href={href('casebook/anchor/')}>Anchor</a> or a loan repayment in <a href={href('casebook/mars/')}>Mars</a>.</p>
+  </div>
+  <Trade/>
+</section>
+<style>
+  .transactions { display:grid;grid-template-columns:minmax(0, 1fr) minmax(0,1.25fr);gap:clamp(24px,5vw,80px);align-items:center;border-top:var(--rule);padding-block:clamp(32px,5vw,72px); }
+  .transactions p { font-size:1.1rem;line-height:1.6;max-width:60ch;color:var(--dim);margin:14px 0 0 }
+  .transactions h3 { margin-top:28px;font:600 16px/1.4 var(--mono) }
+  .transactions p a { color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--accent) }
+  @media(max-width:850px){ .transactions{grid-template-columns:minmax(0,1fr)} }
+</style>

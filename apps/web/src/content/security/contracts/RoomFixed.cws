@@ -1,0 +1,20 @@
+contract RoomFixed {
+  state {
+    taken: U32
+  }
+  #instantiate() {
+    $state.taken = 8;
+  }
+  exec #book(seats: U32) {
+    if $state.taken >= 10 {
+      fail! "Full";
+    }
+    if seats > 10 - $state.taken {
+      fail! "Too many";
+    }
+    $state.taken += seats;
+  }
+  query #taken() -> U32 {
+    return $state.taken;
+  }
+}

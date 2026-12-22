@@ -1,0 +1,23 @@
+---
+title: CWScript roadmap
+label: Roadmap
+description: The compiler targets cosmwasm-std 1.5. This December 22, 2026 snapshot identifies which contract behaviors have tests and which still need work.
+---
+## Implemented compiler checks
+
+The compiler catches direct writes to storage in queries and checks the signatures a contract promises through an interface. The [diagnostic examples](/language/diagnostics/) show errors you can reproduce. The [compiler status](/status/) links each supported feature to the evidence behind it.
+
+## Partial language support
+
+- **Type checking.** Some errors first appear in generated Rust. A useful next test would follow a value with the wrong type through a local variable and require a diagnostic at the CWScript expression.
+- **Imports.** Local imports can bring in types used in a record. Export checks and re-exports still need rules. A private helper referenced across a file boundary would test visibility.
+- **Inheritance.** The child can replace the parent’s initializer. A check for missing assignments could point out when the child leaves a field unreadable by an inherited handler.
+- **Chain bindings.** The compiler has examples of custom host requests. Some historical examples still require partial output. A working binding needs a test that checks the request bytes as well as the response.
+
+## Open chain compatibility work
+
+The [chain table](/chains/) describes offline checks for specific Wasm files. A deployment result would also need the network and code ID, plus a transaction that exercises the relevant host operation. A local simulation cannot establish that result.
+
+A generator for CosmWasm 2.x remains outside the verified target. The [migration notes for compiler authors](/handbook/compatibility/#cosmwasm-15-and-20) cover the changes that would affect existing contracts.
+
+These gaps have no scheduled release dates. The [design record process](/handbook/records/) is open to proposals.

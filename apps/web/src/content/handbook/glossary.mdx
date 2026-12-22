@@ -1,0 +1,25 @@
+---
+title: Contract compatibility glossary
+description: These terms distinguish a change to the language from a change to the contract a client calls. The introductory glossary covers the parts of a blockchain transaction.
+order: 3
+---
+See the [CWScript glossary](/start/glossary/) for first definitions of a contract and its handlers.
+
+## Source and build terms
+
+- **Edition** names a set of rules for reading source. The [edition names](/handbook/compatibility/) describe historical snapshots.
+- **Compiler revision** identifies the code that translated a program. A revision can change a diagnostic while accepting the same source.
+- **Crate** is a Rust compilation unit. The compiler writes a Rust library and a Cargo manifest that identifies its dependencies.
+- **Target API** means the functions and types the generated code expects from its libraries. CWScript targets cosmwasm-std 1.5.
+- **Host capability** is an operation a running chain must support. A contract that queries total coin supply requires more from the bank than a contract that reads only its own storage.
+- **Placeholder** is an unfinished translation such as a Rust `todo!()` call. Type checking can succeed even if execution would stop there.
+
+## Message and storage terms
+
+- **Wire format** describes what a client actually sends and receives. A JSON number and a string of the same digits have different wire formats.
+- **Schema** describes the shape of a message. It can require an address field without specifying who may change that address.
+- **Immediate sender** is the account or instance that made this call. If Alice calls a factory and the factory calls a pool, the pool sees the factory as sender.
+- **Reply ID** is the number the host returns so the sender can match a result to a pending operation.
+- **Namespace** is the part of a storage key that distinguishes one collection from another. Two maps can both have an entry for Alice because their namespaces differ.
+- **Snapshot** records a value as of a particular height. The [snapshot example](/cookbook/calls/#read-a-storage-snapshot) reads the value before the first write at that height.
+- **Migration** runs replacement code against an instance’s existing storage. A fresh instantiation would fail to exercise the conversion of old data.

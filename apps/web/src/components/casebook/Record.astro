@@ -1,0 +1,14 @@
+---
+import { href, github } from '@/utils/site';
+interface Props { port: string }
+const { port } = Astro.props;
+---
+<div class="record">
+  <a href={href('casebook/')}>Casebook</a>
+  <time datetime="2026-12-22">December 22, 2026</time>
+  <a href={github + '/tree/HEAD/contracts/ports/' + port}>Port and credits ↗</a>
+</div>
+<style>
+  .record { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 18px; font:13px/1.6 var(--mono); padding:10px 0; border-block:var(--rule); color:var(--dim) }
+  time { margin-right:auto }
+</style>

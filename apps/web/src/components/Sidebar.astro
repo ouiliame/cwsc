@@ -1,25 +1,23 @@
 ---
-import { group, type NavItem } from '@/utils/nav';
-import { sectionKeys } from '@/utils/sections';
-import { asset } from '@/utils/site';
+import { chapters, type NavItem } from '@/utils/nav';
+
+import { asset, href } from '@/utils/site';
 import Icon from './Icon.astro';
-interface Props { items: NavItem[] }
+interface Props { items: NavItem[]; placement?: string }
 const { items } = Astro.props;
 const current = Astro.url.pathname;
+const directory = ['ports','chains'].find(path => current.startsWith(href(path+'/')));
+const here = directory ? href(directory+'/') : current;
+const accordion = 'docs-' + (Astro.props.placement ?? 'desktop');
 ---
 <nav class="sidebar" aria-label="Documentation">
-  {sectionKeys.map(key => {
-    const { label, entries } = group(items, key);
-    if (!entries.length) return null;
-    return entries.length === 1 ?
-      <a class="nav-section" href={entries[0].url} aria-current={current === entries[0].url && 'page'}>
-        {entries[0].label}{key === 'playground' && <Icon name="play" size={13}/>}
-      </a> :
-      <details open={key === 'start' || entries.some(item => item.url === current)}>
-        <summary class="nav-section"><span>{key === 'tools' && <img src={asset('cube')} alt="" width="18" height="18"/>}{label}</span><Icon name="down" size={15}/></summary>
-        <div class="nav-group">
-          {entries.map(item => <a href={item.url} aria-current={current === item.url && 'page'}>{item.label}</a>)}
-        </div>
-      </details>;
+  {chapters.map(({label, sections}) => {
+    const entries = items.filter(item => sections.includes(item.section));
+    return <details name={accordion} open={entries.some(item => item.url === here)}>
+      <summary class="nav-section"><span>{sections.includes('tools') && <img src={asset('cube')} alt="" width="18" height="18"/>}{label}</span><Icon name="down" size={15}/></summary>
+      <div class="nav-group">
+        {entries.map(item => <a href={item.url} aria-current={here === item.url && (current === here ? 'page' : 'location')}>{item.label}</a>)}
+      </div>
+    </details>;
   })}
 </nav>

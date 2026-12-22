@@ -1,0 +1,75 @@
+---
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import Guide from '@/components/ports/Guide.astro';
+import Code from '@/components/Code.astro';
+import Dao from '@/components/ports/Dao.astro';
+import Run from '@/components/ports/Run.astro';
+import { ports, type Port } from '@/components/ports/catalog';
+import { chainUrl, chains, groups, checked } from '@/components/chains/survey';
+import { migration, href } from '@/utils/site';
+
+export function getStaticPaths() {
+  return ports.map(port => ({ params: { port:port.slug }, props: { port } }));
+}
+interface Props { port: Port }
+const { port } = Astro.props;
+const { sample, source, slug } = port;
+const directory = join('../../contracts/ports', port.dir);
+const licenses = readdirSync(directory).filter(f => /^(LICENSE|NOTICE)/.test(f));
+const lines = readFileSync(join(directory, 'src', sample.file),'utf8').split(/\r?\n/);
+const excerpt = lines.slice(sample.start-1, sample.end);
+if (excerpt[0].trim() !== sample.first || excerpt.at(-1)?.trim() !== sample.last)
+  throw Error('Review changed CWScript excerpt in ' + port.dir);
+const indent = Math.min(...excerpt.filter(l => l.trim()).map(l => l.search(/\S/)));
+const code = excerpt.map(l => l.slice(indent)).join('\n');
+const count = (s:string) => s.split('\n').filter(l => l.trim()).length;
+const end = sample.line + sample.rust.split('\n').length - 1;
+const upstream = sample.original + '#L'+sample.line+'-L'+end;
+const file = source.replace('/tree/', '/blob/') + '/src/' + sample.file + '#L'+sample.start+'-L'+sample.end;
+const revision = sample.original.split('/blob/')[1].slice(0,8);
+const related = chains.filter(c => port.related.includes(c.slug) && !port.profiles.some(row => row.slug === c.slug));
+const byScope = Object.entries(groups).map(([key,label]) => ({
+  label, rows: port.profiles.filter(c => c.scope === key),
+})).filter(group => group.rows.length);
+const study = slug === 'credit' ? 'mars' : slug === 'terraswap-router' ? 'terraswap' : slug;
+const casebook = existsSync('src/content/casebook/' + study + '.mdx') && href('casebook/' + study + '/');
+---
+<Guide section="ports" title={port.title + ' in CWScript'} description={port.description}>
+  <p><strong>Run in simulator</strong> · {slug === 'dao-dao' ? 'This recording comes from a local run of the downloadable voting session.' : port.scenarios ? 'The timeline opens with a recorded run. Editing the source or changing a parameter runs the interpreter in your browser.' : 'The CWScript interpreter runs this example in your browser without sending transactions to a network.'} The compiler targets the older <code>cosmwasm-std 1.5</code> library.</p>
+  <p>{port.coverage}</p>
+  {slug === 'dao-dao' ? <Dao/> : <Run id={slug} scenarios={port.scenarios}/>}
+  {casebook && <p>The <a href={casebook}>{port.title} case study</a> explains the contract rules behind the simulation.</p>}
+  <h2 id="comparison">Rust and CWScript source comparison</h2>
+  <p>The excerpts share {port.concept.length} concepts. Each distinct operation or rule in this list counts once, even if the code refers to it several times.</p>
+  <ul class="concepts">{port.concept.map(term => <li>{term}</li>)}</ul>
+  <div class="compare">
+    <Code lang="rust" line={sample.line} title={'Rust · ' + count(sample.rust) + ' lines'} code={sample.rust}/>
+    <Code line={sample.start} title={'CWScript · ' + count(code) + (count(code) === 1 ? ' line' : ' lines')} code={code} open={false}/>
+  </div>
+  <p><a href={upstream}>Original Rust at {revision}</a> · <a href={file}>{sample.file}</a></p>
+  <p>Line totals count nonblank lines in the displayed ranges, including comments and braces. The concept list is a manual comparison. Both measures exclude code outside the excerpts, including helpers called from these lines.</p>
+  <h2 id="tests">Contract differences and tests</h2>
+  <p>{port.limits}</p>
+  {slug === 'terraswap-router' && <p>The <a href={href('ports/terraswap/')}>TerraSwap pool simulation</a> runs this router with the ported pools.</p>}
+  <p>{port.tests} The <a href={port.testUrl}>test code</a> and <a href={source}>port guide</a> give the inputs and the checks for this subset.</p>
+  <p>The <a href={migration}>CosmWasm 2.0 migration notes</a> describe the new reply payload and the change from <code>CosmosMsg::Stargate</code> to <code>CosmosMsg::Any</code>. This port uses the 1.5 interface.</p>
+  <h2 id="wasm">Wasm compatibility checks</h2>
+  {slug === 'atomic-order' ? <p><strong>Checked</strong> · The release passed cosmwasm-check 2.1.6 with the capabilities of the <a href="https://github.com/InjectiveFoundation/injective-core/blob/5c3143ed621ed4e4a5d74d64ea952f5a8cda4c1f/injective-chain/app/app.go#L1352-L1355">historical Injective v1.20.3 application</a>. The sampled v1.21.1 build has no verified capability list.</p> : <>
+    <p><strong>Checked</strong> · {checked} · The compiled port passed the offline checks listed below. Each link identifies the checker version and its source. The check cannot establish whether a chain will accept an upload or handle a specific message.</p>
+    {slug === 'dao-dao' && <p>All four DAO DAO modules passed each of the {port.profiles.length} configurations. The Sei comparison accepts these modules because they omit the newer host features required by the eight <a href={href('chains/#wasm-files-and-checksums')}>survey files</a>.</p>}
+    <ul>{byScope.map(({label,rows}) => <li><strong>{label}</strong><br/>
+      {rows.map((c,i) => <>{i>0 && ' · '}<a href={chainUrl(c.slug)}>{c.name}</a></>)}
+    </li>)}</ul>
+  </>}
+  {related.length > 0 && <p>Related networks outside these checks · {related.map((c,i) => <>{i>0 && ' · '}<a href={chainUrl(c.slug)}>{c.name}</a></>)}</p>}
+  <h2 id="license">Contract sources and licenses</h2>
+  <p>{port.credit} The <a href={sample.original}>original source</a> and the <a href={source+'/src'}>CWScript files</a> have separate revision histories.</p>
+  <p>{port.license}. {licenses.map((license,i) => <>{i>0 && ' · '}<a href={source.replace('/tree/','/blob/')+'/'+license}>{license}</a></>)}</p>
+</Guide>
+<style>
+  .prose ul.concepts {columns:2; margin-bottom:20px}
+  .prose .concepts li {margin:0; break-inside:avoid}
+  .compare :global(pre) {max-height:32rem; padding:14px}
+  @media(max-width:620px) { .prose ul.concepts {columns:1} }
+</style>

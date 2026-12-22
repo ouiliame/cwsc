@@ -1,6 +1,5 @@
-import { backend } from './backend';
+import { backend, type RecordedBundle, type Playback } from './backend';
 import {
-  Recorder,
   balances,
   defaults,
   checkControls,
@@ -47,8 +46,8 @@ const names: Record<View, string> = {
 };
 const comparisonLabels = ['Original (A)', 'Branch (B)'];
 const customKey = 'Custom query';
-type Track = { run: Run; recorder: Recorder; columns: Record<string, Column> };
-let bundle: Bundle, create: () => Recorder, active: Track, original: Track | undefined;
+type Track = { run: Run; recorder: Playback; columns: Record<string, Column> };
+let bundle: Bundle, create: () => Playback, active: Track, original: Track | undefined;
 let pos = 0,
   view: View,
   tabular = false,
@@ -56,7 +55,7 @@ let pos = 0,
   custom: Metric | undefined;
 let loading = 0;
 
-function track(recorder: Recorder, values: Controls): Track {
+function track(recorder: Playback, values: Controls): Track {
   const run = recorder.run(values);
   const columns: Record<string, Column> = Object.fromEntries(
     Object.keys(bundle.scenario.metrics ?? {}).map((k) => [k, run.frames.map((f) => f.values[k])])
@@ -197,8 +196,8 @@ function render(animate = false) {
     b.setAttribute('aria-pressed', String(i === pos));
     b.classList.toggle('cv-error', !entry.ok);
     b.title = `Block ${entry.block.height}. ${s.steps[i].label}. ${entry.error ?? 'OK'}`;
-    b.setAttribute('aria-label', b.title);
     b.textContent = (entry.ok ? '' : '× ') + String(entry.block.height).padStart(2, '0');
+    b.setAttribute('aria-label', b.textContent + ' · ' + b.title);
   }
   const receipt = byId('receipt');
   receipt.innerHTML = `<span>${esc(tx.sender)} / ${esc(s.steps[pos].label)}</span><strong class="${tx.ok ? '' : 'cv-error'}">${tx.ok ? 'Committed' : 'Rolled back · ' + esc(tx.error)}</strong>`;
@@ -270,7 +269,7 @@ async function openScenario() {
   try {
     const response = await fetch(new URL(id + '.json', url));
     if (!response.ok) throw Error('Could not load ' + id + '.');
-    const data: Bundle = await response.json();
+    const data: RecordedBundle = await response.json();
     const factory = await backend(data, directory);
     if (generation !== loading) return;
     output.replaceChildren();

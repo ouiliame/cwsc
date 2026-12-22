@@ -14,8 +14,19 @@ interface Props {
   title: string;
   description: string;
   items?: NavItem[];
+  nextPage?: { label:string; url:string };
 }
 const { title, description, items = await navigation() } = Astro.props;
+const route = Astro.url.pathname;
+const nextPage = Astro.props.nextPage ?? [
+  ['studio/', 'tools/cwsimulate/', 'CWSimulate guide'],
+  ['simulate/', 'casebook/', 'Application case studies'],
+  ['explorer/', 'packages/', 'Packages'],
+  ['rust/', 'solidity/', 'CWScript and Solidity'],
+  ['solidity/', 'language/contracts/', 'Language reference'],
+  ['press/', 'credits/', 'Contributors'],
+].map(([from,to,label]) => ({ from:href(from), url:href(to), label }))
+ .find(p => p.from === route);
 const navLinks = [
   ['Docs', 'start/cwscript/'], ['Academy', 'academy/'],
   ['Chains', 'chains/'], ['Ports', 'ports/'],
@@ -78,16 +89,19 @@ const social = asset('social');
         <a class="nav-section" href={href('status/')}>CosmWasm 1.5 <Icon name="check" size={16}/></a>
         <a class="nav-section" href={migration}>2.0 migration notes <Icon name="external" size={16}/></a>
       </details>
-      <Sidebar items={items}/>
+      <Sidebar items={items} placement="mobile"/>
       <a class="nav-section" href={github}>GitHub<Icon name="external" size={16}/></a>
     </dialog>
     <noscript>
       <details class="static-menu wrap">
         <summary class="nav-section">Browse documentation</summary>
-        <Sidebar items={items}/>
+        <Sidebar items={items} placement="static"/>
       </details>
     </noscript>
     <slot/>
+    {nextPage && <nav class="wrap continue" aria-label="Page navigation" data-pagefind-ignore>
+      <a rel="next" href={nextPage.url}>Next · {nextPage.label} <Icon name="arrow" size={16}/></a>
+    </nav>}
     <footer class="wrap">
       <div><div class="footer-brand"><img src={asset('cube')} alt="Terran One" width="28" height="28"/><Target/></div><p>CWScript is an independent project and is not affiliated with CosmWasm.</p></div>
       <nav aria-label="Project">

@@ -1,0 +1,20 @@
+contract TicketsFixed {
+  state {
+    sold: U32
+  }
+  #instantiate() {
+    $state.sold = 0;
+  }
+  exec #buy(price: U128) {
+    if price != 5 {
+      fail! "Wrong price";
+    }
+    if must_pay!($info, "uatom") != price {
+      fail! "Wrong amount";
+    }
+    $state.sold += 1;
+  }
+  query #sold() -> U32 {
+    return $state.sold;
+  }
+}

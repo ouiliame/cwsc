@@ -1,0 +1,6 @@
+contract Till {
+  #instantiate() {}
+  query #held(denom: String) -> Coin {
+    return query! Bank.#balance($env.contract.address, denom);
+  }
+}

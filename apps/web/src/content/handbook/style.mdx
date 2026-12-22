@@ -1,0 +1,38 @@
+---
+title: CWScript style guide
+description: Consistent formatting makes it easier to see which statements a guard protects. The formatter handles whitespace. The linter flags a few expressions whose meaning is easy to miss.
+order: 1
+---
+import Trial from '../cookbook/_Trial.astro'
+
+## Handler layout
+
+Use two spaces for each block and give each statement a line. This contract uses the output of `cwsc fmt`. The owner check ends before the write. A call that fails the check cannot reach the assignment.
+
+<Trial name="Gate" />
+
+Name public operations for the action a caller requests. Prefer `#close` to a description of the field it happens to set. Keep existing public names stable, since clients send those names in JSON.
+
+## Identifiers and operators
+
+Use `UpperCamelCase` for a contract or record and `snake_case` for a field or handler. These are conventions. The formatter preserves names. Leave a space on both sides of remainder in `a % b` because the lexer can read `%b` as a type parameter.
+
+## Lint diagnostics
+
+- **discarded-comparison** flags a comparison whose result the handler ignores. Use the result in a condition before the protected operation.
+- **unchecked-address** flags a direct call to `Addr.unchecked`. Accept an external address as a string and validate it with `Addr.validate!`.
+- **unbounded-scan** flags a storage scan with a missing limit or `None`. Set a maximum in the contract. A caller who can choose any limit can still request a large page.
+- **zero-divisor** flags division or remainder by a literal zero. A parameter can also be zero. Test that input separately.
+
+The [security exercises](/security/) include handlers that pass the linter while allowing a forbidden change. A linter cannot infer who should own a register.
+
+## Check a project
+
+From the root of an [installed checkout](/learn/install/), run these read-only checks on the cookbook files.
+
+```sh
+bun run cwsc fmt --check apps/web/src/content/cookbook/contracts
+bun run cwsc lint apps/web/src/content/cookbook/contracts
+```
+
+A clean check exits with status 0. If the first command lists a path, use `cwsc fmt --stdout` with that file to preview the result. Running `cwsc fmt` with the path alone rewrites the file. For a warning, `cwsc lint --explain unchecked-address` shows a repair for that rule.

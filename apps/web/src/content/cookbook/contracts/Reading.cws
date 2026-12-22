@@ -1,0 +1,9 @@
+contract Reading {
+  state {
+    units: U32
+  }
+  #instantiate() {}
+  query #reading() -> U32 {
+    return $state.units ?? 12;
+  }
+}

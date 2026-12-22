@@ -1,0 +1,28 @@
+---
+import { chains, chainUrl, count } from './survey';
+const sets = [
+  { label:'Matched', rows: chains.filter(c => c.scope === 'matched') },
+  { label:'Comparison or historical', rows: chains.filter(c => c.scope !== 'matched' && c.version) },
+  { label:'No check', rows: chains.filter(c => !c.version) },
+];
+---
+<div class="matrix">
+  {sets.map(({label,rows},i) => <div>
+    <strong>{label} · {rows.length}</strong>
+    <div class="networks">{rows.map(c=><a href={chainUrl(c.slug)}>
+      <span>{c.name}</span>
+      {i === 2 ? <small>n/a</small> : <small>{c.passes}/{count}</small>}
+    </a>)}</div>
+  </div>)}
+</div>
+<style>
+  .matrix {font:13px/1.4 var(--mono);margin:24px 0;display:grid;gap:16px}
+  .networks {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(164px,100%),1fr));gap:1px;background:var(--cws-line);border:var(--rule);margin-top:7px}
+  .matrix a {display:flex;align-items:center;justify-content:space-between;gap:4px;padding:9px;color:var(--ink);text-decoration:none;background:var(--surface)}
+  .matrix a:hover {outline:1px solid var(--accent);z-index:1}
+  small {font:12px var(--mono);color:var(--dim)}
+  .matrix>div:first-child small {color:var(--accent)}
+  .matrix>div:first-child a::before {content:'';width:7px;height:7px;background:var(--orange)}
+  a span {flex:1}
+  @media(max-width:540px){.networks {grid-template-columns:1fr 1fr}.matrix a {font-size:12px;padding:7px 5px}}
+</style>

@@ -36,10 +36,12 @@ The [Rust comparison](https://cwscript.com/rust/) includes two contracts written
 
 A more involved case is a trade. In the [TerraSwap example](https://cwscript.com/simulate/?scenario=terraswap), a pool holds two assets. As a trader buys more of the second asset, the amount left in the pool falls. CWSimulate can replay the trade with a larger offer and show both sets of balances.
 
-That example runs compiled WebAssembly locally. The tour runs the source through an interpreter, which can show individual assignments. Neither sends a transaction to a public chain.
+The pool runs compiled WebAssembly locally when you change an offer. The [gallery](https://cwscript.com/simulate/) opens with recorded transactions so you can inspect the original trade before changing it. Ten smaller examples in the tour use an interpreter that shows individual assignments.
+
+The [casebook](https://cwscript.com/casebook/) follows transactions through six applications, including a vote in DAO DAO and an interest payment in Anchor. These examples cover selected operations from the original contracts. No example sends a transaction to a public chain.
 
 ## CosmWasm version
 
 CWScript targets the older `cosmwasm-std` 1.5 library. The [2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) describe changes including a new payload field for submessages and replies. A newer chain may accept a module built against 1.5. The [chain survey](https://cwscript.com/chains/) identifies the files checked offline and the rules used for each check.
 
-William Chen designed CWScript. The [contributor history](https://cwscript.com/credits/) traces the language through several compilers and credits the people who built its tools. The [repository](https://github.com/ouiliame/cwsc) includes the compiler, its tests and the examples used in the documentation.
+William Chen designed CWScript. He directed AI agents to build the December 2026 additions. The [contributor history](https://cwscript.com/credits/) traces the language through several compilers and credits the people who built its tools. The [repository](https://github.com/ouiliame/cwsc) includes the compiler, its tests and the examples used in the documentation.

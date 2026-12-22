@@ -1,0 +1,27 @@
+---
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { github } from '@/utils/site';
+const records = import.meta.glob<string>('../../../../../docs/rfcs/[0-9]*.md', {
+  eager: true, query: '?raw', import: 'default',
+});
+// The repository and the handbook share the same prose and evidence links.
+const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
+const entries = await Promise.all(Object.entries(records).sort(([a], [b]) => a.localeCompare(b)).map(async ([path, text]) => {
+  const [heading, ...body] = text.trim().split('\n\n');
+  const file = path.split('/').pop()!;
+  const { code } = await markdown.render(body.join('\n\n'));
+  return { file, title: heading.replace(/^#+ /, ''), code, id: 'record-' + file.slice(0,4) };
+}));
+---
+{entries.map(({file, title, code, id}) =>
+  <details id={id}>
+    <summary><span>{file.slice(0,4)}</span>{title}</summary>
+    <div set:html={code} />
+    <a href={github + '/blob/HEAD/docs/rfcs/' + file}>View record {file.slice(0,4)} on GitHub</a>
+  </details>)}
+<style>
+  details { border-top: var(--rule); padding: 1rem 0; scroll-margin-top: 6rem }
+  summary { cursor: pointer; font: 600 0.95rem/1.6 var(--mono) }
+  summary span { margin: 0 1rem 0 .25rem; color: var(--cws-active-text) }
+  details :global(p:first-of-type),details > a { font: .8rem/1.65 var(--mono) }
+</style>

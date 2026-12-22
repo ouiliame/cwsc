@@ -1,0 +1,11 @@
+[
+  ["academy", "Academy", "academy/", "Edit a contract and check a lesson against a fresh simulation."],
+  ["editors", "Editors", "tools/editors/", "Set up the language extension and syntax highlighting."],
+  ["packages", "Packages", "packages/", "Inspect a library and the contract that imports it."],
+  ["cwfiddle", "CWFiddle", "studio/", "Change the source, then call a handler as a different sender."],
+  ["compiler", "Compiler", "playground/", "Compare the CWScript file with its generated Rust crate."],
+  ["simulate", "CWSimulate", "simulate/", "Replay a transaction against a local Wasm host."],
+  ["ports", "Contract ports", "ports/", "Compare a teaching contract with the project it adapts."],
+  ["visualizer", "Visualizer", "products/visualizer/", "Follow the order of calls and writes in a trace."],
+  ["explorer", "Explorer", "explorer/", "Inspect blocks and accounts on a simulated chain."]
+]

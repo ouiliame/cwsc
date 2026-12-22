@@ -1,0 +1,46 @@
+---
+title: CWScript changelog
+label: Changelog
+description: These dates identify changes in Git. The language predates this repository, so earlier entries name the compiler or documentation project that changed.
+---
+## December 2026 · Contract behavior and tooling
+
+On December 22 the [workspace](https://github.com/ouiliame/cwsc/commit/7877c83) brought the compiler and site together with the packages they share. The [contract examples](/cookbook/) run in the browser interpreter. The [Wasm simulator](/simulate/) runs prebuilt modules. Changing the text of an example changes only the interpreted run.
+
+The [composition pass](https://github.com/ouiliame/cwsc/commit/beedd4a) merged inherited declarations and checked required interface messages. The [storage tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/fixtures/meter.rs) distinguish missing values from malformed bytes. The [TerraSwap tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/terraswap.rs) exercise transfers and their rollback.
+
+On December 21 the [compiler](https://github.com/ouiliame/cwsc/commit/060dbed) began reporting detected placeholders and narrowed the generated dependency to the 1.5 series. On December 22 the [example runner](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/scripts/spec-runner.sh) compiled 35 source files in nine projects. All 33 generated crates passed Cargo. Six historical examples still opted into incomplete output.
+
+## July 2026 · Rust compilation tests
+
+The [July 7 revision](https://github.com/ouiliame/cwsc/commit/825a7e2bbb739f53d77bc44574a63e2cdf84016c) added reply dispatch and migration entry points. Its example runner processed 34 top-level sources in nine projects. One source supplied shared definitions. A clean rebuild yielded 33 crates, all of which passed `cargo check`.
+
+Nine crates contained `todo!()` calls. Cargo accepts such expressions. Reaching one stops execution. The [Counter at that revision](https://github.com/ouiliame/cwsc/blob/825a7e2bbb739f53d77bc44574a63e2cdf84016c/examples/counter/src/Counter.cws) shows a different limitation. Its decrement handler rejected zero but left a positive count unchanged. The [current behavior test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs) checks the value after execution.
+
+## February 2026 · Contract examples
+
+The [February 12 generator](https://github.com/ouiliame/cwsc/commit/69a5fffa8597a49e9448aefa8673711f8687ad6d) accumulated a response with events and outgoing bank sends. [Token examples](https://github.com/ouiliame/cwsc/commit/1af7c5fcc81ace9ceb384f7d93ff8c6b32a5e72c) followed on February 13 alongside a name service and a whitelist. The February commits credit Claude Opus 4.6 as co-author and the July commit credits Claude Opus 4.8.
+
+## March 2024 · CWScript documentation editor
+
+On March 11 the [documentation repository](https://github.com/ouiliame/cwscript-docs/commit/fd3901cfe43f69d3ce6de495d215905d4fb01b15) added a playground using Monaco, the editor component used in VS Code.
+
+## November and December 2023 · Rust generator and type inference
+
+William Chen [built the Rust renderer](https://github.com/ouiliame/cwsc/commit/0956012d0c766ff443b46cb4ca035166c3bce6cf) on November 20 and [connected the parser](https://github.com/ouiliame/cwsc/commit/8604dc5035278602a074234ec741f285a69f4718) on November 23. The [November 24 manifest generator](https://github.com/ouiliame/cwsc/commit/cce9f0fbf89788adae45e02b9d62be4fb93f9a5b) already requested CosmWasm 1.5.
+
+On December 5 mconcat [tested type inference](https://github.com/ouiliame/cwsc/commit/fc7b057dfb6c72688b2b6a7ecd45a7e97e0f3ee4). Chen [removed the experimental evaluator](https://github.com/ouiliame/cwsc/commit/15d1218a32cbfe298ec783395ccd99bf50b28c93) on December 13.
+
+## Spring 2023 · Parallel parser projects
+
+On March 21 Kiruse [moved the parser to cwsc.ts](https://github.com/Terran-One/cwsc.ts/commit/2ef0546d36b8ef6a68fc5794344438068a9581b1). The March 30 [Python prototype](https://github.com/Terran-One/cwscript-v0/commit/ce28da8274cac2ce7c6149a39948edcdb3929ddc) used ANTLR. In April a separate [TypeScript interpreter](https://github.com/hyperweb-io/cwsc/commit/a824b3ab65c0b44d5a0e68cee86a20f7ed62f084) could inspect contract definitions.
+
+## Spring 2022 · TypeScript compiler
+
+The [March 25 Rust output](https://github.com/Terran-One/.cwsc-old/commit/0fa8b653c89ea9561bde7a06b291826018d4a825) routed CW20 messages to handlers. On May 9 Marco Cecconi [added a compile command](https://github.com/Terran-One/.cwsc-old/commit/c102c3cf6104dfcfe16a9958b6765d98735d6f7e) that took a file and a name.
+
+## December 2021 · Python parser and CW20 interface
+
+Chen’s [December 5 Counter](https://github.com/Terran-One/.CWScript-old/blob/7d1fee703d9b3a3dafe727c45336bb903525f7f0/cwscript/test_contract.cws) already restricted reset to the owner. The [December 11 CW20 declaration](https://github.com/Terran-One/.CWScript-old/commit/3cf5b54ef24095f4204c0ea9aaf6f65cfc5020bc) let a reader see a token’s messages without a storage implementation.
+
+The [compiler history](/inception/versions/) gives more context for the parallel projects. The [credits](/credits/) separate contributions to each repository.

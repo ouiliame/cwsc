@@ -22,9 +22,8 @@ const assets = {
 };
 
 export async function prepare() {
-  // Astro copies publicDir recursively, including ignored files. Stage only the
-  // public marks, generated files and the site's licensed web fonts. The font
-  // files are never committed, and without them the site uses a system font.
+  // The static site must build from public assets alone. Do not copy any
+  // local font directory, even if it exists in a developer checkout.
   const root = '.cache/site-public';
   mkdirSync(root + '/generated', { recursive: true });
   for (const name of readdirSync('public')) {
@@ -32,16 +31,20 @@ export async function prepare() {
       copyFileSync('public/' + name, root + '/' + name);
     }
   }
-  if (existsSync('public/fonts')) {
-    mkdirSync(root + '/fonts', { recursive: true });
-    for (const name of readdirSync('public/fonts')) {
-      if (/^berkeleymono-(?:regular|bold|italic|bolditalic)-webfont\.woff2$/.test(name)) {
-        copyFileSync('public/fonts/' + name, root + '/fonts/' + name);
-      }
-    }
+  const fonts = root + '/fonts';
+  if (existsSync(fonts)) {
+    for (const name of readdirSync(fonts))
+      if (/^berkeleymono-.*\.woff2$/.test(name)) unlinkSync(fonts + '/' + name);
   }
   mkdirSync('src/generated', { recursive: true });
   execFileSync('bun', ['src/components/fiddle/build.mjs']);
+  // Preview reuses an existing build. Replaying every scenario for each test
+  // server would measure build time as part of browser startup.
+  const preview = process.argv.includes('--test') || process.env.NODE_TEST_CONTEXT;
+  if (!preview || !existsSync('src/generated/plots.json') || !existsSync('src/generated/port-traces.json')) {
+    execFileSync('bun', ['src/components/ports/build.mjs', '--record'], { stdio: 'inherit' });
+    execFileSync('bun', ['scripts/record.ts'], { stdio: 'inherit' });
+  }
   writeFileSync('src/generated/academy.json',
     execFileSync('bun', ['src/components/academy/starters.mjs'], { maxBuffer: 5_000_000 }));
   const manifest = { bundle: 'generated/bundle.js', cube: 'terran-one.png' };

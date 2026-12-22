@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" stroke="#222321" stroke-linejoin="round" stroke-linecap="round">
+<title>Editors</title>
+<circle cx="55" cy="56" r="52" fill="#c8c4b6" stroke-width="2"/><circle cx="55" cy="54" r="51" fill="#222321" stroke-width="1"/><circle cx="55" cy="54" r="47" fill="#fff7e4" stroke-width="0"/><circle cx="55" cy="54" r="44" fill="#ff7700" stroke-width="2"/><circle cx="55" cy="54" r="38" fill="#fff7e4" stroke-width="2"/>
+<path d="M32 77L36 59 67 28 82 43 51 74Z" fill="#ff7700" stroke-width="3"/><path d="M32 77L36 59 51 74Z" fill="#fff7e4" stroke-width="2"/><path d="M33 76L35 68 41 74Z" fill="#222321" stroke-width="1.6"/><path d="M43 66L67 42M58 37L73 52" fill="none" stroke-width="3"/><rect x="61" y="70" width="17" height="5" stroke-width="1" fill="#222321"/><circle cx="55" cy="13" r="2" fill="#222321" stroke-width="1"/><circle cx="55" cy="95" r="2" fill="#222321" stroke-width="1"/>
+</svg>

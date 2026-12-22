@@ -1,0 +1,252 @@
+{
+  "dao-dao": {
+    "original": "https://github.com/DA0-DA0/dao-contracts/blob/92c44e593e6a0677a437e028514ce207efbd4d66/contracts/proposal/dao-proposal-single/src/contract.rs",
+    "line": 514,
+    "rust": "let vote_power = get_voting_power_with_delegation(\n    deps.as_ref(),\n    &env.contract.address,\n    &prop.delegation_module,\n    &config.dao,\n    &sender,\n    proposal_id,\n    prop.start_height,\n)?;\nif vote_power.individual.is_zero() {\n    return Err(ContractError::NotRegistered {});\n}",
+    "file": "SingleChoice.cws",
+    "start": 176,
+    "end": 180,
+    "first": "let voter = $info.sender;",
+    "last": "if power == 0 { fail! \"No voting power\"; }"
+  },
+  "anchor": {
+    "original": "https://github.com/Anchor-Protocol/money-market-contracts/blob/e8853fab785cffeb4016a02923a7fd26134f63ad/contracts/market/src/deposit.rs",
+    "line": 157,
+    "rust": "pub fn compute_exchange_rate_raw(\n    state: &State,\n    aterra_supply: Uint256,\n    contract_balance: Uint256,\n) -> Decimal256 {\n    if aterra_supply.is_zero() {\n        return Decimal256::one();\n    }\n\n    // (aterra / stable_denom)\n    // exchange_rate = (balance + total_liabilities - total_reserves) / aterra_supply\n    (Decimal256::from_uint256(contract_balance) + state.total_liabilities - state.total_reserves)\n        / Decimal256::from_uint256(aterra_supply)\n}",
+    "file": "AnchorMarket.cws",
+    "start": 60,
+    "end": 63,
+    "first": "fn exchange!(cash: U128, liabilities: Dec, reserves: Dec, supply: U128) -> Dec {",
+    "last": "}"
+  },
+  "credit": {
+    "original": "https://github.com/davidwoood/contracts/blob/216e0a83140f9fed7927d4db8c3997113a79bda4/contracts/red-bank/src/repay.rs",
+    "line": 71,
+    "rust": "// If repay amount exceeds debt, refund any excess amounts\nlet mut refund_amount = Uint128::zero();\nlet mut debt_amount_after = Uint128::zero();\nif repay_amount > debt_amount_before {\n    refund_amount = repay_amount - debt_amount_before;\n    let refund_msg = build_send_asset_msg(&info.sender, &denom, refund_amount);\n    response = response.add_message(refund_msg);\n} else {\n    debt_amount_after = debt_amount_before - repay_amount;\n}",
+    "file": "RedBank.cws",
+    "start": 266,
+    "end": 270,
+    "first": "let owed = underlying!($state.debts[[user, denom]] ?? 0, m.borrow_index, true);",
+    "last": "if sent > amount { exec! Bank.#send($info.sender, [Coin(sent - amount, denom)]); }"
+  },
+  "amm/terraswap": {
+    "original": "https://github.com/terraswap/terraswap/blob/0765e9144ebf20da97387a20c9f87d754dc17a34/contracts/terraswap_pair/src/contract.rs",
+    "line": 856,
+    "rust": "pub fn assert_deadline(blocktime: u64, deadline: Option<u64>) -> Result<(), ContractError> {\n    if let Some(deadline) = deadline {\n        if blocktime >= deadline {\n            return Err(ContractError::ExpiredDeadline {});\n        }\n    }\n\n    Ok(())\n}",
+    "file": "RoutePair.cws",
+    "start": 42,
+    "end": 44,
+    "first": "fn assert_deadline!(now: U64, deadline: U64?) {",
+    "last": "}"
+  },
+  "amm/astroport": {
+    "original": "https://github.com/astroport-fi/astroport-core/blob/e5193b3903f01324424395022126d4e66258f887/contracts/pair/src/contract.rs",
+    "line": 1180,
+    "rust": "// ask_amount = (ask_pool - cp / (offer_pool + offer_amount))\nlet cp: Uint256 = offer_pool * ask_pool;\nlet return_amount: Uint256 = (Decimal256::from_ratio(ask_pool, 1u8)\n    - Decimal256::from_ratio(cp, offer_pool + offer_amount))\n    * Uint256::from(1u8);\n\n// Calculate spread & commission\nlet spread_amount: Uint256 =\n    (offer_amount * Decimal256::from_ratio(ask_pool, offer_pool)).saturating_sub(return_amount);\nlet commission_amount: Uint256 = return_amount * commission_rate;\n\n// The commision (minus the part that goes to the Maker contract) will be absorbed by the pool\nlet return_amount: Uint256 = return_amount - commission_amount;",
+    "file": "AstroXyk.cws",
+    "start": 135,
+    "end": 138,
+    "first": "let gross = amount.multiply_ratio!(y, x.checked_add!(amount));",
+    "last": "return Quote(gross - commission, spot.saturating_sub(gross), commission);"
+  },
+  "classics/cw3": {
+    "original": "https://github.com/CosmWasm/cw-plus/blob/d33824679d5b91ca0b4615a8dede7e0028947486/contracts/cw3-fixed-multisig/src/contract.rs",
+    "line": 193,
+    "rust": "prop.update_status(&env.block);\nif prop.status != Status::Passed {\n    return Err(ContractError::WrongExecuteStatus {});\n}\n\n// set it to executed\nprop.status = Status::Executed;\nPROPOSALS.save(deps.storage, proposal_id, &prop)?;\n\n// dispatch all proposed messages\nOk(Response::new()\n    .add_messages(prop.msgs)\n    .add_attribute(\"action\", \"execute\")\n    .add_attribute(\"sender\", info.sender)\n    .add_attribute(\"proposal_id\", proposal_id.to_string()))",
+    "file": "Multisig.cws",
+    "start": 85,
+    "end": 88,
+    "first": "let p = $.current!(proposal_id);",
+    "last": "for message in p.msgs { exec! message; }"
+  },
+  "classics/cw4": {
+    "original": "https://github.com/CosmWasm/cw-plus/blob/d33824679d5b91ca0b4615a8dede7e0028947486/contracts/cw4-group/src/contract.rs",
+    "line": 108,
+    "rust": "let diff = update_members(deps.branch(), env.block.height, info.sender, add, remove)?;\n// call all registered hooks\nlet messages = HOOKS.prepare_hooks(deps.storage, |h| {\n    diff.clone().into_cosmos_msg(h).map(SubMsg::new)\n})?;\nOk(Response::new()\n    .add_submessages(messages)\n    .add_attributes(attributes))",
+    "file": "Group.cws",
+    "start": 63,
+    "end": 67,
+    "first": "$state.total = total;",
+    "last": "}"
+  },
+  "classics/cw20-stake": {
+    "original": "https://github.com/DA0-DA0/dao-contracts/blob/92c44e593e6a0677a437e028514ce207efbd4d66/contracts/staking/cw20-stake/src/contract.rs",
+    "line": 385,
+    "rust": "pub fn query_staked_value(\n    deps: Deps,\n    _env: Env,\n    address: String,\n) -> StdResult<StakedValueResponse> {\n    let address = deps.api.addr_validate(&address)?;\n    let balance = BALANCE.load(deps.storage).unwrap_or_default();\n    let staked = STAKED_BALANCES\n        .load(deps.storage, &address)\n        .unwrap_or_default();\n    let total = STAKED_TOTAL.load(deps.storage)?;\n    if balance == Uint128::zero() || staked == Uint128::zero() || total == Uint128::zero() {\n        Ok(StakedValueResponse {\n            value: Uint128::zero(),\n        })\n    } else {\n        let value = staked\n            .checked_mul(balance)\n            .map_err(StdError::overflow)?\n            .checked_div(total)\n            .map_err(StdError::divide_by_zero)?;\n        Ok(StakedValueResponse { value })\n    }\n}",
+    "file": "StakePool.cws",
+    "start": 72,
+    "end": 77,
+    "first": "query #staked_value(address: String) -> Value {",
+    "last": "}"
+  },
+  "classics/hub": {
+    "original": "https://github.com/erisprotocol/contracts-terra/blob/ad7c0cfd9067d99300da67679ba02306f1a3af40/contracts/hub/src/math.rs",
+    "line": 36,
+    "rust": "let uluna_bonded: u128 = current_delegations.iter().map(|d| d.amount).sum();\nif uluna_bonded == 0 {\n    uluna_to_bond\n} else {\n    ustake_supply.multiply_ratio(uluna_to_bond, uluna_bonded)\n}",
+    "file": "LiquidHub.cws",
+    "start": 33,
+    "end": 36,
+    "first": "let shares = payment;",
+    "last": "}"
+  },
+  "classics/market": {
+    "original": "https://github.com/disperze/cw-contracts/blob/4e714808835a7dc8af4c5868c3fcf93a69dbf893/contracts/nft-market/src/contract.rs",
+    "line": 174,
+    "rust": "pub fn execute_withdraw_fees(\n    deps: DepsMut,\n    info: MessageInfo,\n    amount: Uint128,\n    denom: String,\n) -> Result<Response, ContractError> {\n    let state = STATE.load(deps.storage)?;\n\n    if state.owner.ne(&info.sender) {\n        return Err(ContractError::Unauthorized {});\n    }\n\n    let transfer: CosmosMsg = BankMsg::Send {\n        to_address: state.owner.into(),\n        amount: vec![coin(amount.into(), denom)],\n    }\n    .into();\n\n    Ok(Response::new().add_message(transfer))\n}",
+    "file": "Escrow.cws",
+    "start": 68,
+    "end": 72,
+    "first": "exec #withdraw_fees(amount: U128, denom: String) {",
+    "last": "}"
+  },
+  "classics/names": {
+    "original": "https://github.com/icns-xyz/icns/blob/a8ff699de102e79b3c37f41a932c722d37cab36b/contracts/icns-resolver/src/contract.rs",
+    "line": 415,
+    "rust": "fn query_primary_name(deps: Deps, address: String) -> StdResult<PrimaryNameResponse> {\n    let primary_name = PRIMARY_NAME.may_load(deps.storage, address)?;\n    match primary_name {\n        Some(name) => Ok(PrimaryNameResponse { name }),\n        None => Ok(PrimaryNameResponse {\n            name: \"\".to_string(),\n        }),\n    }\n}",
+    "file": "Resolver.cws",
+    "start": 86,
+    "end": 89,
+    "first": "query #primary_name(address: String) -> PrimaryNameResponse {",
+    "last": "}"
+  },
+  "classics/mirror": {
+    "original": "https://github.com/Mirror-Protocol/mirror-contracts/blob/56cc6946b9457293ede6aa0feb296ee1d16f6974/contracts/mirror_mint/src/positions.rs",
+    "line": 84,
+    "rust": "// Convert collateral to mint amount\nlet mint_amount =\n    collateral.amount * asset_price_in_collateral_asset * reverse_decimal(collateral_ratio);\nif mint_amount.is_zero() {\n    return Err(StdError::generic_err(\"collateral is too small\"));\n}",
+    "file": "SyntheticMint.cws",
+    "start": 35,
+    "end": 39,
+    "first": "// Mirror divides by the ratio at nine places, then multiplies by the reciprocal.",
+    "last": "if amount == 0 { fail! \"Collateral too small\"; }"
+  },
+  "classics/lottery": {
+    "original": "https://github.com/LoTerra/loterra-contract/blob/e0b7a86b670ec429c783e0beb16b5f144ff1d980/src/contract.rs",
+    "line": 101,
+    "rust": "if env.block.time > Timestamp::from_seconds(state.block_time_play) {\n    return Err(StdError::generic_err(\"Lottery about to start\"));\n}\n\n// Check if address filled as param\nlet addr = match address {\n    None => info.sender.clone(),\n    Some(addr) => Addr::unchecked(addr),\n};",
+    "file": "TicketBook.cws",
+    "start": 33,
+    "end": 34,
+    "first": "if $env.block.time.seconds() > $state.close_time { fail! \"Registration closed\"; }",
+    "last": "let player = Addr.validate!(address ?? String($info.sender));"
+  },
+  "classics/stream": {
+    "original": "https://github.com/DA0-DA0/dao-contracts/blob/92c44e593e6a0677a437e028514ce207efbd4d66/contracts/external/cw-vesting/src/contract.rs",
+    "line": 199,
+    "rust": "pub fn execute_distribute(\n    env: Env,\n    deps: DepsMut,\n    request: Option<Uint128>,\n) -> Result<Response, ContractError> {\n    let msg = PAYMENT.distribute(deps.storage, env.block.time, request)?;\n\n    Ok(Response::new()\n        .add_attribute(\"method\", \"distribute\")\n        .add_message(msg))\n}",
+    "file": "Stream.cws",
+    "start": 43,
+    "end": 50,
+    "first": "exec #distribute(amount: U128?) {",
+    "last": "}"
+  },
+  "osmosis/swaprouter": {
+    "original": "https://github.com/osmosis-labs/osmosis/blob/6972bfd827607b0bb3a54b8295a7e5edf0592a72/cosmwasm/contracts/swaprouter/src/execute.rs",
+    "line": 42,
+    "rust": "pub fn transfer_ownership(\n    deps: DepsMut,\n    info: MessageInfo,\n    new_owner: String,\n) -> Result<Response, ContractError> {\n    // only owner can transfer\n    println!(\"{new_owner}\");\n    check_is_contract_owner(deps.as_ref(), info.sender)?;\n    let owner = deps.api.addr_validate(&new_owner)?;\n\n    println!(\"{owner}\");\n\n    STATE.save(deps.storage, &State { owner })?;\n\n    Ok(Response::new().add_attribute(\"action\", \"transfer_ownership\"))\n}",
+    "file": "SwapRouter.cws",
+    "start": 32,
+    "end": 36,
+    "first": "exec #transfer_ownership(new_owner: String) {",
+    "last": "}"
+  },
+  "neutron/interchain-balance": {
+    "original": "https://github.com/neutron-org/neutron-sdk/blob/82b2e86786618a35bcc7678670dbc4bfc7c95bc6/contracts/neutron_interchain_queries/src/contract.rs",
+    "line": 198,
+    "rust": "pub fn register_balances_query(\n    contract: Addr,\n    connection_id: String,\n    addr: String,\n    denoms: Vec<String>,\n    update_period: u64,\n) -> NeutronResult<Response> {\n    let msg: CosmosMsg =\n        new_register_balances_query_msg(contract, connection_id, addr, denoms, update_period)?;\n\n    Ok(Response::new().add_message(msg))\n}",
+    "file": "BalanceQuery.cws",
+    "start": 21,
+    "end": 36,
+    "first": "exec #register_balances_query(connection_id: String, update_period: U64, addr: String, denoms: List[String]) {",
+    "last": "}"
+  },
+  "terra-classic/send-to-burn-address": {
+    "original": "https://github.com/classic-terra/cosmwasm-contracts/blob/b36a37ced54346084c46eea6049bdaef10098f43/contracts/send-to-burn-address/src/contract.rs",
+    "line": 29,
+    "rust": "fn send_to_burn_account(deps: DepsMut, env: Env) -> StdResult<Response> {\n    let balances: Vec<Coin> = deps.querier.query_all_balances(&env.contract.address)?;\n    let amount = deduct_tax(deps, balances)?;\n    Ok(Response::new().add_message(CosmosMsg::Bank(BankMsg::Send {\n        to_address: \"terra1sk06e3dyexuq4shw77y3dsv480xv42mq73anxu\".to_string(),\n        amount,\n    })))\n}",
+    "file": "ClassicSender.cws",
+    "start": 13,
+    "end": 28,
+    "first": "exec #send_to_burn_account() {",
+    "last": "}"
+  },
+  "coreum/tickets": {
+    "original": "https://github.com/Coreum-Labs/coreum_fun-contract/blob/aaaf4405a8aa797f49b163c3085b4945e361a910/src/contract.rs",
+    "line": 218,
+    "rust": "let balance = query_ticket_balance(deps.as_ref(), info.sender.to_string())?;\nlet user_tickets: Uint128 =\n    Uint128::from_str(&balance.balance)? / Uint128::from(10u128).pow(TICKET_PRECISION);\nlet max_tickets_per_user = CONFIG.load(deps.storage)?.max_tickets_per_user;\n\nif user_tickets + number_of_tickets > max_tickets_per_user {\n    return Err(ContractError::MaxTicketsPerUserReached {\n        requested: number_of_tickets,\n        available: max_tickets_per_user.saturating_sub(user_tickets),\n    });\n}",
+    "file": "Tickets.cws",
+    "start": 62,
+    "end": 64,
+    "first": "let balance = query! Bank.#balance($info.sender, $state.denom);",
+    "last": "if owned.checked_add!(number_of_tickets) > $state.limit { fail! \"Ticket limit reached\"; }"
+  },
+  "cosmoshub/sg721-base": {
+    "original": "https://github.com/public-awesome/launchpad/blob/d1388140e33d36402fe30bc90f748f3eca2d3511/contracts/collections/sg721-base/src/contract.rs",
+    "line": 426,
+    "rust": "pub fn share_validate(share: Decimal) -> Result<Decimal, ContractError> {\n    if share > Decimal::one() {\n        return Err(ContractError::InvalidRoyalties(\n            \"Share cannot be greater than 100%\".to_string(),\n        ));\n    }\n\n    Ok(share)\n}",
+    "file": "Collection.cws",
+    "start": 79,
+    "end": 82,
+    "first": "fn validate_royalty!($, royalty: Royalty) {",
+    "last": "}"
+  },
+  "chihuahua/prediction": {
+    "original": "https://github.com/ChihuahuaChain/predict/blob/fe07b4372e88bcaba180e3c8f58e7ff06014c774/contracts/prediction/src/contract.rs",
+    "line": 669,
+    "rust": "fn check_price(\n    config: &Config,\n    env: &Env,\n    price: Decimal,\n    publish_time: u64,\n) -> Result<(), ContractError> {\n    if config.price_source != PriceSource::Operator {\n        return Err(ContractError::UnsupportedPriceSource {});\n    }\n    if price.is_zero() {\n        return Err(ContractError::InvalidPrice {});\n    }\n    let block_time = env.block.time.seconds();\n    if block_time.abs_diff(publish_time) > config.max_price_age_seconds {\n        return Err(ContractError::StalePrice {\n            publish_time,\n            block_time,\n        });\n    }\n    Ok(())\n}",
+    "file": "Prediction.cws",
+    "start": 104,
+    "end": 110,
+    "first": "fn check_price!(price: Dec, publish_time: U64, now: U64, max_age: U64) {",
+    "last": "}"
+  },
+  "xion/treasury": {
+    "original": "https://github.com/burnt-labs/treasury-contract/blob/941f9040224a64440f20a2b30ec955d25fdfd977/src/execute.rs",
+    "line": 85,
+    "rust": "pub fn accept_admin(deps: DepsMut, info: MessageInfo) -> ContractResult<Response> {\n    // Load the pending admin\n    let pending_admin = PENDING_ADMIN.load(deps.storage)?;\n\n    // Verify the sender is the pending admin\n    if pending_admin != info.sender {\n        return Err(Unauthorized);\n    }\n\n    // Update the ADMIN storage with the new admin\n    ADMIN.save(deps.storage, &pending_admin)?;\n\n    // Clear the PENDING_ADMIN\n    PENDING_ADMIN.remove(deps.storage);\n\n    Ok(Response::new().add_event(\n        Event::new(\"accepted_new_admin\")\n            .add_attributes(vec![(\"new_admin\", pending_admin.to_string())]),\n    ))\n}",
+    "file": "Treasury.cws",
+    "start": 66,
+    "end": 71,
+    "first": "exec #accept_admin() {",
+    "last": "}"
+  },
+  "injective/atomic-order": {
+    "original": "https://github.com/InjectiveLabs/cw-injective/blob/54c7f4f10b65ffae5b720fc3a6c7efd4bf2feb0f/contracts/atomic-order-example/src/contract.rs",
+    "line": 78,
+    "rust": "let min_deposit = price * quantity;\nif info.funds.is_empty() {\n    return Err(ContractError::CustomError {\n        val: \"No funds deposited!\".to_string(),\n    });\n}\nlet message_deposit = injective_math::FPDecimal::from(info.funds[0].amount);\nif message_deposit < min_deposit {\n    return Err(ContractError::CustomError {\n        val: format!(\"Deposit: {message_deposit} below min_deposit: {min_deposit}\"),\n    });\n}",
+    "file": "AtomicOrder.cws",
+    "start": 30,
+    "end": 36,
+    "first": "if $info.funds.is_empty() { fail! \"No funds deposited!\"; }",
+    "last": "if SignedDecimal256!(deposit.amount) < minimum { fail! \"Deposit below order value\"; }"
+  },
+  "mantra/fee-collector": {
+    "original": "https://github.com/MANTRA-Chain/mantra-dex/blob/1698174796bbc09901dae7cc1848d1b9561f2253/contracts/fee-collector/src/contract.rs",
+    "line": 44,
+    "rust": "pub fn query(deps: Deps, _env: Env, msg: QueryMsg) -> StdResult<Binary> {\n    match msg {\n        QueryMsg::Ownership {} => Ok(to_json_binary(&cw_ownable::get_ownership(deps.storage)?)?),\n    }\n}",
+    "file": "FeeCollector.cws",
+    "start": 48,
+    "end": 48,
+    "first": "query #ownership() -> Ownership { return $state.ownership; }",
+    "last": "query #ownership() -> Ownership { return $state.ownership; }"
+  },
+  "terra/terraswap-router": {
+    "original": "https://github.com/terraswap/terraswap/blob/0765e9144ebf20da97387a20c9f87d754dc17a34/contracts/terraswap_router/src/contract.rs",
+    "line": 196,
+    "rust": "fn assert_minimum_receive(\n    deps: Deps,\n    asset_info: AssetInfo,\n    prev_balance: Uint128,\n    minium_receive: Uint128,\n    receiver: Addr,\n) -> StdResult<Response> {\n    let receiver_balance = asset_info.query_pool(&deps.querier, deps.api, receiver)?;\n    let swap_amount = receiver_balance.checked_sub(prev_balance)?;\n\n    if swap_amount < minium_receive {\n        return Err(StdError::generic_err(format!(\n            \"assertion failed; minimum receive amount: {}, swap amount: {}\",\n            minium_receive, swap_amount\n        )));\n    }\n\n    Ok(Response::default())\n}",
+    "file": "TerraswapRouter.cws",
+    "start": 138,
+    "end": 145,
+    "first": "exec #assert_minimum_receive(asset_info: AssetInfo, prev_balance: U128, minimum_receive: U128, receiver: String) {",
+    "last": "}"
+  },
+  "babylon/storage": {
+    "original": "https://github.com/babylonlabs-io/storage-contract/blob/98af2c055bd907df94e5896ab63accd15eecdd26/src/contract.rs",
+    "line": 40,
+    "rust": "let data = save_data_msg.data;\nlet data_bytes = decode_hex(&data)?;\nlet hash = Sha256::digest(data_bytes);\nlet hash_string = hex::encode(hash);\nlet hash_string_ref = hash_string.as_str();\n\nif STORED_DATA.has(deps.storage, hash_string_ref) {\n    return Err(ContractError::DataAlreadyExists {});\n}\n\n// Add BTC timestamp info\nlet bq = BabylonQuerier::new(&deps.querier);\nlet btc_tip = bq.btc_tip()?;\nlet btc_height = Uint64::from(btc_tip.height);\nlet btc_timestamp = Uint64::from(btc_tip.header.time as u64);\nlet saved_at_btc_epoch = bq.current_epoch()?;",
+    "file": "TimestampStorage.cws",
+    "start": 15,
+    "end": 21,
+    "first": "let hash_string = Hex.encode(sha256(Hex.decode!(data)));",
+    "last": "let saved_at_btc_epoch = Uint64(epoch.epoch);"
+  }
+}

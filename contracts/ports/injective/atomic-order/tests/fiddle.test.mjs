@@ -6,11 +6,16 @@ const {
   cases: [order, market],
   start,
 } = bundle;
-// Keep the browser fixture byte-for-byte aligned with the Rust reply.
-const fixture = await Bun.file(
-  import.meta.dir + '/../build/upstream/contracts/atomic-order-example/src/tests.rs',
-).text();
-const raw = Buffer.from(fixture.match(/Binary::from_base64\("([^"]+)"\)/)[1], 'base64');
+// Pin the Rust reply here so a checkout can run this test before downloading
+// the upstream archive. The upstream suite verifies the original bytes too.
+const encoded = 'CkIweGRkNzI5MmY2ODcwMzIwOTc2YTUxYTUwODBiMGQ2NDU5M2NhZjE3OWViM2YxOTNjZWVlZGFiNGVhNWUxNDljZWISQwoTODAwMDAwMDAwMDAwMDAwMDAwMBIWMTAwMDAwMDAwMDAwMDAwMDAwMDAwMBoUMzYwMDAwMDAwMDAwMDAwMDAwMDA=';
+if (process.argv.includes('--upstream')) {
+  const fixture = await Bun.file(
+    import.meta.dir + '/../build/upstream/contracts/atomic-order-example/src/tests.rs',
+  ).text();
+  assert.equal(fixture.match(/Binary::from_base64\("([^"]+)"\)/)[1], encoded);
+}
+const raw = Buffer.from(encoded, 'base64');
 assert.equal(raw[0], 0x0a);
 const second = 2 + raw[1];
 assert.equal(raw[second], 0x12);

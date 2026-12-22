@@ -13,6 +13,8 @@ bun run test
 bun run check
 ```
 
+After installing the tools below, run `bun run verify` from a fresh checkout to install the locked dependencies and run the workspace, [port](contracts/ports/README.md) and browser tests. The [upstream comparisons](contracts/ports/README.md#upstream-comparisons) require additional downloads.
+
 `bun run dev` builds the dependencies of the [documentation site](apps/web/CONTRIBUTING.md) and starts Astro. The default site root is `/`. For a subdirectory preview, `CWS_BASE_PATH=/preview/ bun run dev` sets the prefix. The same variable applies to builds and site tests.
 
 ## Repository map
@@ -25,11 +27,15 @@ bun run check
 | [packages/cwsimulate](packages/cwsimulate) | Local Wasm host and verified release fixtures |
 | [packages/registry](packages/registry) | Package resolver, catalog and verification scripts |
 | [packages/academy](packages/academy) | Lessons, starter programs and transaction checks |
+| [packages/viz](packages/viz) | Scenario histories and charts |
+| [packages/testing](packages/testing) | CWScript and TypeScript test runner |
+| [packages/fmt](packages/fmt) and [packages/lint](packages/lint) | Formatter and diagnostics |
+| [packages/doc](packages/doc) and [packages/client](packages/client) | Reference pages and generated TypeScript clients |
 | [packages/brand](packages/brand) | Artwork, typography and color tokens |
 | [packages/grammar](packages/grammar) | TextMate rules and themes shared by Shiki and VS Code |
 | [contracts/examples](contracts/examples) | Projects compiled by the spec runner |
 | [contracts/lib](contracts/lib) | Registry sources and native tests for consumer contracts |
-| [contracts/ports](contracts/ports) | Scope and attribution requirements for ports |
+| [contracts/ports](contracts/ports) | CWScript ports, upstream attribution and comparisons |
 | [editors/vscode](editors/vscode) | Extension, formatter and compiler service |
 | [editors/tree-sitter](editors/tree-sitter) | Incremental grammar and corpus |
 | [docs](docs) | Language design and compiler internals |

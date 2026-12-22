@@ -1,0 +1,16 @@
+contract MembersOpen {
+  state {
+    joined[Addr]: Bool;
+    total: U32
+  }
+  #instantiate() {
+    $state.total = 0;
+  }
+  exec #join() {
+    $state.joined[$info.sender] = true;
+    $state.total += 1;
+  }
+  query #total() -> U32 {
+    return $state.total;
+  }
+}

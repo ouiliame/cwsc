@@ -1,0 +1,38 @@
+---
+title: Map queries and contract calls
+description: "A query can read a page of keys in the current call. An execute message addressed to the same instance runs later, once the current handler returns."
+order: 5
+---
+import Trial from '@/content/cookbook/_Trial.astro'
+
+Each editor starts a separate simulation. **Restart** restores the original source and starting state.
+
+## Limit a page of map keys
+
+Run `#page` for the first two keys, 4 and 7. Supply `{"after":7}` to continue. The cursor is exclusive, so only 9 remains.
+
+<Trial name="Index" />
+
+## Select a map prefix
+
+The first part of each key identifies a room. Run `#seats` for room 2. The result contains seat 7 with its value 6. Room 1 has a separate entry for the same seat.
+
+<Trial name="Seating" />
+
+## Read a storage snapshot
+
+A snapshot preserves the value before the first write in a block. The initializer saves 5 at height 1. Run `#before` to read the older value, 0, supplied by the fallback because the item was absent.
+
+<Trial name="History" />
+
+## Queue a self call
+
+Press `#route` as Alice, then read `#caller`. The second handler receives a message from the contract’s address, `contract0`. Calling a helper inside `#route` would have preserved Alice as sender.
+
+<Trial name="Route" />
+
+## Handle a submessage error
+
+Press `#attempt`. The nested call writes 9 and fails. Its write rolls back before `recover` adds 1 to the original value of 3. Read `#mark` to confirm 4, then compare the attempted writes in Trace.
+
+<Trial name="Recovery" />

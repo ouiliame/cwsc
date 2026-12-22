@@ -64,6 +64,9 @@ test('CLI scaffold, check, build and version', () => {
   expect(run('new', dir).code).toBe(1);
   expect(readFileSync(join(dir, 'src/Counter.cws'), 'utf8')).toBe(counter);
   expect(run('check', dir).code).toBe(0);
+  const suite = run('test', dir);
+  expect(suite.code).toBe(0);
+  expect(suite.out).toMatch(/2 passed.*0 failed/);
   expect(existsSync(join(dir, 'build'))).toBe(false);
   expect(run('build', dir).code).toBe(0);
   const output = join(dir, 'build/counter');

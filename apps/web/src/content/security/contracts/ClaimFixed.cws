@@ -1,0 +1,22 @@
+contract ClaimFixed {
+  state {
+    owner: Addr;
+    approved: Bool
+  }
+  #instantiate() {
+    $state.owner = $info.sender;
+    $state.approved = false;
+  }
+  exec #approve(claimed: Addr) {
+    if claimed != $info.sender {
+      fail! "Wrong sender";
+    }
+    if claimed != $state.owner {
+      fail! "Owner only";
+    }
+    $state.approved = true;
+  }
+  query #approved() -> Bool {
+    return $state.approved;
+  }
+}

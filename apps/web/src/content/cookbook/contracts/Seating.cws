@@ -1,0 +1,12 @@
+contract Seating {
+  state {
+    seats[(U64, U64)]: U64
+  }
+  #instantiate() {
+    $state.seats[[1, 7]] = 3;
+    $state.seats[[2, 7]] = 6;
+  }
+  query #seats(room: U64) {
+    return $state.seats.prefix(room).range(None, 2);
+  }
+}

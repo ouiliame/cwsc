@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" stroke="#222321" stroke-linejoin="round" stroke-linecap="round">
+<title>Academy</title>
+<circle cx="55" cy="56" r="52" fill="#c8c4b6" stroke-width="2"/><circle cx="55" cy="54" r="51" fill="#222321" stroke-width="1"/><circle cx="55" cy="54" r="47" fill="#fff7e4" stroke-width="0"/><circle cx="55" cy="54" r="44" fill="#ff7700" stroke-width="2"/><circle cx="55" cy="54" r="38" fill="#fff7e4" stroke-width="2"/>
+<path d="M29 38L55 42 81 38V72L55 77 29 72Z" fill="#fff7e4" stroke-width="3"/><path d="M55 42V77M35 58L49 60M35 64L49 66M61 51L75 49M61 57L75 55M61 63L75 61" fill="none" stroke-width="1.6"/><rect x="38" y="36" width="10" height="16" stroke-width="2" fill="#ff7700"/><circle cx="55" cy="13" r="2" fill="#222321" stroke-width="1"/><circle cx="55" cy="95" r="2" fill="#222321" stroke-width="1"/>
+</svg>

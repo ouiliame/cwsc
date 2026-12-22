@@ -1,0 +1,10 @@
+contract ReturnDesk {
+  #instantiate() {}
+  exec #refund() {
+    let n = must_pay!($info, "uatom");
+    exec! Bank.#send($info.sender, [Coin(n, "uatom")]);
+  }
+  query #held() -> Coin {
+    return query! Bank.#balance($env.contract.address, "uatom");
+  }
+}

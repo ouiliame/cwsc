@@ -1,0 +1,11 @@
+contract History {
+  state {
+    power: SnapshotItem[U64]
+  }
+  #instantiate() {
+    $state.power = 5;
+  }
+  query #before() -> U64 {
+    return $state.power.at_height(1) ?? 0;
+  }
+}

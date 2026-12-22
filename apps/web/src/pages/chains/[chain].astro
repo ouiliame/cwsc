@@ -1,0 +1,119 @@
+---
+import { readFileSync } from 'node:fs';
+import Guide from '@/components/ports/Guide.astro';
+import Fiddle from '@/components/Fiddle.astro';
+import Run from '@/components/ports/Run.astro';
+import Code from '@/components/Code.astro';
+import { chains, checked, groups, notes, results, type Network } from '@/components/chains/survey';
+import { ports } from '@/components/ports/catalog';
+import { companion } from '@/components/ports/examples';
+import { github, href } from '@/utils/site';
+
+export function getStaticPaths() {
+  return chains.map(row => ({ params:{ chain: row.slug }, props:{ row } }));
+}
+interface Props { row: Network }
+const { row } = Astro.props;
+const { name, slug, scope, version } = row;
+const group = groups[scope as keyof typeof groups];
+const counter = readFileSync('samples/examples/Counter.cws','utf8');
+const related = ports.filter(p => p.related.includes(slug));
+const releases = ports.filter(p => p.profiles.some(c => c.slug === slug));
+const local = related.find(p => p.dir.startsWith(slug+'/')) ??
+  (slug === 'stargaze' ? related.find(p => p.slug === 'sg721-base') : undefined);
+const example = companion[slug] ?? local?.slug;
+const extra: Record<string,string> = {
+  osmosis:'PoolOrder', neutron:'ReportMonitor', coreum:'RetireUnits', 'terra-classic':'TaxPreview',
+};
+const unsupported = scope === 'inapplicable';
+const historical = scope === 'historical' || scope === 'stale';
+const limits = row.limits as Record<string,number> | null;
+const label = (rule:string | null) => rule === 'AnyOfAddresses' ? 'Allowlist' : rule ?? 'Unknown';
+const sources = [
+  ['Chain registry', row.registry], ['Node version', row.node],
+  [slug === 'injective' ? 'Release source notice' : 'Application source', row.source],
+  ['Wasm configuration', row.capSource], ['Contract bindings', unsupported ? null : row.bindingSource],
+  ['Upload rules', row.policy], ['Wasm limits', row.limitsSource],
+  ['Test network', row.testSource], ['Testnet node version', row.testNode],
+  ['Testnet permissions', row.testPolicy], ['Testnet Wasm limits', row.testLimits],
+].filter(([,url],i,all) => url && all.findIndex(pair => pair[1] === url) === i);
+const note = notes[slug];
+if (!note) throw Error('Missing network context for ' + slug);
+---
+<Guide section="chains" title={name+' Wasm compatibility'} description={note}>
+  <p><strong>{checked}</strong> · <code>{row.id}</code> · {group}</p>
+  {version ? <p><strong>Checked</strong> · The offline checker accepted {results(row)} <a href={href('chains/#wasm-files-and-checksums')}>release Wasm files</a>.
+    {scope === 'matched' ? ' The public settings matched the sampled node.' : ' The result applies only to the configuration below.'}
+    {' '}The survey sent no transactions to {name}.</p> :
+    <p>The <a href={href('chains/')}>survey</a> established no offline compatibility result for this network.</p>}
+  <h2 id="runtime">Wasm versions and capabilities</h2>
+  <p>CWScript targets <code>cosmwasm-std 1.5</code>, the older Rust library used by the contract. The chain runs compiled WebAssembly (Wasm). The chain software and the program that inspects the file have their own version numbers.</p>
+  <dl>
+    <div><dt>Node version</dt><dd>{row.app ?? 'Unknown'}</dd></div>
+    {row.revision && <div><dt>Source revision</dt><dd><code>{row.revision.replace(/^([a-f0-9]{8})[a-f0-9]{32}$/,'$1')}</code></dd></div>}
+    <div><dt>Contract module (wasmd)</dt><dd>{row.wasmd ?? 'No verified version'}</dd></div>
+    <div><dt>Virtual machine (wasmvm)</dt><dd>{row.wasmvm ?? 'No verified version'}</dd></div>
+    <div><dt>cosmwasm-check</dt><dd>{version ?? 'No check'}</dd></div>
+    <div><dt>Code uploads</dt><dd>{row.access}</dd></div>
+    {!unsupported && <div><dt>Default instantiation</dt><dd>{label(row.default)}</dd></div>}
+    {limits?.max_function_locals && <div><dt>Local variables per function</dt><dd>{limits.max_function_locals.toLocaleString('en-US')}</dd></div>}
+    {limits?.max_total_function_locals && <div><dt>Local variables per module</dt><dd>{limits.max_total_function_locals.toLocaleString('en-US')}</dd></div>}
+  </dl>
+  {row.capabilities.length > 0 && <>
+    <p>The checker compares the features a file requires with a list of capabilities. For this check the list contained the following identifiers.</p>
+    <p class="caps">{row.capabilities.map(cap => <code>{cap}</code>)}</p>
+  </>}
+  {!unsupported && !limits?.max_function_locals && <p>{limits ? 'The node returned no explicit limit on local variables.' : 'The survey could not confirm a limit on local variables.'} A virtual machine may still enforce its own defaults.</p>}
+  <h2 id="examples">Contract ports and simulation</h2>
+  {related.length ? <>
+    <p>These <a href={href('ports/')}>contract ports</a> have separate local tests. Their examples use simulated accounts. The survey’s file totals exclude the ports.</p>
+    <ul>{related.map(p => <li><a href={p.url}>{p.title}</a></li>)}</ul>
+  </> : <p>There is no dedicated port for this network in the <a href={href('ports/')}>contract collection</a>.</p>}
+  {example ? <>
+    <p><strong>Run in simulator</strong> · {companion[slug] ?
+      <a href={github+'/tree/HEAD/contracts/ports/'+slug+'/'+example}>Local {name} example</a> :
+      <a href={local!.url}>{local!.title}</a>}</p>
+    <Run id={example}/>
+    {extra[slug] && local && <p>The <a href={local.source+'/example/'+extra[slug]+'.cws'}>{extra[slug]} example</a> uses the related bindings.</p>}
+  </> : <>
+    <p><strong>Run in simulator</strong> · Counter uses ordinary storage. It starts at 7. Run <code>#increment</code> and then <code>#count</code> to read 8. The browser interprets CWScript locally without connecting to {name}.</p>
+    <Fiddle sample="examples/Counter" code={counter} suggest="increment" focusLine={15}/>
+  </>}
+  {releases.length > 0 && <details class="releases">
+    <summary>Checked Wasm releases for {releases.length} contract ports</summary>
+    <p>These ports passed a separate offline check against the {name} configuration above. The result covers the compiled files only. Each port page describes the tests that exercised the contract.</p>
+    <ul>{releases.map(port => <li><a href={port.url+'#wasm'}>{port.title}</a></li>)}</ul>
+  </details>}
+  <h2 id="deployment">{unsupported || historical || slug === 'sei' ? 'Contract deployment limits' : 'Deploy Counter to a testnet'}</h2>
+  {unsupported ? <p>The standard <a href={href('build/deploy/')}>CosmWasm upload procedure</a> does not apply to this configuration. To try the compiled example, choose a <a href={href('chains/')}>network with a matching Wasm module</a> and verify testnet access first.</p> :
+    <>
+      <p>The survey recorded <code>{row.testnet}</code> as a test network.
+        {row.testApp && row.testHeight && <> The node reported version <code>{row.testApp}</code> at block {Number(row.testHeight).toLocaleString('en-US')}.</>}
+        {row.upload ? <> Its upload permission was <strong>{label(row.upload)}</strong> and its default instantiation permission was <strong>{label(row.create)}</strong>.</> : ' Its upload and instantiation permissions remain unverified.'}
+        {row.matched ? ' The application revision and reported Wasm limits matched the sampled mainnet.' : ' The mainnet check cannot establish compatibility with this testnet.'}</p>
+      {(historical || slug === 'sei') && <p><strong>Stop before uploading.</strong> The survey provides no usable deployment target here. Confirm a working test network and obtain its current configuration before following the <a href={href('build/deploy/')}>deployment procedure</a>.</p>}
+      {version && <>
+        <p>With the <a href={href('learn/install/')}>local tools</a> installed, build Counter from the repository root. The last command checks the final file against the survey settings for <code>{row.id}</code>. It makes no upload.</p>
+        <Code lang="bash" title="Offline Wasm check" code={'cargo install cosmwasm-check --locked --version '+version+'\nbun run cwsc build --release contracts/examples/counter\nbun run cwsc check --chain '+row.id+' contracts/examples/counter/build/counter/contract.wasm'}/>
+      </>}
+      {!historical && slug !== 'sei' && <ol>
+        <li>Confirm the chain ID <code>{row.testnet}</code> with the operator. Check the current testnet permissions and the capabilities required by your file. Stop if the network cannot verify the build or your account lacks permission.</li>
+        <li>{!version && <>Build Counter using the <a href={href('learn/install/')}>release instructions</a>. Obtain the testnet’s actual Wasm configuration before checking the file. </>}After a successful check against that testnet configuration, upload the exact file with the network client. Keep its checksum and the code ID from the receipt.</li>
+        <li>Use the code ID to create an instance with <code>{'{"count":7}'}</code>. Record its address. Send <code>{'{"increment":{}}'}</code> to that address, wait for confirmation and query <code>{'{"count":{}}'}</code>. The result should be <code>8</code> if there were no other writes.</li>
+      </ol>}
+    </>}
+  <h2 id="sources">Chain configuration sources</h2>
+  <p>Node endpoints can return newer values than the {checked} survey. The <a href={github+'/blob/HEAD/packages/compiler/src/cli/chains.json'}>compiler profiles</a> record the settings for local checks.</p>
+  <ul class="sources">{sources.map(([title,url]) => <li><a href={url!}>{title}</a></li>)}</ul>
+</Guide>
+<style>
+  dl { border-top:var(--rule); font:14px/1.6 var(--mono) }
+  dl div { display:grid; grid-template-columns:minmax(10em,40%) 1fr; gap:12px; border-bottom:var(--rule); padding:10px 0 }
+  dt {color:var(--dim)}
+  dd {margin:0}
+  .caps {display:flex; gap:6px; flex-wrap:wrap}
+  .sources {columns:2}
+  .releases {margin:24px 0; padding:14px 0; border-block:var(--rule)}
+  .prose .sources li {margin:0; break-inside:avoid}
+  @media(max-width:580px) { .sources {columns:1} dl div {grid-template-columns:1fr; gap:2px} }
+</style>

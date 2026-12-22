@@ -1,0 +1,13 @@
+contract Index {
+  state {
+    tickets[U64]: U64
+  }
+  #instantiate() {
+    $state.tickets[9] = 2;
+    $state.tickets[4] = 3;
+    $state.tickets[7] = 5;
+  }
+  query #page(after: U64?) {
+    return $state.tickets.keys(after, 2);
+  }
+}

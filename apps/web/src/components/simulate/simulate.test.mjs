@@ -32,6 +32,7 @@ test('CWSimulate release, branch links, historical queries and small screens', a
   };
   await page.goto(site + 'tools/cwsimulate/');
   await page.locator('.cv-trade input').press('Home');
+  await page.waitForFunction(() => document.querySelector('.cv-trade output').textContent.startsWith('1,000'));
   assert.match(await text('.cv-trade output'), /^1,000 uaaa/);
   await page.locator('.cv-trade a').press('Enter');
   await ready('TerraSwap');

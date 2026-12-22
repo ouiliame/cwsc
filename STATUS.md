@@ -2,7 +2,9 @@
 
 CWScript generates Rust for **cosmwasm-std 1.5**. The generated manifests select the 1.5 patch series and omit unused host capability markers. The behavior tests use 1.5.11 and cw-multi-test 0.20.1.
 
-The example suite has 35 CWScript files across 9 projects. Two files supply imported definitions. The other 33 produce crates that pass `rustfmt --check` and `cargo check`. Of those, 27 compile without detected placeholders and 6 produce warnings for incomplete output.
+The example suite has 35 CWScript source files under `src/` across 9 projects. Two files supply imported definitions. The other 33 produce crates that pass `rustfmt --check` and `cargo check`. Of those, 27 compile without detected placeholders and 6 produce warnings for incomplete output.
+
+All nine example projects include a [local test suite](packages/testing). Run `bun run cwsc test contracts/examples` for ten cases. The Kitchen Sink suite checks a rejected initialization in the interpreter. Its Rust translation remains partial.
 
 Eight examples run against a simulated chain and build as [optimized release Wasm](docs/release.md). The compiler keeps acronyms together in crate names. `CW20Token` produces `cw20-token` and `CW721Nft` produces `cw721-nft`.
 

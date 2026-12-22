@@ -1,0 +1,6 @@
+contract Supply {
+  #instantiate() {}
+  query #supply(denom: String) -> Coin {
+    return query! Bank.#supply(denom);
+  }
+}

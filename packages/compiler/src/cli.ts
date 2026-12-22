@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { writeFile } from './util/filesystem';
 import { basename, join, relative, resolve, sep } from 'node:path';
 import { version } from '../package.json';
+import counterTests from '../../../contracts/examples/counter/counter.cwtest.cws' with { type: 'text' };
 import counter from '../../../contracts/examples/counter/src/Counter.cws' with { type: 'text' };
 import { compileFile, type Issue } from './compiler';
 import { inputSources } from './cli/sources';
@@ -44,6 +45,7 @@ async function scaffold(dir: string) {
     JSON.stringify(config, null, 2) + '\n'
   );
   await writeFile(join(dir, 'src/Counter.cws'), counter);
+  await writeFile(join(dir, 'counter.cwtest.cws'), counterTests);
   await writeFile(join(dir, '.gitignore'), '/build/\n/packages/.cwsc/\n');
   console.log(`Created ${join(dir, 'src/Counter.cws')}`);
 }

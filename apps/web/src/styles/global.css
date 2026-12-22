@@ -1,7 +1,3 @@
-@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-regular-webfont.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap }
-@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-bold-webfont.woff2') format('woff2'); font-weight:700; font-style:normal; font-display:swap }
-@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-italic-webfont.woff2') format('woff2'); font-weight:400; font-style:italic; font-display:swap }
-@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-bolditalic-webfont.woff2') format('woff2'); font-weight:700; font-style:italic; font-display:swap }
 * { box-sizing:border-box }
 :root {
   --mono:var(--cws-mono); --body:var(--cws-body);
@@ -96,7 +92,11 @@ footer nav { gap:26px; font-size:13px }
 .copy-message:not(:empty) { position:fixed; z-index:20; bottom:20px; left:50%; transform:translateX(-50%); padding:10px 18px; background:var(--ink); color:var(--paper); font:13px var(--mono) }
 pre { font:14px/1.65 var(--mono); tab-size:2; margin:0; padding:18px 20px; overflow:auto }
 pre code { font:inherit }
+.continue { display:flex; justify-content:flex-end; padding-block:22px; border-top:var(--rule); font:14px/1.5 var(--mono) }
+.continue a { display:flex; gap:12px; align-items:center; color:var(--accent) }
 [data-theme=light] .astro-code,[data-theme=light] .astro-code span { color:var(--shiki-light) !important; background-color:var(--shiki-light-bg) !important }
+/* Keep the failure token legible on dark code panels. */
+[data-theme=dark] pre.astro-code { background-color:var(--paper) !important }
 .astro-code:focus-visible { outline-offset:-2px }
 [role=tablist] { display:flex; overflow-x:auto; border-bottom:var(--rule) }
 [role=tab] { flex:none; color:var(--dim); font:13px var(--mono); border-bottom:2px solid transparent; padding:12px 16px }

@@ -5,7 +5,7 @@ import {asset, href, migration, github} from '@/utils/site';
 import {catalog} from '../../../../../packages/viz/catalog';
 import '@/components/simulate/style.css';
 
-const description='CWSimulate runs contracts on a local chain in your browser. Change an input to see how it affects later transactions.';
+const description='CWSimulate opens a recorded history of a local chain. Change an input to run the contracts in your browser and compare the results.';
 const scenarios=catalog(resolve('../..')).map(b=>b.scenario);
 const glyphs:Record<string,string>={
   terraswap:'M3 3v18h18M6 4Q6 18 20 18M10 13h4v4h-4z',

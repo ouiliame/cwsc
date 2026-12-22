@@ -21,4 +21,4 @@ echo 'Historical Injective v1.20.3 offline check with cosmwasm-check 2.1.6'
   "$port/build/atomic-order/contract.wasm" "$example/build/market-rules/contract.wasm"
 bash "$port/tests/upstream.sh"
 CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --lib --manifest-path "$port/Cargo.toml"
-bun "$port/tests/fiddle.test.mjs"
+bun "$port/tests/fiddle.test.mjs" --upstream

@@ -1,0 +1,38 @@
+---
+title: Numeric values and deadlines
+description: "Amounts in a payment can exceed the precision of a JavaScript number. These queries take large integers as decimal strings and let you check the result at the edge of a type’s range."
+order: 4
+---
+import Trial from '@/content/cookbook/_Trial.astro'
+
+Each editor starts a separate simulation. **Restart** restores the original source and starting state.
+
+## Check U128 subtraction
+
+Run `#remaining` to subtract 4 from 9. Set `used` to `"10"` in **Inputs**. A negative answer cannot fit the unsigned result type, so the call fails.
+
+<Trial name="Allowance" />
+
+## Widen an integer product
+
+The input to `#double` is the largest unsigned 128-bit integer. Doubling it needs another bit. The result ends in 910 because `full_mul` keeps all 256 bits of the product.
+
+<Trial name="Product" />
+
+## Convert a wide integer to U128
+
+The conversion in `#narrow` succeeds for 42. Try `"340282366920938463463374607431768211456"`, the first value above the U128 range. The exclamation mark means the conversion can fail.
+
+<Trial name="Narrow" />
+
+## Compute a decimal ratio
+
+Run `#fraction` for one third. The result ends after 18 fractional digits. Change the denominator to `"0"` to see the error a caller would have to handle.
+
+<Trial name="Fraction" />
+
+## Check a block deadline
+
+The local chain starts at height 1. Run `#expired` with a deadline of 1, then change it to 2. A deadline includes the block at which it expires, so the results are true and false.
+
+<Trial name="Deadline" />

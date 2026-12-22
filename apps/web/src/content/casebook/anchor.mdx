@@ -1,0 +1,57 @@
+---
+title: Anchor deposits and yield reserve
+label: Anchor
+description: Anchor let people deposit TerraUSD (UST) and earn interest in UST. A depositor received a token called aUST. As the market earned interest, the same number of tokens could buy back more UST.
+order: 1
+---
+import Record from '@/components/casebook/Record.astro'
+import Replay from '@/components/casebook/Replay.astro'
+import Reserve from '@/components/casebook/Reserve.astro'
+
+<Record port="anchor"/>
+
+UST was a coin on Terra designed to trade at one US dollar. A borrower could take out a loan in UST by locking up other assets as **collateral**, property the market could sell if the loan became too large.
+
+Some of that collateral represented tokens already committed to help secure a blockchain. This process, called **staking**, earned rewards. Anchor could convert the rewards into UST. Together with the interest borrowers paid, those rewards helped fund the [rate on deposits](https://docs.anchorprotocol.com/anchor-2/protocol/overview).
+
+A new deposit increased the amount on which Anchor aimed to pay interest. It could arrive without anyone taking out a new loan or supplying more collateral. Anchor kept a separate balance of UST, the **yield reserve**, to help pay the difference.
+
+## Interest on aUST deposits
+
+Alice deposits 1,000,000 `uusd` in the simulation. A `uusd` is one millionth of a UST. The market already holds the same amount, and each unit of aUST buys one `uusd`. Alice gets 1,000,000 units of aUST.
+
+The market calculates the value of one unit by adding the cash it holds to the loans it expects to collect, including accrued interest. It deducts funds set aside for the protocol and divides the remainder by the supply of aUST. That deduction is on the market’s books. The yield reserve sits in a different contract called the **overseer**.
+
+## Reserve payment transaction
+
+An **epoch** is the interval between interest settlements. At step 21 Alice sends `execute_epoch_operations` to the overseer. Anyone can request the settlement once enough blocks have passed. The payment goes to the market, where it benefits all depositors.
+
+1. The overseer asks the market how much each share is worth. In the four blocks since the previous settlement, Bob’s loan has earned 1,500 `uusd`. The exchange rate has risen from 1 to 1.00075.
+2. The overseer compares that gain with the deposit threshold. The example uses 0.1% per block so the change is visible in a short run. On 2,000,000 units over four blocks, that calls for 8,000 units. The gap is 6,500.
+3. The overseer can spend at most 20% of its 20,000 units this epoch. It sends **4,000** to the market and records the new exchange rate of **1.00275**. The reserve still has 16,000 units, even though depositors earned less than the threshold.
+
+Choose **Settle interest** to compare the reserve with Alice’s aUST balance. The `min` in the [overseer port](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/ports/anchor/src/AnchorOverseer.cws) enforces the spending limit.
+
+<Replay scenario="anchor"/>
+
+In the next transaction a bidder buys some of Bob’s collateral. A fee of 3,198 `uusd` goes back to the reserve. **Redeem aUST** shows Alice returning 100,000 units to the market after that sale. She receives 100,307 `uusd`. Her aUST balance changed only when she redeemed her shares.
+
+The [original overseer, May 1, 2022 UTC](https://github.com/Anchor-Protocol/money-market-contracts/blob/e8853fab785cffeb4016a02923a7fd26134f63ad/contracts/overseer/src/contract.rs#L473-L565) used a configurable spending limit. Anchor distinguished the **target** it aimed for from the **threshold** that triggered a reserve payment. It could also [adjust rewards offered to borrowers](https://docs.anchorprotocol.com/anchor-2/protocol/money-market/deposit-rate-subsidization) to encourage borrowing. The short replay sets the two rates equal and uses simulated payments.
+
+## Deposit rate and reserve balance model
+
+The [March 18, 2022 Fundstrat report, pages 10 and 11](https://fundstrat.com/wp-content/uploads/2022/03/FS-20220318-Crypto-DeFi-Digest-Anchor-Protocol-A-Look-Into-174430.pdf#page=10) records figures collected from Anchor on March 17. Deposits stood at 10.5 billion UST and loans at 2.7 billion UST. The report valued the staked collateral at 5.4 billion dollars. Its projection began with a reserve of 423 million.
+
+The simplified model starts from those rounded figures and treats one UST as one dollar. The annual borrowing rate stays at 11.9%. When you change **Borrow demand**, the model assumes borrowers lock twice the value of the loans in collateral. Changing **Deposits** alone leaves both income sources unchanged.
+
+<Reserve/>
+
+At the starting rates, borrowers contribute 321.3 million UST a year and staking adds 356.4 million. Paying 19.5% on deposits would take 2,047.5 million. Drawing the difference from the reserve would use roughly 3.75 million per day. Once the balance reaches zero, any further shortfall goes unpaid in this model.
+
+Lower **Target deposit rate** to 6%. The same loans and collateral now produce more than the target payout. Increase deposits to 12 billion and the reserve starts falling again.
+
+The chart divides each annual amount into 365 equal payments and adds any surplus to the reserve. It treats the quoted annual yield as a simple annual budget and omits compounding, fees and the contract’s per-epoch cap. It holds prices fixed and assumes no outside contributions. The line describes those assumptions over 180 days. Historical balances followed a different path.
+
+## Anchor contract revisions
+
+By [June 6, 2022](https://github.com/Anchor-Protocol/money-market-contracts/blob/c5b8d6672d76da78db3a7f2b271a53db24b75537/contracts/market/src/contract.rs#L157-L168), Anchor’s market code returned `Deprecated` for ordinary borrowing, repayment and epoch settlement. The replay uses the earlier rules. The [Mars lending case](/casebook/mars/) follows a different decision about how much of a loan a bidder can repay.

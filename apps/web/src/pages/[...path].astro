@@ -25,9 +25,9 @@ const plates: Record<string, string> = {
   inception: 'inceptionPlate', design: 'problemPlate', compiler: 'compilerPlate',
   'language/state': 'statePlate', status: 'versionsPlate',
 };
-const wide = ['playground','start/cwscript','chains'].includes(page.path);
-const prev = items.slice(0,index).reverse().find(i => i.path !== 'learn/install');
-const next = items.slice(index+1).find(i => i.path !== 'learn/install');
+const wide = ['playground','start/cwscript','chains','ports'].includes(page.path);
+const prev = items[index-1];
+const next = items[index+1] ?? items[0];
 ---
 <Shell title={title+' | CWScript'} description={description} items={items}>
   <div class:list={['docs wrap', { wide, introduction: page.path === 'start/cwscript' }]}>

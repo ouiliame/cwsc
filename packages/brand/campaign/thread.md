@@ -4,6 +4,8 @@
 
 CWScript is a language for writing smart contracts for CosmWasm. It puts the message a caller sends next to the code that handles it. The compiler generates Rust for cosmwasm-std 1.5.
 
+The tour opens with a TerraSwap trade you can change in your browser.
+
 https://cwscript.com/tour/
 
 ![A factory press delivers an orange square. The increment handler adds one to the stored count.](cards/01-home-1200x630.webp)

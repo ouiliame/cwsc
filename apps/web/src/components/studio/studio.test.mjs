@@ -95,6 +95,11 @@ test('studio and explorer on the static site', async (t) => {
     await wait('.st-highlight', 'exec #increment');
     await page.keyboard.press('ArrowRight');
     await wait('.st-highlight', 'count += 1');
+    // SVG text runs need a separator even when drawn on separate lines.
+    for (const link of await page.locator('.st-diagram a').all()) {
+      const visible = (await link.textContent()).trim().replace(/\s+/g, ' ');
+      assert.ok((await link.getAttribute('aria-label')).includes(visible), visible);
+    }
     await page.getByRole('link', { name: 'Inspect contract0' }).press('Enter');
     await wait('#ledger', 'Storage at');
     await page.click('.st-entry a[href*="address=alice"]');

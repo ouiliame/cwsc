@@ -1,0 +1,31 @@
+---
+import Run from './Run.astro';
+import Code from '@/components/Code.astro';
+---
+<h2 id="dao-vote">DAO DAO proposal history</h2>
+<p>Alice starts with two votes and Bob with one. A proposal needs more than half the eligible weight after abstentions. At transaction 7 the DAO replaces Alice with Carol, who has five votes. The bar under each proposal shows votes for the change in orange and votes against it in gray.</p>
+<Run id="dao-dao" />
+<p>Each mark in the timeline represents one transaction. Short marks indicate rejected calls. The member list shows current weights, while each proposal shows the weight eligible when voting began.</p>
+<ol>
+  <li>At transaction 3, both the membership change and the meeting day proposal are open. Each has three eligible votes.</li>
+  <li>Carol’s vote at transaction 10 fails. Alice’s vote at 11 succeeds. At 12 Alice executes the proposal and the meeting day becomes Tuesday.</li>
+  <li>Carol votes against moving the meeting on a later proposal with six eligible votes. Bob closes that proposal at its deadline in transaction 18.</li>
+</ol>
+<h2 id="voting-power">Voting power at a block height</h2>
+<p>The voting contract asks a separate group contract for the member list at the start of a block. Both early proposals opened in block 101. The group recorded the new membership during that block, so it first appears in the historical lookup for block 102.</p>
+<p>In CWFiddle, query the core at <code>contract0</code> with the following message. Alice has power <code>"2"</code> at height 101. Changing the height to 102 returns <code>"0"</code>.</p>
+<Code lang="json" title="Voting power query" code={'{"voting_power_at_height":{"address":"alice","height":101}}'} />
+<h2 id="rollback">Proposal execution and error rollback</h2>
+<p>Transaction 17 executes two actions in one proposal. The first writes Monday. The second tries to delete a setting that does not exist. The error reverses both actions, so the receipt can show an attempted write of Monday while the meeting day remains Tuesday.</p>
+<p>The vote passed in a separate transaction. With <code>close_proposal_on_execution_failure</code> disabled, the proposal stays passed. With that setting enabled, an error reply marks it <code>execution_failed</code> after the rollback.</p>
+<h2 id="messages">DAO DAO contract messages</h2>
+<p>The core creates the voting and proposal contracts. The voting contract creates the membership group. Each parent receives its child’s address in a reply. The counts compare the port’s execute and query handlers with the message variants in DAO DAO v2.7.1 and cw4-group 1.1.2. Initializers and replies are separate.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Contract</th><th>Local address</th><th>Execute</th><th>Query</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">DaoCore</th><td>contract0</td><td>10 of 17</td><td>16 of 20</td></tr>
+    <tr><th scope="row">GroupVoting</th><td>contract1</td><td>None defined</td><td>5 of 5</td></tr>
+    <tr><th scope="row">MemberGroup</th><td>contract2</td><td>2 of 4</td><td>4 of 5</td></tr>
+    <tr><th scope="row">SingleChoice</th><td>contract3</td><td>6 of 13</td><td>11 of 14</td></tr>
+  </tbody>
+</table></div>

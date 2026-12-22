@@ -1,0 +1,8 @@
+[
+  ["hero", "Initial state", "The press is set to deliver one unit per request.", "instantiate"],
+  ["messages", "Execute messages", "The sorting hall has received a request with no arguments.", "execute"],
+  ["state", "Persistent storage", "The drawer will remain here between calls.", "state"],
+  ["query", "Read-only queries", "The observer may report the count from a safe distance.", "query"],
+  ["errors", "Error rollback", "The incident report survives the rollback.", "errors"],
+  ["compiler", "Rust generation", "The packing list includes one counter and its entire crate.", "compiler"]
+]

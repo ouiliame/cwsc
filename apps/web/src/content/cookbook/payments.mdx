@@ -1,0 +1,38 @@
+---
+title: Native coin payments
+description: "Native coins move through the chain’s bank. These examples use the simulator’s test balances. You can change the coins attached to a message in Inputs."
+order: 3
+---
+import Trial from '@/content/cookbook/_Trial.astro'
+
+Each editor starts a separate simulation. **Restart** restores the original source and starting state.
+
+## Read the attached payment
+
+Run `#pay` to send 6 units of `uatom`. The receipt holds the amount of this payment. A second identical payment still leaves 6 in `#last`. Substitute `uosmo` to check the denomination rule.
+
+<Trial name="Receipt" />
+
+## Reject funds on a free operation
+
+Run `#join` without coins. Restart, open **Inputs** and send `#join` with attached funds `[{"denom":"uatom","amount":"1"}]`. The failed call leaves `#joined` false.
+
+<Trial name="FreeEntry" />
+
+## Query the contract balance
+
+The initializer received 9 units of `uatom`. Run `#held` to ask the bank for the instance’s balance. Change the denomination to `uosmo` to get a zero amount for that coin.
+
+<Trial name="Till" />
+
+## Refund the current payment
+
+The contract already holds 9 units. Press `#refund` to attach 4 more and queue a bank send back to the caller. Read `#held` after the transfer. Only the original 9 remain.
+
+<Trial name="ReturnDesk" />
+
+## Query the supply of a coin
+
+Press `#supply` to read the total across the local bank. Each of the three test accounts starts with 100 units of `uatom`, so the result is 300. A deployment needs a host with the bank supply query enabled.
+
+<Trial name="Supply" />

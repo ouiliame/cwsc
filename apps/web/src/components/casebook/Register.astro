@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import { href } from '@/utils/site';
+import portrait from '../../../../../packages/brand/illustrations/archivist-small.webp';
+import plates from '../../../../../packages/brand/plates.json';
+const plate = plates.find(item => item.section === 'archivist')!;
+const subjects: Record<string, string> = {
+  anchor: 'Change loan demand and see how long the reserve can subsidize deposits.',
+  terraswap: 'Raise the minimum payout by one unit to reverse a trade through two pools.',
+  astroport: 'Compare the prices two different pools give for successive parts of a trade.',
+  mars: 'Trace the refund when a lender accepts only part of a payment.',
+  mirror: 'Follow a token from its creation to the cancellation of the debt behind it.',
+  'dao-dao': 'Compare two ballots after the group replaces a member during a vote.',
+};
+const cases = (await getCollection('casebook', entry => !entry.data.draft))
+  .filter(entry => entry.id !== 'index').sort((a,b) => a.data.order - b.data.order);
+---
+<div class="intro">
+  <div><slot/></div>
+  <figure class="illustration">
+    <img src={portrait.src} width={portrait.width} height={portrait.height} alt={plate.alt}/>
+    <figcaption>{plate.caption}</figcaption>
+  </figure>
+</div>
+<nav aria-label="Application case studies">
+  {cases.map(({id, data}, i) =>
+    <a class="case-link" href={href('casebook/' + id + '/')}>
+      <span>{String(i + 1).padStart(2, '0')}</span>
+      <div><strong>{data.title}</strong><small>{subjects[id]}</small></div>
+      <span aria-hidden="true">↗</span>
+    </a>
+  )}
+</nav>
+<style>
+  .intro { display:grid; align-items:center; grid-template-columns:1fr auto; gap:18px }
+  .intro .illustration { margin:0; width:114px; font:12px/1.4 var(--mono); color:var(--dim) }
+  .intro img { margin:0 auto 8px; width:auto }
+  nav { margin-top:24px; border-top:var(--rule) }
+  nav a.case-link { border-bottom:var(--rule); display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:clamp(12px,2vw,24px); align-items:baseline; padding:18px 0; line-height:1.4; font-size:16px; text-decoration:none }
+  nav span { color:var(--accent); font-size:14px }
+  nav small { display:block; margin-top:5px; color:var(--dim); font:17px/1.45 var(--body) }
+  @media (max-width:540px) {
+    .intro { display:block }
+    nav a.case-link { gap:10px; padding:16px 0 }
+    nav small { font-size:16px }
+    .intro .illustration { display:none }
+  }
+</style>

@@ -30,7 +30,7 @@ const art = ['hero', 'state', 'tests', 'messages', 'errors', 'compiler'][section
 const plate = illustrations['../../../../../packages/brand/illustrations/' + art + '-small.webp'];
 const breadcrumb = 'Lesson ' + number(index);
 ---
-<Shell title={title + ' | ' + course.title} description={title + ' on a simulated chain in your browser. ' + breadcrumb + ' of ' + course.title + '.'}>
+<Shell nextPage={next ? undefined : { label:'Counter tutorial', url:href('learn/tutorial/') }} title={title + ' | ' + course.title} description={title + ' on a simulated chain in your browser. ' + breadcrumb + ' of ' + course.title + '.'}>
   <main class="academy" id="main" data-pagefind-body data-id={id} data-grammar={JSON.stringify(grammar.patterns)}
     data-worker={href('academy/checks.js')} data-compiler={asset('bundle')}
     data-exercise={JSON.stringify({ starter, solution, companions, checks })}>
@@ -128,7 +128,7 @@ const breadcrumb = 'Lesson ' + number(index);
     <div class="ac-info" data-pagefind-ignore>
       <button data-dialog="keys" aria-haspopup="dialog">Keyboard shortcuts</button>
       <span id="saving" role="status">Drafts and progress stay in this browser.</span>
-      <button class="target" data-dialog="target" aria-label="Compiler target and changes in CosmWasm 2.0" aria-haspopup="dialog"><img src={asset('cosmwasm')} alt="" width="18" height="18"/>{course.target} <Icon name="down" size={14}/></button>
+      <button class="target" data-dialog="target" aria-label={course.target + " and changes in CosmWasm 2.0"} aria-haspopup="dialog"><img src={asset('cosmwasm')} alt="" width="18" height="18"/>{course.target} <Icon name="down" size={14}/></button>
     </div>
 
     <Dialog id="map" title="Chapter map">

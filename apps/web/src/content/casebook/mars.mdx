@@ -1,0 +1,52 @@
+---
+title: Mars Red Bank liquidation payments
+label: Mars
+description: Mars let people borrow coins against other assets they deposited. If those assets lost too much value, someone else could repay part of the loan in exchange for a share of them. This sale is called liquidation.
+order: 4
+---
+import Record from '@/components/casebook/Record.astro'
+import Replay from '@/components/casebook/Replay.astro'
+
+<Record port="credit"/>
+
+Alice uses the Credit Manager, a contract that holds an account for her, to deposit 1,000 `uosmo` in a lending pool called Red Bank. She borrows 6,000 `uusdc` from the pool. These names refer to the smallest units of the two coins in the simulation. Alice’s deposit serves as **collateral**, the assets available to cover her loan.
+
+The bank asks an **oracle**, a contract that supplies prices, how much the collateral is worth. At 10 `uusdc` per `uosmo`, Alice has deposited 10,000 `uusdc` worth of collateral.
+
+## Collateral value and liquidation threshold
+
+Red Bank reads two limits from its parameters contract. Alice can borrow up to 70% of her collateral value. Her loan becomes eligible for liquidation only once her debt exceeds 80% of that value.
+
+An attempt to borrow another 1,100 fails because 7,100 exceeds the borrowing limit of 7,000. The failed request leaves the original loan in place. A borrower who has reached the limit can still withstand a small fall in price before anyone can claim the collateral.
+
+The **health factor** divides the collateral value at the liquidation threshold by the outstanding debt. A result below 1 allows a sale. After half a simulated year the debt has grown to 6,132 with interest. At a new price of 7, the bank counts 80% of 7,000, or 5,600. The health factor is now about 0.913.
+
+## Liquidation transaction and refund
+
+Bob sends 6,500 `uusdc` to Red Bank with a `liquidate` message naming Alice’s credit account. The bank checks the new price and reads the target health factor of 1.2. It limits Bob’s payment to the amount needed to bring the account back to roughly that level.
+
+The **Price 7** recording shows the sale. **Price 8** shows the same payment with a different oracle reading.
+
+<Replay scenario="mars-credit"/>
+
+At 7 the bank takes **5,493** of the 6,500 units and refunds **1,007**. Bob started with 7,000 and kept 500 in his wallet when he sent the payment. The refund leaves him with 1,507.
+
+Alice gives up 863 `uosmo`. Red Bank credits Bob with shares worth 862 `uosmo` and the fee collector with one unit. **Withdraw at 7** shows the next transaction, when Bob exchanges those shares for coins in his wallet.
+
+At 8 the threshold value is 6,400. It covers the debt of 6,132, so the bank rejects the sale. Bob keeps the entire payment.
+
+## Maximum liquidation payment
+
+Each unit Bob repays reduces Alice’s debt, but also removes collateral. With the 10% bonus in this example, paying one unit removes 1.1 units of collateral value. Only 80% counted toward the threshold, so the amount the bank can count falls by 0.88.
+
+At the target of 1.2, reducing debt by one unit lowers the required coverage by 1.2. After allowing for the collateral Bob receives, each unit he repays closes the gap by `1.2 − 0.88 = 0.32`.
+
+The bank rounds `6,132 × 1.2` down to 7,358 and subtracts 5,600. Dividing the gap of 1,758 by 0.32 and rounding down gives the 5,493 payment limit. With 137 `uosmo` left and debt of 639, Alice’s health factor is about 1.2003. Whole coins account for the small difference.
+
+## Red Bank contract revisions
+
+Mars [introduced dynamic liquidation on July 25, 2023](https://github.com/davidwoood/contracts/commit/51217176a58f6291b234d2b803d949384491b1c9). On [August 31](https://github.com/davidwoood/contracts/commit/8c908426a9a472cf96acceed69857be6c6574a33) the project corrected how much went to the fee collector. The earlier calculation applied the bonus rate to all the seized collateral, which already included the bonus. The corrected code calculates the bonus on the debt repaid and charges a fee on that bonus.
+
+A [September 13 change](https://github.com/davidwoood/contracts/commit/06308d508a9491f6398ebaf1f235ce905b41669b) addressed a limit of the calculation above. If removing collateral costs as much coverage as repayment saves, division by the difference cannot give a positive payment limit. In that case the bank skips the target calculation and still applies the available collateral and debt limits.
+
+The [January 17, 2025 source for Mars 2.1.0](https://github.com/davidwoood/contracts/blob/216e0a83140f9fed7927d4db8c3997113a79bda4/packages/liquidation/src/liquidation.rs#L35-L122) survives in a fork of the project repository. The port uses one credit account and simulated price updates. Its [comparison tests](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/ports/credit/tests/upstream/bank.rs) cover the effect of rounding when a debt is converted to shares.

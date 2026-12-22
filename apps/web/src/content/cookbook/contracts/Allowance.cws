@@ -1,0 +1,6 @@
+contract Allowance {
+  #instantiate() {}
+  query #remaining(limit: U128, used: U128) -> U128 {
+    return limit.checked_sub!(used);
+  }
+}

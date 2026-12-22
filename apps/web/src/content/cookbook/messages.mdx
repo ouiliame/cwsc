@@ -1,0 +1,38 @@
+---
+title: Message handlers
+description: "A handler gives a caller an operation by name. Use an execute message to change the contract and a query to read the result."
+order: 2
+---
+import Trial from '@/content/cookbook/_Trial.astro'
+
+Each editor starts a separate simulation. **Restart** restores the original source and starting state.
+
+## Restrict an execute handler to the owner
+
+Alice created this instance. Run `#close` as Alice and check `#closed`. Restart, select Bob and repeat the call. The error leaves the gate open.
+
+<Trial name="Gate" />
+
+## Validate an address before saving it
+
+Run `#remember` with the preset string `bob`. The query returns the saved address. Try an empty string in **Inputs**. The local validator rejects it. A chain applies its own address rules.
+
+<Trial name="Contact" />
+
+## Emit an event with named fields
+
+An event lets an observer see which request changed the total. Run `#stamp`, then find the sender beside the new number in Trace. The `#total` query reads only the number.
+
+<Trial name="Stamps" />
+
+## Accept a tuple query
+
+Run `#combine` with `[8,5]`. The result is 13. The brackets in the signature let a client supply an ordered array. An object with fields called `left` and `right` has a different shape.
+
+<Trial name="PairSum" />
+
+## Return the contract version
+
+CW2 is a convention for recording a contract’s name and version under the storage key `contract_info`. Run `#info` to read the pair an upgrade would need to check. The version here belongs to the example contract.
+
+<Trial name="Version" />

@@ -1,0 +1,14 @@
+contract Contact {
+  state {
+    contact: Addr
+  }
+  #instantiate() {
+    $state.contact = $info.sender;
+  }
+  exec #remember(text: String) {
+    $state.contact = Addr.validate!(text);
+  }
+  query #contact() -> Addr {
+    return $state.contact;
+  }
+}

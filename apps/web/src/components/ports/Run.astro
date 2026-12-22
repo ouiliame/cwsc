@@ -1,0 +1,71 @@
+---
+import { href, asset } from '@/utils/site';
+import { examples } from './examples';
+import './run.css';
+interface Props { id: string; scenarios?: string[] }
+const { id, scenarios } = Astro.props;
+const dao = id === 'dao-dao';
+const [first, note] = examples[id] ?? [];
+if (!first && !scenarios && !dao) throw Error('No simulation for ' + id);
+const tool = first || dao ? 'CWFiddle' : 'CWSimulate';
+---
+{note && <p>{note}</p>}
+<section class="port-run" data-pagefind-ignore data-id={id} data-first={first}
+  data-worker={href('ports/runtime.js')} data-base={href()} aria-label={tool + ' local simulation'}>
+  <div class="pr-head">
+    <img src={asset('cube')} alt="" width="20" height="20"/>
+    <strong>{tool}</strong> <span>Local interpreter</span>
+    <button data-restart hidden>Restart</button>
+  </div>
+  <div class="pr-body">
+    <div class="pr-actions">
+      {scenarios && scenarios.length > 1 && <label>Scenario<select data-scenario>
+        {scenarios.map(value => <option value={value}>{value.replaceAll('-', ' ')}</option>)}
+      </select></label>}
+      <button class="pr-primary" data-start data-scenario-id={scenarios?.[0]}>
+        {first ? 'Run ' + first.replace(/^(exec|query)\//, '#') : dao ? 'Run DAO vote' : 'Run simulation'}
+      </button>
+      {dao && <a href={href('ports/dao-dao.json')} download="dao-dao.cwfiddle.json">Session JSON</a>}
+      {scenarios && <a data-gallery href={href('simulate/?scenario='+scenarios[0])}>Full visualizer</a>}
+    </div>
+    <noscript>Enable JavaScript to run this example locally.</noscript>
+    <div data-status role="status"></div>
+    {first && <div data-mock hidden>
+      <div class="pr-actions">
+        <label>Sender<select data-sender>{['alice','bob','admin'].map(name => <option>{name}</option>)}</select></label>
+        <label>Handler<select data-handler></select></label>
+        <button class="pr-primary" data-send>Run handler</button>
+      </div>
+      <div class="pr-fields">
+        <label>Arguments (JSON)<textarea rows="6" spellcheck="false" data-input></textarea></label>
+        <label>Attached funds (JSON)<textarea rows="6" spellcheck="false" data-funds></textarea></label>
+      </div>
+      <details><summary>Contract state and trace</summary><pre tabindex="0" data-state></pre></details>
+    </div>}
+    {!first && <div data-history hidden>
+      <div data-parameters></div>
+      <div data-bars role="group" aria-label="Transactions"></div>
+      <div class="pr-move">
+        <button data-back aria-label="Previous transaction">‹</button>
+        <label><span data-position></span><input type="range" min="1" aria-label="Transaction"/></label>
+        <button data-next aria-label="Next transaction">›</button>
+      </div>
+      <div data-frame aria-live="polite">
+        <div data-event></div>
+        <div data-readings></div>
+        {dao && <div data-proposals></div>}
+      </div>
+      <details><summary>Transaction receipt and attempted writes</summary><pre tabindex="0" data-receipt></pre></details>
+    </div>}
+    {dao ? <a hidden data-studio target="_blank" rel="noopener">Open this DAO in CWFiddle</a> :
+      <details data-editor hidden>
+        <summary>Edit simulation source</summary>
+        <label>Contract<select data-file></select></label>
+        <textarea data-program wrap="off" rows="13" aria-label="CWScript source" spellcheck="false"></textarea>
+        <button data-apply>Run from the beginning with edits</button>
+      </details>}
+  </div>
+</section>
+<script>
+  import './run.mjs';
+</script>

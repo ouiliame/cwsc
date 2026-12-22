@@ -1,0 +1,6 @@
+contract Narrow {
+  #instantiate() {}
+  query #narrow(n: U256) -> U128 {
+    return U128!(n);
+  }
+}

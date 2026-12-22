@@ -1,0 +1,22 @@
+contract Recovery {
+  state {
+    mark: U32
+  }
+  #instantiate() {
+    $state.mark = 3;
+  }
+  exec #attempt() {
+    @reply.error(recover)
+    exec! $.#reject();
+  }
+  exec #reject() {
+    $state.mark = 9;
+    fail! "Rejected";
+  }
+  reply.error recover() {
+    $state.mark += 1;
+  }
+  query #mark() -> U32 {
+    return $state.mark;
+  }
+}

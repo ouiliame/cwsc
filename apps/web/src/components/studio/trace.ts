@@ -62,13 +62,13 @@ function map(r: Receipt, s: Snapshot, index: number, failed: boolean) {
         const node = `<g transform="translate(${x(id)} 72)" class="${id === active ? 'st-active' : ''}">
         <rect x="-24" y="-24" width="48" height="48" stroke="currentColor" fill="var(--paper)"/>
         <path d="${glyphs[icon]}" fill="none" stroke="currentColor" stroke-width="1.6" transform="translate(-9 -11)"/>
-        <text y="47">${esc(name)}</text><text y="63" class="st-sub">${esc(sub)}</text></g>`;
+        <text y="47">${esc(name)}</text> <text y="63" class="st-sub">${esc(sub)}</text></g>`;
         if (
           !interactive ||
           (!s.accounts.some((a) => a.address === id) && !s.contracts.some((c) => c.address === id))
         )
           return node;
-        return `<a href="${explorerUrl('address', id)}" aria-label="Inspect ${esc(id)}">${node}</a>`;
+        return `<a href="${explorerUrl('address', id)}" aria-label="${esc(name)} ${esc(sub)} · Inspect ${esc(id)}">${node}</a>`;
       })
       .join('')}
   </svg></div>`;

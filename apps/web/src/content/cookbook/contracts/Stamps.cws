@@ -1,0 +1,16 @@
+contract Stamps {
+  event Stamped(who: Addr, number: U32)
+  state {
+    total: U32
+  }
+  #instantiate() {
+    $state.total = 0;
+  }
+  exec #stamp() {
+    $state.total += 1;
+    emit Stamped($info.sender, $state.total);
+  }
+  query #total() -> U32 {
+    return $state.total;
+  }
+}

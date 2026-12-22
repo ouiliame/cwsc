@@ -1,0 +1,17 @@
+contract TicketsOpen {
+  state {
+    sold: U32
+  }
+  #instantiate() {
+    $state.sold = 0;
+  }
+  exec #buy(price: U128) {
+    if price != 5 {
+      fail! "Wrong price";
+    }
+    $state.sold += 1;
+  }
+  query #sold() -> U32 {
+    return $state.sold;
+  }
+}

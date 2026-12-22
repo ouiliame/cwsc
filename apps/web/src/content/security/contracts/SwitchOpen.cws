@@ -1,0 +1,16 @@
+contract SwitchOpen {
+  state {
+    owner: Addr;
+    stopped: Bool
+  }
+  #instantiate() {
+    $state.owner = $info.sender;
+    $state.stopped = false;
+  }
+  exec #stop() {
+    $state.stopped = true;
+  }
+  query #stopped() -> Bool {
+    return $state.stopped;
+  }
+}

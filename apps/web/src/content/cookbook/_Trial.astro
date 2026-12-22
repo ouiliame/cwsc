@@ -1,0 +1,15 @@
+---
+import Fiddle from '@/components/Fiddle.astro';
+import cases from './_cases.json';
+import { verify } from './_verify.mjs';
+interface Props { name: keyof typeof cases }
+const { name } = Astro.props;
+const programs = import.meta.glob<string>(['./contracts/*.cws', '../security/contracts/*.cws'], {
+  query: '?raw', import: 'default', eager: true,
+});
+const code = programs['./contracts/' + name + '.cws'] ?? programs['../security/contracts/' + name + '.cws'];
+const demo = cases[name];
+const sample = 'manual/' + name;
+verify(sample, code, demo);
+---
+<Fiddle {sample} {code} {demo} suggest={'suggest' in demo ? demo.suggest : undefined} />

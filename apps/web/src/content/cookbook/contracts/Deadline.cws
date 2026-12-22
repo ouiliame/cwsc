@@ -1,0 +1,7 @@
+contract Deadline {
+  #instantiate() {}
+  query #expired(height: U64) -> Bool {
+    let deadline = Expiration.#AtHeight(height);
+    return deadline.is_expired($env.block);
+  }
+}

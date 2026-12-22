@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" stroke="#222321" stroke-linejoin="round" stroke-linecap="round">
+<title>Contract ports</title>
+<circle cx="55" cy="56" r="52" fill="#c8c4b6" stroke-width="2"/><circle cx="55" cy="54" r="51" fill="#222321" stroke-width="1"/><circle cx="55" cy="54" r="47" fill="#fff7e4" stroke-width="0"/><circle cx="55" cy="54" r="44" fill="#ff7700" stroke-width="2"/><circle cx="55" cy="54" r="38" fill="#fff7e4" stroke-width="2"/>
+<path d="M32 71V34H44V71M26 39H80L66 30H40M66 40V56M32 46L44 57 32 68M44 46L32 57 44 68" fill="#fff7e4" stroke-width="3"/><rect x="56" y="54" width="20" height="17" stroke-width="3" fill="#ff7700"/><path d="M27 77Q34 72 41 77T55 77T69 77T83 77" fill="none" stroke-width="3"/><circle cx="55" cy="13" r="2" fill="#222321" stroke-width="1"/><circle cx="55" cy="95" r="2" fill="#222321" stroke-width="1"/>
+</svg>

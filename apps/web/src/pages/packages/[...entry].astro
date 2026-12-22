@@ -22,6 +22,9 @@ export function getStaticPaths() {
 const name = Astro.params.entry;
 const releases = catalog as Release[];
 const latest = activeReleases(releases);
+const following = latest[latest.findIndex(r => r.archive.name === name) + 1]?.archive.name;
+const nextPage = following ? { label: following, url: packagePage(following) }
+  : { label: 'Editors', url: href('tools/editors/') };
 const versions = releases.filter(r => r.archive.name === name);
 const current = versions[0];
 const pkg = current?.archive;
@@ -40,7 +43,7 @@ const steps = demo && [
 ];
 const guide = github + '/tree/HEAD/packages/registry';
 ---
-<Shell title={title + ' · CWScript'} description={description}>
+<Shell nextPage={nextPage} title={title + ' · CWScript'} description={description}>
   <main id="main" class="registry wrap" data-pagefind-body>
     <nav class="reg-bar" aria-label="Package registry">
       <img src={asset('cube')} width="29" height="29" alt="Terran One" />

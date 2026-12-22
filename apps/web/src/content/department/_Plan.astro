@@ -1,0 +1,23 @@
+---
+import plan from '@cwscript/brand/print/site-plan.svg?raw';
+import { href } from '@/utils/site';
+import { site } from '../../../site.mjs';
+const linked = plan.replaceAll('href="' + site + '/', 'href="' + href());
+---
+<figure>
+  <label class="zoom"><input type="checkbox" /> Enlarge site plan</label>
+  <div class="survey" set:html={linked} />
+  <figcaption>The survey crew measured the square before drawing the grounds.</figcaption>
+</figure>
+<style>
+  .zoom { display:none }
+  .survey :global(svg) { display: block; width: 100%; height:auto }
+  .survey :global(a) { cursor:pointer; text-decoration:none !important }
+  figcaption { font: .84rem/1.6 var(--mono); color:var(--dim); margin-top:12px }
+  @media (max-width: 720px) {
+    .zoom { display:inline-flex; align-items:center; gap:.5rem; font:.87rem var(--mono); min-height:44px; cursor:pointer }
+    .zoom input { width:1rem; height:1rem; accent-color:#ff7700 }
+    .survey { overflow-x:auto; scrollbar-width:thin }
+    .zoom:has(input:checked) + .survey :global(svg) { min-width: 768px }
+  }
+</style>

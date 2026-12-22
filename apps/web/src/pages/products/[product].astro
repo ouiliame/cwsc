@@ -22,7 +22,7 @@ const inline = ['cwfiddle','packages'].includes(p.slug);
     <Nav/>
     <div class="mk-head">
       <div><h1 data-pagefind-meta="title">{title}</h1><p>{p.intro}</p></div>
-      <a class="primary" href={href(p.url)}>{p.action}<Icon name="arrow" size={17}/></a>
+      <a class="primary" rel="next" href={href(p.url)}>{p.action}<Icon name="arrow" size={17}/></a>
     </div>
     {p.slug === 'cwfiddle' && <Fiddle code={source} sample="Counter" hint="Change the increment from 1 to 3 and send #increment."/>}
     {p.slug === 'packages' && <PackageDemo name="ownership"/>}

@@ -1,0 +1,46 @@
+---
+title: Astroport constant product and stable swaps
+label: Astroport
+description: Astroport let a trader exchange coins through pools with different pricing rules. Two coins intended to track the same value could trade close to one for one even when a large order would move the price in an ordinary pool.
+order: 3
+---
+import Record from '@/components/casebook/Record.astro'
+import Replay from '@/components/casebook/Replay.astro'
+
+<Record port="amm/astroport"/>
+
+A pool holds two balances, its **reserves**. The contract that manages the pool decides how much to give a trader in exchange for a deposit. Astroport gave different pool contracts the same `swap` message. A **router**, the contract that carries out a sequence of trades, could therefore use the proceeds of one pool in another without implementing either pricing rule.
+
+## Swap through an XYK pool and a stable pool
+
+Carol wants to turn 10,000 units of coin A into a payment to Bob in coin C. She sends one transaction to the router. The router looks up each pool in the factory, the contract that registers markets. Both pools start with a million units on each side. In the simulation the names of the coins are `uaaa`, `ubbb` and `uccc`.
+
+The first pool trades A for B. It uses the **constant product** rule, also called XYK because it keeps `x × y = k` before fees and rounding. Here `x` and `y` are the reserves. Once the pool has accepted Carol’s A, it has 1,010,000 A. To maintain the product it needs to keep about 990,099.01 B.
+
+That leaves 9,900 whole units of B for the trade. The pool rounds its 0.3% fee down to 29 and sends the remaining **9,871 B** to the router.
+
+The second pool trades B for C. Its [stable swap formula](https://docs.astroport.fi/docs/learn/astro-pools/stableswap-pools) lets the two reserves move away from equality with a smaller change in price. This time the pool quotes **9,871 C** before fees. It keeps four units at a rate of 0.05% and pays Bob 9,867 C.
+
+## Router reply and recipient balance
+
+The router saved Bob’s original C balance before it started. A **reply** is a call the chain makes back to a contract after a requested operation finishes. The [router’s reply handler](https://github.com/astroport-fi/astroport-core/blob/e5193b3903f01324424395022126d4e66258f887/contracts/router/src/contract.rs#L197-L224) uses the change in Bob’s balance to report the amount delivered. A caller can reject a smaller payment by setting a minimum for the whole route.
+
+Choose **Offer 10,000**. The second pool gains exactly the B that the first pool loses. Bob starts with 10,000 C, so his final balance is 19,867.
+
+<Replay scenario="astroport-route"/>
+
+With **Offer 100,000**, the first pool releases 90,637 B. The second pays 90,511 C. Increasing the order tenfold bought less than ten times the output. Most of the difference arose in the first pool, before the stable pool saw the order.
+
+## Stable swap amplification
+
+The stable pool uses a number called **amplification** to control how closely the price stays near one for one when reserves are balanced. The replay sets it to 100. If one reserve runs low, continuing to trade at a fixed price would let a trader empty that side. The stable price moves further away from one for one as the imbalance grows.
+
+The pool computes a quantity called `D` from the reserves and amplification. At equal reserves `D` is their sum, or 2,000,000 here. When a trade arrives, the contract holds `D` fixed and solves for the output reserve that fits the new input balance. After settlement, the fee stays in the pool. Computing `D` again on the smaller trade gives 2,000,003.
+
+In [AstroStable.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/ports/amm/astroport/src/AstroStable.cws), the stable pair inherits the swap handler from `AstroXyk` and replaces the pricing calculation. The router still sees the same message. This port assumes six decimal places for both assets and fixes amplification when the pool is created.
+
+## Astroport router contract revisions
+
+The [July 19, 2024 source](https://github.com/astroport-fi/astroport-core/tree/e5193b3903f01324424395022126d4e66258f887/contracts/router) allowed the caller to omit the minimum payment. The example sends zero so that both orders settle.
+
+On September 24, 2026 the project [added a way to specify a pool by address](https://github.com/astroport-fi/astroport-core/commit/991dd3bc4163182a9066424b75c25e86c18362b9). A route could now include a pool outside the factory directory. A [second change that day](https://github.com/astroport-fi/astroport-core/commit/62c41addb3f23dfcfcb1e62562316e8d5a5731d2) required a minimum for the final payment and removed separate price checks on individual swaps. The replay follows the earlier router.

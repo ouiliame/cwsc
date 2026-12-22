@@ -1,0 +1,28 @@
+---
+title: Sender authorization
+description: "Alice creates both copies of each contract. Use Bob’s local account to test whether a caller can change a setting reserved for the owner."
+order: 1
+---
+import Trial from '@/content/cookbook/_Trial.astro'
+
+These are deliberately vulnerable teaching contracts paired with repairs. Each editor runs a separate local simulation. Keep both versions off live chains.
+
+## Missing owner check
+
+Only the owner should be able to stop registration. In the vulnerable contract, press `#stop` as Bob. Read `#stopped` to see that the register closed even though Alice still owns it.
+
+<Trial name="SwitchOpen" />
+
+The repair compares the immediate sender with the owner saved at creation. With Bob selected, read `#stopped` and try `#stop`. The error leaves the flag false. Alice can still close the register.
+
+<Trial name="SwitchFixed" />
+
+## Forged sender field
+
+A message can name Alice even when Bob sends it. In the first editor press `#approve` as Bob. The field `claimed` contains `alice`, so the comparison succeeds and `#approved` returns true.
+
+<Trial name="ClaimOpen" />
+
+The second contract checks who supplied the claim. Select Bob and send the same `#approve` request. Alice’s name in the message no longer gives Bob her authority. Switch to Alice to confirm the owner’s request succeeds. If clients can change, remove the redundant field.
+
+<Trial name="ClaimFixed" />

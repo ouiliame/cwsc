@@ -1,0 +1,14 @@
+contract Register {
+  state {
+    members[Addr]: Bool
+  }
+  #instantiate() {
+    $state.members[$info.sender] = true;
+  }
+  exec #leave() {
+    $state.members[$info.sender].remove();
+  }
+  query #listed(who: Addr) -> Bool {
+    return $state.members[who]?;
+  }
+}

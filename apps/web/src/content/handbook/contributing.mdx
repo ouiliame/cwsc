@@ -1,0 +1,32 @@
+---
+title: Contribute to CWScript
+description: A useful compiler report gives the maintainer a small contract and a message that produces the wrong result. You can prepare both in CWFiddle.
+order: 5
+---
+
+## Report a compiler problem
+
+1. Reduce the contract in [CWFiddle](/studio/) until removing another line would hide the problem. Use invented values and public source.
+2. Save the starting arguments and sender. Include attached funds if the call needs them. For a sequence, record the order of messages.
+3. Compare the actual result with the expected value. Include the query that distinguishes them. State whether you ran the interpreter or the generated code.
+4. For ordinary bugs, [open an issue](https://github.com/ouiliame/cwsc/issues) with the revision and the example. Keep live vulnerabilities and confidential contract details out of public reports.
+
+## Test a compiler change
+
+The [development guide](https://github.com/ouiliame/cwsc/blob/HEAD/CONTRIBUTING.md) lists the toolchain and workspace checks. Give a grammar change a small fixture in `contracts/examples/lang-features/src`. Edit the grammar source and regenerate the parser with `bun run antlr`. Editing the generated parser would lose the fix on regeneration.
+
+Run `bun run spec lang-features` from the repository root to check the generated crates. If behavior changes, add an assertion through a generated entry point and run `bun run test:contracts`. For a rejected write, read the old value afterward. Include a successful request so a handler that always fails cannot pass the test.
+
+## Test the cookbook contracts
+
+The website build runs each [cookbook recipe](/cookbook/) and [security exercise](/security/) in the same interpreter as the inline editor. To repeat those cases against the generated Rust, run this command from the repository root with Rust and the workspace dependencies installed.
+
+```sh
+node apps/web/src/content/cookbook/_rust/check.mjs
+```
+
+The script builds fresh crates in a temporary directory. It uses `cw-multi-test` to call their entry points with local accounts. The two runs check the same expected query results and which calls succeed. Error messages can differ between the interpreter and Rust. Neither run sends a transaction to a chain.
+
+## Propose a language rule
+
+Use the [record template](https://github.com/ouiliame/cwsc/blob/HEAD/docs/rfcs/template.md) for a new rule. Link the proposed behavior from the pull request and describe the effect on [existing clients and instances](/handbook/compatibility/). A repair that restores an existing rule can refer to that rule directly.

@@ -26,7 +26,12 @@
     "test:contracts": "bun run --cwd packages/compiler test:contracts",
     "spec": "bun run --cwd packages/compiler spec",
     "test:wasm": "bun run --cwd packages/compiler test:wasm",
-    "test:browser": "bun run build && bun run --cwd apps/web test:browser && node --test packages/registry/site.mjs && bun run --cwd packages/cwsimulate test:browser"
+    "test:browser": "bun run build && bun run --cwd apps/web test:browser && node --test packages/registry/site.mjs && bun run --cwd packages/cwsimulate test:browser",
+    "check:chains": "bun run --cwd packages/cwsimulate verify && bun packages/cwsimulate/scripts/check-chains.ts",
+    "test:ports": "bash contracts/ports/test.sh",
+    "test:upstream": "bash contracts/ports/upstream.sh",
+    "verify": "bun install --frozen-lockfile && bun run build && bun run test && bun run test:ports",
+    "verify:all": "bun run verify && bun run test:upstream"
   },
   "devDependencies": {
     "turbo": "2.11.17",

@@ -1,0 +1,17 @@
+contract RoomOpen {
+  state {
+    taken: U32
+  }
+  #instantiate() {
+    $state.taken = 8;
+  }
+  exec #book(seats: U32) {
+    if $state.taken >= 10 {
+      fail! "Full";
+    }
+    $state.taken += seats;
+  }
+  query #taken() -> U32 {
+    return $state.taken;
+  }
+}

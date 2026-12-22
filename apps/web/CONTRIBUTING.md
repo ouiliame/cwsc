@@ -28,6 +28,10 @@ The [site configuration](site.mjs) defaults to `/`. The same prefix applies to A
 
 <a name="compiler-and-assets"></a>
 
+## Recorded transactions
+
+The site build runs `scripts/record.ts` against the scenario catalog. Each recording must preserve the expected rejected transactions and leave balances and storage unchanged on rejection. The casebook shows the first receipt on load. When a reader changes a parameter, the simulator runs the contract with the new input. The chain-specific port cards draw their traces from the same CWFiddle hosts as the interactive examples.
+
 ## Browser compiler and assets
 
 Turbo builds the browser compiler and CWSimulate before Astro starts. [The preparation script](scripts/prepare.mjs) copies the public artwork and compiler bundle into `.cache/site-public`. It compiles `src/samples/Counter.cws` and extracts complete Rust items and their line numbers into `src/generated`. A compiler change needs a fresh build or a restart of the root development command. The test compares Counter with the [reviewed excerpts](src/samples/excerpts.json). The generated `rust` array in `src/generated/site.json` supplies the new fixture after an intentional change.
@@ -36,7 +40,7 @@ Turbo builds the browser compiler and CWSimulate before Astro starts. [The prepa
 
 The site uses `packages/brand/tokens.css` for page colors and Shiki themes. The mono stack prefers Berkeley Mono and falls back to a system monospace font. Fontsource supplies Figtree with its license.
 
-Build the public site from a clean checkout. The [preparation script](scripts/prepare.mjs) can copy ignored Berkeley Mono files from `public/fonts` into `.cache/site-public`, where they can survive a later build. Git’s ignore rules apply to the checkout, while Astro copies the staged files into `dist`. Run the web tests on the finished build to catch licensed fonts before publication.
+Berkeley Mono is optional. The site uses it when installed locally. The [preparation script](scripts/prepare.mjs) clears previously staged copies, and the site tests check that the static build contains none.
 
 <a name="compiler-snapshots"></a>
 
@@ -56,7 +60,7 @@ A function boundary usually survives changes in how rustfmt wraps a statement. T
 
 ## CWScript documentation navigation
 
-Each section has a collection in `src/content/`. The order comes from `src/utils/sections.ts`. A file such as `language/maps.mdx` becomes `/language/maps/`. A section's `index.mdx` becomes the section root. Numeric order, then filename, determines the sidebar and previous and next links. The layout displays the frontmatter `description` directly below the page title and also uses it as the link preview. Explain the operation and its purpose there so readers can follow the first example without having opened the previous page.
+Each section has a collection in `src/content/`. The eight sidebar groups and their reading order come from `chapters` in `src/utils/nav.ts`. The chain and port indexes list individual entries. A file such as `language/maps.mdx` becomes `/language/maps/`. A section's `index.mdx` becomes the section root. Within a collection, pages sort by numeric order and then by filename. The layout displays the frontmatter `description` directly below the page title and also uses it as the link preview. Explain the operation and its purpose there so readers can follow the first example without having opened the previous page.
 
 ```mdx
 ---
