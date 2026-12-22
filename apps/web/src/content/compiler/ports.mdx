@@ -1,0 +1,47 @@
+---
+title: Contract tests for CWScript ports
+label: Contract port tests
+order: 6
+description: A port can accept the same messages as the original contract and still pay out a different amount. The examples below show which values to check after a simulated transaction.
+---
+import Board from '@/content/compiler/_Board.astro'
+
+The figures come from local examples of the CWScript ports. Each port implements a subset of the original project. The [casebook](/casebook/) describes the scope of each comparison.
+
+## DAO DAO voting power at proposal height
+
+Two proposals open at block 101. The first replaces Alice with Carol. The second changes the meeting day. Both proposals record the total voting power at the block when they open.
+
+<Board id="dao"/>
+
+The blue arrows follow a vote. The proposal contract passes the opening height through the core and the voting module to the group that keeps the membership history. The red arrows follow execution of the first proposal, which changes the current membership.
+
+After that change, Carol has weight 5. Her [vote on the meeting day](/casebook/dao-dao/) still fails. Alice can vote because the second proposal uses the old list. A test that checked only the new member list would miss a mistake in the height lookup.
+
+## Anchor reserve payments
+
+The market issues aUST for deposits. It earns interest on loans, so the amount depositors earn depends in part on how much of the market’s cash borrowers use. The [Anchor replay](/casebook/anchor/) starts with a million units in the market before the deposit below.
+
+<Board id="anchor"/>
+
+Over four blocks the loan earns 1,500 `uusd`. The deposit threshold calls for 8,000. The overseer could cover the whole difference from its reserve, but the contract limits a single payment to 20% of the reserve balance.
+
+The test can check both sides of the transfer. The reserve falls to 16,000, and the value of a unit of aUST rises from 1 to 1.00275 because the market gained 5,500 across 2,000,000 units.
+
+## Astroport swap fees
+
+The [Astroport route](/casebook/astroport/) starts with a pool holding a million units each of A and B. Before fees and rounding, the product of the two balances stays constant. Adding 10,000 A leaves the pool needing about 990,099.01 B.
+
+<Board id="astroport"/>
+
+The contract rounds the output down to 9,900 B. It then rounds the fee down separately, from 29.7 to 29 B. The next pool receives exactly 9,871 B. Rounding the fee up would leave that pool one unit short.
+
+## Mars liquidation payments
+
+In the [Mars replay](/casebook/mars/), the oracle reports a price of 7 `uusdc` per `uosmo`. The bank counts 80% of the value of 1,000 `uosmo` toward the liquidation threshold. That covers only 5,600 of the 6,132 owed.
+
+<Board id="mars"/>
+
+Bob offers enough to repay the entire debt. Red Bank caps his payment at the amount needed to bring the account back to its target health factor. The bank applies 5,493 to the debt and returns the remaining 1,007 to Bob. The borrower still owes 639.
+
+The bank credits Bob with shares. A separate withdrawal checks how many coins those shares buy. At a price of 8, the threshold covers 6,400 and the same liquidation request fails.

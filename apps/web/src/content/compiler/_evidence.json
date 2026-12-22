@@ -508,5 +508,9 @@
         }
       ]
     }
+  },
+  "update": {
+    "line": 170,
+    "code": "BALANCES.update(\n    ctx.deps.storage,\n    (ctx.info.sender.clone()).clone(),\n    |v| -> StdResult<_> {\n        let mut c = v.unwrap_or_default();\n        c -= Uint128::new(1u128);\n        Ok(c)\n    },\n)?;"
   }
 }

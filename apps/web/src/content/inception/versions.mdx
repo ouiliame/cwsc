@@ -3,6 +3,7 @@ title: Compiler history
 order: 2
 description: Several projects called cwsc tried different ways of turning a contract into a running program. The compiler in this repository began in November 2023 with a way to generate Rust before it could read a CWScript file.
 ---
+import Notebook from '@/content/inception/_Notebook.astro'
 import ApiTable from '@/components/ApiTable.astro'
 import Timeline from '@/components/Timeline.astro'
 import timeline from '@cwscript/brand/diagrams/timeline.json'
@@ -32,6 +33,35 @@ The dates below identify commits. Several implementations were under development
 ## Python and TypeScript compilers (2021 to 2022)
 
 William Chen’s first [Python parser](https://github.com/Terran-One/.CWScript-old/blob/7d1fee703d9b3a3dafe727c45336bb903525f7f0/cwscript/parser.py) used Lark to recognize the parts of a CWScript file. Within days he had added a [model of the contract](https://github.com/Terran-One/.CWScript-old/blob/268bb58e4f4256392e9423c2ac3a1acc1fc83b28/cwscript/lang/model.py). A template could ask the model for every execute handler and print the corresponding list of messages in Rust.
+
+The notebook sketch separates a query’s return type from its body. A client needs the type to decode the answer. Only the contract needs the body to compute it.
+
+<Notebook page="steps">
+
+**Codegen Steps.**
+
+1. parse into AST
+2. build contract model from AST
+
+**Contract Model**
+
+- name
+- errors → ErrorModel
+- events → EventModel
+- instantiate → InstantiateModel
+- execute → ExecModel
+- query → QueryModel
+  - name
+  - args
+  - body
+  - return type
+- additional types.
+
+`code` → parse → `AST` → build → `model` → template → `output`
+
+</Notebook>
+
+The [current compiler](/compiler/#compilation-of-counter) uses the model to organize Rust modules.
 
 A client writing a transfer request needed even less information. The first CW20 interface gave it the name and arguments of the transfer operation without specifying how the token contract kept anyone’s balance.
 

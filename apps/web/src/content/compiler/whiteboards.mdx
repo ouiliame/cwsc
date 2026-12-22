@@ -1,0 +1,74 @@
+---
+title: CWScript whiteboards
+label: Whiteboards
+order: 7
+description: Ten drawings follow CWScript from a handler declaration to the transactions that run across several contracts. Each drawing links to the source files for its example.
+---
+import Board from '@/content/compiler/_Board.astro'
+import pdf from '@cwscript/brand/boards/whiteboards.pdf?url'
+
+**Drawn in December 2026 from the current code**
+
+<a href={pdf} download="cwscript-whiteboards.pdf">Print edition (PDF, 10 pages)</a>
+
+William Chen’s original notebook pages appear in [CWScript origins](/inception/#balance-updates-in-cwscript) and [compiler history](/inception/versions/#python-and-typescript-compilers-2021-to-2022).
+
+## CWScript compiler stages
+
+The [contract model](/compiler/#compilation-of-counter) gives the same declaration two jobs. It describes a message and supplies the function that handles it.
+
+<Board id="pipeline" index/>
+
+## Balance updates in Rust
+
+The [syntax tree](/compiler/generation/#balance-map-updates) separates the storage map from the address that selects an entry. Rust needs both to update the sender’s balance.
+
+<Board id="balance" index/>
+
+## JSON schema for a reset message
+
+A client can omit the number or supply an unsigned integer or `null`. The [owner check](/inception/#counters-reset-handler) happens after the contract receives the request.
+
+<Board id="schema" index/>
+
+## TerraSwap messages and replies
+
+The runtime [creates the token](/compiler/tests/#terraswap-submessages-and-replies) before it reports the new pair to the factory. Each red arrow marks a callback to the contract that requested creation.
+
+<Board id="replies" index/>
+
+## Storage keys for maps
+
+The first two bytes of a [balance key](/compiler/generation/#storage-keys-for-items-and-maps) give the length of the map name. The address can vary in length.
+
+<Board id="keys" index/>
+
+## Transaction rollback
+
+A printer checks its limit after updating the count. The [next order](/compiler/tests/#transaction-rollback-after-an-error) starts from the last successful total.
+
+<Board id="rollback" index/>
+
+## DAO DAO proposal execution
+
+The proposal contract [checks voting power](/compiler/ports/#dao-dao-voting-power-at-proposal-height) at the opening block. Execution changes the group’s current membership.
+
+<Board id="dao" index/>
+
+## Anchor yield reserve contract
+
+The [overseer](/compiler/ports/#anchor-reserve-payments) pays the smaller of the interest shortfall and the amount it can spend this period.
+
+<Board id="anchor" index/>
+
+## Astroport swap fees
+
+The pool [calculates the output](/compiler/ports/#astroport-swap-fees) along the curve before deducting the fee.
+
+<Board id="astroport" index/>
+
+## Mars liquidation transaction
+
+The [Red Bank contract](/compiler/ports/#mars-liquidation-payments) returns the unused part of the payment and splits the seized collateral between the liquidator and the fee collector.
+
+<Board id="mars" index/>

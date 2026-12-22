@@ -1,0 +1,38 @@
+---
+import steps from '@cwscript/brand/sketches/codegen-steps.png?url';
+import tree from '@cwscript/brand/sketches/balance-update-tree.png?url';
+
+const pages = {
+  tree: {
+    src: tree, width: 1646, height: 1571,
+    alt: 'Handwritten subtraction tree with the balances map in red and the sender used to index it in blue.',
+    caption: 'This page from William Chen’s notebook is undated and uses historical CWScript syntax.',
+  },
+  steps: {
+    src: steps, width: 1315, height: 2141,
+    alt: 'Handwritten plan for building a contract model from a syntax tree, with the fields of a query listed on the right.',
+    caption: 'This page from William Chen’s notebook is undated. The next page is dated December 10, 2021.',
+  },
+};
+interface Props { page: keyof typeof pages }
+const { page } = Astro.props;
+const { caption, ...image } = pages[page];
+---
+<figure class="notebook">
+  <a href={image.src} title="Open the full-size notebook page">
+    <img {...image} loading="lazy" />
+  </a>
+  <figcaption>
+    {caption}
+    <details>
+      <summary>Notebook transcription</summary>
+      <slot />
+    </details>
+  </figcaption>
+</figure>
+<style>
+  img { display:block; width:100%; height:auto; background:white; padding:3% }
+  figcaption { margin-top:14px; font:16px/1.6 var(--body); color:var(--dim) }
+  details { margin-top:12px; border-block:var(--rule); padding-block:12px; color:var(--ink) }
+  summary { font:15px/1.5 var(--mono); cursor:pointer }
+</style>

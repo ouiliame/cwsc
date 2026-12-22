@@ -3,10 +3,11 @@ title: Rust code generation
 order: 4
 description: The Rust generator needs a list of every message a contract can receive. It builds that list from the handler declarations and uses the same declarations to generate the functions that process the messages.
 ---
+import Board from '@/content/compiler/_Board.astro'
 import Code from '@/components/Code.astro'
 import Tabs from '@/components/Tabs.astro'
 import Pair from '@/content/compiler/_Pair.astro'
-import { trace } from '@/content/compiler/_evidence.json'
+import { trace, update } from '@/content/compiler/_evidence.json'
 
 <span id="the-declaration-index" class="heading-alias" />
 
@@ -52,6 +53,26 @@ The [block visitor](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler
 <Code lang="rust" title="execImplFns · reset body" code={trace.body}/>
 
 `OWNER.load` retrieves the address to compare with the sender. If the two differ, the function returns `Unauthorized` before it can touch the count. Only on the authorized path does `unwrap_or(0)` supply the missing number for `COUNT.save`.
+
+## Balance map updates
+
+The [notebook tree](/inception/#balance-updates-in-cwscript) shows a subtraction from a particular account. In the current `StateBlocks` example the last statement of `#touch` subtracts one unit. The compiler has to preserve the address as well as the amount.
+
+<Board id="balance"/>
+
+The Rust closure receives the value at the sender’s key. Its result becomes the new value at that same key.
+
+<Code title="StateBlocks · generated Rust" lang="rust" {...update}/>
+
+This excerpt shows the translation of one statement. Earlier in `#touch`, a read of `cache` can fail before the handler reaches the subtraction.
+
+## Storage keys for items and maps
+
+The generator gives `count` a single storage key. For `balances` it gives the map a **namespace**, a prefix shared by all its entries. The storage library writes the length of that prefix in two bytes, followed by the prefix itself and the address.
+
+<Board id="keys"/>
+
+The first two bytes, shown in hexadecimal, count the eight bytes in `balances`. Switching from `alice` to the shorter `bob` changes only the end of the key.
 
 <span id="the-crate-writer-and-formatter" class="heading-alias" />
 

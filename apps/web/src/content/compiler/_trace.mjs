@@ -142,7 +142,16 @@ cite('Stride', {
   countType: ['query #count() -> U32 {', '}', ['pub fn query_count_impl', '}']],
 });
 const manifest = section(result.files['Cargo.toml'], '[dependencies.cosmwasm-std]', 'version =');
-const evidence = { trace, errors, manifest, pairs };
+// The initializer also calls BALANCES.update, but adds 100. Restrict the
+// excerpt to #touch so both the key and subtraction match the balance tree.
+const state = read('../../../../../contracts/examples/lang-features/src/StateBlocks.cws');
+const balances = compileFile(parse(state, 'StateBlocks.cws'));
+assert.deepEqual(balances.diagnostics, []);
+const touch = section(balances.files['src/lib.rs'], 'pub fn exec_touch_impl', '}');
+const update = section(touch.code, 'BALANCES.update(', ')?;');
+update.line += touch.line - 1;
+assert.match(update.code, /c -= Uint128::new\(1u128\)/);
+const evidence = { trace, errors, manifest, pairs, update };
 const file = new URL('_evidence.json', import.meta.url);
 if (process.argv.includes('--write')) writeFileSync(file, JSON.stringify(evidence, null, 2) + '\n');
 else assert.deepEqual(evidence, JSON.parse(readFileSync(file, 'utf8')));

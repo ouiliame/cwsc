@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-headings.mjs --built && node scripts/search.mjs",
+    "build": "astro build && node scripts/check-headings.mjs --built && node scripts/search.mjs && node scripts/sitemap.mjs",
     "preview": "astro preview",
     "test": "node --test tests/*.test.mjs && node samples/reference/verify.mjs && bun src/content/compiler/_trace.mjs",
     "typecheck": "astro check",

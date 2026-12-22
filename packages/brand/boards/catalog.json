@@ -1,0 +1,52 @@
+{
+  "pipeline": {
+    "title": "Counter through the compiler",
+    "alt": "The parser keeps #reset as an ExecDefn. The contract model gives that handler two names. Reset labels the Rust message variant and exec_reset_impl checks the owner.",
+    "files": ["contracts/examples/counter/src/Counter.cws", "packages/compiler/src/parser/ast-builder.ts", "packages/compiler/src/e2e-helpers/contract-to-cg.ts", "packages/compiler/src/e2e-helpers/cg.ts"]
+  },
+  "balance": {
+    "title": "Balance update in generated Rust",
+    "alt": "In StateBlocks, the left branch of the subtraction selects the balances map and indexes it by the sender. The right branch supplies 1. BALANCES.update subtracts that amount in a Rust closure.",
+    "files": ["contracts/examples/lang-features/src/StateBlocks.cws", "packages/compiler/src/e2e-helpers/block-to-cg.ts"]
+  },
+  "schema": {
+    "title": "JSON schema for the reset message",
+    "alt": "The name #reset becomes the required reset key. The optional U32 parameter allows an omitted count, null or a whole number from 0 through 4,294,967,295. A quoted number fails the schema.",
+    "files": ["contracts/examples/counter/src/Counter.cws", "packages/client/schema.ts"]
+  },
+  "replies": {
+    "title": "TerraSwap messages and replies",
+    "alt": "The factory requests a pair. The pair requests a liquidity token. On success the runtime calls register_token on the pair before it calls register_pair on the factory.",
+    "files": ["contracts/examples/terraswap/src/TerraswapFactory.cws", "contracts/examples/terraswap/src/TerraswapPair.cws", "packages/compiler/tests/behavior/tests/terraswap.rs"]
+  },
+  "keys": {
+    "title": "Storage keys for items and maps",
+    "alt": "The count item uses the bytes of count. A balances map key starts with hexadecimal 00 08, then the eight bytes of balances, then the address bytes. Only the suffix changes between alice and bob.",
+    "files": ["contracts/examples/lang-features/src/StateBlocks.cws", "packages/compiler/src/e2e-helpers/cg.ts", "https://docs.rs/crate/cw-storage-plus/1.2.0/source/src/helpers.rs"]
+  },
+  "rollback": {
+    "title": "Transaction rollback after an error",
+    "alt": "The printer adds 3 to 8 before checking the limit of 10. RunFull aborts the transaction. The next query returns 8, so an order for 2 succeeds and leaves 10.",
+    "files": ["packages/academy/owner.ts", "packages/academy/checks/owner.json", "packages/engine/chain.ts"]
+  },
+  "dao": {
+    "title": "DAO DAO proposal execution",
+    "alt": "SingleChoice asks DaoCore for voting power at block 101. GroupVoting reads the historical weight from MemberGroup. After passage, execution sends the membership change through DaoCore to MemberGroup.",
+    "files": ["contracts/ports/dao-dao/src/SingleChoice.cws", "contracts/ports/dao-dao/src/DaoCore.cws", "contracts/ports/dao-dao/src/GroupVoting.cws", "contracts/ports/dao-dao/src/MemberGroup.cws", "contracts/ports/dao-dao/session.ts"]
+  },
+  "anchor": {
+    "title": "Anchor loans and the yield reserve",
+    "alt": "In the replay the market takes a deposit of 1,000,000 uusd and lends 500,000. A settlement needs 6,500 more than the interest earned. The overseer can send only 20% of 20,000, or 4,000 uusd.",
+    "files": ["contracts/ports/anchor/src/AnchorMarket.cws", "contracts/ports/anchor/src/AnchorOverseer.cws", "contracts/ports/anchor/scenario.json"]
+  },
+  "astroport": {
+    "title": "Astroport constant product swap",
+    "alt": "With a million units on each side, adding 10,000 A moves the quote down the constant product curve. The pool rounds the output down to 9,900 B and deducts 29 B in fees. The router receives 9,871 B.",
+    "files": ["contracts/ports/amm/astroport/src/AstroXyk.cws", "contracts/ports/amm/astroport/scenario.json", "contracts/ports/amm/astroport/tests/route.rs"]
+  },
+  "mars": {
+    "title": "Mars liquidation and refund",
+    "alt": "At a price of 7, the liquidation threshold covers 5,600 of the 6,132 debt. Red Bank uses 5,493 of the 6,500 uusdc payment and refunds 1,007. It divides 863 uosmo of collateral into shares worth 862 for the liquidator and 1 for the fee collector.",
+    "files": ["contracts/ports/credit/src/RedBank.cws", "contracts/ports/credit/scenario.json", "contracts/ports/credit/tests/scenario.test.ts"]
+  }
+}

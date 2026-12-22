@@ -4,6 +4,8 @@ label: CWScript origins
 order: 1
 description: William Chen designed CWScript so that people working out the rules of a smart contract together could read those rules before they knew how to write the contract in Rust.
 ---
+import Notebook from '@/content/inception/_Notebook.astro'
+import Board from '@/content/compiler/_Board.astro'
 import Pair from '@/content/compiler/_Pair.astro'
 import Code from '@/components/Code.astro'
 
@@ -23,6 +25,32 @@ That’s enough information to build a form with a number field and a reset butt
 
 The [December 2021 introduction to CWScript](https://github.com/Terran-One/.CWScript-old/blob/d9b923bfedbd22c67e01499fd8d1a880c3017bfe/README.md) proposed a notation people could use to discuss the contract itself. In [a later introduction](https://github.com/ouiliame/cwscript-docs/blob/573e705537361dc2546521cd95a5b4dcb62034a9/docs/intro.md), Chen also considered the tools someone could build if that notation were precise enough for a program to read.
 
+<aside>
+  <blockquote style={{margin:0}}>
+    <p>“CosmWasm could be so much more, if only we started to compile into it.”</p>
+  </blockquote>
+  <cite>William Chen’s notebook, December 31, 2021</cite>
+</aside>
+
+## Balance updates in CWScript
+
+A transfer request can specify an amount without saying whose balance to debit. In this sketch, the contract uses the sender’s address to choose the balance. The red branch names the map. The blue branch supplies the key that picks out one entry.
+
+<Notebook page="tree">
+
+`state.balances[msg.sender] -= amount`
+
+The root `-=` has two children, `a[b]` and `amount`. The index expression `a[b]` splits into two `a.b` nodes.
+
+- The red node joins `state` and `balances`.
+- The blue node joins `msg` and `sender`.
+
+The note to the right reads `translate(     )`.
+
+</Notebook>
+
+The [current compiler example](/compiler/generation/#balance-map-updates) uses `$info.sender` for the address.
+
 <span id="the-first-counter" class="heading-alias" />
 
 ## Counter’s reset handler
@@ -34,6 +62,10 @@ The counter in this repository still reads that way. The number is now optional,
 <Pair id="reset"/>
 
 The client supplies `count`. CosmWasm supplies the sender’s address in `$info.sender`, and Counter keeps the owner’s address in `$state.owner`. The comparison comes before the line that supplies a default of zero.
+
+<Board id="schema"/>
+
+For the reset operation, the schema accepts both `{"reset":{}}` and `{"reset":{"count":null}}`. Neither request says who sent it.
 
 In [one test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs), the creator gives ownership to Alice. Even though the creator set the starting count, a request from that account to reset it with no number fails. Alice sends the same empty request and the count drops to zero.
 

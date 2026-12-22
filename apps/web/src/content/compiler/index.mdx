@@ -4,9 +4,8 @@ label: Compiler stages
 order: 1
 description: The CWScript compiler translates a contract into a Rust crate for cosmwasm-std 1.5. Following one handler through the compiler lets you trace a line of generated Rust back to the declaration that produced it.
 ---
+import Board from '@/content/compiler/_Board.astro'
 import Pair from '@/content/compiler/_Pair.astro'
-import Plate from '@/components/Plate.astro'
-import { asset } from '@/utils/site'
 
 Two people can send the same request, `{"reset":{"count":42}}`, and get different results. The message tells Counter which operation to run. The contract has to check the sender separately to decide whether to run it.
 
@@ -18,7 +17,9 @@ In **Generated Rust**, look for `Reset` in the list of messages and `exec_reset_
 
 ## Compilation of Counter
 
-<Plate src={asset('compiler')} alt="ANTLR builds a parse tree. The compiler checks a smaller syntax tree and uses it to generate the modules in the Rust crate." caption="The compiler checks the contract before it writes the Rust files." number="01"/>
+The parser records the handler as a node called `ExecDefn` in the abstract syntax tree (AST). Once the compiler has checked the contract, the generator uses that node twice. The name and parameters describe the message a caller can send. The body supplies the code that runs when the message arrives.
+
+<Board id="pipeline"/>
 
 1. [Tokens and syntax trees](/compiler/syntax/) follows `#reset` from its character offset into a named node.
 2. [Static checks and contract composition](/compiler/analysis/) shows how the compiler decides whether to emit a crate.

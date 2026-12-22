@@ -1,0 +1,40 @@
+---
+import catalog from '@cwscript/brand/boards/catalog.json';
+import { github, href } from '@/utils/site';
+
+interface Props { id: keyof typeof catalog; index?: boolean }
+const { id, index } = Astro.props;
+const { title, alt, files } = catalog[id];
+const assets = import.meta.glob<string>('../../../../../packages/brand/boards/*.{svg,excalidraw}', {
+  eager: true, query: '?url&no-inline', import: 'default',
+});
+function url(extension: string) {
+  const name = id + '.' + extension;
+  const path = assets['../../../../../packages/brand/boards/' + name];
+  if (!path) throw new Error('Missing whiteboard ' + name);
+  return path;
+}
+---
+<figure class="board" id={'board-' + id}>
+  <a href={url('svg')} title={'Full size SVG of ' + title}>
+    <img src={url('svg')} loading="lazy" width="600" height="470" alt={alt}/>
+  </a>
+  <figcaption>
+    <div class="downloads">
+      {!index && <a href={href('compiler/whiteboards/#board-' + id)}>Whiteboards</a>}
+      <a href={url('excalidraw')} download={id+'.excalidraw'}>Download .excalidraw</a>
+      <a href={url('svg')} download={id+'.svg'}>SVG</a>
+    </div>
+    <div class="sources">
+      Source
+      {files.map(file => <a href={file.startsWith('https:') ? file : github+'/blob/HEAD/'+file}>{file.split('/').pop()}</a>)}
+    </div>
+  </figcaption>
+</figure>
+<style>
+  img { display:block; width:100%; height:auto }
+  figcaption { font:14px/1.6 var(--mono); padding-block:14px; border-bottom:var(--rule) }
+  figcaption div { display:flex; flex-wrap:wrap; gap:6px 20px }
+  .sources { margin-top:10px; color:var(--dim); font-size:13px }
+  .sources a { overflow-wrap:anywhere }
+</style>

@@ -4,6 +4,7 @@ label: Cargo and contract tests
 order: 5
 description: Cargo can check that the Rust types agree without ever calling a handler. To check the owner rule, a separate test sends the same reset request from two accounts and reads back the count.
 ---
+import Board from '@/content/compiler/_Board.astro'
 import ApiTable from '@/components/ApiTable.astro'
 import Code from '@/components/Code.astro'
 import { trace, manifest } from '@/content/compiler/_evidence.json'
@@ -38,6 +39,24 @@ The [Counter test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/
 The second and third rows work together. If the authorized reset reported success without writing anything, a decrement from 1 would produce 0. If the decrement did nothing after a successful write, the query would return 42. The observed 41 checks both operations.
 
 This test calls native Rust functions directly, so it can exercise the message decoder and storage before a WebAssembly module exists. To find out which functions a chain can call, inspect the compiled module.
+
+## Transaction rollback after an error
+
+Counter checks the owner before writing. An unauthorized reset leaves the count alone even if the test calls the handler directly. To test rollback, the handler has to write **before** it fails.
+
+The [Academy printer](/academy/) adds each order to the running total and rejects a total above 10. After a successful order for 8, the next order for 3 briefly brings the total to 11.
+
+<Board id="rollback"/>
+
+The simulator discards the failed transaction. The test queries the count before placing the order for 2. That query distinguishes a restored count of 8 from a printer that simply reset to zero.
+
+## TerraSwap submessages and replies
+
+The TerraSwap factory needs the address of a new pair and the address of its liquidity token. It asks the runtime to create the pair. The pair in turn asks for a token. Both requests specify a handler to call on success.
+
+<Board id="replies"/>
+
+The runtime calls the pair’s `register_token` first. By the time the factory’s `register_pair` queries the pair, the response already includes the token address. The [contract port tests](/compiler/ports/) follow longer calls across contracts.
 
 ## WebAssembly exports
 
