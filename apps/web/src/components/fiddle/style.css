@@ -1,0 +1,66 @@
+.fiddle { margin:24px 0; border:var(--rule); min-width:0; container-type:inline-size; font:13px/1.5 var(--mono); background:var(--paper); color:var(--ink) }
+.fd-head,.fd-head span,.fd-head a,.fd-line,.fd-line label,.fd-foot,.fd-foot button,.fd-buttons,.fd-dialog form div { display:flex; align-items:center; gap:9px }
+.fd-head,.fd-foot { padding:7px 14px; min-height:46px; color:var(--dim) }
+.fd-head { border-bottom:var(--rule) }
+.fd-head span { min-width:0; margin-right:auto; color:var(--ink); overflow-wrap:anywhere }
+.fiddle .fd-head a { font-size:12px; text-decoration:none; flex:none }
+.fd-body { display:grid; min-width:0; grid-template-columns:minmax(0,1.22fr) minmax(260px,1fr) }
+.fd-editor { position:relative; min-height:calc(2rem + var(--rows)*1.55em); background:var(--surface); font-size:14px }
+.fd-editor :is(pre,textarea) { position:absolute; inset:0; width:100%; height:100%; resize:none; white-space:pre !important; font:inherit; line-height:1.55; padding:16px; margin:0; border:none; tab-size:2; overflow:auto; letter-spacing:0; font-variant-ligatures:none; background:var(--surface) !important }
+.fd-editor pre { pointer-events:none; scrollbar-width:none }
+.fd-editor textarea { color:transparent; -webkit-text-fill-color:transparent; background:transparent !important; outline-offset:-2px }
+.fd-editor textarea:focus,.changed .fd-editor textarea { color:var(--ink); -webkit-text-fill-color:var(--ink); background:var(--surface) !important }
+.fd-panel { min-width:0; padding:12px 16px; border-left:var(--rule); display:flex; flex-direction:column; gap:10px }
+.fd-line,.fd-foot,.fd-dialog form div { justify-content:space-between }
+.fd-line,.fd-foot { font-size:12px }
+.fd-line label { color:var(--dim) }
+.fiddle select,.fd-dialog textarea,.fd-buttons button,.fd-dialog button { font:inherit; color:var(--ink); background:var(--surface); border:var(--rule); padding:6px 9px; min-height:34px }
+.fd-buttons { flex-wrap:wrap; gap:6px; font-size:12px }
+.fd-buttons button { max-width:100%; overflow-wrap:anywhere }
+.fd-buttons .recommended,.fd-dialog [type=submit] { font-weight:700; color:var(--cws-on-orange); border-color:var(--orange); background:var(--orange) }
+.fd-buttons button:hover,.fd-dialog button:hover { border-color:var(--accent) }
+.fd-buttons .recommended:hover,.fd-dialog [type=submit]:hover { background:#ff9d46 }
+.fd-output,.fd-log { display:grid; grid-template-columns:6ch minmax(0,1fr); gap:6px 10px; color:var(--dim); border-top:var(--rule); padding-top:10px }
+.fiddle samp { font:inherit; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); overflow:auto; max-height:6em; scrollbar-width:thin }
+.fiddle [data-state] { color:var(--cws-constant); height:calc(var(--state-lines)*1.5em); max-height:none }
+.fiddle[data-status=failed] [data-result],.fiddle[data-status=error] [data-result],.fd-dialog [role=alert] { color:var(--cws-fail-aa) }
+.fd-output [data-result] { height:3em }
+.fd-log { margin-top:auto; font-size:12px }
+.fd-log samp { color:var(--dim); height:3em }
+.fd-foot { border-top:var(--rule); padding-block:4px }
+.fd-foot span { font:15px/1.4 var(--body) }
+.fd-foot button,.fd-line button { flex:none; white-space:nowrap; color:var(--ink); min-height:36px }
+.fd-foot button:hover,.fd-line button:hover { color:var(--accent) }
+.fd-dialog { width:min(92vw,430px); overflow:auto }
+.fd-dialog form,.fd-dialog label { display:grid; gap:8px }
+.fd-dialog form { padding:22px; gap:14px }
+.fd-dialog textarea { resize:vertical; width:100% }
+.fd-dialog small { color:var(--dim); font-size:13px }
+.prose .fiddle-note { font-size:16px; color:var(--dim) }
+@container (max-width:690px) {
+  .fd-body { grid-template-columns:100% }
+  .fd-panel { border-left:0; border-top:var(--rule); padding:10px 12px }
+  .fd-editor { font-size:13px; min-height:calc(24px + min(10,var(--rows))*1.55em) }
+  .fd-editor :is(pre,textarea) { padding:12px }
+  .fd-head { padding:4px 8px 4px 12px; gap:4px; font-size:12px }
+  .fd-head a { gap:4px }
+  .fd-foot { padding:7px 12px }
+  .fd-log { margin:0 }
+}
+@container (max-width:370px) {
+  .fd-head { flex-wrap:wrap }
+  .fd-head span { flex:1; gap:5px }
+  .fd-head img { flex:none }
+  .fd-head a svg { display:none }
+  .fd-buttons button { min-height:38px }
+}
+@container (max-width:310px) {
+  .fd-head span { flex-basis:100%; margin-top:6px }
+  .fd-head a { margin-right:auto }
+}
+@media (scripting:none) {
+  .fd-head :is(button,a),.fd-panel,.fd-foot,.fd-editor textarea { display:none }
+  .fd-body { display:block }
+  .fd-editor pre { position:static; pointer-events:auto; scrollbar-width:auto }
+  .fd-editor { min-height:0 !important }
+}

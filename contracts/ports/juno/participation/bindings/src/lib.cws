@@ -1,0 +1,13 @@
+// CosmosContracts/juno d3f0af4e0b5405f1b74c859bbdc6ca35a061b130, wasmbindings/types
+contract Juno {
+  enum JunoQuery {
+    #VotingPowerAt(address: Addr, height: U64),
+    #FullDenom(creator_addr: Addr, subdenom: String)
+  }
+  struct Power { power: U128 }
+  struct Denomination { denom: String }
+  enum FactoryMsg {
+    #CreateDenom(subdenom: String),
+    #MintTokens(denom: String, amount: U128, mint_to_address: Addr)
+  }
+}

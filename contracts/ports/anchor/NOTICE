@@ -1,0 +1,16 @@
+Anchor Money Market Contracts
+© 2021 Anchor Protocol.
+https://github.com/Anchor-Protocol/money-market-contracts/tree/e8853fab785cffeb4016a02923a7fd26134f63ad
+
+The upstream manifests credit Terraform Labs, PTE.
+This directory contains a modified CWScript translation of selected contracts
+and test cases. The accompanying LICENSE is the upstream repository license.
+
+The repository README and the moneymarket package specify Apache-2.0.
+The market, overseer, custody_base, interest_model, oracle and liquidation
+package manifests list MIT. LICENSE-MIT includes the MIT terms with the
+copyright notice from the upstream README.
+
+Git authors for those directories and packages/moneymarket through e8853fa
+are Yun Yeo, r-amiri, jeury301, MSNTCS, yys, Alwin Peng, Carlos,
+Mohammadsadegh Najafi, Yun, csanti, evanorti and systemv.

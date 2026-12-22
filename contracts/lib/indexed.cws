@@ -1,0 +1,28 @@
+// An owner projection. Both writes share one transaction.
+contract Indexed {
+  state {
+    admin: Addr
+    holders[U64]: Addr
+    by_holder[(Addr, U64)]: Bool
+  }
+  #instantiate() { $state.admin = $info.sender; }
+  exec #replace(id: U64, holder: String) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    if $state.holders[id]? {
+      let old = $state.holders[id];
+      $state.by_holder[[old, id]].remove();
+    }
+    let account = Addr.validate!(holder);
+    $state.holders[id] = account;
+    $state.by_holder[[account, id]] = true;
+  }
+  exec #erase(id: U64) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    let old = $state.holders[id];
+    $state.by_holder[[old, id]].remove();
+    $state.holders[id].remove();
+  }
+  query #ids(holder: Addr, after: U64?, limit: U32) -> List[U64] {
+    return $state.by_holder.prefix(holder).keys(after, limit);
+  }
+}

@@ -1,0 +1,15 @@
+---
+import { href } from '@/utils/site';
+import { products, productPath } from './products';
+import './style.css';
+const links = [
+  ['CWScript', ''], ['Tour', 'tour/'], ['CWScript and Rust','rust/'],
+  ['CWScript and Solidity','solidity/'], ['Press and brand','press/'],
+];
+const tools = products.map(p => [p.name,productPath(p.slug)]);
+const toolPage = tools.some(([,path]) => href(path) === Astro.url.pathname);
+---
+<nav class="mk-nav" aria-label={toolPage ? 'Products' : 'CWScript overview'}>
+  {(toolPage ? [['All tools','#tools'], ...tools] : links).map(([name,path]) =>
+    <a href={href(path)} aria-current={Astro.url.pathname === href(path) && 'page'}>{name}</a>)}
+</nav>

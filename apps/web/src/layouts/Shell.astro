@@ -3,8 +3,9 @@ import '@fontsource-variable/figtree/index.css';
 import '../../../../packages/brand/tokens.css';
 import '@/styles/global.css';
 import { asset, href, github, migration } from '@/utils/site';
-import { fonts as availableFonts } from '@/generated/site.json';
 import { navigation, type NavItem } from '@/utils/nav';
+import { toolLinks } from '@/utils/sections';
+import Icons from '@/components/Icons.astro';
 import Icon from '@/components/Icon.astro';
 import Search from '@/components/Search.astro';
 import Sidebar from '@/components/Sidebar.astro';
@@ -16,17 +17,10 @@ interface Props {
 }
 const { title, description, items = await navigation() } = Astro.props;
 const navLinks = [
-  ['Learn', 'learn/overview/'], ['Language', 'language/contracts/'],
-  ['Examples', 'examples/'], ['Playground', 'playground/'],
+  ['Docs', 'start/cwscript/'], ['Academy', 'academy/'],
+  ['Chains', 'chains/'], ['Ports', 'ports/'],
 ];
 const social = asset('social');
-const fonts: string[] = availableFonts;
-const fontFaces = fonts.map(style => `@font-face {
-  font-family:"Berkeley Mono";
-  src:url("${href('fonts/berkeleymono-' + style + '-webfont.woff2')}") format("woff2");
-  font-display:swap;font-weight:${style.includes('bold') ? 700 : 400};
-  font-style:${style.includes('italic') ? 'italic' : 'normal'};
-}`).join('\n');
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -34,14 +28,12 @@ const fontFaces = fonts.map(style => `@font-face {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="icon" href={asset('favicon')} />
+    <Icons/>
     {Astro.url.pathname === href("404/") ? <meta name="robots" content="noindex"/> : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
     <title>{title}</title>
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {social && <meta property="og:image" content={new URL(social, Astro.site)}/>}
-    {fonts.includes('regular') && <link rel="preload" as="font" href={href('fonts/berkeleymono-regular-webfont.woff2')} type="font/woff2" crossorigin/>}
-    <style is:inline set:html={fontFaces} />
     <script is:inline>
       try {
         if (localStorage.getItem('cws-theme') === 'light') document.documentElement.dataset.theme = 'light';
@@ -63,7 +55,12 @@ const fontFaces = fonts.map(style => `@font-face {
         </details>
         <nav aria-label="Primary">{navLinks.map(([label, path]) => (
           <a href={href(path)} aria-current={Astro.url.pathname.startsWith(href(path.split('/')[0]+'/')) && 'true'}>{label}</a>
-        ))}</nav>
+        ))}
+          <details class="version tool-menu">
+            <summary><img src={asset('cube')} width="19" height="19" alt=""/>Tools<Icon name="down" size={14}/></summary>
+            <div>{toolLinks.map(([name,path]) => <a href={href(path+'/')}>{name}<Icon name="arrow" size={14}/></a>)}</div>
+          </details>
+        </nav>
         <div class="utilities">
           <Search items={items} />
           <button id="theme" class="icon-button" aria-label="Switch to light theme">
@@ -84,11 +81,17 @@ const fontFaces = fonts.map(style => `@font-face {
       <Sidebar items={items}/>
       <a class="nav-section" href={github}>GitHub<Icon name="external" size={16}/></a>
     </dialog>
+    <noscript>
+      <details class="static-menu wrap">
+        <summary class="nav-section">Browse documentation</summary>
+        <Sidebar items={items}/>
+      </details>
+    </noscript>
     <slot/>
     <footer class="wrap">
-      <div><Target/><p>CWScript is an independent project and is not affiliated with CosmWasm.</p></div>
+      <div><div class="footer-brand"><img src={asset('cube')} alt="Terran One" width="28" height="28"/><Target/></div><p>CWScript is an independent project and is not affiliated with CosmWasm.</p></div>
       <nav aria-label="Project">
-        <a href={href('status/')}>Status</a><a href={href('credits/')}>Credits</a>
+        <a href={href('status/')}>Compiler status</a><a href={href('credits/')}>Contributors</a>
         <a href={github}>GitHub <Icon name="external" size={14}/></a>
       </nav>
     </footer>

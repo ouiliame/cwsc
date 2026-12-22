@@ -248,11 +248,11 @@ replyDefn:
 		params = parenParamList
 	) (body = block) SEMI?;
 
-// Migration handler:
-//   migrate() { ... }
+// Host-only entry points share a sender-free context.
+//   migrate() { ... } or sudo([callback: Callback]) { ... }
 migrateDefn:
-	(doc = docComment)? MIGRATE (fallible = BANG)? (
-		params = parenParamList
+	(doc = docComment)? (MIGRATE | SUDO) (fallible = BANG)? (
+		params = parenParamList | transparent = tupleParamList
 	) (ARROW (returnTy = typeExpr))? (body = block) SEMI?;
 
 errorDefn: (doc = docComment)? (exported = EXPORT)? ERROR (
@@ -266,7 +266,9 @@ eventDefn: (doc = docComment)? (exported = EXPORT)? EVENT (
 stateBlockDefn:
 	(doc = docComment)? STATE LBRACE (stateFields += stateDefn)* RBRACE SEMI?;
 
-stateDefn: stateItemDefn | stateMapDefn;
+// Storage names are metadata. Keep the identifier visible to the checker
+// so an unknown annotation points to its source token.
+stateDefn: (AT keyName = ident LPAREN keyText = stringLit RPAREN)? (stateItemDefn | stateMapDefn);
 
 stateItemDefn: (doc = docComment)? (name = ident) COLON (
 		ty = typeExpr
@@ -467,6 +469,7 @@ keywordIdent:
 	| EMIT_KW
 	| MUT
 	| MIGRATE
+	| SUDO
 	| SEND
 	| ON;
 

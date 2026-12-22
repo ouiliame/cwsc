@@ -1,19 +1,22 @@
 ---
 title: "Collections"
-description: "Brackets can describe a fixed array, a variable-length list or a storage key. The position of the brackets decides which."
-label: "Collections"
+description: "Collections group values you can process together. In storage, the position of the brackets determines whether you save a whole collection or address individual entries by key."
 order: 11
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Values and keys
+<span id="values-and-keys" class="heading-alias" />
+
+## Collection values and storage keys
 
 The `Bins` contract stores a map as a single value under `tags`. The last declaration, `counts`, gives each pair of numbers its own entry.
 
 <Sample name="Bins" />
 
-## Generated storage
+<span id="generated-storage" class="heading-alias" />
+
+## Rust collection types
 
 <Sample rust="bins" />
 
@@ -27,10 +30,14 @@ The `Bins` contract stores a map as a single value under `tags`. The last declar
     ["(T, T)", "Two-element array in value position, tuple in a storage key"]
   ]} />
 
-## Construction and access
+<span id="construction-and-access" class="heading-alias" />
+
+## Collection literals and indexing
 
 An expression in square brackets supplies values in order. Its expected type helps the compiler select an array, tuple or vector. A map literal separates keys and values with `=>`.
 
-Indexes start at zero. A direct array or vector access can panic outside the valid range. An item containing a hash map must be read and saved as a whole. For independent updates a [storage map](/language/maps/) uses `name[K]: V` and requires a key type that the storage library supports.
+Indexes start at zero. Check the length before indexing an array or vector because an out-of-range access can panic. For a hash map stored as an item, each update requires reading and saving the entire map. To update entries independently, use a [storage map](/language/maps/) with `name[K]: V` and a supported key type.
+
+## Missing map keys
 
 The parser accepts a default expression inside a map type. The generated hash map type carries no such default. Code that handles a missing storage key can specify a fallback at the read.

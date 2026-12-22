@@ -1,0 +1,66 @@
+---
+title: CWScript glossary
+label: Glossary
+order: 5
+description: Use this glossary to look up terms in the contract examples and the compiler output.
+---
+
+## Contracts and chains
+
+- **CWScript** is a **language** for writing smart contracts. Its compiler generates Rust for the older cosmwasm-std 1.5 library.
+- **Chain** is short for blockchain. Computers on a chain apply the same rules to agree on a shared record.
+- **CosmWasm** is the software that runs WebAssembly contracts on participating chains. The [CosmWasm introduction](/start/cosmwasm/) explains how several contracts can share one program.
+- **Wasm** is the short name for **WebAssembly**, the binary format of a compiled contract.
+- **Contract** means a program that sets rules for reading or changing its own stored data.
+- **Instance** means one copy of a contract with its own address and storage. To **instantiate** a contract is to create that copy.
+- **Address** identifies an account or a contract instance on a chain.
+- **Block** groups transactions in the order the chain processed them. The block’s **height** is its number in that sequence.
+- **Transaction** means a request to the chain that can change stored data. If a transaction fails, the chain discards the contract changes. This is called **rollback**.
+- **Gas** measures the work a chain charges to a transaction. A contract can set a gas limit on a call it makes to another contract.
+- **Storage** holds the data a contract keeps between calls. The current contents make up its **state**.
+
+## Messages and handlers
+
+- **Message** carries the input to a contract. The [Counter](/examples/counter/) example accepts a reset message with a new count.
+- **Handler** means the function a contract runs for a particular message. An **entry point** is the function CosmWasm calls to deliver a particular kind of message. The execute entry point can direct many different requests to their handlers.
+- **Sender** means the account or contract making the current call. In a call from one contract to another, the receiving contract sees the first contract as the sender.
+- **Execute** requests a change, such as a transfer. A **query** reads data without changing it.
+- **Submessage** means an outgoing message for which the sending contract can request a **reply**. A reply reports success or failure to the sender.
+- **Event** records information about an operation in the transaction result. Each **attribute** pairs a name with a value.
+- **JSON** is a text format clients use to encode messages and read query results.
+- **Owner** means the address a contract authorizes to make certain changes. The Counter contract checks this address before it accepts a **reset**.
+- **Coin** pairs an amount with a denomination such as `uatom`. The **funds** attached to a message are a list of coins.
+
+## Contract examples
+
+- **Counter** stores a number. Its owner can reset the **count** and other users can increment it.
+- **Token** means a unit that a contract or a chain tracks. A **balance** records how many units belong to an address.
+- **CW20** specifies common operations for interchangeable tokens. **CW721** specifies operations for tokens with individual IDs.
+- **Deposit** means funds sent to a contract to hold. A **refund** sends funds back.
+- **Escrow** holds a deposit until the parties meet agreed conditions or cancel the deal.
+- **Swap** exchanges one asset for another. A **quote** estimates how much a swap will return.
+- **Offer** specifies what a seller will give a buyer and the **payment** the seller expects in return.
+- **Whitelist** means a list of addresses with a particular permission.
+- **Registration** in the [name service](/examples/nameservice/) saves the owner of a name. A transfer changes its **ownership**.
+- **DAO DAO** is a collection of governance contracts. Its [voting module](/ports/#dao-dao-voting-history) can look up voting weight at an earlier block.
+- **Liquidity** means the assets a pool holds to serve trades. **TerraSwap** uses a **pair** contract for each pool. The [example pair](/examples/terraswap-pair/) tracks each depositor’s share.
+
+## Project builds
+
+- **Project** means a directory of CWScript source files and a **manifest**. The manifest, `cwsproject.json`, tells the compiler where to find those files.
+- **Build** means the process of translating source files and writing the output to disk. A release build produces a Wasm file.
+- **Dependency** means a package the project needs to build.
+
+## Compiler and tools
+
+- **cwsc** is the CWScript **compiler**. It translates contract source into **Rust**, the language used by the CosmWasm contract library.
+- **Crate** means a unit of Rust code that builds together. **Cargo** builds the generated crate and runs its tests.
+- **Package** means a versioned collection of CWScript code. A **registry** lists packages available for a project to import.
+- **Static analysis** checks a program without running it. For example, the compiler rejects a query that reads the sender.
+- **Grammar** means the rules for writing valid expressions and declarations. Editors can use the Tree-sitter grammar to highlight **syntax** as you type.
+- **Lexer** means the part of the compiler that groups characters into **tokens** such as names and operators.
+- **Parser** groups those tokens according to the grammar. Its **parse tree** records the rules that matched the source.
+- **Visitor** means code that walks through a tree and processes its parts. One visitor builds a smaller **abstract syntax tree** from the parse tree. A **diagnostic** describes a problem the compiler found.
+- **CWFiddle** runs CWScript examples in a browser. Its **interpreter** evaluates the source without compiling it to Wasm. **Explorer** shows the simulated chain’s accounts and transactions.
+- **CWSimulate** runs contracts on a local chain. A **simulation** lets you try a transaction without submitting it to a public chain. Each **scenario** supplies a starting state and a sequence of calls.
+- **Academy** offers short lessons with editable contracts. Each **lesson** includes a **test** of the result of your edits.

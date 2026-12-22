@@ -1,0 +1,14 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/**/*.md*",
+        "$TURBO_ROOT$/packages/academy/**",
+        "$TURBO_ROOT$/packages/registry/{README.md,catalog.json}",
+        "$TURBO_ROOT$/contracts/lib/**/README.md"
+      ]
+    }
+  }
+}

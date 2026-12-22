@@ -1,5 +1,13 @@
 import type * as A from '../compiler/src/ast';
-import type { Block, Coin, Event, Message, Span, TraceStep } from './api';
+import type {
+  Bindings,
+  Block,
+  Coin,
+  Event,
+  Message,
+  Span,
+  TraceStep,
+} from './api';
 import { Program, ident, typeName } from './program';
 import {
   bytes,
@@ -19,7 +27,10 @@ import {
 } from './value';
 
 export interface Host {
+  bindings: Bindings;
   block: Block;
+  checkpoint(key: string, previous: any): void;
+  historical(key: string, height: bigint, current: any): any;
   trace: TraceStep[];
   tick(depth: number): void;
   balance(address: string, denom: string): string;
@@ -132,6 +143,17 @@ function payload(
       params.map((p) => p.name.value)
     );
     const typed = p.params(params, values);
+    if (
+      (entry.$kind === 'ExecDefn' || entry.$kind === 'QueryDefn') &&
+      entry.isTuple
+    )
+      return {
+        [method]: json(
+          params.length === 1
+            ? typed[params[0].name.value]
+            : params.map((p) => typed[p.name.value])
+        ),
+      };
     // Preserve omitted optional fields in the visible message.
     return {
       [method]: json(
@@ -158,6 +180,12 @@ export function queryCall(ctx: Context, e: A.Expr, evalExpr: Evaluate) {
     method = snake(e.fn.memberName.value);
   const args = argumentsOf(e, evalExpr);
   let value: any;
+  if (ident(obj) === 'Chain' && method === 'query') {
+    const query = ctx.host.bindings.customQuery;
+    requireValue(query, 'No custom query binding');
+    const request = ctx.program.cast(args[0].value, e.typeArgs.at(0)!);
+    return ctx.program.cast(query(json(request)), e.typeArgs.at(1)!, true);
+  }
   if (ident(obj) === 'Bank' && method === 'balance') {
     const p = bind(args, ['address', 'denom']);
     value = {
@@ -215,6 +243,11 @@ function moduleMessage(
   args: Argument[],
   base: Message
 ): Message {
+  if (module === 'Stargate' && method === 'send') {
+    const p = bind(args, ['type_url', 'value']);
+    bytes(str(p.value));
+    return { ...base, kind: 'stargate', target: str(p.type_url), msg: p.value };
+  }
   if (module === 'Bank') {
     if (method === 'send') {
       const p = bind(args, ['to_address', 'amount']);
@@ -233,11 +266,19 @@ function moduleMessage(
       };
   }
   if (module === 'Wasm') {
-    if (method === 'instantiate') {
-      const p = bind(args, ['admin', 'code_id', 'msg', 'funds', 'label']);
+    if (method === 'instantiate' || method === 'instantiate2') {
+      const p = bind(args, [
+        'admin',
+        'code_id',
+        'msg',
+        'funds',
+        'label',
+        'salt',
+      ]);
       return {
         ...base,
-        kind: method,
+        kind: 'instantiate',
+        ...(method === 'instantiate2' ? { salt: str(p.salt) } : {}),
         codeId: index(p.code_id),
         label: str(p.label),
         admin: p.admin == null ? null : str(p.admin),
@@ -287,7 +328,7 @@ export function outgoing(
       a.$kind !== 'CallExpr' ||
       a.fn.$kind !== 'DotExpr' ||
       ident(a.fn.obj) !== 'reply' ||
-      a.args.length !== 1
+      ![1, 2].includes(a.args.length)
     )
       unsupported('annotation');
     const mode = a.fn.memberName.value;
@@ -302,7 +343,10 @@ export function outgoing(
           (mode === 'always' || d.kind.value === mode)
       ) + 1;
     if (!id) unsupported('reply handler ' + name);
-    base.id = id;
+    base.id =
+      a.args.length === 2
+        ? id * 2 ** 32 + index(integer(evalExpr(a.args.at(1)!.value), 'U32'))
+        : id;
     base.replyOn = mode;
     s = s.inner;
   }
@@ -347,7 +391,21 @@ export function outgoing(
     base.id = attrs.id == null ? 0 : index(attrs.id);
     e = e.fn.obj;
   }
-  if (e.$kind !== 'CallExpr') unsupported('outgoing expression');
+  if (
+    e.$kind !== 'CallExpr' ||
+    (e.fn.$kind === 'IdentExpr' && ident(e.fn) === 'deserialize')
+  ) {
+    const value = evalExpr(e);
+    const kind = Object.keys(value)[0];
+    const bank = kind === 'bank';
+    const inner = bank || kind === 'wasm' ? value[kind] : value;
+    const tag = Object.keys(inner)[0];
+    const fields = Object.entries(inner[tag]).map(([name, value]) => ({
+      name,
+      value,
+    }));
+    return moduleMessage(bank ? 'Bank' : 'Wasm', tag, fields, base);
+  }
   const args = argumentsOf(e, evalExpr);
   if (s.$kind === 'DelegateExecStmt') {
     const method = snake(ident(e.fn));
@@ -360,6 +418,12 @@ export function outgoing(
   if (e.fn.$kind !== 'DotExpr') unsupported('outgoing message');
   const method = snake(e.fn.memberName.value);
   const obj = e.fn.obj;
+  if (ident(obj) === 'Chain' && method === 'send')
+    return {
+      ...base,
+      kind: 'custom',
+      msg: json(ctx.program.cast(args[0].value, e.typeArgs.at(0)!)),
+    };
   if (ident(obj) && ident(obj) !== '$')
     return moduleMessage(ident(obj), method, args, base);
   const target = contractTarget(obj, ctx, evalExpr);

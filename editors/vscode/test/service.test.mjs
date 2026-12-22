@@ -184,7 +184,7 @@ test('all examples compile with project settings and reindent without changing R
     const result = analyze({ file, text, trusted: true })
     assert(!result.diagnostics.some((d) => d.severity === 'error'), file)
     if (result.name) crates++
-    warnings += result.diagnostics.filter((d) => d.severity === 'warning').length
+    warnings += result.diagnostics.filter((d) => d.severity === 'warning' && !d.code).length
     const formatted = format(text, options)
     assert.equal(format(formatted, options), formatted, file)
     if (formatted !== text) {
@@ -192,4 +192,14 @@ test('all examples compile with project settings and reindent without changing R
     }
   }
   assert.deepEqual([files.length, crates, warnings], [35, 33, 6])
+})
+
+test('lint warnings use editor columns and leave Rust previews available', () => {
+  const text = 'contract C { #instantiate() { let s = "𐐷"; let a = Addr.unchecked(s); } }'
+  const result = analyze({ file: counter, text })
+  const issue = result.diagnostics.find((d) => d.code === 'unchecked-address')
+  assert.equal(issue.column, text.indexOf('Addr') + 1)
+  assert.equal(issue.severity, 'warning')
+  assert(result.files['src/lib.rs'])
+  assert.match(format(text, options), /\n    let a = Addr/)
 })

@@ -1,0 +1,30 @@
+---
+import Icons from '@/components/Icons.astro';
+import { href } from '@/utils/site';
+import { allPages } from '@/utils/nav';
+import { tools } from '@/components/studio/config';
+export async function getStaticPaths() {
+  const titles = new Map((await allPages()).map(page => [page.path, page.doc.data.title]));
+  titles.set('studio', tools.studio);
+  return Object.entries({
+    'learn/overview': 'start/cwscript', 'learn/project-layout': 'build/projects',
+    start: 'start/cwscript', 'start/try': 'start/cwscript', learn: 'learn/tutorial', language: 'language/contracts',
+    build: 'build/projects', tools: 'studio', install: 'learn/install',
+  }).map(([moved, to]) => ({ params: { moved }, props: { to, title: titles.get(to) } }));
+}
+const { to, title } = Astro.props;
+if (!title) throw Error('Missing redirect destination title for ' + to);
+const target = href(to + '/');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/><title>{title} | CWScript</title>
+    <Icons/>
+    <link rel="canonical" href={new URL(target, Astro.site)}/>
+    <meta name="robots" content="noindex"/>
+    <script is:inline define:vars={{target}}>location.replace(target + location.search + location.hash)</script>
+    <meta http-equiv="refresh" content={'0;url='+target}/>
+  </head>
+  <body><h1>{title}</h1><a href={target}>Continue to {title}</a></body>
+</html>

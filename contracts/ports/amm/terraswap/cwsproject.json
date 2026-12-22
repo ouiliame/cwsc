@@ -1,0 +1,6 @@
+{
+  "name": "terraswap-route",
+  "version": "0.1.0",
+  "description": "TerraSwap pools for the 0.2.0 router",
+  "license": "MIT"
+}

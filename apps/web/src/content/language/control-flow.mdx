@@ -1,6 +1,6 @@
 ---
 title: "Statements and control flow"
-description: "A block groups statements in braces. An if can also supply a value. A for loop visits each element of a collection."
+description: "Use if to choose which statements run or which value an expression returns. A for loop repeats a block of statements for each element of a collection."
 label: "Control flow"
 order: 23
 ---
@@ -9,7 +9,7 @@ import Sample from '../../../samples/reference/Sample.astro'
 
 ## Branches and loops
 
-The predicate after `if` is Boolean. An optional `else` supplies another branch, which may contain another `if`. The form `for pattern in expression` takes a block. Here the loop counts only the true values.
+In `for pattern in expression`, the pattern names the current element. Here `if` tests each vote and runs the block in braces only when the vote is true. An optional `else` can handle the other case.
 
 <Sample name="Votes" />
 
@@ -17,13 +17,19 @@ For `{"yes":{"votes":[true,false,true]}}` the query returns 2. The generated loo
 
 <Sample rust="votes" />
 
-## Patterns and values
+<span id="patterns-and-values" class="heading-alias" />
+
+## Loop binding patterns
 
 A loop pattern can be a name, a list of names in brackets or a set of fields in braces. With `.enumerate()` the bracketed pattern can bind the zero-based index and the element. Field bindings can use `as` to rename a member.
 
+## If expressions
+
 In a value position an `if` needs a result on each path. A block supplies its last expression. The grammar also permits a bare expression for a branch. The [control flow fixture](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/ControlFlow.cws) covers these forms.
 
-## Other statements
+<span id="other-statements" class="heading-alias" />
+
+## Statement syntax
 
 <ApiTable caption="Statement forms"
   columns={["Purpose", "Forms"]}

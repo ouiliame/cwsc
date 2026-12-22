@@ -1,0 +1,20 @@
+contract Sei {
+  enum Route { #Oracle }
+  enum Oracle { #ExchangeRates {}, #OracleTwaps(lookback_seconds: U64) }
+  struct SeiQueryWrapper { route: Route, query_data: Oracle }
+  struct Rate { exchange_rate: Dec, last_update: Uint64, last_update_timestamp: U64 }
+  struct Pair { denom: String, oracle_exchange_rate: Rate }
+  struct Rates { denom_oracle_exchange_rate_pairs: List[Pair] }
+  struct Twap { denom: String, twap: Dec, lookback_seconds: U64 }
+  struct Twaps { oracle_twaps: List[Twap] }
+  #instantiate() {}
+  query #rates() -> Rates {
+    let request = SeiQueryWrapper(Route.#Oracle, Oracle.#ExchangeRates());
+    return query! Chain.#query[SeiQueryWrapper, Rates](request);
+  }
+  query #twaps(seconds: U64) -> Twaps {
+    if seconds == 0 { fail! "Empty time window"; }
+    let request = SeiQueryWrapper(Route.#Oracle, Oracle.#OracleTwaps(seconds));
+    return query! Chain.#query[SeiQueryWrapper, Twaps](request);
+  }
+}

@@ -1,6 +1,6 @@
-The Rust here comes from the starter. In Rust, `match` works like a JavaScript `switch`. Each branch, called an arm, selects one message variant and names the fields to pass to its handler.
+The generated Rust routes each execute message to its handler with `match`, much like a JavaScript `switch`. Each branch, called an arm, selects a message variant and passes its fields to a function.
 
-The shop prints a 3-page sample, then two copies of a 5-page document. Its counter reports 10 sheets. The JSON message `{"print_batch":{"pages":5,"copies":2}}` reaches this part of `execute`.
+After a 3-page sample and two copies of a 5-page document, the starter reports only 10 sheets. To check whether the handler received both quantities, follow `{"print_batch":{"pages":5,"copies":2}}` through the starter’s `execute` function.
 
 ```rust
 match msg {
@@ -19,6 +19,8 @@ The counter should report 13 sheets. Only the batch calculation needs to change.
 
 The first arm passes both arguments intact. Its `=>` separates the message pattern from the call. The bug is in the handler that receives them. Each copy uses all 5 pages.
 
-## What Rust sees
+## Rust handler arguments
+
+<a name="what-rust-sees"></a>
 
 `#[cw_serde]` gives `PrintBatch` its snake_case JSON name. The starter’s `exec_print_batch_impl` updates the count with `c += pages + copies;`. The editor’s `src/lib.rs` view shows the Rust for your current code.

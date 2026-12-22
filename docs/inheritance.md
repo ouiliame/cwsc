@@ -29,15 +29,21 @@ The compiler generates a single crate for `Stride`. A new instance starts at 10.
 
 The [executable example](../contracts/examples/lang-features/src/Inheritance.cws) also uses a map to track who called the inherited handler. The [behavior test](../packages/compiler/tests/behavior/tests/contracts.rs) checks the map through an authorized reset and inspects the event emitted by the parent.
 
-## Selection and lookup
+<a name="selection-and-lookup"></a>
+
+## Contract selection
 
 The grammar permits a single contract parent and a comma-separated list of interfaces. An interface may extend several other interfaces.
 
 Each file with a contract generates one crate. A single `export contract` selects it. Without an export the compiler chooses the only contract that no other contract in that file extends. Two independent children require an explicit choice. The parent can appear later in the file.
 
+## Inherited imports
+
 The CLI resolves relative imports in the file where the name occurs. This applies to aliases and to each link in an inheritance chain. The compiler resolves named types in inherited declarations relative to their source files. Distinct types that would share a Rust name need separate names. Export visibility checks remain open. The browser accepts a single source and the [bundled packages](../packages/registry/README.md).
 
-## Overrides
+<a name="overrides"></a>
+
+## Declaration overrides
 
 The compiler applies the oldest ancestor first and the selected child last. An override occupies the original declaration's position. A duplicate in one body is an error.
 
@@ -51,6 +57,8 @@ The compiler applies the oldest ancestor first and the selected child last. An o
 | Instantiate or migrate | Handler kind | Each has one slot. The most derived definition runs once. |
 | Constant | Constant name | The child can replace an inherited literal constant. |
 | Named type | Type name | Incompatible redeclarations are errors. Reuse of a type definition is preferable to repeating it. |
+
+## Initializer overrides
 
 The compiler has no implicit initializer chain or `super` call. A child that replaces `#instantiate` must set the parent fields that its handlers read without a fallback. Omitting the initializer inherits the parent's version. A missing storage value can still cause a load error at runtime.
 

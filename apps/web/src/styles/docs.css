@@ -14,7 +14,8 @@
 .prose p,.prose ul,.prose ol { margin:18px 0 }
 .prose p { text-wrap:pretty }
 .prose h2 { margin:52px 0 18px; border-top:var(--rule); padding-top:30px }
-.prose h2:first-child { margin-top:28px }
+.prose .heading-alias { display:block; height:0 }
+.prose h2:first-child, .prose .heading-alias:first-child + h2 { margin-top:28px }
 .prose h3 { margin:34px 0 12px; font-size:21px }
 .prose ul,.prose ol { padding-left:24px }
 .prose li { margin-block:9px }
@@ -66,11 +67,8 @@
   .toc { display:none }
   .contents-mobile { display:block; font:13px var(--mono); border-block:var(--rule); padding:14px 0; margin-top:22px }
   .contents-mobile summary { display:flex; justify-content:space-between }
-  .contents-mobile + .prose > h2:first-child { border:0; padding:0 }
-}
-@media (min-width:936px) and (max-width:1090px) {
-  .docs.wide { grid-template-columns:minmax(0,1fr) }
-  .wide .left { display:none }
+  .contents-mobile + .prose > h2:first-child,
+  .contents-mobile + .prose > .heading-alias:first-child + h2 { border:0; padding:0 }
 }
 @media (max-width:935px) {
   .docs,.docs.wide { grid-template-columns:minmax(0,1fr); max-width:735px }
@@ -101,3 +99,14 @@
 .article-head:has(.catalog) { display:block }
 .article-head .catalog { margin-top:24px }
 .article-head .catalog img { width:100%; max-height:380px; object-fit:contain }
+
+@media (max-width:680px) {
+  .introduction main { padding-top:22px }
+  .introduction .crumb { display:none }
+  .introduction .lede { font-size:18px; line-height:1.45 }
+  .introduction .prose,.introduction .prose > p:first-child { margin-top:14px }
+  .introduction .fiddle { margin-top:16px }
+  .introduction .fd-editor { min-height:calc(24px + 10*1.45em) }
+  .introduction .fd-editor :is(pre,textarea) { line-height:1.45 }
+  .introduction .fd-output :is([data-state],[data-result]) { height:1.5em }
+}

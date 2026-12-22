@@ -1,11 +1,11 @@
 ---
 import Shell from '@/layouts/Shell.astro';
+import PackageDemo from '@/components/PackageDemo.astro';
 import Code from '@/components/Code.astro';
 import Copy from '@/components/Copy.astro';
 import Icon from '@/components/Icon.astro';
 import { asset, github, href } from '@/utils/site';
 import { labels, packagePage, openStudio } from './_config';
-import cube from '../../../../../packages/brand/original/terran-one.png?url';
 import scenarios from '../../../../../packages/registry/examples.json';
 import catalog from '../../../../../packages/registry/catalog.json';
 import { activeReleases, archivePath, type Release } from '../../../../../packages/registry/format';
@@ -25,28 +25,25 @@ const latest = activeReleases(releases);
 const versions = releases.filter(r => r.archive.name === name);
 const current = versions[0];
 const pkg = current?.archive;
-const description = pkg?.description || 'Each package contains a contract you can extend. The tests run its generated Rust on a simulated CosmWasm 1.5 chain.';
+const description = pkg?.description || 'A CWScript package lets you reuse a contract’s handlers and storage in your own project. Each package includes an example you can run here and tests of the generated Rust for CosmWasm 1.5.';
 const title = name || labels.packages;
 const demo = scenarios[name as keyof typeof scenarios];
 const funds = (step: { funds?: {amount:string; denom:string}[] }) =>
   step.funds?.map(c => c.amount + ' ' + c.denom).join(', ');
 const steps = demo && [
-  { label: 'Deploy', sender: 'alice', data: demo.init, funds: 'funds' in demo && funds(demo) },
+  { label: 'Instantiate', sender: 'alice', data: demo.init, funds: 'funds' in demo && funds(demo) },
   ...demo.execute.map(call => ({
-    label: 'Execute', sender: call.sender, data: call.msg, funds: 'funds' in call && funds(call),
+    label: 'Execute #' + Object.keys(call.msg)[0], sender: call.sender, data: call.msg, funds: 'funds' in call && funds(call),
   })),
-  { label: 'Query', data: demo.query, sender: '', funds: '' },
-  { label: 'Result', data: demo.expected, sender: '', funds: '' },
+  { label: 'Query #' + Object.keys(demo.query)[0], data: demo.query, sender: '', funds: '' },
+  { label: 'Query result', data: demo.expected, sender: '', funds: '' },
 ];
-const command = pkg && ('cwsc add ' + pkg.name + '@' + pkg.version);
 const guide = github + '/tree/HEAD/packages/registry';
-const example = latest.find(r => r.archive.name === 'ownership')!.archive;
-const fallback = 'cwsc add ' + example.name;
 ---
 <Shell title={title + ' · CWScript'} description={description}>
   <main id="main" class="registry wrap" data-pagefind-body>
     <nav class="reg-bar" aria-label="Package registry">
-      <img src={cube} width="29" height="29" alt="Terran One" />
+      <img src={asset('cube')} width="29" height="29" alt="Terran One" />
       <a href={packagePage()} aria-current={!name && 'page'}>{labels.packages}</a>
       {name && <><span>/</span><a href={packagePage(name)} aria-current="page">{name}</a></>}
       <a class="reg-guide" href={guide}>Publish a package <Icon name="external" size={14}/></a>
@@ -87,33 +84,25 @@ const fallback = 'cwsc add ' + example.name;
           <p hidden id="registry-empty">No package or handler matches. <button type="button">Clear search</button></p>
         </section>
         <aside>
-          <h2>First import</h2>
-          <p>From the directory that holds <code>cwsproject.json</code>, one command installs the ownership contract.</p>
-          <div class="reg-install"><code>{fallback}</code><Copy text={fallback} label="Copy install command"/></div>
-          <p>A child contract inherits the owner field and the handlers for ownership transfers.</p>
-          <Code title="Meter.cws" code={'import { Ownership } from "ownership";\n\ncontract Meter extends Ownership {}'} />
-          <h2>Package commands</h2>
-          <dl class="reg-cli">
-            <dt>cwsc search owner</dt><dd>Find packages by name or description.</dd>
-            <dt>cwsc install</dt><dd>Restore the versions in <code>cws.lock</code>. The lockfile pins each archive by its SHA-256 hash.</dd>
-            <dt>cwsc install --offline</dt><dd>Use cached or bundled archives.</dd>
-            <dt>cwsc update</dt><dd>Resolve the newest compatible versions.</dd>
-            <dt>cwsc remove ownership</dt><dd>Drop a direct dependency.</dd>
-            <dt>cwsc publish --dry-run</dt><dd>Check a package locally before a <a href={guide}>registry pull request</a>.</dd>
-          </dl>
+          <h2>Ownership package example</h2>
+          <p>The ownership package lets Alice offer control of a contract to Bob. After Alice sends <code>#propose</code>, she keeps control until Bob sends <code>#accept</code>.</p>
+          <PackageDemo name="ownership"/>
+          <p>The <a href={href('build/packages/')}>package guide</a> explains the handoff. <a href={href('learn/install/#install-project-packages')}>Install a package locally</a> to use it in a project.</p>
           <a class="reg-file" href={href('packages/registry/index.json')}>Registry index <Icon name="code" size={15}/></a>
         </aside>
       </div>
     ) : (
       <div class="reg-grid reg-detail">
         <article>
-          <h2>Readme</h2>
+          <h2>Package behavior and limits</h2>
           {pkg.files['README.md'].trim().split(/\n\n/).map(paragraph => (
             <p>{paragraph.split(/(#[a-z_]+|\$state\.\w+|\bU128\b|\bspend!)/g).map((piece,i) =>
               i % 2 ? <code>{piece}</code> : piece)}</p>
           ))}
-          <h2>Example</h2>
-          <Code title="example.cws" code={pkg.files['example.cws'].trimEnd()}/>
+          <h2>Example contract</h2>
+          <PackageDemo name={pkg.name as keyof typeof scenarios}/>
+          <details class="reg-fold"><summary>Package import in example.cws</summary>
+          <Code title="example.cws" code={pkg.files['example.cws'].trimEnd()}/></details>
           <p class="reg-note">{labels.studio} opens this example with its dependencies in one file. Simulated chains live in this tab.</p>
           <h2>Test messages</h2>
           <p>These messages run in the interpreter on a fresh chain. Each row shows the JSON that corresponds to the form fields.</p>
@@ -145,23 +134,24 @@ const fallback = 'cwsc add ' + example.name;
         </article>
         <aside>
           <section class="reg-quick">
-          <h2>Install</h2>
-          <div class="reg-install"><code>{command}</code><Copy text={command} label="Copy install command"/></div>
-          <p class="reg-note">This adds the exact version to <code>cwsproject.json</code> and records the archive hash in <code>cws.lock</code>.</p>
+          <h2>Install this package version</h2>
+          <div class="reg-install"><code>{pkg.name}@{pkg.version}</code><Copy text={pkg.name+'@'+pkg.version} label="Copy package version"/></div>
+          <a class="reg-file" href={href('learn/install/#install-project-packages')}>Install a package <Icon name="arrow"/></a>
+          <p class="reg-note">The compiler saves the requested version in <code>cwsproject.json</code> and the archive checksum in <code>cws.lock</code> so a later install can verify the download.</p>
           </section>
           <section class="reg-meta">
-          <h2>Versions</h2>
+          <h2>Package archives</h2>
           {versions.map(({ archive }) => (
             <a class="reg-file" href={href('packages/registry/' + archivePath(archive))}>
               <span>{archive.version}</span> Archive <Icon name="code" size={15}/>
             </a>
           ))}
-          <h2>Dependencies</h2>
+          <h2>Package dependencies</h2>
           {Object.keys(pkg.dependencies).length === 0 ? <p class="reg-note">No package dependencies.</p> :
             Object.entries(pkg.dependencies).map(([key, range]) => (
               <a class="reg-file" href={packagePage(key)}><span>{key}</span>{range}<Icon name="arrow" size={15}/></a>
             ))}
-          <h2>Verification</h2>
+          <h2>Test results and archive checksum</h2>
           <a href="#tests" class="reg-file"><span>cw-multi-test</span>{current.tests.length} passed <Icon name="check" size={15}/></a>
           <div class="reg-hash"><div>SHA-256 <Copy text={current.sha256} label="Copy archive hash"/></div><code>{current.sha256}</code></div>
           <p class="reg-note">These examples are for learning. The tests cover the cases listed on this page.</p>
@@ -171,7 +161,7 @@ const fallback = 'cwsc add ' + example.name;
     )}
     <section class="reg-target">
       <h2><img width="21" height="21" src={asset('cosmwasm')} alt="" />cosmwasm-std 1.5</h2>
-      <p>The compiler targets the older 1.5 API. CosmWasm 2.0 added a <code>payload</code> field to submessages and replies. Tests that validate addresses now need Bech32 addresses.
+      <p>The compiler targets the older 1.5 API. CosmWasm 2.0 lets contracts pass data to a reply handler in a new <code>payload</code> field. Tests that validate addresses in 2.0 need Bech32 addresses.
         <a href="https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200">Official migration notes <Icon name="external" size={14}/></a>
       </p>
     </section>

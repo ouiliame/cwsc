@@ -1,39 +1,49 @@
 ---
-title: "Error handling"
-description: "A try statement and a try expression give else different meanings in this compiler. The position of the block determines which path runs."
-label: "Error handling"
+title: "Error handling with try and catch"
+description: "Use try to handle a failed call locally. In a try statement, else runs on success. In a try expression, else supplies a fallback for an unhandled error."
+label: "Try and catch"
 order: 28
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Two uses of the same check
+<span id="two-uses-of-the-same-check" class="heading-alias" />
 
-The helper fails with `Zero` for 0 and returns any other input unchanged. The initializer uses `try` as a statement. The query assigns the result of a `try` expression to a variable.
+## Try statements and expressions
+
+The helper returns its input unless the input is 0, in which case it fails with `Zero`. The initializer handles that error in a statement that updates `accepted`. The query uses an expression because it needs a value to return.
 
 <Sample name="Recovery" />
 
-<ApiTable caption="The same input in both positions"
-  columns={["Input", "Stored accepted at creation", "Query result for that input"]}
+<ApiTable caption="Try statement and expression results"
+  columns={["Input", "Initial value of accepted", "Query result for that input"]}
   rows={[
     ["0", "false from catch Zero", "1 from else"],
     ["7", "true from else", "7 from the successful call"]
   ]} />
 
-## Statement form
+<span id="statement-form" class="heading-alias" />
+
+## Catch order and success branches
 
 The generator matches the error variants in source order. An unmatched error propagates to the caller. The `else` block runs on success and ignores the successful value.
 
 <Sample rust="recovery" />
 
-## Value form
+<span id="value-form" class="heading-alias" />
 
-An expression keeps the successful value. A matching `catch` can supply a replacement. Here `else` supplies a value for any remaining error. Without that branch an unmatched error propagates.
+## Fallback values in try expressions
+
+A `try` expression keeps a successful result. On failure, a matching `catch` can supply a replacement. Any remaining error goes to `else` if present and otherwise propagates to the caller.
 
 <Sample rust="recovery.value" />
 
-## Limits
+<span id="limits" class="heading-alias" />
+
+## Multi-statement try blocks
 
 The [generator](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) recognizes a single result-producing operation in the protected block. With several statements it can emit the body directly and skip recovery. A [fallible helper](/language/functions/) can group several operations behind one call.
+
+## Named error matching
 
 A catch selects a named error and does not bind its fields. When losing the reason for failure is acceptable, [`??`](/language/optionals/) can supply a shorter fallback.

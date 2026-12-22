@@ -1,0 +1,33 @@
+[package]
+name = "astroport-comparison"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+autotests = false
+
+[lib]
+path = "tests/compare.rs"
+
+[dev-dependencies]
+anyhow = "1"
+serde_json = "1"
+cosmwasm-std = "~1.5"
+cw20 = "1.1"
+cw20-base = { version = "1.1", features = ["library"] }
+cw-multi-test = "1.0"
+prost = "0.11"
+astroport = { path = "build/upstream/packages/astroport" }
+astroport-factory = { path = "build/upstream/contracts/factory" }
+astroport-router = { path = "build/upstream/contracts/router" }
+astroport-pair = { path = "build/upstream/contracts/pair" }
+astroport-pair-stable = { path = "build/upstream/contracts/pair_stable" }
+astroport-native-coin-registry = { path = "build/upstream/contracts/periphery/native_coin_registry" }
+astro-factory = { path = "build/astro-factory", features = ["library"] }
+astro-router = { path = "build/astro-router", features = ["library"] }
+astro-xyk = { path = "build/astro-xyk", features = ["library"] }
+astro-stable = { path = "build/astro-stable", features = ["library"] }
+pool-share = { path = "build/pool-share", features = ["library"] }
+astroport-incentives = { path = "build/upstream/contracts/tokenomics/incentives" }
+astro-incentives = { path = "build/astro-incentives", features = ["library"] }
+reward-bank = { path = "build/reward-bank", features = ["library"] }

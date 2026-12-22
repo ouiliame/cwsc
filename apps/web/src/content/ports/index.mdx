@@ -1,0 +1,50 @@
+---
+title: Contract ports
+description: A port reimplements part of an existing contract in CWScript. You can replay a transaction locally and compare the result with tests against a specific version of the original code.
+---
+import Contract from '../../../samples/learn/Contract.astro'
+
+These independent examples target **cosmwasm-std 1.5**. Each [port directory](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports) identifies its sources and the operations it covers. A port does not imply adoption or endorsement by the original project.
+
+<span id="dao-dao" class="heading-alias" />
+
+## DAO DAO voting history
+
+[DAO DAO](https://github.com/DA0-DA0/dao-contracts/tree/92c44e593e6a0677a437e028514ce207efbd4d66) lets members vote on actions a shared account can take. The [CWScript port of DAO DAO v2.7.1](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports/dao-dao) preserves each member’s voting power at the block where a proposal opened. Otherwise a change in membership could alter the outcome of a vote already in progress.
+
+In the [CWFiddle replay](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/ports/dao-dao/dao-dao.cwfiddle.json), two proposals open in block 101. The first replaces Alice with Carol. Alice can still vote on the second, because the contract looks up her weight at block 101. Carol must wait for a new proposal.
+
+To replay the vote, download the raw JSON file and open [CWFiddle](/studio/) in a fresh tab. Choose **Session** and then **Import JSON**. Importing replaces the session in that tab. In [Explorer](/explorer/), compare transactions 11 and 12 on Workshop to see the meeting day change to Tuesday.
+
+The [comparison tests](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/ports/dao-dao/tests/comparison.rs) also cover a proposal that passes but fails during execution.
+
+<span id="terraswap" class="heading-alias" />
+
+## TerraSwap liquidity pool
+
+A liquidity pool holds two assets so traders can exchange one for the other. The [single-pool example](/examples/terraswap-pair/) starts with 100,000 units of uaaa and 400,000 of ubbb. Run `#simulation` to get a quote for selling 10,000 uaaa. The pool would pay 36,254 ubbb after commission.
+
+<Contract file="examples/terraswap/src/TerraswapPair" focus="fn quote!" />
+
+The [local tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/terraswap.rs) exercise this contract together with the factory that creates it and the token that records each depositor’s share.
+
+## Swaps across multiple pools
+
+A router sends the proceeds of one swap to a second pool. In the [TerraSwap replay](/simulate/?scenario=terraswap-route), the two swaps together pay Bob 992 uccc. Set **Minimum payout (uccc)** to 993. The final payment falls short by one unit, so the transaction restores both pools to their previous balances.
+
+The [Astroport replay](/simulate/?scenario=astroport-route) uses a different pair of pools. The [routing examples](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports/amm) give the fee calculations and links to both original implementations.
+
+## Lending contracts
+
+- In [Anchor](/simulate/?scenario=anchor), a loan depends on the value of the assets the borrower pledged as collateral. Change the price to see when the lender can sell that collateral to cover the debt. The [Anchor port](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports/anchor) describes the six contracts involved.
+- In [Mars Red Bank](/simulate/?scenario=mars-credit), someone else can repay part of a loan in exchange for collateral. The [credit contracts](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports/credit) limit how much the bank accepts and refund the excess.
+
+## Shared account payments
+
+In the [CW3 multisig example](/simulate/?scenario=fixed-multisig&block=5), several people vote to pay a printer from one account. They approve a payment of 15 coins when the account holds only 12. The transfer fails, but the approval survives because the vote happened in an earlier transaction.
+
+After Bob deposits eight more coins, Carol can retry the payment without asking anyone to vote again. The [CW3 guide](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports/classics/cw3) explains how the contract counts the votes. The [other contract guides](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports/classics) include payment streams and staking rewards.
+
+## Chain-specific contract messages
+
+Some contracts depend on services that a particular chain provides. The [Osmosis router](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports/osmosis/swaprouter) sends a trade to the chain’s pool manager. The [Neutron balance query](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports/neutron/interchain-balance) registers for updates from another chain. Their local examples use simulated services. The [chain checks](/chains/) cover a separate set of compiled files.

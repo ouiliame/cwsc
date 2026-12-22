@@ -1,19 +1,20 @@
 ---
 title: "Cross-contract calls"
-description: "A query returns a value during the current call. An outgoing execute message asks the chain to do work after the handler returns."
-label: "External calls"
+description: "A contract can query another contract or a chain service for an immediate answer. To request a change, it queues an execute message that the chain delivers after the handler returns."
 order: 30
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A bank query and a refund
+<span id="a-bank-query-and-a-refund" class="heading-alias" />
+
+## Bank queries and refunds
 
 The contract asks the bank module for its own balance in one denomination. The refund handler sends back only the coins attached to that particular call.
 
 <Sample name="Relay" />
 
-A `query!` expression obtains a result through the querier. A bank balance is a `Coin` containing the denomination and the amount.
+The `query!` expression returns a `Coin` with the requested denomination and the amount held in that asset. The handler can use both fields immediately.
 
 <Sample rust="relay.query" />
 
@@ -21,25 +22,29 @@ An `exec!` statement adds a message to the response. Returning that response let
 
 <Sample rust="relay" />
 
-## A token query
+<span id="a-token-query" class="heading-alias" />
 
-For the built-in CW20 calls the address comes before the member name. The following query decodes the token information record and returns one of its fields.
+## CW20 token queries
+
+For built-in CW20 calls, put the token contract’s address before the message name. Here `#supply` asks for the token information record and returns just its `total_supply` field.
 
 <Sample name="TokenView" />
 
 <Sample rust="token-view" />
 
-## Built-in targets
+<span id="built-in-targets" class="heading-alias" />
 
-<ApiTable caption="Available module and token calls"
+## Built-in message and query targets
+
+<ApiTable caption="Selected module and token calls"
   columns={["Target", "Operations recognized by the generator"]}
   rows={[
-    ["Bank", "The balance query and send or burn messages"],
-    ["Wasm", "A typed smart query and instantiate or execute messages"],
+    ["Bank", "Queries for balance, all_balances and supply, and messages for send and burn"],
+    ["Wasm", "A smart query and messages for instantiate, instantiate2 and execute"],
     ["Cw20", "Queries for token_info, balance and minter"],
     ["Cw20", "Messages for transfer, transfer_from, burn, mint and send"]
   ]} />
 
 The [generator](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) has specific translations for these targets. Defining an [interface](/language/interfaces/) does not install another remote client. Other contracts can use an [explicit Wasm message](/language/messages/).
 
-A later execution error cannot reach the caller through the local `query!` path. [Replies](/language/reply/) handle that outcome.
+Because a queued message runs later, a local error handler cannot catch its failure. Request a [reply](/language/reply/) to handle that outcome.

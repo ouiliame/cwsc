@@ -1,0 +1,26 @@
+---
+title: Test a contract
+order: 5
+description: Test a permission by sending the same message from two accounts. Checking the stored value after each call tells you whether the contract applied the change only for the authorized sender.
+---
+import Contract from '../../../samples/learn/Contract.astro'
+
+<span id="an-owner-check" class="heading-alias" />
+
+## Test reset permissions
+
+Alice owns this counter. Leave **Sender** set to `bob` and send `#reset`. The contract should return `Unauthorized`. Run `#count` to confirm that it still holds 7.
+
+<Contract file="examples/Counter" focus="exec #reset" />
+
+Switch **Sender** to `alice` and repeat both calls. This time `#count` should return 0. A handler that rejects every caller would pass the first check and fail this one.
+
+<span id="checking-the-generated-program" class="heading-alias" />
+
+## Test generated Rust
+
+The inline editor interprets CWScript directly. The [Rust behavior tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs) call the generated program with JSON, including the case where two senders try the same reset.
+
+## Wasm simulation and chain checks
+
+[CWSimulate](/tools/cwsimulate/) runs compiled WebAssembly for a set of examples. Its local bank can show whether a rejected transaction left the balances unchanged. A [chain check](/chains/) tests a different property, whether a particular host configuration accepts the module.

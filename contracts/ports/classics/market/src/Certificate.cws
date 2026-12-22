@@ -1,0 +1,28 @@
+// Local CW721 fixture with a single token and no operators.
+contract Certificate {
+  enum Hook { #ReceiveNft(sender: String, token_id: String, msg: Binary) }
+  state { owner: Addr token_id: String }
+  #instantiate(token_id: String) {
+    nonpayable!($info);
+    $state.owner = $info.sender;
+    $state.token_id = token_id;
+  }
+  fn convey!(mut $state, sender: Addr, recipient: String, token_id: String) {
+    if sender != $state.owner or token_id != $state.token_id { fail! "Owner required"; }
+    $state.owner = Addr.validate!(recipient);
+  }
+  exec #send_nft(contract: String, token_id: String, msg: Binary) {
+    nonpayable!($info);
+    $.convey!($info.sender, contract, token_id);
+    let hook = Hook.#ReceiveNft(String($info.sender), token_id, msg);
+    exec! Wasm.#execute($state.owner, serialize!(hook));
+  }
+  exec #transfer_nft(recipient: String, token_id: String) {
+    nonpayable!($info);
+    $.convey!($info.sender, recipient, token_id);
+  }
+  query #owner_of(token_id: String) -> Addr {
+    if token_id != $state.token_id { fail! "Unknown token"; }
+    return $state.owner;
+  }
+}

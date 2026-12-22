@@ -1,0 +1,99 @@
+---
+import {resolve} from 'node:path';
+import Shell from '@/layouts/Shell.astro';
+import {asset, href, migration, github} from '@/utils/site';
+import {catalog} from '../../../../../packages/viz/catalog';
+import '@/components/simulate/style.css';
+
+const description='CWSimulate runs contracts on a local chain in your browser. Change an input to see how it affects later transactions.';
+const scenarios=catalog(resolve('../..')).map(b=>b.scenario);
+const glyphs:Record<string,string>={
+  terraswap:'M3 3v18h18M6 4Q6 18 20 18M10 13h4v4h-4z',
+  counter:'M2 20h5v-5h5v-5h5V5h5M3 5h6M6 2v6',
+  'atomic-swap':'M5 7h15l-4-4m4 4-4 4M19 17H4l4-4m-4 4 4 4',
+  cw20:'M3 3h7v7H3zM14 14h7v7h-7zM14 6h4v4M6 14v4h4',
+  loans:'M3 6h12M3 12h18M3 18h7M13 2v20',
+  ballot:'M4 20v-6h3v6zM11 20V4h3v16zM18 20V9h3v11z',
+};
+---
+<Shell title="CWSimulate scenarios | CWScript" description={description}>
+  <main id="main" class="cv wrap" data-pagefind-body data-url={href('simulate/')} data-engine={href('studio/')}>
+    <div class="cv-head">
+      <h1 data-pagefind-meta="title"><img src={asset('cube')} alt="" width="39" height="39"/>CWSimulate</h1>
+      <nav aria-label="CWSimulate">
+        <a href={href('simulate/')} aria-current="page">Scenarios</a>
+        <a href={href('tools/cwsimulate/')}>Guide</a>
+        <a href={href('studio/')}>CWFiddle ↗</a>
+      </nav>
+      <button id="cv-share">Copy link</button>
+    </div>
+    <p class="cv-intro">{description}</p>
+    <noscript>Enable JavaScript to run the local chain.</noscript>
+    <div class="cv-layout">
+      <aside class="cv-gallery">
+        <h2 class="eyebrow">Scenarios</h2>
+        <nav aria-label="Scenario gallery">
+          {scenarios.map(s=><a href={href('simulate/?scenario='+s.id)} data-scenario={s.id}>
+            <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d={glyphs[s.id] || 'M3 3h18v18H3zM8 8h8v8H8z'}/>
+            </svg><span>{s.title}</span><small title="Transactions">{s.steps.length} tx</small>
+          </a>)}
+        </nav>
+        <label>Scenario<select id="cv-choice">{scenarios.map(s=><option value={s.id}>{s.title}</option>)}</select></label>
+      </aside>
+      <p id="cv-status" role="status">Loading the local chain…</p>
+      <section id="cv-desk" aria-label="Simulation" data-pagefind-ignore hidden>
+        <div class="cv-title"><h2 id="cv-title"></h2><span class="eyebrow" id="cv-backend"></span></div>
+        <p id="cv-description"></p>
+        <div class="cv-bar">
+          <div role="group" id="cv-views" aria-label="Visualization"></div>
+          <select id="cv-compact" aria-label="Visualization"></select>
+          <button id="cv-table" aria-pressed="false">Table</button>
+        </div>
+        <div id="cv-metrics" hidden>
+          <label>Series<select id="cv-series"></select></label>
+          <details id="cv-query">
+            <summary>Chart a query</summary>
+            <form>
+              <label>Address<input name="address" required value="contract0"/></label>
+              <label>Query JSON<input name="query" required spellcheck="false"/></label>
+              <label>Field path<input name="path" placeholder="Optional"/></label>
+              <button type="submit">Plot</button>
+              <span role="status"></span>
+            </form>
+          </details>
+        </div>
+        <div id="cv-panels"></div>
+        <div class="cv-player" role="group" aria-label="Block timeline">
+          <div class="cv-transport">
+            <button id="cv-prev" aria-label="Previous block">‹</button>
+            <button id="cv-play">Play</button>
+            <button id="cv-next" aria-label="Next block">›</button>
+            <span id="cv-block"></span>
+            <input id="cv-time" type="range" min="1" step="1" aria-label="Block"/>
+          </div>
+          <div id="cv-steps"></div>
+          <div id="cv-receipt" role="status"></div>
+        </div>
+        <div id="cv-diff" hidden></div>
+      </section>
+      <section id="cv-settings" data-pagefind-ignore hidden>
+        <h2 class="eyebrow">Parameters</h2>
+        <div id="cv-sliders"></div>
+        <div class="cv-buttons"><button id="cv-pin">Branch &amp; compare</button><button id="cv-reset">Reset</button></div>
+        <p id="cv-hint"></p>
+      </section>
+    </div>
+    <section id="cv-records" data-pagefind-ignore hidden>
+      <details><summary>Transaction receipt</summary><pre tabindex="0" id="cv-json"></pre></details>
+      <details><summary>Scenario JSON and CWScript</summary><div id="cv-code"></div></details>
+    </section>
+    <div class="cv-about">
+      <p>The compiler targets <code>cosmwasm-std 1.5</code>. <a href={migration}>CosmWasm 2.0</a> added a payload field to submessages and replies. These scenarios use the older reply format.</p>
+      <p>Each run stays in this tab and uses test accounts. The <a href={github+'/tree/HEAD/packages/viz'}>scenario format</a> describes how to load another contract.</p>
+    </div>
+  </main>
+</Shell>
+<script>
+  import '@/components/simulate/client';
+</script>

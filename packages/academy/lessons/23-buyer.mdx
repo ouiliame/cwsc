@@ -1,8 +1,6 @@
-This press pays 3 prints per unit of ink. Bob sends 2 units and gets nothing back. The bank shows 6 prints at the desk.
+Each contract sees the sender of its own message. When Bob calls the desk and the desk calls the press, `$info.sender` at the press identifies the desk.
 
-Each call has its own sender. Bob calls the desk, then the desk calls the press. At the press, `$info.sender` identifies the desk.
-
-The desk must tell the press who should receive the prints.
+At 3 prints per unit of ink, Bob’s 2 units should buy 6 prints. The bank shows all 6 at the desk because the desk put its own address in the request.
 
 ## Task
 
@@ -12,6 +10,8 @@ Bob should receive his 6 prints. When Eve buys with 1 unit, her 3 prints should 
 
 `Request.#Swap` needs the buyer’s address as a string. The incoming sender is an `Addr`. The call `String(address)` converts an address to text.
 
-## What Rust sees
+## Rust address validation
+
+<a name="what-rust-sees"></a>
 
 The compiler fills the `buyer` field of `Request::Swap` before serialization. The press validates that string with `addr_validate` before the bank transfer.

@@ -1,0 +1,27 @@
+import { ChihuahuaFactory } from "../bindings/src/lib.cws"
+
+contract Stakedrop extends ChihuahuaFactory {
+  state {
+    admin: Addr
+    denom: String
+    last_end: U64
+  }
+
+  #instantiate(denom: String) {
+    if not Bank.valid_denom(denom) { fail! "Invalid denomination"; }
+    $state.admin = $info.sender;
+    $state.denom = denom;
+    $state.last_end = 0;
+  }
+
+  exec #schedule(amount: U128, start_block: U64, end_block: U64) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    if start_block <= $env.block.height { fail! "Choose a future block"; }
+    if start_block <= $state.last_end { fail! "Overlapping distribution"; }
+    let request = distribution!($state.denom, amount, start_block, end_block);
+    $state.last_end = end_block;
+    exec! Chain.#send[FactoryMsg](request);
+  }
+
+  query #last_end() -> U64 { return $state.last_end; }
+}

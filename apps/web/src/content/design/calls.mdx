@@ -1,31 +1,34 @@
 ---
 title: Outbound messages
-label: Outbound messages
 order: 14
-description: A smart query returns a value during the current call. An execute message goes into a response for the host to process later.
+description: A contract can ask another contract for information and use the answer immediately. To request a change, it returns a message for CosmWasm to deliver after the current call finishes.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 
-## A query followed by a send
+<span id="a-query-followed-by-a-send" class="heading-alias" />
 
-Relay knows the address of a token contract. Its inspect handler asks the token for its name and sends that name back to Relay in a second message.
+## Smart queries and queued messages
+
+Relay wants to record the name of a token. It knows the token contract’s address, so it can ask that contract for the name with a **smart query**. Relay then sends itself a message containing the answer.
 
 <Pair id="relay"/>
 
-The first line produces a call through CosmWasm’s querier. It has to finish before the name is available. The second line serializes a `Record` message and appends it to the response with no attached funds. The [CosmWasm execution model](https://book.cosmwasm.com/actor-model/contract-as-actor.html) gives control back to the host before that message runs.
+The `query!` expression waits for the token information, so the next line can read `info.name`. The generated Rust encodes that name in a `Record` message and appends it to the response with no funds attached. [CosmWasm](https://book.cosmwasm.com/actor-model/contract-as-actor.html) delivers the message after `inspect` returns.
 
-An ordinary helper could record the same value with less work. The example uses a second message because it changes who the receiving handler sees.
+A local helper could record the name immediately. Sending a message instead changes who can supply the name.
 
-## The next sender
+<span id="the-next-sender" class="heading-alias" />
 
-The caller of `inspect` can be an external account. The sender of the queued message is Relay itself. The second handler checks the sender against the address of the current instance.
+## Sender of a self-call
+
+An external account can call `inspect`, but the queued message comes from Relay’s own address. That gives `record` a way to refuse names supplied directly by outside callers.
 
 <Pair id="guard"/>
 
-A direct call to `record` from the original account fails this check. A local helper called from `inspect` would still see the original account. The extra message therefore changes behavior as well as cost.
+If the original caller sends `#record` directly, its address fails the check. Moving the same check into a helper inside `inspect` would reject even the name returned by the token contract, because the helper would still see the external caller as the sender.
 
-## A failure after return
+<span id="a-failure-after-return" class="heading-alias" />
+
+## Submessage failures and replies
 
 A local error handler can deal with a failed query. It cannot catch a later failure by the recipient once the original invocation has returned. A [submessage with a reply policy](/design/replies/) gives the contract a new invocation for that result.
-
-The [earlier execution guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/execute.mdx) proposed a separate `defer` form for some sends. The active [statement grammar](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptParser.g4) omits that modifier. The timing here comes from the host processing the response.

@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: MPL-2.0
+// Copyright (c) 2022-2024 White Whale
+// Copyright (c) 2024-present MANTRA Chain
+// Adapted from MANTRA-Chain/mantra-dex@16981747 for cosmwasm-std 1.5.
+contract FeeCollector {
+  struct Ownership(owner: Addr?, pending_owner: Addr?, pending_expiry: Expiration?)
+  enum Action {
+    #TransferOwnership(new_owner: String, expiry: Expiration?),
+    #AcceptOwnership,
+    #RenounceOwnership
+  }
+  state { ownership: Ownership }
+
+  #instantiate() {
+    CW2.set_contract_version!(mut $, "mantra:fee-collector", "1.0.0");
+    $state.ownership = Ownership(Some($info.sender), None, None);
+    emit event(action="instantiate", owner=$info.sender);
+  }
+
+  exec #update_ownership([action: Action]) {
+    nonpayable!($info);
+    let current = $state.ownership;
+    let owner = "none";
+    let pending = "none";
+    let expires = "none";
+    if action is Action.#AcceptOwnership {
+      if current.pending_owner != Some($info.sender) { fail! "Pending owner required"; }
+      let deadline = current.pending_expiry ?? Expiration.#Never();
+      if deadline.is_expired($env.block) { fail! "Ownership transfer expired"; }
+      $state.ownership = Ownership(Some($info.sender), None, None);
+      owner = String($info.sender);
+    } else {
+      if current.owner != Some($info.sender) { fail! "Owner required"; }
+      if action is Action.#TransferOwnership {
+        let { new_owner, expiry } = action;
+        let account = Addr.validate!(new_owner);
+        $state.ownership = Ownership(current.owner, Some(account), expiry);
+        owner = String($info.sender);
+        pending = new_owner;
+        if expiry? { expires = String(expiry); }
+      } else {
+        $state.ownership = Ownership(None, None, None);
+      }
+    }
+    emit event(action="update_ownership", owner=owner, pending_owner=pending, pending_expiry=expires);
+  }
+
+  query #ownership() -> Ownership { return $state.ownership; }
+
+  // Upstream MigrateMsg is an empty enum. There is no accepted migration.
+  migrate() {
+    let old = CW2.get_contract_version!();
+    if old.contract != "mantra:fee-collector" { fail! "Contract name mismatch"; }
+    fail! "No migration message in fee-collector 1.0.0";
+  }
+}

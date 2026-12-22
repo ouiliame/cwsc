@@ -2,7 +2,7 @@
 import { tools } from './studio/config';
 import { contracts } from './playground/samples.mjs';
 import { asset, href } from '@/utils/site';
-import { source } from '@/generated/site.json';
+import { source, initial } from '@/generated/site.json';
 import features from '@/generated/examples.json';
 import { grammar } from '@cwscript/grammar';
 import Copy from './Copy.astro';
@@ -20,7 +20,7 @@ const bundle = asset('bundle');
         <span>Example</span>
         <select id="example" aria-label="Example">
           <optgroup label="Contracts">
-            <option data-source={source} value="SmallCounter">Small counter</option>
+            <option data-initial={JSON.stringify(initial)} data-source={source} value="SmallCounter">Small counter</option>
             {contracts.map(({name, label, text}) =>
               <option value={name} data-source={text}>{label}</option>
             )}

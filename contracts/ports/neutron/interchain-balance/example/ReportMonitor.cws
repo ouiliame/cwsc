@@ -1,0 +1,16 @@
+import { Neutron } from "../../../../../packages/compiler/bindings/neutron/src/lib.cws";
+
+// Distinguish two interchain queries that update at different heights.
+contract ReportMonitor extends Neutron {
+  state { seen[U64]: U64 }
+  sudo([callback: NeutronCallback]) {
+    if callback is NeutronCallback.#KvQueryResult {
+      let { query_id } = callback;
+      $state.last_query = query_id;
+      $state.seen[query_id] = $env.block.height;
+    }
+  }
+  query #last_delivery(query_id: U64) -> U64 {
+    return $state.seen[query_id] ?? 0;
+  }
+}

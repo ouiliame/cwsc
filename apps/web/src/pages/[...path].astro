@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Shell from '@/layouts/Shell.astro';
-import { allPages, type Page } from '@/utils/nav';
+import { allPages, navigation, type Page } from '@/utils/nav';
 import { sections } from '@/utils/sections';
 import Illustration from '@/components/Illustration.astro';
 import { href } from '@/utils/site';
@@ -11,9 +11,9 @@ import Target from '@/components/Target.astro';
 import '@/styles/docs.css';
 export async function getStaticPaths() {
   const pages = await allPages();
-  const items = pages.map(({ path, url, label, section }) => ({ path, url, label, section }));
-  return pages.map((page, index) => ({
-    params: { path: page.path }, props: { page, index, items },
+  const items = await navigation(pages);
+  return pages.map((page) => ({
+    params: { path: page.path }, props: { page, index: items.findIndex(item => item.path === page.path), items },
   }));
 }
 interface Props { page: Page; index: number; items: Omit<Page, 'doc'>[] }
@@ -25,12 +25,12 @@ const plates: Record<string, string> = {
   inception: 'inceptionPlate', design: 'problemPlate', compiler: 'compilerPlate',
   'language/state': 'statePlate', status: 'versionsPlate',
 };
-const wide = page.section === 'playground';
-const prev = items[index-1];
-const next = items[index+1];
+const wide = ['playground','start/cwscript','chains'].includes(page.path);
+const prev = items.slice(0,index).reverse().find(i => i.path !== 'learn/install');
+const next = items.slice(index+1).find(i => i.path !== 'learn/install');
 ---
 <Shell title={title+' | CWScript'} description={description} items={items}>
-  <div class:list={['docs wrap', { wide }]}>
+  <div class:list={['docs wrap', { wide, introduction: page.path === 'start/cwscript' }]}>
     <aside class="left"><Sidebar items={items}/></aside>
     <main id="main" data-pagefind-body>
       <div class="article-head">

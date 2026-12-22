@@ -1,0 +1,293 @@
+{
+  "date": "2026-12-22",
+  "artifacts": [
+    {
+      "id": "counter",
+      "sha256": "07373f2ec4925ee5a1b708bbd52ef383adeea5afcd0d5c978c3dc33fd4a00757"
+    },
+    {
+      "id": "atomic-swap",
+      "sha256": "bb01826888ee527a707d52a5727b881d3e5527f86e676c5facac9c1dce4a6237"
+    },
+    {
+      "id": "cw20",
+      "sha256": "0c7452730d1817025d4e821d117dbe3fbb279ecfceeb5a07e3ca3c03032aeebf"
+    },
+    {
+      "id": "cw721",
+      "sha256": "7a5f39f457c614ef0aad23eda9e1b740cff87c1550ab0d1dafff15f961f6e362"
+    },
+    {
+      "id": "inheritance",
+      "sha256": "08c57bf602604ed8d432ca43d1b512f3e112744f307d08e671040aa1214387f3"
+    },
+    {
+      "id": "terraswap-factory",
+      "sha256": "c357af3ea5649303e94ff53cce76c010436ab3d8da3b02bfd4cfa6aa350897b4"
+    },
+    {
+      "id": "terraswap-pair",
+      "sha256": "6d987d256a9658c50231a0b75e576435dd7d90971ade7e0e11caa6dec3ff906d"
+    },
+    {
+      "id": "terraswap-token",
+      "sha256": "f938cf003479a08de7331279ae22cdb43cea40a4b7584da43b8b8d28e1f54dbd"
+    }
+  ],
+  "chains": [
+    {
+      "id": "osmosis-1",
+      "access": "Allowlist",
+      "policy": "https://lcd.osmosis.zone/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/osmosis-labs/osmosis/blob/da679e44f2442a5e34a07687f96c4e3369fb2347/app/app.go",
+      "version": "2.2.12",
+      "passes": 8,
+      "name": "Osmosis",
+      "scope": "matched"
+    },
+    {
+      "id": "neutron-1",
+      "access": "Closed",
+      "policy": "https://rest.neutron.solva.solutions:443/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/solva-solutions/neutron/blob/fe2818f988d66a80f75a28f89ed693730f6e3b6c/app/app.go",
+      "version": "3.0.12",
+      "passes": 8,
+      "name": "Neutron",
+      "scope": "matched"
+    },
+    {
+      "id": "injective-1",
+      "access": "Restricted. Governance upload route documented.",
+      "policy": "https://injective-api.highstakes.ch/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/InjectiveFoundation/injective-core/blob/v1.21.1-1796733962/SOURCE_CODE_IS_PRIVATE",
+      "name": "Injective",
+      "scope": "unavailable"
+    },
+    {
+      "id": "pacific-1",
+      "access": "Closed to new code and instances.",
+      "policy": "https://docs.sei.io/learn/sip-03-migration",
+      "source": "https://github.com/sei-protocol/sei-chain/blob/4d01ff302c3332c3bac35bbd9ddd2b052662199b/app/app.go",
+      "version": "1.5.11",
+      "passes": 0,
+      "name": "Sei",
+      "scope": "proxy"
+    },
+    {
+      "id": "phoenix-1",
+      "access": "Allowlist",
+      "policy": "https://terra-rest.publicnode.com/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/phoenix-directive/core/blob/acec79e3c2c3f0695dd98d8e4b9f5cf3424b2429/app/app.go",
+      "version": "2.2.12",
+      "passes": 8,
+      "name": "Terra",
+      "scope": "matched"
+    },
+    {
+      "id": "juno-1",
+      "access": "Closed",
+      "policy": "https://juno.api.m.stavr.tech/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/CosmosContracts/juno/blob/d3f0af4e0b5405f1b74c859bbdc6ca35a061b130/app/app.go",
+      "version": "3.0.10",
+      "passes": 8,
+      "name": "Juno",
+      "scope": "matched"
+    },
+    {
+      "id": "stargaze-1",
+      "access": "Unknown",
+      "policy": "https://automigration.stargaze.zone/",
+      "source": "https://github.com/public-awesome/stargaze/blob/2825fe0639083adfdcee468dcb34ecf3289ece93/app/app.go",
+      "version": "2.3.2",
+      "passes": 8,
+      "name": "Stargaze",
+      "scope": "historical"
+    },
+    {
+      "id": "archway-1",
+      "access": "Stale state only.",
+      "policy": "https://api.mainnet.archway.io/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/archway-network/archway/blob/f56aca02c0b26131b08e6edb2df8d7f492e4246d/app/app.go",
+      "version": "1.5.8",
+      "passes": 8,
+      "name": "Archway",
+      "scope": "stale"
+    },
+    {
+      "id": "secret-4",
+      "access": "Separate compute transactions. Standard upload policy inapplicable.",
+      "policy": "https://docs.scrt.network/operators/install/",
+      "source": "https://github.com/scrtlabs/SecretNetwork/blob/9f08b0e503cb439708b34399df9349864d0a62ce/app/app.go",
+      "name": "Secret Network",
+      "scope": "inapplicable"
+    },
+    {
+      "id": "bbn-1",
+      "access": "Allowlist",
+      "policy": "https://babylon-api.polkachu.com/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/babylonlabs-io/babylon/blob/19407c913cf6bc95d5b47b5d633fe33b566eb413/app/app.go",
+      "version": "2.3.7",
+      "passes": 8,
+      "name": "Babylon Genesis",
+      "scope": "proxy"
+    },
+    {
+      "id": "xion-mainnet-1",
+      "access": "Closed",
+      "policy": "https://api.xion-mainnet-1.burnt.com/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/burnt-labs/xion/blob/a67c69b6714c3444313b3f89b18c8150e762eef6/app/app.go",
+      "version": "3.0.12",
+      "passes": 8,
+      "name": "Verona (XION)",
+      "scope": "proxy"
+    },
+    {
+      "id": "mantra-1",
+      "access": "Allowlist",
+      "policy": "https://api.mantrachain.io/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/MANTRA-Chain/mantrachain/blob/43387ac141f96deec73f9104b832757f991375df/app/app.go",
+      "version": "3.0.12",
+      "passes": 8,
+      "name": "MANTRA",
+      "scope": "matched"
+    },
+    {
+      "id": "cataclysm-1",
+      "access": "Open",
+      "policy": "https://lcd.nibiru.fi/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/NibiruChain/nibiru/blob/897a4ad45aac65eb2ec992eca8a13cc3cd29d2dc/app/app.go",
+      "version": "1.5.11",
+      "passes": 8,
+      "name": "Nibiru",
+      "scope": "proxy"
+    },
+    {
+      "id": "coreum-mainnet-1",
+      "access": "Allowlist",
+      "policy": "https://rest-01.mainnet-1.tx.org/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/tokenize-x/tx-chain/blob/5485127561bcf0ea1a5c90aee2cc6854f7ab18c6/app/app.go",
+      "version": "2.3.7",
+      "passes": 8,
+      "name": "TX (Coreum)",
+      "scope": "matched"
+    },
+    {
+      "id": "core-1",
+      "access": "Allowlist",
+      "policy": "https://rest.core.persistence.one/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/persistenceOne/persistenceCore/blob/2579ea990c410ff2c42f16cf62a8e9a18ca90c10/app/app.go",
+      "version": "2.3.7",
+      "passes": 8,
+      "name": "Persistence",
+      "scope": "proxy"
+    },
+    {
+      "id": "thorchain-1",
+      "access": "THORChain operator whitelist required",
+      "policy": "https://gateway.liquify.com/chain/thorchain_api/cosmwasm/wasm/v1/codes/params",
+      "source": "https://gitlab.com/thorchain/thornode/-/blob/v3.22.0/app/app.go",
+      "version": "2.2.10",
+      "passes": 8,
+      "name": "THORChain / Rujira",
+      "scope": "proxy"
+    },
+    {
+      "id": "pio-mainnet-1",
+      "access": "Allowlist",
+      "policy": "https://api.provenance.io/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/provenance-io/provenance/blob/bace73a35eb91c36b7cb46a30d3bda6fb1eb8cfa/app/app.go",
+      "version": "3.0.11",
+      "passes": 8,
+      "name": "Provenance",
+      "scope": "matched"
+    },
+    {
+      "id": "chihuahua-1",
+      "access": "Open",
+      "policy": "https://api.chihuahua.wtf/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/ChihuahuaChain/chihuahua/blob/581df5a9cdac8e5cc24691711f3e62e82fd56e47/app/app.go",
+      "version": "3.0.12",
+      "passes": 8,
+      "name": "Chihuahua",
+      "scope": "matched"
+    },
+    {
+      "id": "migaloo-1",
+      "access": "Unknown",
+      "policy": "https://raw.githubusercontent.com/cosmos/chain-registry/e2b6258ff67b92aa127d0f10284fddad5a5a6cd6/migaloo/chain.json",
+      "source": "https://github.com/White-Whale-Defi-Platform/migaloo-chain/blob/329aae7ef7d40f4c8c2cdfc58f8d3311088c3231/app/app.go",
+      "version": "1.5.10",
+      "passes": 8,
+      "name": "Migaloo",
+      "scope": "historical"
+    },
+    {
+      "id": "axelar-dojo-1",
+      "access": "Allowlist",
+      "policy": "https://axelar-lcd.qubelabs.io:443/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/axelarnetwork/axelar-core/blob/db8950afa83596dcddfa4952a5f4e7c86e4b2cc6/app/app.go",
+      "version": "2.3.7",
+      "passes": 8,
+      "name": "Axelar",
+      "scope": "proxy"
+    },
+    {
+      "id": "dydx-mainnet-1",
+      "access": "No standard contract module.",
+      "policy": "https://dydx-rest.kingnodes.com:443/cosmos/base/tendermint/v1beta1/node_info",
+      "source": "https://github.com/dydxprotocol/v4-chain/blob/7497f56326d809d89e03de3489859dd6e74bfc23/protocol/app/app.go",
+      "name": "dYdX Protocol",
+      "scope": "inapplicable"
+    },
+    {
+      "id": "Oraichain",
+      "access": "Allowlist",
+      "policy": "https://lcd.orai.io/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/oraichain/orai/blob/fbc32fd41ec5633edd2336a01209225a6b4c837a/app/app.go",
+      "version": "1.5.1",
+      "passes": 8,
+      "name": "Oraichain",
+      "scope": "historical"
+    },
+    {
+      "id": "kaiyo-1",
+      "access": "Unknown",
+      "policy": "https://docs.rujira.network/understanding-rujira-history/rujira-and-kujira",
+      "source": "https://github.com/Team-Kujira/core/blob/76c9bd1576f3ee47c83c2439bcce38bfe6ec4260/app/app.go",
+      "version": "1.5.2",
+      "passes": 8,
+      "name": "Kujira",
+      "scope": "historical"
+    },
+    {
+      "id": "columbus-5",
+      "access": "Open",
+      "policy": "https://terra-classic-lcd.publicnode.com/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/classic-terra/core/blob/060a37c970f2adda61f85b4b38805b0051995821/app/app.go",
+      "version": "3.0.12",
+      "passes": 8,
+      "name": "Terra Classic",
+      "scope": "matched"
+    },
+    {
+      "id": "cosmoshub-4",
+      "access": "Allowlist",
+      "policy": "https://rest.cosmoshub-main.ccvalidators.com:443/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/cosmos/gaia/blob/eaf5e0987bf9aeae0e602d3833e4fd47615acb1a/app/app.go",
+      "version": "2.3.7",
+      "passes": 8,
+      "name": "Cosmos Hub",
+      "scope": "proxy"
+    },
+    {
+      "id": "union-1",
+      "access": "Allowlist",
+      "policy": "https://rest.union.build/cosmwasm/wasm/v1/codes/params",
+      "source": "https://github.com/unionlabs/union/blob/031785bb6dc6b957c624e62bc64c184409c97d7b/uniond/app/app.go",
+      "version": "2.2.0",
+      "passes": 8,
+      "name": "Union",
+      "scope": "proxy"
+    }
+  ]
+}

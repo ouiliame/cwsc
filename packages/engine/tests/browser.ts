@@ -41,6 +41,13 @@ const init = chain.instantiate('alice', chain.storeCode(source), {});
 assert.equal(init.ok, true);
 assert.equal(chain.execute('alice', init.address, { increment: {} }).ok, true);
 assert.equal(chain.replay().query(init.address, { count: {} }).data, 1);
+const digestSource =
+  'contract Hash { #instantiate() {} query #digest(data: Binary) -> String { return Hex.encode(sha256(data)); } }';
+const hash = chain.instantiate('alice', chain.storeCode(digestSource), {});
+assert.equal(
+  chain.query(hash.address, { digest: { data: 'YWJj' } }).data,
+  'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+);
 console.log(
   'Browser module including parser:',
   bundle.size,

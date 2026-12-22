@@ -1,19 +1,23 @@
 ---
-title: Install the compiler
-label: Install
+title: Install the CWScript compiler
+label: Install the compiler
 order: 2
-description: Bun runs the compiler from a checkout of cwsc. Rust and Cargo turn its output into a WebAssembly module.
+description: Install the compiler to build a CWScript project on your computer and check the Rust it generates. You can also run examples directly in the browser without installing anything.
 ---
 import Code from '../../../samples/learn/Block.astro'
 import Callout from '@/components/Callout.astro'
 
-## Requirements
+<span id="requirements" class="heading-alias" />
 
-The [playground](/playground/) can translate one source file in a browser. A local build needs [Bun](https://bun.sh/) 1.5, Node.js 22.12 or newer and a stable [Rust toolchain with Cargo](https://rustup.rs/).
+## Build requirements
 
-The example suite uses Bash, rustfmt and a C compiler. The checkout must preserve symbolic links. All commands start in the root of a [cwsc checkout](https://github.com/ouiliame/cwsc).
+[CWFiddle](/studio/) lets you edit and run contracts in a simulated chain. For a local build, install [Bun](https://bun.sh/) 1.5, Node.js 22.12 or newer and a stable [Rust toolchain with Cargo](https://rustup.rs/).
 
-## Compiler build
+The example suite also needs Bash, rustfmt and a C compiler. Clone [cwsc](https://github.com/ouiliame/cwsc) with symbolic links preserved. Run the commands from the repository root unless a step specifies another directory.
+
+<span id="compiler-build" class="heading-alias" />
+
+## Build the compiler
 
 <Code lang="bash" title="Repository root" code={`bun install --frozen-lockfile
 bun run build
@@ -21,33 +25,89 @@ bun run cwsc --version`} />
 
 The build creates the browser bundle and the command-line compiler. The commands here use the repository's `cwsc` script, which runs the compiler source directly. The version check prints `cwsc 1.0.0`.
 
-## A first project
+<span id="a-first-project" class="heading-alias" />
+
+## Create and check a Counter project
+
+Choose an unused directory name for `my-counter`. The `new` command creates an owner-controlled counter there. On subsequent runs, skip that command so you can check your edits to the existing project.
 
 <Code lang="bash" title="Repository root" code={`bun run cwsc new my-counter
 bun run cwsc check my-counter
 bun run cwsc build my-counter
 cargo check --manifest-path my-counter/build/counter/Cargo.toml`} />
 
-`new` needs an unused directory name and creates an owner-controlled counter. After the first run you can repeat the last 3 commands as you edit.
+`cwsc check` reports problems in the CWScript source without writing files. `cwsc build` writes the Rust crate and prints the path to its Cargo manifest, the file that lists the crate’s dependencies. The final command downloads missing dependencies and checks the Rust types. See the [command reference](/language/cli/) for other inputs.
 
-`cwsc check` reports source diagnostics in memory. `cwsc build` writes Rust and prints the path to its Cargo manifest. The final command downloads any missing Rust dependencies and checks the generated crate. The [command reference](/language/cli/) covers individual files and projects.
-
-<Callout title="Where to make changes">
-  The next build replaces generated files. The editable contract is <code>my-counter/src/Counter.cws</code>. The [project layout](/learn/project-layout/) lists what the compiler writes.
+<Callout title="Editable contract source">
+  The next build replaces generated files. The editable contract is <code>my-counter/src/Counter.cws</code>. The [project layout](/build/projects/) lists what the compiler writes.
 </Callout>
 
-## WebAssembly target
+<span id="webassembly-target" class="heading-alias" />
 
-The tutorial runs compiled contracts locally. With Rust installed through rustup, these commands add the standard library for the Wasm target and list the installed targets.
+## Install the WebAssembly target
+
+To compile a contract for the simulator or a chain check, Rust needs the standard library for WebAssembly (Wasm). If you installed Rust through rustup, add the target and confirm that it appears in the list.
 
 <Code lang="bash" title="Rust toolchain" code={`rustup target add wasm32-unknown-unknown
 rustup target list --installed`} />
 
-Once `wasm32-unknown-unknown` appears, the [first lesson](/learn/tutorial/) can build and run the small counter. The simulator uses Bun's WebAssembly runtime. It needs no wallet or network account.
+Once `wasm32-unknown-unknown` appears, the test runner can build a Wasm module.
 
-## Compatibility with CosmWasm
+<span id="packages" class="heading-alias" />
 
-The compiler requests **cosmwasm-std 1.5** with the version constraint `~1.5.0`. The `cosmwasm_1_3` feature enables a set of host capabilities within that library. The [contract tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/Cargo.lock) use 1.5.11.
+## Install project packages
+
+Run these commands in the directory containing `cwsproject.json`. If `cwsc` is not on your path, you can run the built compiler from `my-counter` by substituting `bun ../packages/compiler/dist/cwsc.js` for `cwsc`.
+
+The first command adds the [ownership package](/packages/ownership/) to the project. The second restores the versions recorded in `cws.lock`.
+
+<Code lang="bash" title="Project directory" code={`cwsc add ownership
+cwsc install`} />
+
+For an offline restore, `cwsc install --offline` uses bundled or cached archives.
+
+<span id="release-wasm" class="heading-alias" />
+
+## Build and check release Wasm
+
+From the repository root, build Counter and check the finished module against the sampled Osmosis configuration. The profile specifies version 2.2.12 of the checker, while the generated Rust still uses cosmwasm-std 1.5.
+
+<Code lang="bash" title="Repository root" code={`cargo install cosmwasm-check --locked --version 2.2.12
+bun run cwsc build --release contracts/examples/counter
+bun run cwsc check --chain osmosis contracts/examples/counter/build/counter/contract.wasm`} />
+
+The [release step](https://github.com/ouiliame/cwsc/blob/HEAD/docs/release.md) writes `contract.wasm` and its checksum beside the generated manifest. This is an offline check. [Deployment](/build/deploy/) requires separate transactions.
+
+<span id="example-tests" class="heading-alias" />
+
+## Run the example tests
+
+Run a [tutorial](/learn/tutorial/) in the local simulator to check its compiled Wasm. The first run prints `count = 8`. The second exercises the swap, including a rejected transfer.
+
+<Code lang="bash" title="Repository root" code={`bun apps/web/samples/learn/run.mjs counter
+bun apps/web/samples/learn/run.mjs swap`} />
+
+The same runner accepts `owner`, `escrow`, `cw20`, `cw721`, `whitelist`, `nameservice` and `refund`. TerraSwap uses the separate contract suite.
+
+<Code lang="bash" title="Compiler and contract tests" code={`bun run test
+bun run spec
+bun run test:contracts
+bun run test:wasm`} />
+
+## Check the CWScript documentation examples
+
+The documentation checks compare the language examples and compiler trace with newly generated Rust.
+
+<Code lang="bash" title="Reference and design examples" code={`bun run cwsc check apps/web/samples/reference/src/Library.cws
+node apps/web/scripts/check-samples.mjs learn examples reference story
+node apps/web/samples/reference/verify.mjs
+bun apps/web/src/content/compiler/_trace.mjs --test`} />
+
+<span id="compatibility-with-cosmwasm" class="heading-alias" />
+
+## CosmWasm 1.5 compatibility
+
+The compiler requests **cosmwasm-std 1.5** with the version constraint `~1.5.0`. The generated manifest leaves unused host features disabled. The [contract tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/Cargo.lock) use 1.5.11.
 
 The [official 1.5 to 2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) explain why changing the dependency version alone would break some generated crates. In 2.0, a manually constructed `SubMsg` needs a `payload`, which the runtime returns in `Reply`. Version 2.0 also removes the `backtraces` feature and direct comparison between `Addr` and a string slice.
 

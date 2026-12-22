@@ -1,8 +1,10 @@
 # CWScript documentation
 
-[CWScript](https://cwscript.com/) is a static Astro site with MDX. It shares a compiler and a TextMate grammar with the editor tools.
+The [CWScript documentation site](https://cwscript.com/) builds static pages from MDX using Astro. The examples share a compiler and a TextMate grammar with the editor tools.
 
-## Local build
+<a name="local-build"></a>
+
+## Build the site locally
 
 The [development guide](../../CONTRIBUTING.md) lists the tools. These commands run from the repository root.
 
@@ -24,13 +26,21 @@ The web tests check generated HTML, links, navigation, syntax colors and playgro
 
 The [site configuration](site.mjs) defaults to `/`. The same prefix applies to Astro, Markdown links and tests. For example, `CWS_BASE_PATH=/preview/ bun run test --filter=@cwscript/web` builds and checks a subdirectory deployment.
 
-## Compiler and assets
+<a name="compiler-and-assets"></a>
 
-Turbo builds the browser compiler and CWSimulate before Astro starts. [The preparation script](scripts/prepare.mjs) copies the public artwork and compiler bundle into `public/generated`. It compiles `src/samples/Counter.cws` and extracts complete Rust items and their line numbers into `src/generated`. A compiler change needs a fresh build or a restart of the root development command. The test compares Counter with the [reviewed excerpts](src/samples/excerpts.json). The generated `rust` array in `src/generated/site.json` supplies the new fixture after an intentional change.
+## Browser compiler and assets
 
-The site uses `packages/brand/tokens.css` for page colors and Shiki themes. The four optional Berkeley Mono webfonts live in `public/fonts/` and stay out of git. The build creates font faces only for files present on disk. Other checkouts use the system monospace font. Fontsource supplies Figtree locally with its license.
+Turbo builds the browser compiler and CWSimulate before Astro starts. [The preparation script](scripts/prepare.mjs) copies the public artwork and compiler bundle into `.cache/site-public`. It compiles `src/samples/Counter.cws` and extracts complete Rust items and their line numbers into `src/generated`. A compiler change needs a fresh build or a restart of the root development command. The test compares Counter with the [reviewed excerpts](src/samples/excerpts.json). The generated `rust` array in `src/generated/site.json` supplies the new fixture after an intentional change.
 
-## Compiler snapshots
+## Syntax colors and fonts
+
+The site uses `packages/brand/tokens.css` for page colors and Shiki themes. The mono stack prefers Berkeley Mono and falls back to a system monospace font. Fontsource supplies Figtree with its license.
+
+Build the public site from a clean checkout. The [preparation script](scripts/prepare.mjs) can copy ignored Berkeley Mono files from `public/fonts` into `.cache/site-public`, where they can survive a later build. Git’s ignore rules apply to the checkout, while Astro copies the staged files into `dist`. Run the web tests on the finished build to catch licensed fonts before publication.
+
+<a name="compiler-snapshots"></a>
+
+## Update compiler snapshots
 
 An intentional compiler change may require new excerpts. These commands run from the root. The Rust tests exercise the same contracts that supply the design pages.
 
@@ -42,9 +52,11 @@ git diff -- apps/web/samples/reference/excerpts.json apps/web/src/content/compil
 
 A function boundary usually survives changes in how rustfmt wraps a statement. The address example captures the whole initializer so that a validation step moved outside the storage call stays visible.
 
-## Pages and navigation
+<a name="pages-and-navigation"></a>
 
-Each section has a collection in `src/content/`. The order comes from `src/utils/sections.ts`. A file such as `language/maps.mdx` becomes `/language/maps/`. A section's `index.mdx` becomes the section root. Numeric order, then filename, determines the sidebar and previous and next links. The title and summary come from frontmatter.
+## CWScript documentation navigation
+
+Each section has a collection in `src/content/`. The order comes from `src/utils/sections.ts`. A file such as `language/maps.mdx` becomes `/language/maps/`. A section's `index.mdx` becomes the section root. Numeric order, then filename, determines the sidebar and previous and next links. The layout displays the frontmatter `description` directly below the page title and also uses it as the link preview. Explain the operation and its purpose there so readers can follow the first example without having opened the previous page.
 
 ```mdx
 ---
@@ -59,27 +71,39 @@ import Code from '@/components/Code.astro'
 <Code code="state { balances[Addr]: U128; }" example="StateBlocks" />
 ```
 
-The optional `label` shortens the navigation entry. A page with `draft: true` stays out of the site and search. A second heading level or third heading level creates a link in the table of contents. The layout supplies the only H1.
+When merging pages, map the old route to the surviving page in [the redirect list](src/pages/%5B...moved%5D.astro) and update internal links to the relevant heading. The optional `label` shortens the navigation entry. A page with `draft: true` stays out of the site and search. A second heading level or third heading level creates a link in the table of contents. The layout supplies the only H1.
 
 Markdown links use site-root paths, as in `[Maps](/language/maps/)`. Components use `href('language/maps/')` from `@/utils/site`. External URLs stay absolute. The site's metadata and the public GitHub address come from `site.mjs` and `src/utils/site.ts`.
 
-## Examples to follow
+## CWScript documentation headings
+
+Name the construct a reader would look up, such as “Reply handlers”. Use an action and its object for a task, such as “Deploy a contract to a testnet”. Check that each entry makes sense on its own in the table of contents.
+
+After renaming a heading, update links to its new ID. Keep the old ID on an empty `<span id="old-id" class="heading-alias" />` above the heading, with a blank line between them. In a repository README use `<a name="old-id"></a>` instead.
+
+Run `node scripts/check-headings.mjs` from the web app to check Markdown and MDX. The site build also checks the rendered pages. The checker reads terms from the [glossary](src/content/start/glossary.mdx) and recognizes CWScript constructs. It reserves a few exceptions for interface labels.
+
+<a name="examples-to-follow"></a>
+
+## CWScript examples in MDX
 
 | Purpose | Page |
 | --- | --- |
-| Guide and figure | [Overview](src/content/learn/overview.mdx) |
+| Guide and figure | [Introduction to CWScript](src/content/start/cwscript.mdx) |
 | Command fences and warning | [Install](src/content/learn/install.mdx) |
 | Tutorial with tabs | [Counter](src/content/learn/tutorial.mdx) |
-| Construct and Rust comparison | [State](src/content/language/state.mdx) |
-| API table | [Examples](src/content/examples/index.mdx) |
-| Design explanation | [Handlers and variants](src/content/design/index.mdx) |
-| History with public sources | [Inception](src/content/inception/index.mdx) |
+| Construct and Rust comparison | [State blocks](src/content/language/state.mdx) |
+| API table | [Map access](src/content/language/maps.mdx) |
+| Design explanation | [Language design](src/content/design/index.mdx) |
+| History with public sources | [Origins of CWScript](src/content/inception/index.mdx) |
 | Diagnostic and diagram | [Compiler](src/content/compiler/index.mdx) |
-| Wide layout and interactive editor | [Playground](src/content/playground/index.mdx) |
+| Wide layout and interactive editor | [Rust playground](src/content/playground/index.mdx) |
 | Compatibility and test scope | [Status](src/content/status/index.mdx) |
 | Attribution | [Credits](src/content/credits/index.mdx) |
 
-## Components
+<a name="components"></a>
+
+## MDX components for contract examples
 
 MDX pages import a component with `import Code from '@/components/Code.astro'`. The other files follow the same naming convention.
 
@@ -98,12 +122,38 @@ MDX pages import a component with `import Code from '@/components/Code.astro'`. 
 
 Ordinary fenced blocks support `cws`, `cwscript`, `rust` and Shiki's bundled languages. The custom grammar in `packages/grammar/index.mjs` adapts the [VS Code grammar](https://github.com/hyperweb-io/vscode-cwscript/blob/main/syntaxes/cwscript.tmLanguage.json). Oniguruma treats a bare opening bracket inside a character class differently from JavaScript. The punctuation rule uses a hex escape for the opening bracket. The rendered token tests catch a grammar that silently falls back to plain text.
 
-## Review
+<a name="review"></a>
+
+## Review the CWScript documentation
 
 The compatibility baseline is `cosmwasm-std` 1.5. The [compiler status](../../STATUS.md) distinguishes syntax support, type checks and runtime assertions. A crate can pass Cargo with a placeholder in a handler. Claims about behavior need a relevant test.
 
 The visual checks cover 1440, 1024 and 390 CSS pixels in both themes. They include navigation, search, copy and the source passed from a code sample into the playground.
 
-## Artwork
+<a name="artwork"></a>
 
-The original plates come from `packages/brand/illustrations/`. If `packages/brand/plates.json` exists, the site also accepts an array of public entries with `section`, `file`, `alt` and `caption`. File paths are relative to `packages/brand/`. A section value can be `home`, `404`, a collection name or a route such as `language/state`. An exact route takes priority over the subject aliases in `Illustration.astro`. The build ignores missing files and keeps the original artwork as a fallback.
+## Site illustrations
+
+The original plates come from `packages/brand/illustrations/`. If `packages/brand/plates.json` exists, the site also accepts an array of public entries with `section`, `file`, `alt` and `caption`. File paths are relative to `packages/brand/`. A section value can be `home`, `404`, a collection name or a route such as `language/state`. An exact route takes priority over the subject aliases in `Illustration.astro`. Keep each plate caption to one dry sentence. Use the alt text to describe the image. The build ignores missing files and keeps the original artwork as a fallback.
+
+<a name="inline-examples"></a>
+
+## Inline contract examples
+
+Each inline example starts with a complete source file. The static page and the shared worker call the same [session function](src/components/fiddle/runtime.mjs) to set up an instance. Put initial arguments, attached coins and any companion contracts in [scenarios.mjs](src/components/fiddle/scenarios.mjs). The editor derives the buttons from that program. Check the initial state and sender against the scenario before describing a result. The short Counter uses `start`, while the owner-controlled Counter takes `count`. A successful call on the wrong instance can still return a plausible number. If a construct needs a simpler example in the interpreter, keep the original listing and explain the change above the editor.
+
+The [browser test](src/components/fiddle/fiddle.test.mjs) discovers each editor in the static output. Run it from this directory after building. If Playwright cannot find its bundled browser, set `CHROMIUM_PATH` to an installed Chromium executable.
+
+```sh
+node --test src/components/fiddle/fiddle.test.mjs
+```
+
+Set `FIDDLE_SHOTS` to an existing directory to save screenshots and measurements. The test checks each suggested action at 1440 and 390 pixels in a fresh browser context for each page. It counts decoded response bodies through first load, excluding lazy images. The standalone Studio and Explorer have separate browser tests.
+
+## Chain compatibility data
+
+The [chain table](src/content/chains/_checks.json) keeps network names and profile classifications beside the file hashes for that survey. When adding a survey, use the classifications from the run that tested those files. A newer compiler profile may describe a different node.
+
+## Site icons
+
+The [icon script](scripts/icons.mjs) renders the tab icons from the brand SVG and a simplified 16 pixel drawing. It also prepares the smaller Terran One cube used in the page. Run it from this directory after a change to either mark.

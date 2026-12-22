@@ -1,10 +1,10 @@
 # CWScript compiler status
 
-CWScript generates Rust for **cosmwasm-std 1.5**. The generated manifests select the 1.5 patch series and enable the `cosmwasm_1_3` feature. The behavior tests use 1.5.11 and cw-multi-test 0.20.1.
+CWScript generates Rust for **cosmwasm-std 1.5**. The generated manifests select the 1.5 patch series and omit unused host capability markers. The behavior tests use 1.5.11 and cw-multi-test 0.20.1.
 
 The example suite has 35 CWScript files across 9 projects. Two files supply imported definitions. The other 33 produce crates that pass `rustfmt --check` and `cargo check`. Of those, 27 compile without detected placeholders and 6 produce warnings for incomplete output.
 
-Eight examples run against a simulated chain and build as release Wasm modules. The compiler keeps acronyms together in crate names. `CW20Token` produces `cw20-token` and `CW721Nft` produces `cw721-nft`.
+Eight examples run against a simulated chain and build as [optimized release Wasm](docs/release.md). The compiler keeps acronyms together in crate names. `CW20Token` produces `cw20-token` and `CW721Nft` produces `cw721-nft`.
 
 The [inheritance example](docs/inheritance.md) shows how an inherited handler calls a child's helper. The [TerraSwap example](docs/terraswap.md) follows a transaction through three contracts.
 
@@ -41,7 +41,9 @@ The [compiler](packages/compiler/tests/compiler.test.ts) and [composition](packa
 | Native liquidity | Initial and proportional deposits, forward and reverse quotes, trades in both directions, partial and full withdrawal | `native_swaps_both_ways_and_withdrawal` |
 | Mixed liquidity | Token allowance, failed transfer, bank and token payouts, swap hook and share redemption | `token_swap_hooks_and_failed_transfer_from` |
 | Transaction errors | Wrong assets, mismatched funds, deposit and swap slippage, forged withdrawals and unauthorized self-calls leave reserves and balances unchanged. | `wrong_assets_slippage_and_forged_hooks_roll_back` |
-| Wasm | Eight release modules import only expected host functions and export the entry points and interface marker. | [check-wasm.ts](packages/compiler/scripts/check-wasm.ts) |
+| Governance | Timed votes, payment handling, state history, message routing and upgrades run in both the interpreter and generated Rust. | [Contract bindings](docs/contract-bindings.md), [governance tests](packages/compiler/tests/governance.test.ts) |
+| Chain adapters | Five local packages compare custom host requests and replies or Stargate bytes with Rust fixtures. Babylon and Sei use proxy checker versions. | [Packages](packages/compiler/bindings), [host tests](packages/compiler/tests/bindings.test.ts) |
+| Wasm | Eight release modules import only expected host functions and export the entry points and interface marker. WABT rejects bulk memory in the final bytes. | [check-wasm.ts](packages/compiler/scripts/check-wasm.ts) |
 
 ## Limits
 
@@ -62,13 +64,9 @@ The compiler generates one crate per contract source. An explicit export takes p
 
 The native tests call Rust entry points. [CWSimulate](packages/cwsimulate/README.md) also runs the eight Wasm modules in a local host. Neither test environment establishes production safety.
 
-## Deployment
-
-The release modules run in CWSimulate but cannot be uploaded to a chain yet. Current Rust emits bulk-memory instructions, and `cosmwasm-check` rejects them. Copies with those instructions lowered pass the checker. The compiler will include that step in its release build.
-
 ## CosmWasm 2.x
 
-The compiler targets the older 1.5 API. The [official 1.5 to 2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) describe changes that affect generated Rust and its tests. In 2.0, `SubMsg` and `Reply` gained a `payload` field. Direct `Addr` comparisons with string slices were removed. Code that multiplies an unsigned integer by a decimal can use `mul_floor`, and tests that validate addresses need valid Bech32 inputs. This suite does not cover 2.x.
+The compiler targets the older 1.5 API. The [official 1.5 to 2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) describe changes that affect generated Rust and its tests. In 2.0, `SubMsg` and `Reply` gained a `payload` field. Direct `Addr` comparisons with string slices were removed. Code that multiplies an unsigned integer by a decimal can use `mul_floor`, and tests that validate addresses need valid Bech32 inputs. The migration also replaces `CosmosMsg::Stargate` with `CosmosMsg::Any`. An offline check with a newer VM leaves the generated Rust on 1.5.
 
 ## Reproduction
 
@@ -91,4 +89,4 @@ bun test --timeout 30000 packages/registry
 (cd packages/engine && bun run test && bun run differential)
 ```
 
-For a single project, `bun run cwsc check contracts/examples/counter` runs the compiler in memory. `bun run cwsc build contracts/examples/counter` writes the crate and prints its manifest path. From that crate's directory, `cargo wasm` uses its local Cargo configuration for CosmWasm host imports.
+For a single project, `bun run cwsc check contracts/examples/counter` runs the compiler in memory. `bun run cwsc build contracts/examples/counter` writes the crate and prints its manifest path. The [release command](docs/release.md) also optimizes and validates the Wasm before writing its checksum.

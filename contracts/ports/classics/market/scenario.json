@@ -1,0 +1,29 @@
+{
+  "id": "nft-escrow",
+  "title": "NFT marketplace escrow",
+  "description": "The owner sends a unique token to the marketplace for safekeeping. A purchase pays the seller and transfers the token to the buyer in the same transaction. The marketplace keeps a 2% fee.",
+  "sources": ["src/Certificate.cws","src/Escrow.cws"],
+  "actors": {
+    "owner": [{"denom":"earth","amount":"1000"}],
+    "creator": [],
+    "buyer": [{"denom":"earth","amount":"1500"}]
+  },
+  "parameters": {
+    "bid": {"label":"Buyer payment in earth","min":400,"max":1500,"step":100,"value":1000}
+  },
+  "steps": [
+    {"label":"Issue certificate 1","sender":"owner","code":1,"msg":{"token_id":"1"}},
+    {"label":"Set the fee to 2%","sender":"creator","code":2,"msg":{"fee":"0.02"}},
+    {"label":"List the certificate for 1,000 earth","sender":"owner","address":"contract0","msg":{"send_nft":{"contract":"contract1","token_id":"1","msg":"eyJsaXN0X3ByaWNlIjp7ImRlbm9tIjoiZWFydGgiLCJhbW91bnQiOiIxMDAwIn19"}}},
+    {"label":"Try to buy your own listing","sender":"owner","address":"contract1","msg":{"buy":{"offering_id":"1"}},"funds":[{"denom":"earth","amount":"1000"}]},
+    {"label":"Submit the buyer’s offer","sender":"buyer","address":"contract1","msg":{"buy":{"offering_id":"1"}},"funds":[{"denom":"earth","amount":"$bid:string"}]},
+    {"label":"Try to withdraw the certificate","sender":"owner","address":"contract1","msg":{"withdraw_nft":{"offering_id":"1"}}}
+  ],
+  "metrics": {
+    "Buyer": {"address":"buyer","denom":"earth"},
+    "Seller": {"address":"owner","denom":"earth"},
+    "Fees": {"address":"contract1","denom":"earth"}
+  },
+  "view": "flow",
+  "focus": 5
+}

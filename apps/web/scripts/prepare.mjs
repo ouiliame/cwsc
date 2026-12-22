@@ -1,4 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, unlinkSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { preparePlates } from './plates.mjs';
 import { resolve } from 'node:path';
@@ -21,28 +22,45 @@ const assets = {
 };
 
 export async function prepare() {
-  mkdirSync('public/generated', { recursive: true });
+  // Astro copies publicDir recursively, including ignored files. Stage only the
+  // public marks, generated files and the site's licensed web fonts. The font
+  // files are never committed, and without them the site uses a system font.
+  const root = '.cache/site-public';
+  mkdirSync(root + '/generated', { recursive: true });
+  for (const name of readdirSync('public')) {
+    if (/^(?:favicon(?:-\d+)?\.(?:svg|ico|png)|maskable-512\.png|apple-touch-icon\.png|terran-one\.png|site\.webmanifest)$/.test(name)) {
+      copyFileSync('public/' + name, root + '/' + name);
+    }
+  }
+  if (existsSync('public/fonts')) {
+    mkdirSync(root + '/fonts', { recursive: true });
+    for (const name of readdirSync('public/fonts')) {
+      if (/^berkeleymono-(?:regular|bold|italic|bolditalic)-webfont\.woff2$/.test(name)) {
+        copyFileSync('public/fonts/' + name, root + '/fonts/' + name);
+      }
+    }
+  }
   mkdirSync('src/generated', { recursive: true });
-  const manifest = { bundle: 'generated/bundle.js' };
-  copyFileSync(resolvePackage('cwsc/browser'), 'public/' + manifest.bundle);
-  const plates = preparePlates();
-  copyFileSync(resolvePackage('@fontsource-variable/figtree/LICENSE'), 'public/generated/figtree-license.txt');
+  execFileSync('bun', ['src/components/fiddle/build.mjs']);
+  writeFileSync('src/generated/academy.json',
+    execFileSync('bun', ['src/components/academy/starters.mjs'], { maxBuffer: 5_000_000 }));
+  const manifest = { bundle: 'generated/bundle.js', cube: 'terran-one.png' };
+  copyFileSync(resolvePackage('cwsc/browser'), root + '/' + manifest.bundle);
+  const plates = preparePlates(root);
+  copyFileSync(resolvePackage('@fontsource-variable/figtree/LICENSE'), root + '/generated/figtree-license.txt');
   for (const [name, candidates] of Object.entries(assets)) {
     const file = candidates.map(x => resolve('../../packages/brand', x)).find(existsSync);
     if (!file) continue;
     const destination = 'generated/' + name + file.slice(file.lastIndexOf('.'));
-    copyFileSync(file, 'public/' + destination);
+    copyFileSync(file, root + '/' + destination);
     manifest[name] = destination;
   }
-  const fonts = ['regular', 'bold', 'italic', 'bolditalic'].filter(
-    style => existsSync('public/fonts/berkeleymono-' + style + '-webfont.woff2'),
-  );
   const source = readFileSync('src/samples/Counter.cws', 'utf8').trim();
   // Remove stale artwork if its format changes.
   const active = new Set(Object.values(manifest));
-  for (const filename of readdirSync('public/generated')) {
-    if (!/^(?:bundle|favicon|mark)\.(?:js|png|svg)$/.test(filename)) continue;
-    if (!active.has('generated/' + filename)) unlinkSync('public/generated/' + filename);
+  for (const filename of readdirSync(root + '/generated')) {
+    if (!/^(?:bundle|cube|favicon|mark)\.(?:js|png|svg)$/.test(filename)) continue;
+    if (!active.has('generated/' + filename)) unlinkSync(root + '/generated/' + filename);
   }
   const examples = {};
   const { compile } = await import('cwsc/browser');
@@ -60,7 +78,7 @@ export async function prepare() {
     if (compile(contract).files['src/lib.rs']) examples[file.slice(0, -4)] = contract;
   }
   writeFileSync('src/generated/examples.json', JSON.stringify(examples));
-  writeFileSync('src/generated/site.json', JSON.stringify({ manifest, fonts, source, rust, fullRust, plates }));
+  writeFileSync('src/generated/site.json', JSON.stringify({ manifest, source, rust, fullRust, plates, initial: { files, diagnostics } }));
 }
 
 // Keep complete Rust items. Derive line numbers before removing common indentation.

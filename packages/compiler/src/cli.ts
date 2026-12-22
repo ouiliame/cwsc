@@ -1,27 +1,34 @@
 #!/usr/bin/env bun
-import { mkdir, stat } from 'node:fs/promises';
-import { readFile, writeFile } from './util/filesystem';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import { chainProfile, checkChain, release, validate } from './cli/release';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { writeFile } from './util/filesystem';
+import { basename, join, relative, resolve, sep } from 'node:path';
 import { version } from '../package.json';
 import counter from '../../../contracts/examples/counter/src/Counter.cws' with { type: 'text' };
-import { compileFile, parse, type Issue } from './compiler';
-import { CWScriptProject } from './projects';
-import { resolveFileImport } from './util/paths';
+import { compileFile, type Issue } from './compiler';
+import { inputSources } from './cli/sources';
 import {
   commands,
-  installedPackages,
   packageCommand,
   packageError,
   packageHelp,
 } from './cli/packages';
-import { packageLinker } from '../../registry/link';
 
 const help = `cwsc ${version}  |  CWScript for CosmWasm 1.5
 
 Usage
   cwsc new <directory>       Create a Counter project
+  cwsc test [paths...]       Run CWScript or TypeScript suites. See cwsc test --help
+  cwsc fmt [paths...]        Format sources in place or use --check
+  cwsc lint [paths...]       Report contract mistakes and explain lint rules
+  cwsc doc [file|project]    Generate Markdown reference pages
+  cwsc client [file|project] Generate a TypeScript client and JSON Schema
+  cwsc repl [file]           Run a local interactive contract session
   cwsc check [file|project]  Report CWScript diagnostics without writing files
   cwsc build [file|project]  Generate Rust crates and print their manifest paths
+  cwsc build --release [file|project]      Optimize and validate Wasm
+  cwsc check --chain <name> [file|project|module.wasm]  Run the matching offline checker
   cwsc --version             Print the compiler version
 
 ${packageHelp}
@@ -53,62 +60,20 @@ function printIssue(file: string, text: string, issue: Issue) {
   }
 }
 
-async function run(input: string, write: boolean) {
-  const path = resolve(input);
-  const directory = (await stat(path)).isDirectory();
-  const configPath = directory ? join(path, 'cwsproject.json') : path;
-  const project =
-    directory || basename(path) === 'cwsproject.json'
-      ? await CWScriptProject.fromConfigFile(configPath)
-      : null;
-  if (!project && !path.endsWith('.cws'))
-    throw new Error('Expected a .cws file or a project');
-  const files = project ? (await project.getSourceFiles()).sort() : [path];
-  const parentConfig = join(dirname(path), '..', 'cwsproject.json');
-  const siblingProject =
-    !project &&
-    basename(dirname(path)) === 'src' &&
-    (await Bun.file(parentConfig).exists())
-      ? await CWScriptProject.fromConfigFile(parentConfig)
-      : null;
-  const buildDir =
-    project?.buildDir ??
-    (siblingProject?.sourceDir === dirname(path)
-      ? siblingProject.buildDir
-      : join(dirname(path), 'build'));
-  if (!files.length) throw new Error('No CWScript sources found in ' + input);
-
-  const owner = project ?? siblingProject;
-  const sources = new Map<string, ReturnType<typeof parse>>();
-  let installed: ReturnType<typeof installedPackages> | undefined;
-  const linkPackages = packageLinker((name, dependency) => {
-    if (
-      !owner ||
-      (!dependency && !Object.hasOwn(owner.config.dependencies ?? {}, name))
-    )
-      return;
-    installed ??= installedPackages(owner.projectRoot);
-    return installed.get(name);
-  }, sources);
-  async function load(file: string): Promise<ReturnType<typeof parse>> {
-    const existing = sources.get(file);
-    if (existing) return existing;
-    const source = parse(await readFile(file), file);
-    // Register before following edges so an import cycle terminates.
-    sources.set(file, source);
-    linkPackages(source);
-    for (const statement of source.ast.stmts.toArray()) {
-      if (statement.$kind !== 'ImportStmt') continue;
-      const specifier = statement.src.value.slice(1, -1);
-      if (!specifier.startsWith('.') || !specifier.endsWith('.cws')) continue;
-      const imported = resolveFileImport(file, specifier);
-      if (await Bun.file(imported).exists())
-        source.imports.set(specifier, await load(imported));
-    }
-
-    return source;
+async function run(
+  input: string,
+  write: boolean,
+  optimize = false,
+  chain?: string
+) {
+  const profile = chain ? chainProfile(chain) : undefined;
+  if (profile && input.endsWith('.wasm')) {
+    const hash = await validate(resolve(input));
+    checkChain(profile, [input]);
+    console.log(hash + '  ' + input);
+    return 0;
   }
-
+  const { files, owner, project, sources, buildDir, load } = await inputSources(input);
   const partialSources = new Set(owner?.config.cwsc?.allowPlaceholders);
   const output = new Map<string, Record<string, string>>();
   let failed = false;
@@ -117,6 +82,7 @@ async function run(input: string, write: boolean) {
     const result = compileFile(source, source.imports, {
       library: !!project,
       allowPlaceholders:
+        !optimize &&
         !!owner &&
         partialSources.has(
           relative(owner.sourceDir, file).split(sep).join('/')
@@ -143,19 +109,33 @@ async function run(input: string, write: boolean) {
   }
   if (failed) return 1;
   if (!output.size) throw new Error('No contract found in ' + input);
-  if (!write) {
+  if (!write && !profile) {
     console.log(`Checked ${files.length} source file(s)`);
     return 0;
   }
 
   // Validate the entire project before touching existing output. Only replace
   // files we generate. Keep Cargo.lock and user-written integration tests.
-  for (const [name, contents] of output) {
-    const root = join(buildDir, name);
-    for (const [file, text] of Object.entries(contents)) {
-      await writeFile(join(root, file), text);
+  const temp = profile ? await mkdtemp(join(tmpdir(), 'cwsc-')) : null;
+  const target = resolve(
+    process.env.CARGO_TARGET_DIR ?? join(temp ?? buildDir, 'target')
+  );
+  const paths = [];
+  try {
+    for (const [name, contents] of output) {
+      const root = join(temp ?? buildDir, name);
+      for (const [file, text] of Object.entries(contents)) {
+        await writeFile(join(root, file), text);
+      }
+      if (optimize) paths.push(await release(root, target));
+      if (write)
+        console.log(
+          relative('.', join(root, optimize ? 'contract.wasm' : 'Cargo.toml'))
+        );
     }
-    console.log(relative('.', join(root, 'Cargo.toml')));
+    if (profile) checkChain(profile, paths);
+  } finally {
+    if (temp) await rm(temp, { recursive: true, force: true });
   }
   return 0;
 }
@@ -171,17 +151,51 @@ export async function main(args: string[]) {
       console.log(`cwsc ${version}`);
       return 0;
     }
+    if (['fmt', 'lint', 'doc', 'client', 'repl'].includes(command)) {
+      try {
+        const { devtools } = await import('./cli/devtools');
+        return await devtools(command, args.slice(1), counter);
+      } catch (error) {
+        console.error('cwsc ' + command + ': ' + packageError(error));
+        return 1;
+      }
+    }
+    if (command === 'test') {
+      try {
+        const { testCommand } = await import('../../testing/cli');
+        return await testCommand(args.slice(1));
+      } catch (error) {
+        console.error('cwsc test: ' + (error instanceof Error ? error.message : error));
+        return 1;
+      }
+    }
     if (commands.includes(command)) {
       await packageCommand(args);
       return 0;
+    }
+    if (command === 'check' || command === 'build') {
+      const rest = args.slice(1);
+      let chain: string | undefined;
+      let optimize = false;
+      const flag = command === 'build' ? '--release' : '--chain';
+      const i = rest.indexOf(flag);
+      if (i !== -1) {
+        optimize = true;
+        rest.splice(i, 1);
+        if (command === 'check') {
+          chain = rest.splice(i, 1)[0];
+          if (!chain || chain.startsWith('-'))
+            throw Error('Expected a chain name');
+        }
+      }
+      if (rest.length > 1 || rest[0]?.startsWith('-'))
+        throw Error('Unexpected arguments: ' + rest.join(' '));
+      return await run(rest[0] ?? '.', command === 'build', optimize, chain);
     }
     if (args.length > 2) throw new Error('Too many arguments');
     if (command === 'new' && input) {
       await scaffold(input);
       return 0;
-    }
-    if (command === 'check' || command === 'build') {
-      return await run(input ?? '.', command === 'build');
     }
     throw new Error(help);
   } catch (error) {

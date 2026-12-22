@@ -1,0 +1,40 @@
+---
+title: CosmWasm smart contracts
+order: 2
+description: CosmWasm lets a blockchain run programs supplied by its users. Each program can keep its own records and set rules for changing them.
+---
+import Contract from '../../../samples/learn/Contract.astro'
+import Plate from '@/components/Plate.astro'
+import { asset } from '@/utils/site'
+
+A blockchain keeps copies of a shared record on many computers. For those copies to agree, each computer must apply the same rules to the same requests. CosmWasm gives them a common way to run the programs that enforce those rules, called **smart contracts**.
+
+<span id="code-and-instances" class="heading-alias" />
+
+## Wasm code and contract instances
+
+The Rust compiler turns the contract into a WebAssembly file, often called Wasm. When a chain accepts that file it assigns the code a number. Two groups can use the same code number to create separate counters. Each counter is an **instance** with its own address and storage, so incrementing one leaves the other untouched.
+
+<span id="messages-and-queries" class="heading-alias" />
+
+## Execute messages and sender identity
+
+To change a counter, you submit a transaction with the counter’s address and an execute message specifying the operation. The chain tells the contract who sent the message. This lets the contract check permissions even if anyone can write the same message.
+
+In this simulation Alice created the counter and kept the default owner, herself. Try sending `#reset` as Bob. He can increment the count, but only the owner can reset it.
+
+<Contract file="examples/Counter" focus="exec #reset"/>
+
+## Read-only queries
+
+Anyone can ask for the count without submitting a transaction. For this kind of request, called a **query**, the contract can read storage and gets no sender identity.
+
+<Plate src={asset('messages')} alt="An increment raises a fresh count from zero to one. A query then returns one." caption="The query leaves the count at one." />
+
+<span id="the-rust-library" class="heading-alias" />
+
+## cosmwasm-std 1.5 and 2.0
+
+CWScript generates Rust for **cosmwasm-std 1.5**, an older version of the library that lets a contract communicate with CosmWasm. In 2.0 a contract can attach data to an outgoing submessage and get the same data back in the reply. The [official migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) also cover changes to address comparisons and address validation in tests.
+
+Each chain sets its own upload rules. To check whether a specific chain can run your contract, see [chain compatibility](/start/chains/).

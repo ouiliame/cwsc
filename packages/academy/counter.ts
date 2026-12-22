@@ -21,7 +21,7 @@ const fromInput = '(start: U32) { $state.count = start; }';
 export default [
   lesson(
     '01-first-run',
-    'One stored number',
+    'Initialize a counter',
     counter('() { $state.count = 10; }'),
     '$state.count = 10',
     '$state.count = 0'
@@ -29,7 +29,7 @@ export default [
 
   lesson(
     '02-query',
-    'A read-only query',
+    'Query the stored count',
     counter(fromInput),
     'return $state.count',
     'return 0'
@@ -37,7 +37,7 @@ export default [
 
   lesson(
     '03-execute',
-    'A second transaction',
+    'Increment the count in an execute handler',
     counter(fromInput, advance),
     '$state.count += 1',
     '$state.count = 1'
@@ -45,7 +45,7 @@ export default [
 
   lesson(
     '04-message',
-    'A print order in JSON',
+    'Read a JSON message parameter',
     counter(fromInput, add),
     '+= copies',
     '+= 1'
@@ -53,7 +53,7 @@ export default [
 
   lesson(
     '05-instances',
-    'Two counters at different addresses',
+    'Set defaults for separate contract instances',
     counter('(start: U32?) { $state.count = start ?? 0; }', add),
     'start ?? 0',
     '0'

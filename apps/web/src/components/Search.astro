@@ -15,7 +15,7 @@ interface Props { items: NavItem[] }
   </div>
   <p class="eyebrow" aria-live="polite">Quick links</p>
   <div class="results">
-    {Astro.props.items.filter(item => ['learn/overview','learn/install','language/contracts','examples','status'].includes(item.path))
+    {Astro.props.items.filter(item => ['start/cwscript','start/glossary','learn/install','language/contracts','examples','status'].includes(item.path))
       .map(item => <a href={item.url}>{item.label}<Icon name="arrow" size={15}/></a>)}
   </div>
 </dialog>
@@ -52,7 +52,8 @@ interface Props { items: NavItem[] }
   });
   const root = dialog.dataset.root!;
   const moduleUrl = root + 'pagefind/pagefind.js';
-  type Hit = { url: string; meta: { title: string }; excerpt: string };
+  type Section = { url: string; title: string; excerpt: string };
+  type Hit = { url: string; meta: { title: string }; excerpt: string; sub_results: Section[] };
   let engine: Promise<{search: (s: string) => Promise<{ results: { data: () => Promise<Hit> }[] }> }> | undefined;
   let serial = 0;
   input.addEventListener('input', async () => {
@@ -79,12 +80,16 @@ interface Props { items: NavItem[] }
       status.textContent = hits.length > 10 ? 'First 10 of ' + hits.length : hits.length + (hits.length === 1 ? ' result' : ' results');
       for (const page of pages) {
         const a = document.createElement('a');
-        const url = new URL(page.url, location.origin);
+        // A heading match should open the matching section, including on a subpath.
+        const section = page.sub_results.find(hit => hit.url.includes('#') &&
+          hit.title.toLowerCase().includes(term.toLowerCase()));
+        const url = new URL(section?.url ?? page.url, location.origin);
         a.href = url.pathname.startsWith(root) ? url.href : root + url.pathname.slice(1) + url.hash;
-        a.textContent = page.meta.title;
+        a.textContent = section && section.title !== page.meta.title
+          ? page.meta.title + ' / ' + section.title : page.meta.title;
         const snippet = document.createElement('small');
         // Pagefind excerpts include escaped text and <mark> tags.
-        const parsed = new DOMParser().parseFromString(page.excerpt, 'text/html');
+        const parsed = new DOMParser().parseFromString(section?.excerpt ?? page.excerpt, 'text/html');
         for (const part of parsed.body.childNodes) {
           const node = document.createElement(part.nodeName === 'MARK' ? 'mark' : 'span');
           node.textContent = part.textContent;

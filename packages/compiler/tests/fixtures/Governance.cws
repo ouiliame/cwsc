@@ -1,0 +1,140 @@
+contract Governance {
+  struct Ballot { weight: U64 }
+  struct Proposal { msgs: List[CosmosMsg] }
+  enum Rule { #Percent([Dec]), #Majority {} }
+  enum Request { #IsActive {} }
+  struct Active { active: Bool }
+  state {
+    power: SnapshotMap[Addr, U64]
+    total: SnapshotItem[U64]
+    voters[(U64, Addr)]: U64
+    weights[U64]: U64
+    ballots[Addr]: Ballot
+    proposal: Proposal
+    hooks: List[Addr]
+    deadline: Expiration
+    paid: U128
+    wide: U256
+    @key("proposal_result") last_id: U64
+    @legacy("proposal_result") previous_id: U64
+    result: Binary?
+  }
+
+  #instantiate() {
+    CW2.set_contract_version!(mut $, "governance", "1");
+    $state.ballots[$info.sender] = Ballot(2);
+    $state.hooks = [];
+    $state.deadline = Expiration.#Never();
+    $state.paid = 0;
+  }
+  exec #record(addr: Addr, n: U64) {
+    $state.power[addr] = n;
+    $state.total = n;
+  }
+  exec #abort_record(addr: Addr) {
+    $state.power[addr] = 99;
+    $state.total = 99;
+    fail! "Rejected proposal";
+  }
+  exec #erase(addr: Addr) {
+    $state.power[addr].remove();
+    $state.total.remove();
+  }
+  query #history(addr: Addr, h: U64) -> U64? { return $state.power[addr].at_height(h); }
+  query #total(h: U64) -> U64? { return $state.total.at_height(h); }
+  exec #register(id: U64, addr: Addr, weight: U64) {
+    $state.voters[[id, addr]] = weight;
+    $state.weights[id] = weight;
+  }
+  query #page(id: U64, after: Addr?, limit: U32) { return $state.voters.prefix(id).range(after, limit); }
+  query #descending(after: U64?) { return $state.weights.keys(after, 2, true); }
+  query #amounts() { return $state.weights.values(); }
+  exec #salted(payload: Binary, salt: Binary) {
+    exec! Wasm.#instantiate2(code_id=1, msg=payload, label="child", salt=salt, admin="alice");
+  }
+  exec #vote() { $state.ballots[$info.sender].weight += 1; }
+  query #combine([left: U64, right: U64]) -> U64 { return left.checked_add!(right); }
+  query #weight() -> U64 { return $state.ballots[Addr.unchecked("owner")].weight; }
+  exec #insert(addr: Addr, index: U64) { $state.hooks.insert(index, addr); }
+  exec #add(addr: Addr) { $state.hooks.push(addr); }
+  query #hooks() -> List[Addr] { return $state.hooks; }
+  exec #propose(msgs: List[CosmosMsg]) { $state.proposal = Proposal(msgs); }
+  query #proposal() -> Proposal { return $state.proposal; }
+  exec #run() {
+    $state.ballots[$info.sender].weight += 1;
+    for message in $state.proposal.msgs { exec! message; }
+  }
+  exec #forward(message: WasmMsg) {
+    if message is not WasmMsg.#Execute { fail! "Expected Execute"; }
+    exec! message;
+  }
+  query #extend(expiry: Expiration, duration: Duration) -> Expiration { return expiry.extend!(duration); }
+  query #shorter(a: Duration, b: Duration) -> Bool { return a.shorter!(b); }
+  query #decode(s: String) -> String { return Hex.encode(Hex.decode!(s)); }
+  query #hash(data: Binary) -> String { return Hex.encode(sha256(data)); }
+  query #price(value: String, factor: SignedDecimal256) -> SignedDecimal256 {
+    let price = SignedDecimal256!(value);
+    return price.checked_mul!(factor);
+  }
+  query #wire_id(data: Binary) -> U64 { return Proto.read_uint64!(1, data); }
+  query #narrow(n: U256) -> U128 { return U128!(n); }
+  query #millis(n: U64) -> Dec { return Dec.permille(n); }
+  query #fraction(n: U128, d: U128) -> Dec { return Dec.ratio!(n, d); }
+  exec #dispatch(b: Binary) { let message = deserialize![CosmosMsg](b); exec! message; }
+  exec #pay() { $state.paid = must_pay!($info, "utest"); }
+  exec #guard() { nonpayable!($info); }
+  query #paid() -> U128 { return $state.paid; }
+  query #supply() -> Coin { return query! Bank.#supply("utest"); }
+  query #funds() -> List[Coin] { return query! Bank.#all_balances($env.contract.address); }
+  query #info() -> ContractVersion { return CW2.get_contract_version!(); }
+  query #active(addr: Addr) -> Active { return query! Wasm.#smart[Active](addr, Request.#IsActive()) ?? Active(true); }
+  query #required(addr: Addr) -> Active { return query! Wasm.#smart[Active](addr, Request.#IsActive()); }
+  query #is_active() -> Active { return Active(false); }
+  query #rate(n: U64) -> Rule { return Rule.#Percent(Dec.percent(n)); }
+  query #percent(rule: Rule) -> Dec {
+    if rule is Rule.#Percent { return rule[0]; }
+    return Dec.zero();
+  }
+  exec #start(duration: Duration) { $state.deadline = duration.after($env.block); }
+  query #deadline() -> Expiration { return $state.deadline; }
+  query #expired() -> Bool { return $state.deadline.is_expired($env.block); }
+  query #later(t: Timestamp) -> Timestamp { return t.plus_seconds(2); }
+  query #twice(n: U128) -> U256 { return n.full_mul(2); }
+  exec #set(n: U128) {
+    $state.wide = U256(n);
+    $state.paid = n.checked_add!(n);
+  }
+  query #wide() -> U256 { return $state.wide; }
+  exec #create(admin: String?, funds: List[Coin], payload: Binary) {
+    exec! Wasm.#instantiate(code_id=1, msg=payload, admin=admin, funds=funds, label="child");
+  }
+  exec #attempt(payload: Binary, id: U64) {
+    exec! Wasm.#execute($env.contract.address, payload).reply_on_error(id=id);
+  }
+  reply.error rejected() { $state.last_id = $id; }
+  enum Upgrade { #Compatible {}, #Reset {} }
+  migrate([mode: Upgrade]) {
+    let info = CW2.get_contract_version!();
+    if info.contract != "governance" or info.version != "1" { fail! "unexpected version"; }
+    if mode is Upgrade.#Compatible {
+      $state.last_id = $state.previous_id + 1;
+    } else { $state.last_id = 0; }
+    CW2.set_contract_version!(mut $, "governance", "2");
+  }
+  exec #route(payload: Binary, proposal: U64) {
+    @reply.error(recover, proposal)
+    exec! Wasm.#execute($env.contract.address, payload);
+  }
+  reply.error recover(proposal: U64) { $state.last_id = proposal; }
+  query #last_id() -> U64 { return $state.last_id; }
+  exec #ask(payload: Binary) {
+    @reply.success(receive)
+    exec! Wasm.#execute($env.contract.address, payload);
+  }
+  exec #answer(data: Binary?) { $res.data = data; }
+  reply.success receive() {
+    let answer = Wasm.#execute.parse_response!($data);
+    $state.result = answer.data;
+  }
+  query #result() -> Binary? { return $state.result; }
+}

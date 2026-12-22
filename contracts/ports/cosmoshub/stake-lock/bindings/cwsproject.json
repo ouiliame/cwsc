@@ -1,0 +1,6 @@
+{
+  "name": "gaia-liquid",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Cosmos Hub liquid staking messages for CosmWasm 1.5"
+}

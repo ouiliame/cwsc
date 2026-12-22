@@ -1,0 +1,53 @@
+// Modified from Anchor Protocol e8853fa, contracts/oracle. See NOTICE and LICENSE.
+import { Price } from "./Messages.cws"
+
+contract AnchorOracle {
+  struct OracleConfig(owner: Addr, base_asset: String)
+  struct Feeder(asset: String, feeder: Addr)
+  struct Reading(price: Dec, time: U64)
+  state {
+    settings: OracleConfig
+    feeders[String]: Addr
+    readings[String]: Reading
+  }
+
+  #instantiate(owner: Addr, base_asset: String) {
+    nonpayable!($info);
+    $state.settings = OracleConfig(owner, base_asset);
+  }
+
+  exec #update_config(owner: Addr?) {
+    nonpayable!($info);
+    if $info.sender != $state.settings.owner { fail! "Unauthorized"; }
+    $state.settings.owner = owner ?? $state.settings.owner;
+  }
+
+  exec #register_feeder(asset: String, feeder: Addr) {
+    nonpayable!($info);
+    if $info.sender != $state.settings.owner { fail! "Unauthorized"; }
+    $state.feeders[asset] = feeder;
+  }
+
+  exec #feed_price(prices: List[[String; 2]]) {
+    nonpayable!($info);
+    for [asset, value] in prices {
+      if $info.sender != $state.feeders[asset] { fail! "Unauthorized"; }
+      let price = Dec(value);
+      if price == Dec.zero() { fail! "Zero price"; }
+      $state.readings[asset] = Reading(price, $env.block.time.seconds());
+    }
+  }
+
+  fn reading!($state, asset: String) -> Reading {
+    if asset == $state.settings.base_asset { return Reading(Dec.one(), 9999999999); }
+    return $state.readings[asset];
+  }
+
+  query #config() -> OracleConfig { return $state.settings; }
+  query #feeder(asset: String) -> Feeder { return Feeder(asset, $state.feeders[asset]); }
+  query #price(base: String, quote: String) -> Price {
+    let numerator = $.reading!(base);
+    let denominator = $.reading!(quote);
+    return Price(numerator.price / denominator.price, numerator.time, denominator.time);
+  }
+}

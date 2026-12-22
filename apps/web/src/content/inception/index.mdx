@@ -1,42 +1,50 @@
 ---
-title: Why CWScript
-label: Origins
+title: Origins of CWScript
+label: CWScript origins
 order: 1
-description: William Chen wanted people discussing a smart contract to be able to read its rules before they knew how to write one in Rust.
+description: William Chen designed CWScript so that people working out the rules of a smart contract together could read those rules before they knew how to write the contract in Rust.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 import Code from '@/components/Code.astro'
 
-CosmWasm runs WebAssembly programs called smart contracts. Each instance has an address and keeps its own data between calls. A client can send the contract a message like this one.
+Consider two contracts that keep count. Anyone can reset the first, but only the owner can reset the second. A program that wants to set either counter to 42 sends exactly the same message.
 
 <Code lang="json" title="Reset request" code={'{"reset":{"count":42}}'}/>
 
-The shape of the request tells a client where to put the number. It leaves out the most important rule in Counter. **Only the owner can reset it.**
+You could learn the format of every request the two contracts accept and still have no way to tell which counter you were allowed to reset.
 
-## What a schema leaves out
+<span id="what-a-schema-leaves-out" class="heading-alias" />
 
-Chen had already spent time on both sides of that problem. In a [2020 workshop](https://www.youtube.com/watch?v=OCPbPy_TiSs) he explained how Terra integrated CosmWasm, while Ethan Frey covered contract development. The following year Chen wrote [a tool](https://registry.npmjs.org/parse-cosmwasm-schema) that reconstructed Rust types from the JSON schemas contracts published.
+## JSON schemas and authorization rules
 
-A tool like that could build a form with a number field for the reset message. The same form would work for a counter that anybody could reset. To find the difference, a reader had to follow the message into the implementation.
+A CosmWasm contract can publish a **JSON schema**, a description of the messages it accepts. In 2021 Chen wrote [a tool](https://registry.npmjs.org/parse-cosmwasm-schema) that could reconstruct Rust types from those descriptions.
 
-The [December 2021 project introduction](https://github.com/Terran-One/.CWScript-old/blob/d9b923bfedbd22c67e01499fd8d1a880c3017bfe/README.md) describes a notation for people working out the rules of a contract together. Chen’s [later introduction](https://github.com/ouiliame/cwscript-docs/blob/573e705537361dc2546521cd95a5b4dcb62034a9/docs/intro.md) also explains what a tool could do if it could inspect the rules themselves.
+That’s enough information to build a form with a number field and a reset button. The same form would work for both counters. The difference between them lies in a comparison of two addresses that takes place only once the contract receives the message.
 
-## The first counter
+The [December 2021 introduction to CWScript](https://github.com/Terran-One/.CWScript-old/blob/d9b923bfedbd22c67e01499fd8d1a880c3017bfe/README.md) proposed a notation people could use to discuss the contract itself. In [a later introduction](https://github.com/ouiliame/cwscript-docs/blob/573e705537361dc2546521cd95a5b4dcb62034a9/docs/intro.md), Chen also considered the tools someone could build if that notation were precise enough for a program to read.
 
-In the [December 5 sketch](https://github.com/Terran-One/.CWScript-old/blob/7d1fee703d9b3a3dafe727c45336bb903525f7f0/cwscript/test_contract.cws#L37-L61), Chen put the arguments of the reset message directly on the function that checked the owner. A comment beside the function explains that its arguments specify the message.
+<span id="the-first-counter" class="heading-alias" />
 
-The counter in this repository still uses that arrangement. The number is now an optional unsigned integer.
+## Counter’s reset handler
+
+In [Chen’s sketch of December 5](https://github.com/Terran-One/.CWScript-old/blob/7d1fee703d9b3a3dafe727c45336bb903525f7f0/cwscript/test_contract.cws#L37-L61), the function that checks the owner also defines the reset message. Its arguments tell the client what to send.
+
+The counter in this repository still reads that way. The number is now optional, so the contract has to decide what to do when the client leaves it out.
 
 <Pair id="reset"/>
 
-The client supplies `count`. CosmWasm tells the contract who sent the request through `$info.sender`. The contract loads its owner from storage and checks the two addresses before saving anything. If the owner sends an empty reset message, the last line sets the count to zero.
+The client supplies `count`. CosmWasm supplies the sender’s address in `$info.sender`, and Counter keeps the owner’s address in `$state.owner`. The comparison comes before the line that supplies a default of zero.
 
-That order matters. An empty message from anybody else still fails. The [Counter test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs) exercises that case with an explicitly assigned owner.
+In [one test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs), the creator gives ownership to Alice. Even though the creator set the starting count, a request from that account to reset it with no number fails. Alice sends the same empty request and the count drops to zero.
 
-## A language an editor can read
+<span id="a-language-an-editor-can-read" class="heading-alias" />
 
-A code editor can list all the execute messages by finding `exec` declarations. Each declaration gives the editor a name, the arguments a caller can supply and a source range for the body. It can jump straight from the message to the code that decides who may send it.
+## Handler lookup in code editors
 
-Chen began a [language server](https://github.com/Terran-One/.CWScript-old/commit/a5cc9736b5af9308fb992862e1030c1d6ca5636d) in the same month as that first sketch. The later VS Code extension added [document symbols](https://github.com/hyperweb-io/vscode-cwscript/commit/4b54ad336a8bf1aa1b9714dc2342efdab32de9ae). Locating a handler is a tractable problem for a parser. Proving that every path through a handler checks the owner would take much more analysis.
+Putting the message fields on the handler also gives a code editor a way to look up the rule. It can build a list of public operations from the `exec` declarations and take a reader straight from `#reset` to the comparison.
 
-The [compiler history](/inception/versions/) follows the implementations. The [compiler guide](/compiler/) follows this reset through the one that generates Rust for `cosmwasm-std` 1.5.
+The same month he sketched Counter, Chen began a [language server](https://github.com/Terran-One/.CWScript-old/commit/a5cc9736b5af9308fb992862e1030c1d6ca5636d), a program that supplies editors with information about the source. The later VS Code extension added [document symbols](https://github.com/hyperweb-io/vscode-cwscript/commit/4b54ad336a8bf1aa1b9714dc2342efdab32de9ae) for navigating a file.
+
+In the two counters we started with, the editor would list exactly the same reset operation. In the owner’s counter, the very next line tells the reader who can use it.
+
+The [compiler history](/inception/versions/) traces the implementations of CWScript. The [compiler guide](/compiler/) follows the owner check into the Rust generated for `cosmwasm-std` 1.5.

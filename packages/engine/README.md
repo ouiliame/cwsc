@@ -75,13 +75,15 @@ Each trace step names the contract and handler, records call depth and locals, a
 
 This is a local simulator. It has no consensus, gas meter or chain VM. It bounds recursion and execution steps. The compiler and Cargo remain the checks for whether source builds into deployable code.
 
-The interpreter supports item and map storage, records, named enum variants, functions, loops and selected numeric methods. It handles native bank sends and burns, balance and supply queries, Wasm calls, replies and compatible storage upgrades. It has no filesystem import resolver. The [TerraSwap test](tests/engine.test.ts) includes the shared record definitions in the source before parsing.
+The interpreter supports items and maps, including snapshots and prefix queries. It reads record and positional enum variants, runs functions and loops, and implements selected numeric methods. It handles native bank sends and burns, balance and supply queries, Wasm calls, replies and compatible storage upgrades. It has no filesystem import resolver. The [TerraSwap test](tests/engine.test.ts) includes the shared record definitions in the source before parsing.
 
-Syntax and setup errors throw `EngineError`. A contract call returns `ok: false` on failure. Unsupported operations such as closures, generic functions, explicit gas limits and chain-specific modules stop execution with a source span. A contract cannot catch an interpreter limitation through an error reply. The engine reports literal failure text and the underlying error for a failed child. Rust can wrap these errors differently.
+Syntax and setup errors throw `EngineError`. A contract call returns `ok: false` on failure. Unsupported operations such as closures, generic functions, explicit gas limits and unsupported host modules stop execution with a source span. A contract cannot catch an interpreter limitation through an error reply. The engine reports literal failure text and the underlying error for a failed child. Rust can wrap these errors differently.
+
+The [contract bindings](../../docs/contract-bindings.md) describe the host hooks passed to `new Chain(block, bindings)` and the sender-free `chain.sudo(address, message)` entry point. Mock query responses must use the declared wire types. The [adapter tests](../compiler/tests/bindings.test.ts) compare the messages to generated Rust.
 
 ## Build and tests
 
-The package shares the compiler dependencies installed at the repository root. These commands run from `packages/engine`.
+The package uses the root workspace installation, including the same `@noble/hashes` version as CWSimulate. These commands run from `packages/engine`.
 
 ```sh
 bun run typecheck

@@ -93,7 +93,7 @@ ${event}    @reply.error(rejected)
 export default [
   lesson(
     '21-stock',
-    'The last print in stock',
+    'Check available stock with a bank query',
     press,
     'stock.amount < prints',
     'stock.amount <= prints'
@@ -101,7 +101,7 @@ export default [
 
   lesson(
     '22-forward',
-    'The payment on the second call',
+    'Forward funds to another contract',
     simple,
     'serialize!(request), $info.funds',
     'serialize!(request), []',
@@ -110,7 +110,7 @@ export default [
 
   lesson(
     '23-buyer',
-    'The buyer behind the desk',
+    'Pass the buyer’s address to the swap contract',
     simple,
     'String($info.sender)',
     'String($env.contract.address)',
@@ -119,7 +119,7 @@ export default [
 
   lesson(
     '24-minimum',
-    'A minimum output',
+    'Enforce a minimum swap output',
     `contract Desk {
   state { press: Addr }
   enum Request { #Swap { buyer: String }, #Quote { ink: U128 } }
@@ -143,7 +143,7 @@ ${purchase}
 
   lesson(
     '25-atomic',
-    'A swap that rolls back',
+    'Roll back a failed swap',
     swap(),
     'fail! SwapFailed();',
     '// The desk currently accepts the failed swap.',

@@ -1,0 +1,57 @@
+---
+import Shell from '@/layouts/Shell.astro';
+import Nav from '@/components/marketing/Nav.astro';
+import { href } from '@/utils/site';
+import Fiddle from '@/components/Fiddle.astro';
+import Illustration from '@/components/Illustration.astro';
+import { Code as Highlight } from 'astro:components';
+import { themes } from '@cwscript/grammar';
+import type { ThemeRegistration } from 'shiki';
+import Copy from '@/components/Copy.astro';
+import tally from '../../samples/reference/src/Tally.cws?raw';
+import solidity from '../../samples/comparison/Tally.sol?raw';
+const description = 'Compare a Solidity counter on Ethereum with a CWScript counter for CosmWasm 1.5. See when a second contract can read an updated value.';
+---
+<Shell title="CWScript and Solidity | Ethereum and CosmWasm" description={description}>
+  <main class="wrap mk" id="main" data-pagefind-body>
+    <Nav/>
+    <div class="mk-head"><div>
+      <h1 data-pagefind-meta="title">CWScript and Solidity</h1>
+      <p>Solidity targets the Ethereum Virtual Machine. CWScript generates Rust for cosmwasm-std 1.5, which you build into WebAssembly. The contracts below both let anyone add one to a shared count.</p>
+    </div></div>
+    <section class="mk-split">
+      <div class="mk-copy">
+        <h2>Solidity state variables</h2>
+        <p>In Solidity the integer starts at zero. Because the variable is <code>public</code>, the compiler generates a <a href="https://docs.soliditylang.org/en/latest/contracts.html#getter-functions">getter function</a> named <code>count()</code>. The only function you need to write here is <code>increment()</code>.</p>
+        <p>An Ethereum client uses the <a href="https://docs.soliditylang.org/en/latest/abi-spec.html#function-selector">contract ABI</a>, the rules for encoding a call, to put a four-byte function selector at the beginning of the request.</p>
+      </div>
+      <div class="code-frame" style="--start:0">
+        <div class="code-bar" data-pagefind-ignore><span class="filename">Tally.sol</span><Copy/></div>
+        <Highlight code={solidity.trimEnd()} lang="solidity" themes={themes as Record<string, ThemeRegistration>} defaultColor="dark"/>
+      </div>
+    </section>
+    <section>
+      <div class="mk-copy">
+        <h2>CWScript execute and query messages</h2>
+        <p>In CWScript, <code>#instantiate</code> sets the starting value and a query named <code>#count</code> reads it. To add one, a client sends <code>{'{"increment":{}}'}</code>. CosmWasm calls the execute entry point, and the generated Rust routes the message to the handler.</p>
+      </div>
+      <Fiddle sample="Tally" code={tally} hint="Send #increment, then read the value with #count. This simulation runs CWScript."/>
+    </section>
+    <section class="mk-split">
+      <div class="mk-copy">
+        <h2>Cross-contract execution order</h2>
+        <p>Suppose a second contract calls Tally and immediately asks for the count. With an ordinary <a href="https://docs.soliditylang.org/en/latest/control-structures.html#external-function-calls">external Solidity call</a>, control returns to the caller after the increment runs. Its next read sees the new value.</p>
+        <p>In CWScript, <code>exec!</code> adds a message to the response. CosmWasm delivers it after the handler returns. A query inside that same handler still sees the old count. To use the updated count, request a <a href={href('language/reply/')}>success reply</a> and query from the reply handler.</p>
+        <a href={href('tour/#remote')}>Run a call between two contracts</a>
+      </div>
+      <Illustration path="messages"/>
+    </section>
+    <section class="mk-copy">
+      <h2>Sender and attached funds</h2>
+      <p>Solidity’s <a href="https://docs.soliditylang.org/en/latest/units-and-global-variables.html#block-and-transaction-properties"><code>msg.sender</code></a> and CWScript’s <code>$info.sender</code> identify the immediate caller. In a call from another contract that can be the contract’s address. A CosmWasm query receives no sender information.</p>
+      <p>A nonpayable Solidity function rejects a call carrying ether. A CosmWasm execute handler receives a list of coins in <code>$info.funds</code>. The CWScript counter above ignores that list. If a contract should refuse deposits, its handler needs to check the list and reject unexpected funds.</p>
+      <p>CWScript has no Ethereum deployment target. To port a Solidity contract to CosmWasm, check each external call for code that depends on its result before the current function returns.</p>
+    </section>
+    <Nav/>
+  </main>
+</Shell>

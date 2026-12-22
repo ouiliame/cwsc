@@ -1,24 +1,29 @@
 ---
 title: "Events and attributes"
-description: "A handler can add named events or individual attributes to its response. Clients can inspect them after execution."
-label: "Events"
+description: "An event records information about a call in the transaction result. Clients can read its attributes, each a name paired with a text value, without querying the contract."
 order: 29
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A named event
+<span id="a-named-event" class="heading-alias" />
 
-The declaration `event Name(fields)` gives positional values their attribute names. A call to `emit` supplies the values. Here an observer can read both the visitor and the seat number.
+## Named event declarations
+
+Declare an event with `event Name(fields)` and supply the field values with `emit`. Here a client can use the visitor’s address and seat number to record a check-in.
 
 <Sample name="Attendance" />
 
-## Generated response
+<span id="generated-response" class="heading-alias" />
 
-The event type becomes `checked_in`. The sender and seat become strings. The separate `emit event` call adds an attribute directly to the response.
+## Response attributes
+
+The generated Rust names the event `checked_in` and converts the sender and seat number to strings. The separate `emit event` call adds an attribute directly to the response.
 
 <Sample rust="attendance" />
 
-## Names and limits
+<span id="names-and-limits" class="heading-alias" />
+
+## Attribute names and value formatting
 
 Named arguments use `=` to supply an explicit attribute key. Positional arguments take their keys in declaration order. The legacy spelling `emit!` also parses.
 

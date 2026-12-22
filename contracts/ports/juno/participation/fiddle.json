@@ -1,0 +1,10 @@
+{
+  "creator": "admin",
+  "sender": "alice",
+  "funds": {},
+  "args": {
+    "instantiate/instantiate": { "height": 40 },
+    "query/voting_power": { "address": "alice" },
+    "query/claimed": { "address": "alice" }
+  }
+}

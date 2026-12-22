@@ -218,7 +218,9 @@ export function playground(root: HTMLElement) {
     updateSource();
     layout();
     clearResult();
-    run();
+    // Only the exact unmodified starter can reuse the build-time result.
+    if (option.dataset.initial && doc === option.dataset.source) render(JSON.parse(option.dataset.initial));
+    else run();
   }
   function fromUrl() {
     const code = new URLSearchParams(location.hash.slice(1)).get('code');

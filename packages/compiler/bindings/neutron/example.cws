@@ -1,0 +1,2 @@
+import { Neutron } from "neutron";
+contract DenomFactory extends Neutron {}

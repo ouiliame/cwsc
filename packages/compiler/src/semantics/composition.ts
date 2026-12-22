@@ -88,7 +88,7 @@ export function memberKey(s: A.Stmt): string | undefined {
     case 'InstantiateDefn':
       return '#instantiate';
     case 'MigrateDefn':
-      return 'migrate';
+      return s.host;
     case 'ExecDefn':
       return 'exec ' + s.name.value;
     case 'QueryDefn':

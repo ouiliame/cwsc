@@ -1,4 +1,6 @@
-# Compiler source map
+<a name="compiler-source-map"></a>
+
+# Compiler source files
 
 Paths in the table are relative to [packages/compiler](../packages/compiler). The [architecture guide](architecture.md) follows one compilation. The [status table](../STATUS.md) connects each feature to a test.
 

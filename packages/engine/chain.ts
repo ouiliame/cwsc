@@ -2,6 +2,7 @@ import {
   EngineError,
   type Account,
   type Block,
+  type Bindings,
   type Code,
   type Coin,
   type Contract,
@@ -24,6 +25,7 @@ import {
 } from './messages';
 import {
   copy,
+  bytes,
   dictionary,
   Failure,
   integer,
@@ -47,6 +49,7 @@ type World = {
   contracts: Map<string, Contract>;
   bank: Map<string, Map<string, bigint>>;
   txCount: number;
+  history: Map<string, { height: bigint; previous: any }[]>;
 };
 type Revision = { world: World; action: Action; entry: HistoryEntry };
 
@@ -102,6 +105,7 @@ function branch(world: World): World {
   return {
     ...world,
     bank: new Map(world.bank),
+    history: new Map(world.history),
     contracts: new Map(world.contracts),
   };
 }
@@ -113,9 +117,27 @@ function credit(wallet: Map<string, bigint>, coin: Coin) {
 class Execution implements Host {
   readonly trace: TraceStep[] = [];
   private steps = 0;
-  constructor(public world: World) {}
+  constructor(
+    public world: World,
+    readonly bindings: Bindings
+  ) {}
   get block() {
     return this.world.block;
+  }
+  checkpoint(key: string, previous: any) {
+    const changes = this.world.history.get(key) ?? [];
+    const height = BigInt(this.block.height);
+    if (changes.at(-1)?.height !== height)
+      this.world.history.set(key, [
+        ...changes,
+        { height, previous: copy(previous) },
+      ]);
+  }
+  historical(key: string, height: bigint, current: any) {
+    const first = this.world.history
+      .get(key)
+      ?.find((change) => change.height >= height);
+    return copy(first ? first.previous : current);
   }
   tick(depth: number) {
     if (depth > 32 || ++this.steps > 50000 || this.trace.length >= 5000)
@@ -211,6 +233,14 @@ class Execution implements Host {
     this.tick(depth);
     const kind = m.kind;
     let address = m.target;
+    if (kind === 'custom' || kind === 'stargate') {
+      const ok =
+        kind === 'custom'
+          ? this.bindings.customMessage?.(sender, json(m.msg))
+          : this.bindings.stargate?.(sender, m.target, m.msg);
+      requireValue(ok, 'No accepting ' + kind + ' binding');
+      return { address: sender, data: null, events: [] };
+    }
     if (kind === 'send' || kind === 'burn') {
       this.transfer(sender, kind === 'burn' ? null : address, m.funds);
       const events =
@@ -230,7 +260,23 @@ class Execution implements Host {
     let instance: Contract;
     if (kind === 'instantiate') {
       const program = code(this.world, m.codeId!);
+      // Match cw-multi-test 0.20's default AddressGenerator. A real chain
+      // derives its own address from the creator, checksum and salt.
       address = 'contract' + this.world.contracts.size;
+      if (m.salt !== undefined) {
+        const salt = bytes(m.salt);
+        requireValue(
+          salt.length >= 1 && salt.length <= 64,
+          'Invalid salt length'
+        );
+        address =
+          'contract' +
+          Array.from(salt, (n) => n.toString(16).padStart(2, '0')).join('');
+      }
+      requireValue(
+        !this.world.contracts.has(address),
+        'Contract already exists'
+      );
       requireValue(str(m.label).length, 'Label is required on all contracts');
       instance = {
         address,
@@ -252,7 +298,14 @@ class Execution implements Host {
         );
         instance.codeId = m.codeId!;
         instance.name = next.description.name;
-        for (const [name, slot] of next.slots) {
+        const legacy = new Set(
+          [...next.slots.values()]
+            .filter((s) => s.keyAnnotation === 'legacy')
+            .map((s) => s.namespace)
+        );
+        for (const slot of next.slots.values()) {
+          const name = slot.namespace;
+          if (legacy.has(name)) continue;
           if (!Object.hasOwn(instance.state, name)) continue;
           const existing = json(instance.state[name]);
           if (slot.$kind === 'StateMapDefn') {
@@ -383,7 +436,10 @@ export class Chain {
   private readonly genesis: World;
   private readonly revisions: Revision[] = [];
   private cursor = 0;
-  constructor(options: Partial<Block> = {}) {
+  constructor(
+    options: Partial<Block> = {},
+    private readonly bindings: Bindings = {}
+  ) {
     const block = checkBlock({
       chainId: 'local-1',
       height: 1,
@@ -396,6 +452,7 @@ export class Chain {
       contracts: new Map(),
       bank: new Map(),
       txCount: 0,
+      history: new Map(),
     };
   }
   private get world() {
@@ -491,7 +548,7 @@ export class Chain {
       message: json(message),
     };
     const world = this.world;
-    const execution = new Execution(branch(world));
+    const execution = new Execution(branch(world), this.bindings);
     const result = execution.result(action);
     const id = world.txCount + 1;
     const tx = {
@@ -531,6 +588,10 @@ export class Chain {
   execute(sender: string, address: string, msg: any, funds: Coin[] = []) {
     return this.transact(sender, blank('execute', address, msg, coins(funds)));
   }
+  /** Deliver a host callback. Contracts cannot construct this transaction. */
+  sudo(address: string, msg: unknown) {
+    return this.transact('host', blank('sudo', address, msg));
+  }
   migrate(sender: string, address: string, codeId: number, msg: any) {
     return this.transact(sender, { ...blank('migrate', address, msg), codeId });
   }
@@ -539,7 +600,7 @@ export class Chain {
   }
   query(address: string, msg: any): Result {
     return json(
-      new Execution(this.world).result({
+      new Execution(this.world, this.bindings).result({
         sender: '',
         message: blank('query', address, msg),
       })
@@ -554,9 +615,9 @@ export class Chain {
     });
   }
   replay() {
-    return Chain.importJSON(this.exportJSON());
+    return Chain.importJSON(this.exportJSON(), this.bindings);
   }
-  static importJSON(text: string) {
+  static importJSON(text: string, bindings: Bindings = {}) {
     let log;
     try {
       log = JSON.parse(text);
@@ -567,7 +628,7 @@ export class Chain {
       log?.version === 1 && Array.isArray(log.actions) && record(log.genesis),
       'Invalid chain log'
     );
-    const chain = new Chain(checkBlock(log.genesis));
+    const chain = new Chain(checkBlock(log.genesis), bindings);
     for (const a of log.actions as Action[]) {
       requireValue(record(a), 'Invalid action');
       switch (a.kind) {
@@ -593,6 +654,9 @@ export class Chain {
                 admin: m.admin == null ? null : str(m.admin),
                 funds: m.funds,
               });
+              break;
+            case 'sudo':
+              chain.sudo(str(m.target), m.msg);
               break;
             case 'migrate':
               chain.migrate(a.sender, str(m.target), natural(m.codeId!), m.msg);

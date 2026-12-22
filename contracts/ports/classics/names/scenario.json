@@ -1,0 +1,24 @@
+{
+  "id": "name-resolver",
+  "title": "ICNS address records and primary names",
+  "description": "A name can point to a different address on each chain. When two names share an address, the resolver uses the primary name for reverse lookups. Try removing that name before choosing its replacement.",
+  "sources": ["src/Directory.cws","src/Resolver.cws"],
+  "actors": {
+    "admin1": [],
+    "bob": []
+  },
+  "steps": [
+    {"label":"Create the administrator list","sender":"admin1","code":1,"msg":{}},
+    {"label":"Connect the resolver","sender":"admin1","code":2,"msg":{"name_address":"contract0"}},
+    {"label":"Set the Juno address for alice","sender":"admin1","address":"contract1","msg":{"set_record":{"name":"alice","bech32_prefix":"juno","adr36_info":{"signer_bech32_address":"juno1d2kh2xaen7c0zv3h7qnmghhwhsmmassqffq35s","address_hash":"cosmos","pub_key":"","signature":"","signature_salt":"0"}}}},
+    {"label":"Set the Cosmos Hub address for alice","sender":"admin1","address":"contract1","msg":{"set_record":{"name":"alice","bech32_prefix":"cosmos","adr36_info":{"signer_bech32_address":"cosmos1cyyzpxplxdzkeea7kwsydadg87357qnalx9dqz","address_hash":"cosmos","pub_key":"","signature":"","signature_salt":"0"}}}},
+    {"label":"Try to add a name without permission","sender":"bob","address":"contract1","msg":{"set_record":{"name":"annex","bech32_prefix":"cosmos","adr36_info":{"signer_bech32_address":"cosmos1cyyzpxplxdzkeea7kwsydadg87357qnalx9dqz","address_hash":"cosmos","pub_key":"","signature":"","signature_salt":"0"}}}},
+    {"label":"Add annex for the same Cosmos Hub address","sender":"admin1","address":"contract1","msg":{"set_record":{"name":"annex","bech32_prefix":"cosmos","adr36_info":{"signer_bech32_address":"cosmos1cyyzpxplxdzkeea7kwsydadg87357qnalx9dqz","address_hash":"cosmos","pub_key":"","signature":"","signature_salt":"0"}}}},
+    {"label":"Try to remove the primary name","sender":"admin1","address":"contract1","msg":{"remove_record":{"name":"annex","bech32_address":"cosmos1cyyzpxplxdzkeea7kwsydadg87357qnalx9dqz"}}},
+    {"label":"Choose alice as the primary name","sender":"admin1","address":"contract1","msg":{"set_primary":{"name":"alice","bech32_address":"cosmos1cyyzpxplxdzkeea7kwsydadg87357qnalx9dqz"}}},
+    {"label":"Remove annex","sender":"admin1","address":"contract1","msg":{"remove_record":{"name":"annex","bech32_address":"cosmos1cyyzpxplxdzkeea7kwsydadg87357qnalx9dqz"}}},
+    {"label":"Remove the only name for the Juno address","sender":"admin1","address":"contract1","msg":{"remove_record":{"name":"alice","bech32_address":"juno1d2kh2xaen7c0zv3h7qnmghhwhsmmassqffq35s"}}}
+  ],
+  "view": "storage",
+  "focus": 7
+}

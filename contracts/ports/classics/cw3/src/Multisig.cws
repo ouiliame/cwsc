@@ -1,0 +1,106 @@
+// Modified from cw3-fixed-multisig 1.1.2. Apache-2.0, see LICENSE and NOTICE.
+contract Multisig {
+  struct Voter { addr: String, weight: U64 }
+  struct Count { weight: U64 }
+  struct Rule { absolute_count: Count }
+  enum Threshold { #AbsoluteCount(weight: U64, total_weight: U64) }
+  enum Choice { #Yes, #No, #Abstain, #Veto }
+  struct Ballot { proposal_id: U64, voter: String, vote: Choice, weight: U64 }
+  struct VoteResponse { vote: Ballot? }
+  struct Proposal {
+    id: U64, title: String, description: String, msgs: List[CosmosMsg],
+    proposer: Addr, expires: Expiration, status: String, threshold: Threshold, deposit: String?
+  }
+
+  state {
+    weights[Addr]: U64
+    period: Duration
+    required: U64
+    total: U64
+    last_id: U64
+    proposals[U64]: Proposal
+    ballots[(U64, Addr)]: Ballot
+    yes[U64]: U64
+    no[U64]: U64
+  }
+
+  #instantiate(voters: List[Voter], threshold: Rule, max_voting_period: Duration) {
+    let total: U64 = 0;
+    for voter in voters {
+      let account = Addr.validate!(voter.addr);
+      if $state.weights[account]? { fail! "Duplicate voter"; }
+      $state.weights[account] = voter.weight;
+      total = total.checked_add!(voter.weight);
+    }
+    let required = threshold.absolute_count.weight;
+    if required == 0 or required > total { fail! "Invalid threshold"; }
+    $state.required = required;
+    $state.period = max_voting_period;
+    $state.total = total;
+    $state.last_id = 0;
+  }
+
+  fn current!($, id: U64) -> Proposal {
+    let p = $state.proposals[id];
+    if p.status == "open" {
+      if $state.yes[id] >= $state.required {
+        p.status = "passed";
+      }
+      if p.status == "open" and ($state.no[id] > $state.total - $state.required or p.expires.is_expired($env.block)) {
+        p.status = "rejected";
+      }
+    }
+    return p;
+  }
+
+  exec #propose(title: String, description: String, msgs: List[CosmosMsg], latest: Expiration?) {
+    if latest? { fail! "Use the configured voting period"; }
+    if not $state.weights[$info.sender]? { fail! "Unknown voter"; }
+    let power = $state.weights[$info.sender];
+    let id = $state.last_id.checked_add!(1);
+    $state.last_id = id;
+    let deadline = $state.period.after($env.block);
+    let rule = Threshold.#AbsoluteCount($state.required, $state.total);
+    $state.proposals[id] = Proposal(id, title, description, msgs, $info.sender, deadline, "open", rule, None);
+    $state.yes[id] = power;
+    $state.no[id] = 0;
+    $state.ballots[[id, $info.sender]] = Ballot(id, String($info.sender), Choice.#Yes, power);
+    $state.proposals[id] = $.current!(id);
+    emit event(action="propose", proposal_id=id);
+  }
+
+  exec #vote(proposal_id: U64, vote: Choice) {
+    let power: U64 = $state.weights[$info.sender] ?? 0;
+    if power == 0 { fail! "Voting weight required"; }
+    let p = $state.proposals[proposal_id];
+    if p.status == "executed" or p.expires.is_expired($env.block) { fail! "Voting closed"; }
+    if $state.ballots[[proposal_id, $info.sender]]? { fail! "Already voted"; }
+    $state.ballots[[proposal_id, $info.sender]] = Ballot(proposal_id, String($info.sender), vote, power);
+    if vote is Choice.#Yes { $state.yes[proposal_id] += power; }
+    if vote is Choice.#No { $state.no[proposal_id] += power; }
+    $state.proposals[proposal_id] = $.current!(proposal_id);
+  }
+
+  exec #execute(proposal_id: U64) {
+    let p = $.current!(proposal_id);
+    if p.status != "passed" { fail! "Proposal must have passed"; }
+    $state.proposals[proposal_id].status = "executed";
+    for message in p.msgs { exec! message; }
+  }
+
+  exec #close(proposal_id: U64) {
+    let p = $state.proposals[proposal_id];
+    if p.status != "open" or not p.expires.is_expired($env.block) { fail! "Expected expired open proposal"; }
+    $state.proposals[proposal_id].status = "rejected";
+  }
+
+  query #proposal(proposal_id: U64) -> Proposal { return $.current!(proposal_id); }
+  query #threshold() -> Threshold { return Threshold.#AbsoluteCount($state.required, $state.total); }
+  query #vote(proposal_id: U64, voter: String) -> VoteResponse {
+    let addr = Addr.validate!(voter);
+    if $state.ballots[[proposal_id, addr]]? {
+      return VoteResponse(Some($state.ballots[[proposal_id, addr]]));
+    }
+    return VoteResponse(None);
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id":"cw20",
+  "title":"CW20 token",
+  "description":"CW20 defines messages for managing interchangeable tokens. A transfer moves tokens between accounts. Issuing or burning tokens also changes the total supply.",
+  "sources":["../../../contracts/examples/cw20-token/src/CW20Token.cws"],
+  "wasm":["cw20"],
+  "actors":{"alice":[],"bob":[],"carol":[]},
+  "parameters":{"amount":{"label":"Transfer to Bob","min":5,"max":100,"step":5,"value":45},"burn":{"label":"Tokens to burn","min":1,"max":40,"step":1,"value":10}},
+  "steps":[
+    {"label":"Issue 100 INK to Alice","sender":"alice","code":1,"msg":{"name":"Ink","symbol":"INK","decimals":0,"initial_amount":100}},
+    {"label":"Send INK to Bob","sender":"alice","address":"contract0","msg":{"transfer":{"recipient":"bob","amount":"$amount"}}},
+    {"label":"Send 15 INK to Carol","sender":"bob","address":"contract0","msg":{"transfer":{"recipient":"carol","amount":15}}},
+    {"label":"Mint 20 INK for Bob","sender":"alice","address":"contract0","msg":{"mint":{"recipient":"bob","amount":20}}},
+    {"label":"Burn Bob’s tokens","sender":"bob","address":"contract0","msg":{"burn":{"amount":"$burn"}}}
+  ],
+  "metrics":{
+    "Bob · INK":{"address":"contract0","query":{"balance":{"address":"bob"}}},
+    "Alice · INK":{"address":"contract0","query":{"balance":{"address":"alice"}}},
+    "Carol · INK":{"address":"contract0","query":{"balance":{"address":"carol"}}},
+    "Total supply":{"address":"contract0","query":{"token_info":{}},"path":"total_supply"}
+  },
+  "view":"flow"
+}

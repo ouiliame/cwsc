@@ -1,25 +1,29 @@
 ---
-title: "Expressions and precedence"
-description: "Operators bind in the order below. Parentheses around an expression override that order."
-label: "Expressions"
+title: "Expressions and operator precedence"
+description: "Operator precedence determines how the compiler groups parts of an expression. Use parentheses when you need a different grouping."
+label: "Expressions and operators"
 order: 24
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Arithmetic
+<span id="arithmetic" class="heading-alias" />
 
-The expression for `score` yields 19 because power binds more tightly than multiplication. The second yields 512 because `2 ** 3 ** 2` groups as `2 ** (3 ** 2)`. A minimum of 19 passes.
+## Arithmetic expressions
+
+In `2 * 3 ** 2 + 1`, exponentiation takes precedence over multiplication, so `score` is 19. A second power groups from the right, making `2 ** 3 ** 2` equivalent to `2 ** (3 ** 2)`, or 512. The query therefore accepts a minimum of 19.
 
 <Sample name="Score" />
 
 <Sample rust="score" />
 
-## Precedence
+<span id="precedence" class="heading-alias" />
+
+## Operator precedence
 
 The table follows the [expression rule](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptParser.g4) from tightest to loosest. Binary operators of equal precedence group left, except for power. Postfix operations chain on the expression to their left.
 
-<ApiTable caption="Highest precedence first"
+<ApiTable caption="Operator precedence from highest to lowest"
   columns={["Operator", "Role"]}
   rows={[
     [".", "Member or variant selection"],
@@ -42,8 +46,12 @@ The table follows the [expression rule](https://github.com/ouiliame/cwsc/blob/HE
 
 A membership test on a list uses the collection’s `contains` operation. A [variant test](/language/enums/) takes a type pattern on its right. An [assignment](/language/bindings/) has no place in the table because it forms a statement.
 
-## Grouping limits
+<span id="grouping-limits" class="heading-alias" />
 
-The operand of `query!` can absorb an arithmetic or ordering expression. A local binding for the result keeps the call separate from a comparison. A pair of comparisons joined by `and` expresses a range test. A chain of comparison symbols can generate invalid Rust.
+## Query and comparison grouping
+
+Arithmetic or a comparison after `query!` can become part of the query itself. Save the result in a local variable before comparing it. To test a range, join two comparisons with `and` because chained comparison symbols can produce invalid Rust.
+
+## Exponent types and unary minus
 
 The generator casts a power’s exponent to `u32`. The parser has no unary minus. [Lexical rules](/language/lexical/) also explain why spaces around `%` can change the parse.

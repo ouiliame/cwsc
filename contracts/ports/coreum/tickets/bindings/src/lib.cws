@@ -1,0 +1,26 @@
+// TX still uses coreum.asset.ft.v1. See the pinned protobuf schema in README.md.
+contract FungibleToken {
+  fn issue!(issuer: Addr, symbol: String, subunit: String, description: String, uri: String) -> Binary {
+    // Packed feature IDs 0 and 1 enable minting and burning.
+    return Proto.join([
+      Proto.text(1, String(issuer)), Proto.text(2, symbol), Proto.text(3, subunit),
+      Proto.uint64(4, U64(6)), Proto.text(5, "0"), Proto.text(6, description),
+      Proto.bytes(7, Hex.decode!("0001")), Proto.text(8, "0"), Proto.text(9, "0"),
+      Proto.text(10, uri)
+    ]);
+  }
+
+  fn ft_coin(coin: Coin) -> Binary {
+    return Proto.join([Proto.text(1, coin.denom), Proto.text(2, String(coin.amount))]);
+  }
+
+  fn mint(sender: Addr, coin: Coin, recipient: Addr) -> Binary {
+    return Proto.join([Proto.text(1, String(sender)), Proto.bytes(2, ft_coin(coin)),
+                       Proto.text(3, String(recipient))]);
+  }
+
+  fn burn(sender: Addr, coin: Coin) -> Binary {
+    // Field 2 is unused in MsgBurn.
+    return Proto.join([Proto.text(1, String(sender)), Proto.bytes(3, ft_coin(coin))]);
+  }
+}

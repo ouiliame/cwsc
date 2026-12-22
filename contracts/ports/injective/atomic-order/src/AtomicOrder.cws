@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2024 Injective Labs Inc.
+// Adapted from InjectiveLabs/cw-injective@54c7f4f1 for cosmwasm-std 1.5.
+import { ExchangeQuery, InjectiveQuery, MarketResponse, OrderInfo, SpotOrder, ExchangeMsg, InjectiveMsg } from "../bindings/src/lib.cws"
+
+contract AtomicOrder {
+  struct Config(market_id: String, owner: Addr, contract_subaccount_id: String, base_denom: String, quote_denom: String)
+  struct Cache(sender_address: String, deposited_amount: Coin)
+  state { @key("state") config: Config cache: Cache }
+
+  #instantiate(market_id: String) {
+    if market_id.len() != 66 or market_id.starts_with("0x".as_str()) == false { fail! "Invalid market ID"; }
+    let id = market_id.to_lowercase();
+    let request = InjectiveQuery("exchange", ExchangeQuery.#SpotMarket(id));
+    let response = query! Chain.#query[InjectiveQuery, MarketResponse](request);
+    let market = response.market;
+    if market? {
+      // Injective uses a 20-byte account followed by a 12-byte subaccount nonce.
+      let canonical = serialize!(Addr.canonicalize!($env.contract.address));
+      let account = Hex.encode(deserialize![Binary](canonical));
+      if account.len() != 40 { fail! "Expected a 20-byte Injective account"; }
+      let subaccount = "0x{account}000000000000000000000000";
+      $state.config = Config(id, $info.sender, subaccount, market.base_denom, market.quote_denom);
+      CW2.set_contract_version!(mut $, "crates.io:atomic-order-example", "0.2.0");
+      emit event(method="instantiate", owner=$info.sender);
+    } else { fail! "Market with id: {market_id} not found"; }
+  }
+
+  exec #swap_spot(quantity: SignedDecimal256, price: SignedDecimal256) {
+    if $info.funds.is_empty() { fail! "No funds deposited!"; }
+    if $state.cache? { fail! "Order already in progress"; }
+    let deposit = $info.funds[0];
+    let zero = SignedDecimal256!("0");
+    if quantity <= zero or price <= zero { fail! "Expected positive quantity and price"; }
+    let minimum = price.checked_mul!(quantity);
+    if SignedDecimal256!(deposit.amount) < minimum { fail! "Deposit below order value"; }
+    let config = $state.config;
+    let sender = $env.contract.address;
+    let info = OrderInfo(config.contract_subaccount_id, Some(sender), price, quantity, None);
+    // BuyAtomic is numeric variant 9 in the exchange binding.
+    let order = SpotOrder(config.market_id, info, 9, None);
+    let request = ExchangeMsg.#CreateSpotMarketOrder(sender, order);
+    $state.cache = Cache(String($info.sender), deposit);
+    @reply.success(settle)
+    exec! Chain.#send[InjectiveMsg](InjectiveMsg("exchange", request));
+  }
+
+  reply.success settle() {
+    // Protobuf field 2 contains a trade whose three fields are ASCII digits.
+    // The length tags for these decimal strings fit in a single byte.
+    let nested = Proto.read_text!(2, $data);
+    let trade = Hex.decode!(Hex.encode(nested));
+    let size = deserialize![U256](serialize!(Proto.read_text!(1, trade)));
+    let price = deserialize![U256](serialize!(Proto.read_text!(2, trade)));
+    let fee = deserialize![U256](serialize!(Proto.read_text!(3, trade)));
+    let scale = U256(1000000000000000000);
+    let quantity = U128!(size.checked_div!(scale));
+    let cost = size.checked_mul!(price).checked_div!(scale);
+    let paid = U128!(cost.checked_add!(fee).checked_div!(scale));
+    let config = $state.config;
+    let cache = $state.cache;
+    let refund = cache.deposited_amount.amount.checked_sub!(paid);
+    $state.cache.remove();
+    exec! Bank.#send(cache.sender_address, [Coin(quantity, config.base_denom), Coin(refund, config.quote_denom)]);
+  }
+}

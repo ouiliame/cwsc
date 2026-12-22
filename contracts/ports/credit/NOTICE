@@ -1,0 +1,14 @@
+Mars Protocol contracts, version 2.1.0
+https://github.com/davidwoood/contracts/tree/216e0a83140f9fed7927d4db8c3997113a79bda4
+Original repository: mars-protocol/contracts. The link points to a preserved fork.
+SPDX-License-Identifier: GPL-3.0-or-later
+
+The upstream workspace names Piotr B., Bob v.d. H., Mark Watney, Gabe R.,
+Larry Engineer, Spike Spiegel, Brianna M., Ahmad Kaouk and Harry Scholes.
+The source tree at this revision has no separate project copyright notice.
+LICENSE reproduces the upstream license verbatim, including its copyright notice.
+
+Modified December 22, 2026. This directory contains an independent CWScript
+translation of selected Red Bank, Credit Manager, parameter and oracle
+operations, with adapted tests and a local simulation. See README.md for
+the changes. The license above covers the entire credit directory.

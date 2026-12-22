@@ -1,0 +1,24 @@
+{
+  "name": "@cwscript/viz",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./figures": "./figures.ts",
+    "./catalog": "./catalog.ts"
+  },
+  "scripts": {
+    "test": "bun test viz.test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "oxlint ."
+  },
+  "dependencies": {
+    "@cwscript/engine": "workspace:*",
+    "@cwscript/cwsimulate": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "typescript": "5.9.3"
+  }
+}

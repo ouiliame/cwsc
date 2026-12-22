@@ -142,7 +142,7 @@ export function ledger(s: Snapshot, catalog: Example[]) {
     ${json(tx.msg)}
     <p>Funds · ${coins(tx.funds)}</p>
     <a class="st-link" href="${href('studio/')}?tx=${tx.id}">Step through this transaction ↗</a>
-    <h3>Calls</h3>
+    <h3>Contract calls</h3>
     ${tx.trace
       .filter((step, i, a) => !i || step.address !== a[i - 1].address || step.handler !== a[i - 1].handler)
       .map(
@@ -161,7 +161,7 @@ export function ledger(s: Snapshot, catalog: Example[]) {
       : code
         ? `<div class="st-bar">Code ${code.codeId} · ${esc(code.name)}</div>
       <div class="st-detail">${release ? '<p>Release SHA-256 · ' + esc(release.sha256) + '</p>' : 'Interpreter source'}
-      <h3>Instances</h3>${s.contracts
+      <h3>Contract instances</h3>${s.contracts
         .filter((c) => c.codeId === codeId)
         .map((c) => addressLink(c.address))
         .join(' · ')}
@@ -171,7 +171,7 @@ export function ledger(s: Snapshot, catalog: Example[]) {
           ? `<div class="st-bar">Block ${height}<span>Transactions</span></div>${rows(applied.filter((t) => t.block.height === height))}`
           : `<div class="st-bar">Transactions<span>Through block ${s.block.height}</span></div>${rows(applied)}`;
   $('#ledger').innerHTML =
-    `<section><div class="st-bar"><a href="${href('explorer/')}">Overview</a><span>${esc(s.block.chainId)}</span></div>
+    `<section><div class="st-bar"><a href="${href('explorer/')}">Chain overview</a><span>${esc(s.block.chainId)}</span></div>
     <h3>Contracts</h3>${s.contracts.map((c) => `<div class="st-row">${addressLink(c.address)}<span>${esc(c.name)}</span></div>`).join('') || '<p>No contracts.</p>'}
     <h3>Accounts</h3>${s.accounts
       .filter((a) => !s.contracts.some((c) => c.address === a.address))

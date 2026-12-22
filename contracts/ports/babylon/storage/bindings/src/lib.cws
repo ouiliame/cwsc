@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Query subset adapted from babylonlabs-io/bindings@1d38d4e5 for CWScript.
+export enum BabylonQuery { #BtcTip {}, #Epoch {}, #LatestFinalizedEpochInfo {} }
+export struct Header(version: Int, prev_blockhash: String, merkle_root: String, time: U32, bits: U32, nonce: U32)
+export struct HeaderInfo(header: Header, height: U64)
+export struct Tip(header_info: HeaderInfo)
+export struct Epoch(epoch: U64)
+export struct EpochInfo(epoch_number: U64, last_block_height: U64)
+export struct Finalized(epoch_info: EpochInfo)

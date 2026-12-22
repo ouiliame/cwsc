@@ -43,7 +43,7 @@ export function dictionary(): Record<string, any> {
 // Enums are externally tagged on the wire. Only a variant may expose
 // the fields inside its tag as direct members of the value.
 const variants = new WeakSet<object>();
-export function variantValue(key: string, fields: Record<string, any>) {
+export function variantValue(key: string, fields: any) {
   const value = { [key]: fields };
   variants.add(value);
   return value;
@@ -76,10 +76,13 @@ export function num(x: any): Num {
 export function index(x: any): number {
   const n = num(x);
   requireValue(
-    n.type !== 'Dec' && n.raw >= 0 && Number.isSafeInteger(Number(n.raw)),
+    !fixed(n.type) && n.raw >= 0 && Number.isSafeInteger(Number(n.raw)),
     'Invalid index'
   );
   return Number(n.raw);
+}
+function fixed(type: string) {
+  return type === 'Dec' || type === 'SignedDecimal256';
 }
 export const scale = 10n ** 18n;
 export const integral = /^(U(8|16|32|64|128|256)|Int)$/;
@@ -87,40 +90,62 @@ export const integral = /^(U(8|16|32|64|128|256)|Int)$/;
 // Keep the width with the value across let bindings and intermediate
 // expressions. A check only at save time would miss (max + 1) - 1.
 export class Num {
-  constructor(public readonly raw: bigint, public readonly type = 'literal') {
+  constructor(
+    public readonly raw: bigint,
+    public readonly type = 'literal'
+  ) {
     const bits =
-      type === 'literal'
-        ? 256
-        : type === 'Dec'
-        ? 128
-        : type === 'Int'
-        ? 63
-        : Number(type.slice(1));
+      type === 'Timestamp' || type === 'Uint64'
+        ? 64
+        : type === 'literal'
+          ? 256
+          : type === 'SignedDecimal256'
+            ? 255
+            : type === 'Dec'
+              ? 128
+              : type === 'Int'
+                ? 63
+                : Number(type.slice(1));
     const bound = 1n << BigInt(bits);
     requireValue(
       raw < bound &&
         raw >=
-          (type === 'Int' ? -bound : type === 'literal' ? -(1n << 63n) : 0n),
+          (type === 'Int' || type === 'SignedDecimal256'
+            ? -bound
+            : type === 'literal'
+              ? -(1n << 63n)
+              : 0n),
       type + ' overflow'
     );
   }
   toString() {
-    if (this.type !== 'Dec') return String(this.raw);
-    const fraction = String(this.raw % scale)
+    if (!fixed(this.type)) return String(this.raw);
+    const magnitude = this.raw < 0n ? -this.raw : this.raw;
+    const fraction = String(magnitude % scale)
       .padStart(18, '0')
       .replace(/0+$/, '');
-    return String(this.raw / scale) + (fraction ? '.' + fraction : '');
+    return (
+      (this.raw < 0n ? '-' : '') +
+      String(magnitude / scale) +
+      (fraction ? '.' + fraction : '')
+    );
   }
   toJSON() {
-    return ['Dec', 'U128', 'U256'].includes(this.type) ||
-      !Number.isSafeInteger(Number(this.raw))
+    return [
+      'Dec',
+      'SignedDecimal256',
+      'Uint64',
+      'U128',
+      'U256',
+      'Timestamp',
+    ].includes(this.type) || !Number.isSafeInteger(Number(this.raw))
       ? this.toString()
       : Number(this.raw);
   }
 }
 export function integer(x: any, t: string): Num {
   if (x instanceof Num) {
-    requireValue(x.type !== 'Dec', 'Expected ' + t);
+    requireValue(!fixed(x.type), 'Expected ' + t);
     return new Num(x.raw, t);
   }
   requireValue(
@@ -130,19 +155,21 @@ export function integer(x: any, t: string): Num {
   );
   return new Num(BigInt(x), t);
 }
-export function decimal(x: any) {
-  if (x instanceof Num && x.type === 'Dec') return x;
+export function decimal(x: any, type = 'Dec') {
+  if (x instanceof Num && x.type === type) return x;
   const s = str(x);
-  requireValue(/^\d{1,39}(\.\d{1,18})?$/.test(s), 'Invalid Decimal');
-  const [whole, fraction = ''] = s.split('.');
-  return new Num(
-    BigInt(whole) * scale + BigInt(fraction.padEnd(18, '0')),
-    'Dec'
+  const signed = type === 'SignedDecimal256';
+  requireValue(
+    (signed ? /^-?\d{1,77}(\.\d{1,18})?$/ : /^\d{1,39}(\.\d{1,18})?$/).test(s),
+    'Invalid decimal'
   );
+  const [whole, fraction = ''] = s.replace(/^-/, '').split('.');
+  const value = BigInt(whole) * scale + BigInt(fraction.padEnd(18, '0'));
+  return new Num(s.startsWith('-') ? -value : value, type);
 }
 export function equal(a: any, b: any): boolean {
   if (a instanceof Num && b instanceof Num)
-    return a.raw === b.raw && (a.type === 'Dec') === (b.type === 'Dec');
+    return a.raw === b.raw && fixed(a.type) === fixed(b.type);
   if (Array.isArray(a) && Array.isArray(b))
     return a.length === b.length && a.every((v, i) => equal(v, b[i]));
   if (record(a) && record(b))
@@ -169,10 +196,10 @@ export function binary(op: string, left: any, right: any): any {
   const t = a.type === 'literal' ? b.type : a.type;
   if (op === '**') {
     requireValue(
-      y >= 0n && y <= 0xffffffffn && b.type !== 'Dec',
+      y >= 0n && y <= 0xffffffffn && !fixed(b.type),
       'Invalid exponent'
     );
-    if (a.type === 'Dec') unsupported('decimal power');
+    if (fixed(a.type)) unsupported('decimal power');
     if (y > 256n && x !== 0n && x !== 1n && x !== -1n)
       throw new Failure(t + ' overflow');
     return new Num(x ** y, a.type);
@@ -181,7 +208,9 @@ export function binary(op: string, left: any, right: any): any {
     return new Num((x * y) / scale, a.type === 'Dec' ? b.type : a.type);
   if (a.type !== 'literal' && b.type !== 'literal' && a.type !== b.type)
     unsupported('mixed arithmetic ' + a.type + ' ' + op + ' ' + b.type);
-  if (t === 'Dec' && (a.type !== t || b.type !== t))
+  if (op === '*' && t === 'SignedDecimal256' && a.type === b.type)
+    return new Num((x * y) / scale, t);
+  if (fixed(t) && (a.type !== t || b.type !== t))
     unsupported('mixed decimal arithmetic');
   if (t !== 'literal') {
     new Num(x, t);
@@ -203,7 +232,7 @@ export function binary(op: string, left: any, right: any): any {
     case '*':
       return new Num(x * y, t);
     case '/':
-      return new Num(divide(t === 'Dec' ? x * scale : x, y), t);
+      return new Num(divide(fixed(t) ? x * scale : x, y), t);
     case '%':
       requireValue(y !== 0n, 'Division by zero');
       return new Num(x % y, t);

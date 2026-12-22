@@ -11,7 +11,7 @@
     "file": "illustrations/problem.webp",
     "small": "illustrations/problem-small.webp",
     "alt": "A dock crane swings a load of paperwork over a clerk with a single orange square on his desk.",
-    "caption": "Even an empty message gets its own variant in the Rust enum."
+    "caption": "The paperwork for a message with no arguments has arrived."
   },
   {
     "section": "inception",
@@ -74,21 +74,21 @@
     "file": "illustrations/playground.webp",
     "small": "illustrations/playground-small.webp",
     "alt": "An operator at a bank of levers sends a model train across a viaduct with one orange square on board.",
-    "caption": "The playground runs the compiler without Cargo."
+    "caption": "The express service carries one item."
   },
   {
     "section": "examples",
     "file": "illustrations/examples.webp",
     "small": "illustrations/examples-small.webp",
     "alt": "A presenter points to the only sample in a vast velvet-lined case, a small orange square.",
-    "caption": "Only the owner can reset the example counter."
+    "caption": "The other samples are in storage."
   },
   {
     "section": "status",
     "file": "illustrations/status.webp",
     "small": "illustrations/status-small.webp",
     "alt": "A crane lowers an orange square into the last small gap in a suspension bridge. The crew checks the fit.",
-    "caption": "A placeholder can pass cargo check."
+    "caption": "The crew has checked the width of the gap."
   },
   {
     "section": "credits",

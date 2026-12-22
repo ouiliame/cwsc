@@ -1,10 +1,8 @@
 ---
 title: Example contracts
-label: All examples
 order: 1
-description: Each example follows one message from the caller's JSON to the storage it changes. The contracts target cosmwasm-std 1.5.
+description: Run these contracts in your browser to see how a message changes storage and which requests a handler refuses. The compiler targets the older cosmwasm-std 1.5 library.
 ---
-import Code from '../../../samples/learn/Block.astro'
 
 ## Contracts by operation
 
@@ -18,18 +16,20 @@ import Code from '../../../samples/learn/Block.astro'
 
 For a two-party exchange at a fixed price, the [atomic swap tutorial](/learn/atomic-swap/) includes a separate contract and a test of both transfers.
 
-## How to run an example
+<span id="how-to-run-an-example" class="heading-alias" />
 
-The first tab on each page isolates one handler or helper function. **Full source** shows the file that the compiler checks. Single-file examples open in the [playground](/playground/), where you can change a handler and inspect the generated Rust.
+## Run a contract in CWFiddle
 
-After [installation](/learn/install/), each page's command runs from the repository root. Six examples use the [tutorial simulator](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/learn/simulator.mjs) to run compiled Wasm. TerraSwap needs several contracts, so its tests use the generated Rust entry points with `cw-multi-test`.
+Each editor opens at the relevant handler or helper. Select the orange button to send the suggested message, or use **Inputs** to change its arguments and attached funds. **Open in CWFiddle** carries your edited source into the full workspace.
 
-The following command checks the Rust types for this collection and the tutorial. It requires [Node.js](https://nodejs.org/) 22.12 or later in addition to the compiler toolchain.
+## Local Wasm and Rust tests
 
-<Code lang="bash" title="Repository root" code="node apps/web/scripts/check-samples.mjs learn examples" />
+The [local tests](/learn/install/#run-the-example-tests) also exercise compiled contracts. Six examples use the [tutorial simulator](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/learn/simulator.mjs) to run Wasm. TerraSwap needs several contracts, so its tests use generated Rust with `cw-multi-test`.
 
-## What a check proves
+<span id="what-a-check-proves" class="heading-alias" />
 
-In the [July 2026 revision](https://github.com/ouiliame/cwsc/commit/825a7e2bbb739f53d77bc44574a63e2cdf84016c), all 33 generated example crates passed `cargo check`. Nine still contained `todo!()` calls that would panic if reached. The [old decrement handler](https://github.com/ouiliame/cwsc/blob/825a7e2bbb739f53d77bc44574a63e2cdf84016c/examples/counter/src/Counter.cws#L23-L28) checked for zero but never subtracted one.
+## Cargo checks and behavior tests
+
+In the [July 2026 revision](https://github.com/ouiliame/cwsc/commit/825a7e2bbb739f53d77bc44574a63e2cdf84016c), all 33 generated example crates passed `cargo check`. Nine still contained calls to Rust’s `todo!` macro, which panics if execution reaches it. The [old decrement handler](https://github.com/ouiliame/cwsc/blob/825a7e2bbb739f53d77bc44574a63e2cdf84016c/examples/counter/src/Counter.cws#L23-L28) checked for zero but never subtracted one.
 
 The [current test suite](/status/) checks specific results. The token examples teach selected operations and differ from the standard client interfaces.

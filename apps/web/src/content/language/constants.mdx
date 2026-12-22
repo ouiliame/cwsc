@@ -1,23 +1,29 @@
 ---
 title: "Constants"
-description: "A file-level const binds a literal shared by every instance built from the same code."
+description: "Use a file-level constant for a literal that should stay the same across all instances of a contract."
 order: 21
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Literal definitions
+<span id="literal-definitions" class="heading-alias" />
 
-An optional type annotation follows the name. The contract initializes its own copy of the slot count. A later change to the stored value would leave the constant alone.
+## Constant declarations
+
+An optional type follows the constant’s name. Here each instance copies `MAX_SLOTS` into storage when it starts. Updating the stored slot count later would leave `MAX_SLOTS` at 64.
 
 <Sample name="Capacity" />
 
-## Generated Rust
+<span id="generated-rust" class="heading-alias" />
+
+## Constant types in Rust
 
 <Sample rust="capacity" />
 
 An unannotated integer constant defaults to `u64`. The generator respects primitive integer widths such as `U32`. Boolean literals become `bool`. A double-quoted text constant becomes a borrowed string slice.
 
-## Limits
+<span id="limits" class="heading-alias" />
+
+## Unsupported constant expressions
 
 The compiler represents decimal constants as text. An annotation alone cannot construct a CosmWasm numeric wrapper in a Rust constant. The generator also flags unsupported computed constants as incomplete output.
 

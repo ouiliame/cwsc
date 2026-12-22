@@ -1,0 +1,22 @@
+{
+  "id":"ballot",
+  "title":"DAO voting",
+  "description":"In this model of a member-run organization, each member can vote once. A ballot adds the member’s voting power to the chosen option. The contract counts votes on one proposal.",
+  "sources":["Ballot.cws"],
+  "actors":{"alice":[],"bob":[],"carol":[],"dave":[]},
+  "parameters":{"power":{"label":"Bob’s voting power","min":1,"max":80,"step":1,"value":30}},
+  "steps":[
+    {"label":"Assign voting power","sender":"alice","code":1,"msg":{"alice":36,"bob":"$power","carol":12,"dave":22}},
+    {"label":"Vote yes","sender":"alice","address":"contract0","msg":{"vote":{"choice":"yes"}}},
+    {"label":"Vote no","sender":"bob","address":"contract0","msg":{"vote":{"choice":"no"}}},
+    {"label":"Abstain","sender":"carol","address":"contract0","msg":{"vote":{"choice":"abstain"}}},
+    {"label":"Vote yes","sender":"dave","address":"contract0","msg":{"vote":{"choice":"yes"}}}
+  ],
+  "metrics":{
+    "Yes":{"address":"contract0","query":{"weight":{"choice":"yes"}}},
+    "No":{"address":"contract0","query":{"weight":{"choice":"no"}}},
+    "Abstain":{"address":"contract0","query":{"weight":{"choice":"abstain"}}}
+  },
+  "votes":{"choices":{"Yes":"Yes","No":"No","Abstain":"Abstain"}},
+  "view":"votes"
+}

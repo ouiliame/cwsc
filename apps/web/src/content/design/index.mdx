@@ -1,46 +1,57 @@
 ---
 title: Language design
-label: Overview
 order: 1
-description: CWScript makes some choices that a Rust contract author would usually make by hand. Each choice changes what the author has to check.
+description: CWScript derives a contract’s public messages from the functions that handle them. The generated Rust shows how this affects client compatibility and which checks the contract author still has to write.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 
-A CosmWasm contract accepts messages. A Rust author can define them in one module and put the code that handles them in another. CWScript gives each operation a single declaration.
+A Rust contract can keep its message definitions in one module and the code that runs them in another. When a client asks for a count, the two pieces have to agree on how to recognize the request and which function to call.
 
-In Counter, the query for the stored count has no arguments and returns an unsigned integer. The generated function has to produce bytes. The compiler loads the number and encodes it as JSON.
+In CWScript, `query #count() -> U32` gives the compiler enough information to connect the two. The empty parentheses tell it to expect no arguments. The handler can return an unsigned integer even though CosmWasm expects bytes, because the generated function encodes the number as JSON.
 
 <Pair id="count"/>
 
-The tabs pair each source excerpt with the Rust that `cwsc` actually emits for `cosmwasm-std` 1.5. **Full file** opens the complete input, including the parts that give the excerpt its meaning. The Rust line numbers refer to that file’s generated `src/lib.rs`.
+Select **Generated Rust** to see the translation for `cosmwasm-std` 1.5. The line numbers refer to the generated `src/lib.rs`. You can edit and run the full contract below the excerpt without changing either reference tab.
 
-## The public contract
+<span id="the-public-contract" class="heading-alias" />
+
+## Contract messages and state
 
 - [Messages and handlers](/design/messages/) explains why a rename can break a client.
 - [Execution context](/design/context/) separates values supplied by the caller from values supplied by the chain.
 - [Persistent state](/design/state/) follows a field access into storage and counts the reads.
-- [Optional values](/design/optionals/) separates an absent key from a stored false value.
+- [Optional values in messages and storage](/design/optionals/) separates an absent key from a stored false value.
 
 ## Types and notation
 
-- [Integer types](/design/types/) follows two numbers into different JSON representations.
+- [JSON encoding of integers](/design/types/) follows two numbers into different JSON representations.
 - [Enum variants](/design/variants/) explains why a message and a data constructor share `#`.
 - [Struct constructors](/design/records/) compares positional and named fields of the same type.
 - [Type parameters](/design/generics/) shows where the lexer has to choose between a prefix and an operator.
 
-## Failure and message order
+<span id="failure-and-message-order" class="heading-alias" />
+
+## Error handling
 
 - [String interpolation](/design/strings/) distinguishes a formatted failure from a typed error.
 - [Fallible calls](/design/errors/) shows which failures carry an explicit mark at the call site.
-- [Recovery](/design/recovery/) compares the two meanings of `else` in generated matches.
+- [Else branches in try statements and expressions](/design/recovery/) compares the two meanings of `else` in generated matches.
+
+## Events and outbound messages
+
 - [Named events](/design/events/) follows typed fields into text attributes.
 - [Outbound messages](/design/calls/) traces a query followed by a message to the same contract.
 - [Reply handlers](/design/replies/) connects a named callback to a numeric ID.
 
-## Composition and output
+<span id="composition-and-output" class="heading-alias" />
 
-- [Interfaces](/design/interfaces/) describes which changes a shared signature can catch.
-- [Inheritance](/design/inheritance/) follows a parent’s call into a child’s helper.
-- [The Rust target](/design/rust/) explains which checks can wait for Cargo and why a port to 2.x would change the generator.
+## Contract composition
+
+- [Interface checks](/design/interfaces/) describes which changes a shared signature can catch.
+- [Handler overrides in derived contracts](/design/inheritance/) follows a parent’s call into a child’s helper.
+
+## Rust code generation
+
+- [Rust compilation target](/design/rust/) explains which checks can wait for Cargo and why a port to 2.x would change the generator.
 
 The [original introduction](https://github.com/ouiliame/cwscript-docs/blob/573e705/docs/intro.md) and [design notes](https://github.com/ouiliame/cwsc/blob/HEAD/docs/design.md) describe the goals. The examples here follow the implementation, including places where it differs from the proposal.

@@ -1,0 +1,14 @@
+// Local stand-in for the registry's admin query. It owns no names.
+contract Directory {
+  struct AdminResponse { admins: List[String] }
+  state { admin: Addr }
+
+  #instantiate() {
+    nonpayable!($info);
+    $state.admin = $info.sender;
+  }
+
+  query #admin() -> AdminResponse {
+    return AdminResponse([String($state.admin)]);
+  }
+}

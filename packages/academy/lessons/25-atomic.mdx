@@ -1,8 +1,8 @@
-Bob buys 4 of the shop’s 12 prints. His next order asks for 10. The quote still says 10, but only 8 remain.
+In an atomic swap, payment and delivery succeed or fail together. The desk has to reject the whole transaction if the press cannot deliver the prints.
 
-The press refuses the swap, but the desk catches the error and returns success. That leaves Bob’s payment at the desk and counts an order he never received.
+Bob buys 4 of the shop’s 12 prints. His next order gets a quote for 10, but only 8 remain. The press rejects the swap and the first rollback in the trace restores the press’s state.
 
-The first rollback in the trace belongs to the press. The desk can still reject the whole transaction.
+The desk catches that error and returns success, so it keeps Bob’s payment and counts an order he never received.
 
 ## Task
 
@@ -10,8 +10,10 @@ The desk must report `SwapFailed`. Bob should keep his remaining 8 units of ink.
 
 ## Hint
 
-The error reply can raise its own error with `fail!`. That error reaches the outer transaction and rolls back the payment and the desk’s counter together. A swap with this all-or-nothing behavior is called atomic.
+An error reply can raise its own error with `fail!`. That error reaches the outer transaction and rolls back the payment and the desk’s counter together.
 
-## What Rust sees
+## Rust errors in reply handlers
+
+<a name="what-rust-sees"></a>
 
 `ReplyOn::Error` asks for a callback. Returning `Err(ContractError::SwapFailed {})` there rejects the entire purchase, while the previous purchase stays committed.

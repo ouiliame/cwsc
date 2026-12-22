@@ -1,0 +1,32 @@
+{
+  "interval": 300,
+  "creator": "admin",
+  "sender": "bob",
+  "funds": {
+    "exec/bet_bull": [{"denom":"uaaa","amount":"10"}],
+    "exec/bet_bear": [{"denom":"uaaa","amount":"30"}]
+  },
+  "args": {
+    "instantiate/instantiate": {
+      "market": "DEMO", "denom": "uaaa", "operator": "admin", "treasury": "treasury",
+      "interval_seconds": 300, "buffer_seconds": 30, "max_price_age_seconds": 60,
+      "min_bet": "1", "fee_bps": 500
+    },
+    "exec/bet_bull": { "epoch": 1 },
+    "exec/bet_bear": { "epoch": 1 },
+    "exec/claim": { "epochs": [1] },
+    "exec/genesis_lock_round": { "price": "100", "publish_time": 1700000300 },
+    "exec/execute_round": { "price": "101", "publish_time": 1700000600 },
+    "exec/update_config": { "fee_bps": 300 },
+    "exec/set_operator": { "operator": "alice" },
+    "exec/propose_admin": { "admin": "alice" },
+    "query/round": { "epoch": 1 },
+    "query/user_bets": { "address": "alice" },
+    "query/pending_claims": { "address": "alice" },
+    "query/user_stats": { "address": "alice" }
+  },
+  "setup": [
+    { "name": "genesis_start_round", "sender": "admin" },
+    { "name": "bet_bull", "sender": "alice", "args": { "epoch": 1 }, "funds": [{ "denom": "uaaa", "amount": "10" }] }
+  ]
+}

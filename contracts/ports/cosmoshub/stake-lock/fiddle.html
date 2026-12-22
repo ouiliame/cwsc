@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CWFiddle local simulation</title>
+<style>
+/*TOKENS*/
+:root { color-scheme:dark; background:var(--cws-page); color:var(--cws-text); font:14px/1.55 var(--cws-mono) }
+body { margin:auto; padding:0 3vw 3rem; max-width:92rem }
+header { display:flex; align-items:center; gap:.8rem; padding:1rem 0; border-bottom:var(--cws-rule); font-size:1.15rem }
+header svg { width:2.4rem; height:2.4rem }
+header span { margin-left:auto; text-align:right; color:var(--cws-orange); font-size:1rem }
+h1 { font-size:clamp(1.4rem,3vw,2.2rem); line-height:1.25; letter-spacing:-.03em; margin:1.2rem 0 .5rem }
+p { font:17px/1.5 var(--cws-body); max-width:88ch; margin:0 0 1.5rem; overflow-wrap:anywhere }
+main { display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:2rem }
+.choices { display:grid; grid-template-columns:minmax(7rem,1fr) minmax(0,3fr); gap:1rem }
+label, output { display:block; min-width:0; margin:0 0 1rem }
+label { color:var(--cws-muted) }
+pre, output { overflow-wrap:anywhere; white-space:pre-wrap; font:inherit }
+textarea,button,select { box-sizing:border-box; font:inherit; padding:.55em .75em; max-width:100%; border:1px solid #616161; border-radius:0; color:var(--cws-text); background:var(--cws-code) }
+textarea,select { display:block; width:100%; margin-top:.35rem }
+textarea { resize:vertical; tab-size:2 }
+#source { height:clamp(24rem,60vh,48rem); white-space:pre; overflow:auto; border-color:var(--cws-line) }
+:focus-visible { outline:2px solid var(--cws-orange); outline-offset:2px }
+button, summary { cursor:pointer }
+button { margin:0 .3rem .5rem 0 }
+button:enabled:hover { border-color:var(--cws-orange); filter:brightness(1.2) }
+button:disabled { opacity:.55; cursor:default }
+#run { color:var(--cws-on-orange); background:var(--cws-orange); border-color:transparent; font-weight:bold }
+output { margin:.5rem 0 1rem; color:var(--cws-string) }
+output.error { color:#ff9577 }
+details { border-top:var(--cws-rule); padding:.7rem 0 }
+pre { color:var(--cws-property); max-height:24rem; overflow:auto; padding-right:.5em }
+footer { color:var(--cws-muted); margin-top:1rem }
+footer pre { color:inherit }
+@media(max-width:850px) { main { display:block } #source { height:36vh } .choices { margin-top:1rem } }
+@media(max-width:480px) { header span { font-size:.85rem } .choices { display:block } }
+</style>
+<header><!--LOGO--><strong>CWFiddle</strong><span>Local simulation with mock messages</span></header>
+<h1></h1><p></p>
+<main>
+<section>
+<label>Contract source<textarea id="source" spellcheck="false" wrap="off"></textarea></label>
+<button id="apply">Restart with edits</button> <button id="reset">Reset example</button>
+</section>
+<section>
+<div class="choices">
+<label>Sender <select id="sender"><option>alice</option><option>bob</option><option>admin</option></select></label>
+<label>Handler <select id="handler"></select></label>
+</div>
+<label>Arguments in JSON<textarea rows="5" id="args" spellcheck="false"></textarea></label>
+<label>Funds in JSON<textarea rows="2" id="funds" spellcheck="false"></textarea></label>
+<button id="run">Run handler</button> <button hidden id="advance"></button><output aria-live="polite"></output>
+<details open><summary>Contract storage</summary><pre id="state"></pre></details>
+<details><summary>Execution trace</summary><pre id="trace"></pre></details>
+</section>
+</main>
+<footer><details><summary>Licenses</summary><pre id="licenses"></pre></details></footer>
+<script type="module">
+import {session,advance} from 'data:text/javascript;base64,/*RUNTIME*/';
+const {title,hint,text,config,action,licenses} = /*CONFIG*/;
+const get = s => document.querySelector(s);
+document.title = get('h1').textContent = title;
+get('p').textContent = hint;
+get('#licenses').textContent = licenses;
+const source=get('#source'), args=get('#args'), handler=get('#handler'), sender=get('#sender');
+let lab;
+function show(view) {
+  get('output').textContent=view.result;
+  get('output').className=view.ok?'':'error';
+  get('#state').textContent=view.state;
+  get('#trace').textContent=view.trace;
+}
+function attempt(call) {
+  try { show(call()); }
+  catch(e) { show({result:e.message,ok:false,state:'',trace:''}); }
+}
+function select() {
+  const def = lab.initial.handlers.find(h => h.id===handler.value);
+  args.value=JSON.stringify(def.args,null,2);
+  get('#funds').value=JSON.stringify(config.funds[def.id]??[]);
+  const lines=source.value.split('\n');
+  const line=lines.findIndex(s=>s.includes(def.label+'(') && (def.kind==='instantiate' || s.trimStart().startsWith(def.kind+' ')));
+  if (line>=0) {
+    source.scrollTop=Math.max(0,line-1)*parseFloat(getComputedStyle(source).lineHeight);
+    source.scrollLeft=0;
+  }
+}
+function disableActions(disabled) {
+  handler.disabled=get('#advance').disabled=get('#run').disabled=disabled;
+}
+function restart() {
+  disableActions(true);
+  attempt(() => {
+    lab=session(source.value, config);
+    handler.replaceChildren(...lab.initial.handlers.map(h=>new Option(h.id,h.id)));
+    if(lab.initial.handlers.some(h=>h.id===action)) handler.value=action;
+    sender.value=config.sender;
+    select();
+    disableActions(false);
+    return lab.initial;
+  });
+}
+handler.onchange=select;
+source.oninput=()=>{ disableActions(true); get('output').textContent='Restart with edits to run the revised contract.'; };
+get('#run').onclick=()=>attempt(()=>lab.run(handler.value,sender.value,JSON.parse(args.value),JSON.parse(get('#funds').value)));
+if (advance && config.interval) {
+  get('#advance').textContent='Advance '+config.interval+' seconds';
+  get('#advance').hidden=false;
+  get('#advance').onclick=()=>attempt(()=>{advance(config.interval);return lab.run('query/status',sender.value,{},[]);});
+}
+get('#apply').onclick=restart;
+get('#reset').onclick=()=>{source.value=text; restart();};
+get('#reset').click();
+</script>
+</html>

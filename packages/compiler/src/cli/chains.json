@@ -1,0 +1,274 @@
+[
+  {
+    "name": "Osmosis",
+    "id": "osmosis-1",
+    "aliases": [
+      "osmo-test-5"
+    ],
+    "scope": "matched",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "2.2.12",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2,osmosis",
+    "limits": {
+      "max_function_locals": 4294967295,
+      "max_total_function_locals": 4294967295
+    }
+  },
+  {
+    "name": "Neutron",
+    "id": "neutron-1",
+    "aliases": [],
+    "scope": "matched",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "3.0.12",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2,ibc2,neutron,cosmwasm_3_0",
+    "limits": {}
+  },
+  {
+    "name": "Injective",
+    "id": "injective-1",
+    "aliases": [],
+    "scope": "unavailable",
+    "note": "Source private. No invented capability list."
+  },
+  {
+    "name": "Sei",
+    "id": "pacific-1",
+    "aliases": [],
+    "scope": "proxy",
+    "note": "Exact keeper list, public 1.5.11 comparison for a Sei fork.",
+    "version": "1.5.11",
+    "capabilities": "iterator,staking,stargate,sei"
+  },
+  {
+    "name": "Terra",
+    "id": "phoenix-1",
+    "aliases": [],
+    "scope": "matched",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "2.2.12",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_1_5,token_factory",
+    "limits": {}
+  },
+  {
+    "name": "Juno",
+    "id": "juno-1",
+    "aliases": [],
+    "scope": "matched",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "3.0.10",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2,ibc2,token_factory",
+    "limits": {}
+  },
+  {
+    "name": "Stargaze",
+    "id": "stargaze-1",
+    "aliases": [],
+    "scope": "historical",
+    "note": "Published historical release only.",
+    "version": "2.3.2",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2,stargaze,token_factory"
+  },
+  {
+    "name": "Archway",
+    "id": "archway-1",
+    "aliases": [],
+    "scope": "stale",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "1.5.8",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4"
+  },
+  {
+    "name": "Secret Network",
+    "id": "secret-4",
+    "aliases": [
+      "secret"
+    ],
+    "scope": "inapplicable",
+    "note": "Different host."
+  },
+  {
+    "name": "Babylon Genesis",
+    "id": "bbn-1",
+    "aliases": [
+      "babylon"
+    ],
+    "scope": "proxy",
+    "note": "Exact literal list, public 2.3.7 substitute for private VM.",
+    "version": "2.3.7",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,babylon",
+    "limits": {}
+  },
+  {
+    "name": "Verona (XION)",
+    "id": "xion-mainnet-1",
+    "aliases": [
+      "verona",
+      "xion"
+    ],
+    "scope": "proxy",
+    "note": "v34.0.0 public tag and public 3.0.12 substitute for security build.",
+    "version": "3.0.12",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2,ibc2,token_factory",
+    "limits": {}
+  },
+  {
+    "name": "MANTRA",
+    "id": "mantra-1",
+    "aliases": [],
+    "scope": "matched",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "3.0.12",
+    "capabilities": "iterator,staking,stargate,tokenfactory,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2",
+    "limits": {}
+  },
+  {
+    "name": "Nibiru",
+    "id": "cataclysm-1",
+    "aliases": [],
+    "scope": "proxy",
+    "note": "Exact keeper list, upstream comparison instead of Nibiru VM 1.6.1.",
+    "version": "1.5.11",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4"
+  },
+  {
+    "name": "TX (Coreum)",
+    "id": "coreum-mainnet-1",
+    "aliases": [
+      "tx",
+      "coreum",
+      "coreum-testnet-1"
+    ],
+    "scope": "matched",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "2.3.7",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2",
+    "limits": {
+      "max_function_locals": 120
+    }
+  },
+  {
+    "name": "Persistence",
+    "id": "core-1",
+    "aliases": [],
+    "scope": "proxy",
+    "note": "Unverified private defaults. Public 0.60.11 and 2.3.7 used.",
+    "version": "2.3.7",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2",
+    "limits": {}
+  },
+  {
+    "name": "THORChain / Rujira",
+    "id": "thorchain-1",
+    "aliases": [
+      "thorchain",
+      "rujira"
+    ],
+    "scope": "proxy",
+    "note": "The v3.22.0 tag was available. The reported node commit was unavailable and its dependency list was empty.",
+    "version": "2.2.10",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2",
+    "limits": {}
+  },
+  {
+    "name": "Provenance",
+    "id": "pio-mainnet-1",
+    "aliases": [],
+    "scope": "matched",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "3.0.11",
+    "capabilities": "staking,provenance,stargate,iterator,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2,cosmwasm_3_0",
+    "limits": {}
+  },
+  {
+    "name": "Chihuahua",
+    "id": "chihuahua-1",
+    "aliases": [
+      "woofnet-6"
+    ],
+    "scope": "matched",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "3.0.12",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2,ibc2",
+    "limits": {}
+  },
+  {
+    "name": "Migaloo",
+    "id": "migaloo-1",
+    "aliases": [],
+    "scope": "historical",
+    "note": "Published historical release only.",
+    "version": "1.5.10",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,token_factory"
+  },
+  {
+    "name": "Axelar",
+    "id": "axelar-dojo-1",
+    "aliases": [],
+    "scope": "proxy",
+    "note": "Private keeper and VM. Public 0.60.11 and 2.3.7 used.",
+    "version": "2.3.7",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2",
+    "limits": {
+      "max_function_locals": 2048,
+      "max_total_function_locals": 20000
+    }
+  },
+  {
+    "name": "dYdX Protocol",
+    "id": "dydx-mainnet-1",
+    "aliases": [
+      "dydx"
+    ],
+    "scope": "inapplicable",
+    "note": "No x/wasm."
+  },
+  {
+    "name": "Oraichain",
+    "id": "Oraichain",
+    "aliases": [],
+    "scope": "historical",
+    "note": "Only the v0.42.4 release list, with the public 1.5.1 checker corresponding to its fork base. No live profile.",
+    "version": "1.5.1",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4"
+  },
+  {
+    "name": "Kujira",
+    "id": "kaiyo-1",
+    "aliases": [],
+    "scope": "historical",
+    "note": "Published historical release only.",
+    "version": "1.5.2",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4"
+  },
+  {
+    "name": "Terra Classic",
+    "id": "columbus-5",
+    "aliases": [],
+    "scope": "matched",
+    "note": "Matched the declared public VM dependency and keeper at the sampled commit. No validator execution.",
+    "version": "3.0.12",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2,ibc2,terra",
+    "limits": {}
+  },
+  {
+    "name": "Cosmos Hub",
+    "id": "cosmoshub-4",
+    "aliases": [],
+    "scope": "proxy",
+    "note": "Public main source and 2.3.7 substitute for binary-only Gaia.",
+    "version": "2.3.7",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2",
+    "limits": {}
+  },
+  {
+    "name": "Union",
+    "id": "union-1",
+    "aliases": [],
+    "scope": "proxy",
+    "note": "Public main registration. Dirty binary could differ.",
+    "version": "2.2.0",
+    "capabilities": "iterator,staking,stargate,cosmwasm_1_1,cosmwasm_1_2,cosmwasm_1_3,cosmwasm_1_4,cosmwasm_2_0,cosmwasm_2_1,cosmwasm_2_2",
+    "limits": {}
+  }
+]

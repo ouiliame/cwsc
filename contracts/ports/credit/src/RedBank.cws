@@ -1,0 +1,406 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Adapted from Mars 216e0a83, contracts/red-bank and packages/{types,interest-rate,health,liquidation}. See NOTICE.
+import { AssetParams, ParamsQuery, OracleQuery, PriceResponse, UserCollateral, UserDebt } from "./Types.cws"
+
+contract MarsRedBank {
+  struct InterestRateModel(optimal_utilization_rate: Dec, base: Dec, slope_1: Dec, slope_2: Dec)
+  struct InitAssetParams(reserve_factor: Dec, interest_rate_model: InterestRateModel)
+  struct Market {
+    denom: String,
+    reserve_factor: Dec,
+    interest_rate_model: InterestRateModel,
+    borrow_index: Dec,
+    liquidity_index: Dec,
+    borrow_rate: Dec,
+    liquidity_rate: Dec,
+    indexes_last_updated: U64,
+    collateral_total_scaled: U128,
+    debt_total_scaled: U128
+  }
+  struct Health(collateral: U128, debt: U128, max_ltv: U128, threshold: U128)
+  enum UserHealthStatus { #NotBorrowing, #Borrowing(max_ltv_hf: Dec, liq_threshold_hf: Dec) }
+  struct UserPosition {
+    total_enabled_collateral: U128,
+    total_collateralized_debt: U128,
+    weighted_max_ltv_collateral: U128,
+    weighted_liquidation_threshold_collateral: U128,
+    health_status: UserHealthStatus
+  }
+  struct Settlement(repay: U128, seize: U128, receive: U128)
+
+  state {
+    owner: Addr
+    params: Addr
+    oracle: Addr
+    collector: Addr
+    markets[String]: Market
+    collateral[[Addr, String]]: U128
+    debts[[Addr, String]]: U128
+  }
+
+  #instantiate(owner: String, params: String, oracle: String, rewards_collector: String) {
+    nonpayable!($info);
+    $state.owner = Addr.validate!(owner);
+    $state.params = Addr.validate!(params);
+    $state.oracle = Addr.validate!(oracle);
+    $state.collector = Addr.validate!(rewards_collector);
+  }
+
+  exec #init_asset(denom: String, params: InitAssetParams) {
+    nonpayable!($info);
+    if $info.sender != $state.owner { fail! "Unauthorized"; }
+    if not Bank.valid_denom(denom) { fail! "Invalid denom"; }
+    if $state.markets[denom]? { fail! "Market already exists"; }
+    if $state.markets.keys().len() >= 16 { fail! "Market limit reached"; }
+    let model = params.interest_rate_model;
+    if params.reserve_factor >= Dec.one() or model.optimal_utilization_rate > Dec.one() or model.slope_1 >= model.slope_2 {
+      fail! "Invalid interest rate model";
+    }
+    $state.markets[denom] = Market(denom, params.reserve_factor, model, Dec.one(), Dec.one(),
+                                   Dec.zero(), Dec.zero(), $env.block.time.seconds(), 0, 0);
+  }
+
+  // The debt side rounds up at both conversions. Multiplication by an index
+  // truncates before the second division, as in mars-interest-rate.
+  fn ceil_ratio!(x: U128, y: U128, divisor: U128) -> U128 {
+    let product = x.full_mul(y);
+    let wide = U256(divisor);
+    let quotient = product.checked_div!(wide);
+    if quotient * wide < product { return U128!(quotient + U256(1)); }
+    return U128!(quotient);
+  }
+
+  fn divide!(amount: U128, divisor: Dec) -> U128 {
+    return amount.multiply_ratio!(Dec.one().atomics(), divisor.atomics());
+  }
+
+  fn scaled!(amount: U128, index: Dec, debt: Bool) -> U128 {
+    let n = amount.checked_mul!(U128(1000000));
+    if debt { return ceil_ratio!(n, Dec.one().atomics(), index.atomics()); }
+    return divide!(n, index);
+  }
+
+  fn underlying!(shares: U128, index: Dec, debt: Bool) -> U128 {
+    let indexed = shares.multiply_ratio!(index.atomics(), Dec.one().atomics());
+    if debt { return ceil_ratio!(indexed, U128(1), U128(1000000)); }
+    return indexed / U128(1000000);
+  }
+
+  fn apply_interest!(index: Dec, rate: Dec, elapsed: U64) -> Dec {
+    let years = Dec.ratio!(U128(elapsed), U128(31536000));
+    return index.checked_mul!(Dec.one().checked_add!(rate.checked_mul!(years)));
+  }
+
+  fn borrow_rate!(model: InterestRateModel, utilization: Dec) -> Dec {
+    let optimal = model.optimal_utilization_rate;
+    if utilization == Dec.zero() { return model.base; }
+    if utilization <= optimal {
+      return model.base.checked_add!(model.slope_1.checked_mul!(utilization / optimal));
+    }
+    let extra = model.slope_2.checked_mul!(utilization - optimal).checked_div!(Dec.one() - optimal);
+    return model.base.checked_add!(model.slope_1).checked_add!(extra);
+  }
+
+  fn reprice!(market: Market) -> Market {
+    let m = market;
+    let supply = underlying!(m.collateral_total_scaled, m.liquidity_index, false);
+    let debt = underlying!(m.debt_total_scaled, m.borrow_index, true);
+    let utilization = Dec.zero();
+    if supply > 0 { utilization = Dec.ratio!(debt, supply).min(Dec.one()); }
+    m.borrow_rate = borrow_rate!(m.interest_rate_model, utilization);
+    m.liquidity_rate = m.borrow_rate * utilization * (Dec.one() - m.reserve_factor);
+    return m;
+  }
+
+  // A query projects both indexes without changing the next accrual interval.
+  fn projected!($, denom: String) -> Market {
+    let m = $state.markets[denom];
+    let now = $env.block.time.seconds();
+    let elapsed = now - m.indexes_last_updated;
+    m.borrow_index = apply_interest!(m.borrow_index, m.borrow_rate, elapsed);
+    m.liquidity_index = apply_interest!(m.liquidity_index, m.liquidity_rate, elapsed);
+    m.indexes_last_updated = now;
+    return m;
+  }
+
+  // Credit the reserve at the new liquidity index, before changing principal.
+  fn accrue!(mut $, denom: String) -> Market {
+    let old = $state.markets[denom];
+    let m = $.projected!(denom);
+    let before = underlying!(old.debt_total_scaled, old.borrow_index, true);
+    let after = underlying!(m.debt_total_scaled, m.borrow_index, true);
+    let rewards = (after - before) * m.reserve_factor;
+    if rewards > 0 {
+      let shares = scaled!(rewards, m.liquidity_index, false);
+      let collector = $state.collector;
+      $state.collateral[[collector, denom]] += shares;
+      m.collateral_total_scaled = m.collateral_total_scaled.checked_add!(shares);
+    }
+    return m;
+  }
+
+  fn params_for!($, denom: String) -> AssetParams {
+    return query! Wasm.#smart[AssetParams]($state.params, ParamsQuery.#AssetParams(denom));
+  }
+
+  fn price!($, denom: String) -> Dec {
+    let response = query! Wasm.#smart[PriceResponse]($state.oracle, OracleQuery.#Price(denom, None));
+    if response.price == Dec.zero() { fail! "Zero price"; }
+    return response.price;
+  }
+
+  // Round each denomination separately before adding its contribution.
+  fn include_asset!(health: Health, deposit: U128, debt: U128, price: Dec, ltv: Dec, threshold: Dec) -> Health {
+    let value = deposit.multiply_ratio!(price.atomics(), Dec.one().atomics());
+    let owed = debt.multiply_ratio!(price.atomics(), Dec.one().atomics());
+    return Health(health.collateral.checked_add!(value), health.debt.checked_add!(owed),
+                  health.max_ltv.checked_add!(value * ltv), health.threshold.checked_add!(value * threshold));
+  }
+
+  fn health!($, user: Addr, change: String, borrow: U128, withdraw: U128) -> Health {
+    let result = Health(0, 0, 0, 0);
+    for denom in $state.markets.keys() {
+      let supplied = $state.collateral[[user, denom]] ?? 0;
+      let owed = $state.debts[[user, denom]] ?? 0;
+      if supplied > 0 or owed > 0 or denom == change {
+        let m = $.projected!(denom);
+        let deposit = underlying!(supplied, m.liquidity_index, false);
+        let debt = underlying!(owed, m.borrow_index, true);
+        if denom == change {
+          deposit = deposit.checked_sub!(withdraw);
+          debt = debt.checked_add!(borrow);
+        }
+        let p = $.params_for!(denom);
+        result = include_asset!(result, deposit, debt, $.price!(denom), p.max_loan_to_value, p.liquidation_threshold);
+      }
+    }
+    return result;
+  }
+
+  exec #deposit(account_id: String?, on_behalf_of: String?) {
+    if account_id? { fail! "Only wallet deposits supported"; }
+    if $info.funds.is_empty() { fail! "Missing deposit"; }
+    let denom = $info.funds[0].denom;
+    let amount = must_pay!($info, denom);
+    let user = $info.sender;
+    if on_behalf_of? { user = Addr.validate!(on_behalf_of); }
+    let p = $.params_for!(denom);
+    if not p.red_bank.deposit_enabled { fail! "Deposits disabled"; }
+    let m = $.accrue!(denom);
+    let supply = underlying!(m.collateral_total_scaled, m.liquidity_index, false);
+    if supply.checked_add!(amount) > p.deposit_cap { fail! "Deposit cap exceeded"; }
+    let shares = scaled!(amount, m.liquidity_index, false);
+    if shares == 0 { fail! "Deposit below one share"; }
+    $state.collateral[[user, denom]] += shares;
+    m.collateral_total_scaled = m.collateral_total_scaled.checked_add!(shares);
+    $state.markets[denom] = reprice!(m);
+    emit event(action="deposit", on_behalf_of=user, denom=denom, amount=amount, amount_scaled=shares);
+  }
+
+  exec #borrow(denom: String, amount: U128, recipient: String?) {
+    nonpayable!($info);
+    let user = $info.sender;
+    let to = $info.sender;
+    if recipient? { to = Addr.validate!(recipient); }
+    let p = $.params_for!(denom);
+    if not p.red_bank.borrow_enabled { fail! "Borrowing disabled"; }
+    let m = $.projected!(denom);
+    let supplied = underlying!(m.collateral_total_scaled, m.liquidity_index, false);
+    let owed = underlying!(m.debt_total_scaled, m.borrow_index, true);
+    if amount == 0 or amount > supplied.checked_sub!(owed) { fail! "Invalid borrow amount"; }
+    let h = $.health!(user, denom, amount, 0);
+    if h.debt > h.max_ltv { fail! "Borrow exceeds maximum loan to value"; }
+    m = $.accrue!(denom);
+    let shares = scaled!(amount, m.borrow_index, true);
+    $state.debts[[user, denom]] += shares;
+    m.debt_total_scaled = m.debt_total_scaled.checked_add!(shares);
+    $state.markets[denom] = reprice!(m);
+    exec! Bank.#send(to, [Coin(amount, denom)]);
+    emit event(action="borrow", recipient=to, denom=denom, amount=amount, amount_scaled=shares);
+  }
+
+  exec #withdraw(denom: String, amount: U128?, recipient: String?, account_id: String?, liquidation_related: Bool?) {
+    nonpayable!($info);
+    if account_id? { fail! "Only wallet withdrawals supported"; }
+    let user = $info.sender;
+    let to = $info.sender;
+    if recipient? { to = Addr.validate!(recipient); }
+    let m = $.accrue!(denom);
+    let shares = $state.collateral[[user, denom]] ?? 0;
+    let balance = underlying!(shares, m.liquidity_index, false);
+    let take = amount ?? balance;
+    if take == 0 or take > balance { fail! "Invalid withdrawal"; }
+    // A depositor without a loan can withdraw even if no price is available.
+    if not $state.debts.prefix(user).keys(None, 1).is_empty() {
+      let h = $.health!(user, denom, 0, take);
+      if h.debt > h.threshold { fail! "Withdrawal would make position liquidatable"; }
+    }
+    let remaining = scaled!(balance - take, m.liquidity_index, false);
+    if remaining == 0 { $state.collateral[[user, denom]].remove(); }
+    else { $state.collateral[[user, denom]] = remaining; }
+    m.collateral_total_scaled = m.collateral_total_scaled.checked_sub!(shares - remaining);
+    $state.markets[denom] = reprice!(m);
+    exec! Bank.#send(to, [Coin(take, denom)]);
+    emit event(action="withdraw", recipient=to, denom=denom, amount=take);
+  }
+
+  fn reduce_debt!(mut $, user: Addr, m: Market, amount: U128) {
+    let denom: String = m.denom.to_string();
+    let shares = $state.debts[[user, denom]] ?? 0;
+    let owed = underlying!(shares, m.borrow_index, true);
+    let remaining = scaled!(owed.checked_sub!(amount), m.borrow_index, true);
+    let market = m;
+    market.debt_total_scaled = market.debt_total_scaled.checked_sub!(shares.checked_sub!(remaining));
+    if remaining == 0 { $state.debts[[user, denom]].remove(); }
+    else { $state.debts[[user, denom]] = remaining; }
+    $state.markets[denom] = reprice!(market);
+  }
+
+  exec #repay(on_behalf_of: String?) {
+    if $info.funds.is_empty() { fail! "Missing payment"; }
+    let denom = $info.funds[0].denom;
+    let sent = must_pay!($info, denom);
+    let user = $info.sender;
+    if on_behalf_of? { user = Addr.validate!(on_behalf_of); }
+    let m = $.accrue!(denom);
+    let owed = underlying!($state.debts[[user, denom]] ?? 0, m.borrow_index, true);
+    if owed == 0 { fail! "No debt"; }
+    let amount = sent.min(owed);
+    $.reduce_debt!(user, m, amount);
+    if sent > amount { exec! Bank.#send($info.sender, [Coin(sent - amount, denom)]); }
+    emit event(action="repay", on_behalf_of=user, denom=denom, amount=amount);
+  }
+
+  // The target bounds the repayment only when the denominator is positive.
+  // The debt, payment and available collateral always impose limits.
+  fn settlement!(h: Health, p: AssetParams, target: Dec, collateral: U128, collateral_price: Dec,
+                 debt: U128, debt_price: Dec, sent: U128) -> Settlement {
+    if h.debt <= h.threshold { fail! "Cannot liquidate healthy position"; }
+    let hf = Dec.ratio!(h.threshold, h.debt);
+    let ratio = Dec.ratio!(h.collateral, h.debt);
+    let surplus = Dec.zero();
+    if ratio > Dec.one() { surplus = ratio - Dec.one(); }
+    let b = p.liquidation_bonus;
+    let limit = surplus.min(b.max_lb).max(b.min_lb);
+    let bonus = (b.starting_lb + b.slope * (Dec.one() - hf)).min(limit);
+    let premium = Dec.one() + bonus;
+    let value = collateral * collateral_price;
+    let covered = divide!(divide!(value, premium), debt_price);
+    let pay: U128 = debt.min(sent).min(covered);
+    let cost = p.liquidation_threshold * premium;
+    if cost < target {
+      let numerator = h.debt * target - h.threshold;
+      let maximum = divide!(divide!(numerator, target - cost), debt_price);
+      pay = pay.min(maximum);
+    }
+    let repaid_value = pay * debt_price;
+    let seize = divide!(repaid_value * premium, collateral_price);
+    if pay == 0 or seize == 0 { fail! "Liquidation below one unit"; }
+    let fee_value = ceil_ratio!(repaid_value * bonus, p.protocol_liquidation_fee.atomics(), Dec.one().atomics());
+    let fee = divide!(fee_value, collateral_price);
+    return Settlement(pay, seize, seize.checked_sub!(fee));
+  }
+
+  exec #liquidate(user: String, collateral_denom: String, recipient: String?) {
+    if $info.funds.is_empty() { fail! "Missing payment"; }
+    let denom = $info.funds[0].denom;
+    let sent = must_pay!($info, denom);
+    let borrower = Addr.validate!(user);
+    if borrower == $info.sender { fail! "Cannot liquidate self"; }
+    let to = $info.sender;
+    if recipient? { to = Addr.validate!(recipient); }
+    let held = $state.collateral[[borrower, collateral_denom]] ?? 0;
+    let owed = $state.debts[[borrower, denom]] ?? 0;
+    if held == 0 or owed == 0 { fail! "Missing collateral or debt"; }
+    let h = $.health!(borrower, "", 0, 0);
+    let p = $.params_for!(collateral_denom);
+    let target = query! Wasm.#smart[Dec]($state.params, ParamsQuery.#TargetHealthFactor());
+    let c = $.projected!(collateral_denom);
+    let m = $.accrue!(denom);
+    let collateral = underlying!(held, c.liquidity_index, false);
+    let debt = underlying!(owed, m.borrow_index, true);
+    let result = settlement!(h, p, target, collateral, $.price!(collateral_denom), debt, $.price!(denom), sent);
+    let seized = scaled!(result.seize, c.liquidity_index, false);
+    let received = scaled!(result.receive, c.liquidity_index, false);
+    let fee = scaled!(result.seize - result.receive, c.liquidity_index, false);
+    let collector = $state.collector;
+    let available = $state.collateral[[borrower, collateral_denom]];
+    if available == seized { $state.collateral[[borrower, collateral_denom]].remove(); }
+    else { $state.collateral[[borrower, collateral_denom]] = available.checked_sub!(seized); }
+    $state.collateral[[to, collateral_denom]] += received;
+    if fee > 0 { $state.collateral[[collector, collateral_denom]] += fee; }
+    $.reduce_debt!(borrower, m, result.repay);
+    if sent > result.repay { exec! Bank.#send($info.sender, [Coin(sent - result.repay, denom)]); }
+    emit event(action="liquidate", user=user, liquidator=$info.sender, recipient=to, collateral_denom=collateral_denom, collateral_amount=result.seize, debt_denom=denom, debt_amount=result.repay);
+  }
+
+  query #market(denom: String) -> Market { return $state.markets[denom]; }
+
+  query #user_collateral(user: Addr, account_id: String?, denom: String) -> UserCollateral {
+    if account_id? { fail! "Only wallet queries supported"; }
+    let m = $.projected!(denom);
+    let shares = $state.collateral[[user, denom]] ?? 0;
+    return UserCollateral(denom, shares, underlying!(shares, m.liquidity_index, false), shares > 0);
+  }
+
+  query #user_debt(user: Addr, denom: String) -> UserDebt {
+    let m = $.projected!(denom);
+    let shares = $state.debts[[user, denom]] ?? 0;
+    return UserDebt(denom, shares, underlying!(shares, m.borrow_index, true), false);
+  }
+
+  query #markets(start_after: String?, limit: U32?) -> List[Market] {
+    return $state.markets.values(start_after, limit ?? 10);
+  }
+
+  query #user_collaterals(user: Addr, account_id: String?, start_after: String?, limit: U32?) -> List[UserCollateral] {
+    if account_id? { fail! "Only wallet queries supported"; }
+    let result: List[UserCollateral] = [];
+    for denom in $state.collateral.prefix(user).keys(start_after, limit ?? 10) {
+      let shares = $state.collateral[[user, denom]];
+      let m = $.projected!(denom);
+      result.push(UserCollateral(denom, shares, underlying!(shares, m.liquidity_index, false), true));
+    }
+    return result;
+  }
+
+  query #user_debts(user: Addr, start_after: String?, limit: U32?) -> List[UserDebt] {
+    let result: List[UserDebt] = [];
+    for denom in $state.debts.prefix(user).keys(start_after, limit ?? 10) {
+      let shares = $state.debts[[user, denom]];
+      let m = $.projected!(denom);
+      result.push(UserDebt(denom, shares, underlying!(shares, m.borrow_index, true), false));
+    }
+    return result;
+  }
+
+  query #user_position(user: Addr, account_id: String?) -> UserPosition {
+    if account_id? { fail! "Only wallet queries supported"; }
+    let h = $.health!(user, "", 0, 0);
+    let status = UserHealthStatus.#NotBorrowing;
+    if h.debt > 0 {
+      status = UserHealthStatus.#Borrowing(Dec.ratio!(h.max_ltv, h.debt), Dec.ratio!(h.threshold, h.debt));
+    }
+    return UserPosition(h.collateral, h.debt, h.max_ltv, h.threshold, status);
+  }
+
+  query #scaled_liquidity_amount(denom: String, amount: U128) -> U128 {
+    let m = $.projected!(denom);
+    return scaled!(amount, m.liquidity_index, false);
+  }
+
+  query #scaled_debt_amount(denom: String, amount: U128) -> U128 {
+    let m = $.projected!(denom);
+    return scaled!(amount, m.borrow_index, true);
+  }
+
+  query #underlying_liquidity_amount(denom: String, amount_scaled: U128) -> U128 {
+    let m = $.projected!(denom);
+    return underlying!(amount_scaled, m.liquidity_index, false);
+  }
+
+  query #underlying_debt_amount(denom: String, amount_scaled: U128) -> U128 {
+    let m = $.projected!(denom);
+    return underlying!(amount_scaled, m.borrow_index, true);
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/contracts/lib/{*.cws,*/src/*.cws,*/example.cws}",
+        "$TURBO_ROOT$/contracts/examples/counter/src/*.cws",
+        "$TURBO_ROOT$/packages/compiler/src/**",
+        "$TURBO_ROOT$/packages/engine/*.ts"
+      ]
+    }
+  }
+}

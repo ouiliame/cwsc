@@ -1,0 +1,100 @@
+// Modified CWScript port of cw4-group 1.1.2. Apache-2.0, see LICENSE-cw-plus.
+// https://github.com/CosmWasm/cw-plus/tree/d33824679d5b91ca0b4615a8dede7e0028947486/contracts/cw4-group
+contract MemberGroup {
+  struct Member { addr: String, weight: U64 }
+  struct Members { members: List[Member] }
+  struct Weight { weight: U64? }
+  struct Admin { admin: Addr? }
+
+  state {
+    admin: Admin
+    members: SnapshotMap[Addr, U64]
+    total: SnapshotItem[U64]
+    pending[Addr]: U64
+  }
+
+  // CW4 checks for duplicate addresses before applying a batch in address order.
+  // Map keys give the same order in Rust and the interpreter. Clear the
+  // temporary batch before returning. A failed transaction reverts all writes.
+  fn sorted!(mut $state, batch: List[Member]) -> List[Member] {
+    for member in batch {
+      let addr = Addr.validate!(member.addr);
+      if $state.pending[addr]? { fail! "Duplicate member"; }
+      $state.pending[addr] = member.weight;
+    }
+    let ordered: List[Member] = [];
+    for addr in $state.pending.keys() {
+      ordered.push(Member(String(addr), $state.pending[addr]));
+      $state.pending[addr].remove();
+    }
+    return ordered;
+  }
+
+  #instantiate(admin: String?, members: List[Member]) {
+    CW2.set_contract_version!(mut $, "cwscript:member-group", "0.1.0");
+    $state.admin = Admin(None);
+    if admin? { $state.admin = Admin(Some(Addr.validate!(admin))); }
+    let total: U64 = 0;
+    for member in $.sorted!(members) {
+      let addr = Addr.validate!(member.addr);
+      total = total.checked_add!(member.weight);
+      $state.members[addr] = member.weight;
+    }
+    $state.total = total;
+  }
+
+  exec #update_admin(admin: String?) {
+    if $state.admin.admin != Some($info.sender) { fail! "Admin required"; }
+    $state.admin = Admin(None);
+    if admin? { $state.admin = Admin(Some(Addr.validate!(admin))); }
+  }
+
+  exec #update_members(add: List[Member], remove: List[String]) {
+    if $state.admin.admin != Some($info.sender) { fail! "Admin required"; }
+    let total = $state.total;
+    for member in $.sorted!(add) {
+      let account = Addr.validate!(member.addr);
+      let old: U64 = $state.members[account] ?? 0;
+      total = total.checked_sub!(old).checked_add!(member.weight);
+      $state.members[account] = member.weight;
+    }
+    for address in remove {
+      let account = Addr.validate!(address);
+      if $state.members[account]? {
+        total = total.checked_sub!($state.members[account]);
+        $state.members[account].remove();
+      }
+    }
+    $state.total = total;
+    emit event(action="update_members", sender=$info.sender);
+  }
+
+  query #admin() -> Admin { return $state.admin; }
+
+  query #member(addr: String, at_height: U64?) -> Weight {
+    let account = Addr.validate!(addr);
+    if at_height? { return Weight($state.members[account].at_height(at_height)); }
+    if $state.members[account]? { return Weight(Some($state.members[account])); }
+    return Weight(None);
+  }
+
+  query #total_weight(at_height: U64?) -> Weight {
+    if at_height? {
+      let total: U64 = $state.total.at_height(at_height) ?? 0;
+      return Weight(Some(total));
+    }
+    return Weight(Some($state.total));
+  }
+
+  query #list_members(start_after: String?, limit: U32?) -> Members {
+    let after: Addr? = None;
+    if start_after? { after = Some(Addr.validate!(start_after)); }
+    let size: U32 = limit ?? 10;
+    if size > 30 { size = 30; }
+    let page: List[Member] = [];
+    for account in $state.members.keys(after, size) {
+      page.push(Member(String(account), $state.members[account]));
+    }
+    return Members(page);
+  }
+}

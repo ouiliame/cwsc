@@ -1,3 +1,7 @@
+@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-regular-webfont.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap }
+@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-bold-webfont.woff2') format('woff2'); font-weight:700; font-style:normal; font-display:swap }
+@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-italic-webfont.woff2') format('woff2'); font-weight:400; font-style:italic; font-display:swap }
+@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-bolditalic-webfont.woff2') format('woff2'); font-weight:700; font-style:italic; font-display:swap }
 * { box-sizing:border-box }
 :root {
   --mono:var(--cws-mono); --body:var(--cws-body);
@@ -139,3 +143,16 @@ pre code { font:inherit }
 
 .illustration { margin:0; min-width:0 }
 .illustration figcaption { font:12px/1.6 var(--mono); color:var(--dim); margin-top:10px }
+.nav-section span,.footer-brand { display:flex; gap:9px; align-items:center }
+.footer-brand { gap:18px }
+.mast .tool-menu { font-size:inherit; display:block }
+.mast .tool-menu summary { color:var(--ink) }
+.tool-menu summary:hover { color:var(--accent) }
+.tool-menu div { padding-top:6px; right:0; left:auto }
+@media (max-width:1220px) {
+  #search-open { width:36px; background:none; border:0; padding:0; color:var(--ink) }
+  #search-open span,#search-open kbd { display:none }
+}
+@media (scripting:none) {
+  #theme,#menu-open,#search-open,[data-copy] { display:none }
+}

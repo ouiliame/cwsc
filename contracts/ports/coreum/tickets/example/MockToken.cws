@@ -1,0 +1,34 @@
+// Local CWFiddle fixture. A transfer of 1000000 uaaa stands for one ticket.
+contract MockToken {
+  state {
+    issuer: Addr
+    supply: U128
+  }
+
+  #instantiate() { $state.supply = 0; }
+
+  exec #issue(data: Binary) {
+    if $state.issuer? { fail! "Mock ticket already issued"; }
+    if Proto.read_text!(1, data) != String($info.sender) { fail! "Wrong issuer"; }
+    if Proto.read_text!(2, data) != "TICKET" { fail! "Expected TICKET"; }
+    if Proto.read_text!(3, data) != "uticket" { fail! "Expected uticket"; }
+    $state.issuer = $info.sender;
+  }
+
+  exec #mint(data: Binary) {
+    if $info.sender != $state.issuer { fail! "Wrong issuer"; }
+    if must_pay!($info, "uaaa") != 1000000 { fail! "Expected one ticket"; }
+    let recipient = Proto.read_text!(3, data);
+    $state.supply = $state.supply.checked_add!(U128(1000000));
+    exec! Bank.#send(recipient, [Coin(1000000, "uaaa")]);
+  }
+
+  exec #burn(data: Binary) {
+    if $info.sender != $state.issuer { fail! "Wrong issuer"; }
+    if Proto.read_text!(1, data) != String($info.sender) { fail! "Wrong sender"; }
+    if must_pay!($info, "uaaa") != 1000000 { fail! "Expected one ticket"; }
+    $state.supply = $state.supply.checked_sub!(U128(1000000));
+  }
+
+  query #supply() -> U128 { return $state.supply; }
+}

@@ -6,7 +6,7 @@ const lesson = exercises(checks);
 export default [
   lesson(
     '26-dispatch',
-    'From JSON to a match arm',
+    'Trace execute message dispatch',
     `contract Counter {
   state { count: U32 }
 
@@ -29,7 +29,7 @@ export default [
 
   lesson(
     '27-storage',
-    'The key in a Rust map',
+    'Select the recipient’s storage key',
     `contract Ledger {
   state { gifts[Addr]: U32 }
 
@@ -51,7 +51,7 @@ export default [
 
   lesson(
     '28-result',
-    'The question mark in Rust',
+    'Propagate a helper error',
     `contract Counter {
   state { count: U32 }
   error BatchTooLarge()
@@ -77,7 +77,7 @@ export default [
 
   lesson(
     '29-binary',
-    'From a Rust struct to JSON',
+    'Encode a query result as JSON',
     `contract Press {
   state { rate: U128 }
   struct Quote(ink: U128, prints: U128)
@@ -96,7 +96,7 @@ export default [
 
   lesson(
     '30-event',
-    'The receipt for a swap',
+    'Verify swap event attributes',
     swap(true),
     'emit Sale($info.sender, paid.amount, prints);',
     'emit Sale($info.sender, paid.amount, minimum);',

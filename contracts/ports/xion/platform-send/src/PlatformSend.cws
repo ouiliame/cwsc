@@ -1,0 +1,26 @@
+import { XionPlatform } from "../bindings/src/lib.cws"
+
+contract PlatformSend extends XionPlatform {
+  state {
+    recipient: Addr
+    denom: String
+    submitted: U128
+  }
+
+  #instantiate(recipient: String, denom: String) {
+    if not Bank.valid_denom(denom) { fail! "Invalid denomination"; }
+    $state.recipient = Addr.validate!(recipient);
+    $state.denom = denom;
+    $state.submitted = 0;
+  }
+
+  exec #forward() {
+    let amount = must_pay!($info, $state.denom);
+    let funds: List[Coin] = [Coin(amount, $state.denom)];
+    let request = encode_send(MsgSend($env.contract.address, $state.recipient, funds));
+    $state.submitted = $state.submitted.checked_add!(amount);
+    exec! Stargate.#send(request.type_url, request.value);
+  }
+
+  query #submitted() -> U128 { return $state.submitted; }
+}

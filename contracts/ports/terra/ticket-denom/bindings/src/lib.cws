@@ -1,0 +1,6 @@
+// phoenix-directive/core@acec79e3, x/tokenfactory/bindings/types/{msg,query}.go
+export enum TokenMsg { #CreateDenom(subdenom: String) }
+export struct TerraMsg(token: TokenMsg)
+export enum TokenQuery { #FullDenom(creator_addr: String, subdenom: String) }
+export struct TerraQuery(token: TokenQuery)
+export struct FullDenomResponse(denom: String)

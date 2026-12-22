@@ -1,0 +1,5 @@
+{
+  "name": "prediction",
+  "version": "0.1.0",
+  "description": "Chihuahua prediction rounds with operator prices for CosmWasm 1.5"
+}

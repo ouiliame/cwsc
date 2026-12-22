@@ -1,0 +1,42 @@
+import { Juno } from "../bindings/src/lib.cws"
+
+contract Participation extends Juno {
+  state {
+    snapshot: U64
+    claimed[Addr]: Bool
+  }
+
+  #instantiate(height: U64) {
+    if height == 0 or height >= $env.block.height or height > 9223372036854775807 {
+      fail! "Choose a past block";
+    }
+    $state.snapshot = height;
+    exec! Chain.#send[FactoryMsg](FactoryMsg.#CreateDenom("participation"));
+  }
+
+  fn power!($, account: Addr) -> U128 {
+    let request = JunoQuery.#VotingPowerAt(account, $state.snapshot);
+    let response = query! Chain.#query[JunoQuery, Power](request);
+    return response.power;
+  }
+
+  exec #claim() {
+    nonpayable!($info);
+    let sender = $info.sender;
+    if $state.claimed[sender]? { fail! "Already claimed"; }
+    if $.power!(sender) == 0 { fail! "No stake at this height"; }
+    let request = JunoQuery.#FullDenom($env.contract.address, "participation");
+    let token = query! Chain.#query[JunoQuery, Denomination](request);
+    $state.claimed[sender] = true;
+    exec! Chain.#send[FactoryMsg](FactoryMsg.#MintTokens(token.denom, U128(1), sender));
+  }
+
+  query #voting_power(address: String) -> U128 {
+    let account = Addr.validate!(address);
+    return $.power!(account);
+  }
+  query #claimed(address: String) -> Bool {
+    let account = Addr.validate!(address);
+    return $state.claimed[account] ?? false;
+  }
+}

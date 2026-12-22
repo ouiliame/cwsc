@@ -1,58 +1,57 @@
-import { resolve } from 'node:path';
 import { $ } from 'bun';
+import { basename, dirname, resolve } from 'node:path';
+import { copyFile, rename } from 'node:fs/promises';
+import {
+  chains,
+  checkChain,
+  checkInstructions,
+  validate,
+} from '../src/cli/release';
 
-// Host interface used by cosmwasm-std 1.5 with the cosmwasm_1_3 feature.
-// Reject other imports even if the linker accepts undefined symbols.
-const host = new Set([
-  'abort',
-  'addr_validate',
-  'addr_canonicalize',
-  'addr_humanize',
-  'db_read',
-  'db_write',
-  'db_remove',
-  'db_scan',
-  'db_next',
-  'ed25519_verify',
-  'ed25519_batch_verify',
-  'secp256k1_verify',
-  'secp256k1_recover_pubkey',
-  'debug',
-  'query_chain',
-]);
 const target = resolve(process.env.CARGO_TARGET_DIR ?? '../../.cache/target');
-const manifests = await $`bash scripts/build-contracts.sh`.text();
-for (const manifest of manifests.trim().split(/\r?\n/)) {
-  const dir = resolve(manifest, '..');
-  await $`CARGO_TARGET_DIR=${target} cargo wasm`.cwd(dir);
-  const name = dir.split(/[\\/]/).pop()!.replaceAll('-', '_');
-  const bytes = await Bun.file(
-    `${target}/wasm32-unknown-unknown/release/${name}.wasm`
-  ).arrayBuffer();
-  const wasm = await WebAssembly.compile(bytes);
-  for (const item of WebAssembly.Module.imports(wasm)) {
-    if (
-      item.kind !== 'function' ||
-      item.module !== 'env' ||
-      !host.has(item.name)
-    ) {
-      throw new Error(`Unexpected import ${item.module}.${item.name}`);
-    }
-  }
-  const functions = WebAssembly.Module.exports(wasm).filter(
-    (e) => e.kind === 'function'
+const log =
+  await $`CARGO_TARGET_DIR=${target} bash scripts/build-contracts.sh --release`.text();
+const paths = log.trim().split(/\r?\n/);
+if (paths.length !== 8) throw Error('Expected eight release contracts');
+for (const path of paths) {
+  const name = basename(dirname(path)).replaceAll('-', '_');
+  const hash = await validate(path, ['execute', 'query']);
+  const sums = await Bun.file(resolve(dirname(path), 'SHA256SUMS')).text();
+  if (sums !== hash + '  contract.wasm\n')
+    throw Error('Checksum mismatch for ' + name);
+  // The simulator consumes the top-level target files. Break Cargo's hard
+  // link before replacing them so the cached compiler outputs stay intact.
+  const dest = resolve(
+    target,
+    'wasm32-unknown-unknown/release',
+    name + '.wasm'
   );
-  for (const name of [
-    'instantiate',
-    'execute',
-    'query',
-    'interface_version_8',
-    ...(/pub fn reply\(/.test(await Bun.file(resolve(dir, 'src/lib.rs')).text())
-      ? ['reply']
-      : []),
-  ]) {
-    if (!functions.some((e) => e.name === name))
-      throw new Error('Missing export ' + name);
+  const temp = dest + '.' + process.pid;
+  await copyFile(path, temp);
+  await rename(temp, dest);
+  console.log(`pass wasm   ${name} (${Bun.file(dest).size} bytes) ${hash}`);
+}
+if (process.env.CWSC_CHECKERS)
+  for (const profile of chains) if (profile.version) checkChain(profile, paths);
+
+// A valid module containing memory.copy must fail even on a browser or Node
+// version that implements bulk memory. This guards against ignored flags.
+const copy = Buffer.from(
+  '0061736d010000000104016000000302010005030100010a0e010c00410041004100fc0a00000b',
+  'hex'
+);
+if (!WebAssembly.validate(copy)) throw Error('Broken bulk memory fixture');
+const probe = resolve(target, 'bulk-memory-' + process.pid + '.wasm');
+await Bun.write(probe, copy);
+try {
+  let rejected = false;
+  try {
+    checkInstructions(probe);
+  } catch (e) {
+    if (!String(e).includes('unexpected opcode')) throw e;
+    rejected = true;
   }
-  console.log(`pass wasm   ${name} (${bytes.byteLength} bytes)`);
+  if (!rejected) throw Error('Bulk memory unexpectedly passed validation');
+} finally {
+  await Bun.file(probe).delete();
 }

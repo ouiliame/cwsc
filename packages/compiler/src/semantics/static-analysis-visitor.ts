@@ -1,3 +1,4 @@
+import { bindingError } from './bindings';
 import * as Ast from '../ast';
 import { isHandler, memberKey } from './composition';
 import type { Diagnostic } from 'vscode-languageserver-types';
@@ -67,6 +68,13 @@ export class StaticAnalysisVisitor extends Ast.AstValidatorVisitor {
     return errors;
   }
 
+  visitCallExpr(node: Ast.CallExpr): Diagnostic[] {
+    const errors = this.defaultVisit(node);
+    const message = bindingError(node);
+    if (message) errors.push(this.makeError(node, message));
+    return errors;
+  }
+
   visitContractDefn(node: Ast.ContractDefn): Diagnostic[] {
     const errors = this.defaultVisit(node);
     const declared = new Set<string>();
@@ -109,6 +117,244 @@ export class StaticAnalysisVisitor extends Ast.AstValidatorVisitor {
           );
         declared.add(key);
       }
+    }
+    if (
+      node
+        .descendantsOfType(Ast.CallExpr)
+        .some((c) => c.fn.nearestNodeCtx.text.startsWith('CW2.'))
+    ) {
+      for (const field of node.descendantsOfType(Ast.StateItemDefn))
+        if (field.namespace === 'contract_info')
+          errors.push(
+            this.makeError(
+              field.name,
+              'CW2 reserves the contract_info storage key.'
+            )
+          );
+    }
+    const namespaces = new Set<string>();
+    for (const block of node.descendantsOfType(Ast.StateBlockDefn)) {
+      for (const slot of block.stateFields.toArray()) {
+        if (
+          slot.keyAnnotation &&
+          !['key', 'legacy'].includes(slot.keyAnnotation)
+        )
+          errors.push(
+            this.makeError(
+              slot.name,
+              'Use @key or @legacy to specify a storage key.'
+            )
+          );
+        if (
+          slot.storageKey !== undefined &&
+          !/^[A-Za-z0-9_.:/-]+$/.test(slot.storageKey)
+        )
+          errors.push(
+            this.makeError(
+              slot.name,
+              'A storage key must be a nonempty literal without escapes.'
+            )
+          );
+        if (slot.keyAnnotation === 'legacy') {
+          for (const ref of node.descendantsOfType(Ast.DotExpr)) {
+            if (
+              ref.obj.nearestNodeCtx.text !== '$state' ||
+              ref.memberName.value !== slot.name.value
+            )
+              continue;
+            let target: Ast.Expr = ref;
+            let mutation = false;
+            for (const outer of ref.ancestors) {
+              if (
+                (outer instanceof Ast.MemberAssignStmt ||
+                  outer instanceof Ast.IndexAssignStmt) &&
+                outer.obj === target
+              ) {
+                mutation = true;
+                break;
+              }
+              if (
+                !(
+                  outer instanceof Ast.DotExpr || outer instanceof Ast.IndexExpr
+                ) ||
+                outer.obj !== target
+              )
+                break;
+              if (
+                outer instanceof Ast.DotExpr &&
+                outer.$parent instanceof Ast.CallExpr &&
+                ['remove', 'update', 'push', 'insert', 'remove_at'].includes(
+                  outer.memberName.value
+                )
+              )
+                mutation = true;
+              target = outer;
+            }
+            if (
+              ref.nearestAncestorOfType(Ast.MigrateDefn)?.host !== 'migrate' ||
+              mutation
+            )
+              errors.push(
+                this.makeError(
+                  ref,
+                  'A legacy storage view is read-only inside migrate.'
+                )
+              );
+          }
+          for (const destructure of node.descendantsOfType(Ast.LetStructStmt))
+            if (
+              destructure.value.nearestNodeCtx.text === '$state' &&
+              destructure.nearestAncestorOfType(Ast.MigrateDefn)?.host !==
+                'migrate' &&
+              destructure.bindings
+                .toArray()
+                .some((b) => b.name.value === slot.name.value)
+            )
+              errors.push(
+                this.makeError(
+                  destructure,
+                  'A legacy storage view is available only inside migrate.'
+                )
+              );
+          for (const stmt of node.descendantsOfType(Ast.MemberAssignStmt))
+            if (
+              stmt.obj.nearestNodeCtx.text === '$state' &&
+              stmt.memberName.value === slot.name.value
+            )
+              errors.push(
+                this.makeError(
+                  stmt,
+                  'A legacy storage view is read-only inside migrate.'
+                )
+              );
+          continue;
+        }
+        const key = slot.namespace;
+        const names = slot.snapshot
+          ? [key, key + '__checkpoints', key + '__changelog']
+          : [key];
+        for (const name of names) {
+          if (namespaces.has(name))
+            errors.push(
+              this.makeError(
+                slot.name,
+                'Duplicate writable storage key ' + name
+              )
+            );
+          namespaces.add(name);
+        }
+      }
+    }
+    for (const handler of [
+      ...node.descendantsOfType(Ast.ExecDefn),
+      ...node.descendantsOfType(Ast.QueryDefn),
+    ])
+      if (handler.isTuple && !handler.params.length)
+        errors.push(
+          this.makeError(
+            handler.params,
+            'A tuple message needs a typed parameter.'
+          )
+        );
+    for (const entry of node.descendantsOfType(Ast.MigrateDefn)) {
+      if (
+        entry.host === 'sudo' &&
+        (!entry.transparent ||
+          entry.params.length !== 1 ||
+          !(entry.params.at(0)?.ty instanceof Ast.IdentTypeExpr) ||
+          entry.params.at(0)?.optional)
+      )
+        errors.push(
+          this.makeError(
+            entry,
+            'A sudo entry point needs one typed message, as in sudo([request: Callback]).'
+          )
+        );
+      if (
+        entry.host === 'migrate' &&
+        entry.transparent &&
+        entry.params.length !== 1
+      )
+        errors.push(
+          this.makeError(
+            entry,
+            'A transparent migration takes one typed parameter.'
+          )
+        );
+    }
+    const replies = node.descendantsOfType(Ast.ReplyDefn);
+    for (const reply of replies) {
+      if (
+        reply.params.length &&
+        (reply.params.length !== 1 ||
+          reply.params.at(0)?.ty?.nearestNodeCtx.text !== 'U64' ||
+          reply.params.at(0)?.optional)
+      )
+        errors.push(
+          this.makeError(reply, 'A routed reply takes one required U64 index.')
+        );
+    }
+    for (const ann of node.descendantsOfType(Ast.Annotation)) {
+      const call = ann.value;
+      if (
+        !(call instanceof Ast.CallExpr) ||
+        !(call.fn instanceof Ast.DotExpr) ||
+        call.fn.obj.nearestNodeCtx.text !== 'reply'
+      )
+        continue;
+      const name = call.args.at(0)?.value.nearestNodeCtx.text;
+      const kind = call.fn.memberName.value.replace(/^on_/, '');
+      const def = replies.find(
+        (r) => r.name.value === name && r.kind.value === kind
+      );
+      if (def && call.args.length !== 1 + def.params.length)
+        errors.push(
+          this.makeError(call, 'Reply arguments must match the declared route.')
+        );
+      if (
+        call.args.length > 1 &&
+        (!def || !['success', 'error'].includes(kind))
+      )
+        errors.push(
+          this.makeError(call, 'Expected a declared success or error route.')
+        );
+    }
+    const custom = new Map<string, string>();
+    for (const call of node.descendantsOfType(Ast.CallExpr)) {
+      const name = call.fn.nearestNodeCtx.text;
+      if (name === 'Chain.#send' || name === 'Chain.#query') {
+        const type = call.typeArgs.at(0)?.nearestNodeCtx.text;
+        if (!type) continue;
+        if (custom.has(name) && custom.get(name) !== type)
+          errors.push(
+            this.makeError(
+              call,
+              'A contract must use a single custom type for ' + name
+            )
+          );
+        custom.set(name, type);
+      }
+    }
+    for (const exec of node.descendantsOfType(Ast.ExecStmt)) {
+      if (!(exec.value instanceof Ast.IdentExpr)) continue;
+      const name = exec.value.ident.value;
+      const handler = exec.ancestors.find((a) => isHandler(a as Ast.Stmt));
+      if (!(
+        handler instanceof Ast.ExecDefn ||
+        handler instanceof Ast.InstantiateDefn
+      ))
+        continue;
+      const ty = handler.params.find((p) => p.name.value === name)?.ty;
+      if (
+        ty instanceof Ast.IdentTypeExpr &&
+        !['CosmosMsg', 'WasmMsg'].includes(ty.ident.value)
+      )
+        errors.push(
+          this.makeError(
+            exec.value,
+            'exec! requires a CosmosMsg or WasmMsg value.'
+          )
+        );
     }
     errors.push(...this.checkStateTypes(node));
     return errors;
@@ -280,7 +526,9 @@ export class StaticAnalysisVisitor extends Ast.AstValidatorVisitor {
           isState(part.obj)) ||
         (part instanceof Ast.CallExpr &&
           part.fn instanceof Ast.DotExpr &&
-          ['remove', 'update'].includes(part.fn.memberName.value) &&
+          ['remove', 'update', 'push', 'insert', 'remove_at'].includes(
+            part.fn.memberName.value
+          ) &&
           isState(part.fn.obj))
       ) {
         errors.push(

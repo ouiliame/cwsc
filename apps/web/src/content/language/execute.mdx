@@ -1,19 +1,23 @@
 ---
-title: "Execute"
-description: "Each exec handler adds one message that can change the state of an existing instance."
+title: "Execute handlers"
+description: "An exec handler defines a request to change a contract’s state. It can check who sent the request before writing to storage."
 order: 6
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Named fields
+<span id="named-fields" class="heading-alias" />
+
+## Named message fields
 
 The form `exec #name(parameters)` gives the client a message name and its fields. The JSON `{"set_note":{"text":"reserved"}}` replaces the current note.
 
 <Sample name="Notebook" />
 
-## Dispatch
+<span id="dispatch" class="heading-alias" />
 
-The compiler converts `#set_note` to `SetNote` for Rust. The serialized message uses snake case. The match arm passes both the execution context and the supplied text to the implementation.
+## Execute message dispatch
+
+The compiler converts `#set_note` to the Rust variant `SetNote` but keeps `set_note` in JSON. The corresponding branch of the Rust `match` passes the caller’s text and the execution context to the handler.
 
 <Sample rust="notebook" />
 
@@ -23,14 +27,16 @@ A successful handler returns a response. It can include [events](/language/event
 
 ## Tuple parameters
 
-Inside the parentheses, brackets select the tuple form of a handler signature. The compiler distinguishes this form when it checks [interfaces](/language/interfaces/). The generated message still has a named field.
+Inside the parentheses, brackets select the tuple form of a handler signature. The compiler distinguishes this form when it checks [interfaces](/language/interfaces/). Here the tuple has one element, so the Rust variant wraps the integer directly.
 
 <Sample name="Position" />
 
 <Sample rust="position" />
 
-For this handler the JSON is `{"move_by":{"delta":2}}`. A positional JSON array would have a different shape.
+The JSON for this call is `{"move_by":2}`. The name `delta` belongs to the handler body. In **Inputs**, change the integer to `-1` to move one step back.
 
-## Caller permissions
+<span id="caller-permissions" class="heading-alias" />
+
+## Sender authorization
 
 Both examples allow any sender to write. A private operation needs an explicit check against `$info.sender` before the write. The [Counter example](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/counter/src/Counter.cws) checks its stored owner before a reset.

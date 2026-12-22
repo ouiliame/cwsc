@@ -1,0 +1,19 @@
+{
+  "id":"counter",
+  "title":"Counter",
+  "description":"Anyone can add or subtract one. Only Alice, who created this counter, can reset it to a value of her choice.",
+  "sources":["../../../contracts/examples/counter/src/Counter.cws"],
+  "wasm":["counter"],
+  "actors":{"alice":[],"bob":[]},
+  "parameters":{"start":{"label":"Initial count","min":0,"max":10,"step":1,"value":2},"reset":{"label":"Reset value","min":0,"max":15,"step":1,"value":8}},
+  "steps":[
+    {"label":"Set the initial count","sender":"alice","code":1,"msg":{"count":"$start"}},
+    {"label":"Add one","sender":"bob","address":"contract0","msg":{"increment":{}}},
+    {"label":"Try to reset as Bob","sender":"bob","address":"contract0","msg":{"reset":{"count":"$reset"}}},
+    {"label":"Add one","sender":"bob","address":"contract0","msg":{"increment":{}}},
+    {"label":"Reset as Alice","sender":"alice","address":"contract0","msg":{"reset":{"count":"$reset"}}},
+    {"label":"Subtract one","sender":"bob","address":"contract0","msg":{"decrement":{}}}
+  ],
+  "metrics":{"Count":{"address":"contract0","query":{"count":{}}}},
+  "view":"chart"
+}

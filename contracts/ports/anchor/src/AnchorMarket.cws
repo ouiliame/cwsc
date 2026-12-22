@@ -1,0 +1,229 @@
+// Modified from Anchor Protocol e8853fa, contracts/market. See NOTICE and LICENSE.
+import { ModelQuery, BorrowRate, OverseerQuery, Rates, BorrowLimit, EpochState, BorrowerInfo } from "./Messages.cws"
+
+contract AnchorMarket {
+  struct TokenInit(name: String, symbol: String, decimals: U8, minter: String)
+  enum Hook { #RedeemStable {} }
+  struct Book {
+    total_liabilities: Dec,
+    total_reserves: Dec,
+    global_interest_index: Dec,
+    last_interest_updated: U64,
+    prev_aterra_supply: U128,
+    prev_exchange_rate: Dec
+  }
+  state {
+    owner: Addr
+    denom: String
+    max_borrow_factor: Dec
+    token: Addr
+    registered: Bool
+    overseer: Addr
+    model: Addr
+    collector: Addr
+    book: Book
+    loans[Addr]: U128
+    indices[Addr]: Dec
+  }
+
+  #instantiate(owner_addr: Addr, stable_denom: String, aterra_code_id: U64,
+               anc_emission_rate: Dec, max_borrow_factor: Dec) {
+    let initial = must_pay!($info, stable_denom);
+    if initial != 1000000 or stable_denom != "uusd" { fail! "Expected 1000000 uusd"; }
+    if max_borrow_factor > Dec.one() { fail! "Invalid borrow factor"; }
+    $state.owner = owner_addr;
+    $state.denom = stable_denom;
+    $state.max_borrow_factor = max_borrow_factor;
+    $state.registered = false;
+    $state.book = Book(Dec.zero(), Dec.zero(), Dec.one(), $env.block.height, 0, Dec.one());
+    let init = TokenInit("Anchor Terra USD", "aUST", 6, String($env.contract.address));
+    @reply.success(register_token)
+    exec! Wasm.#instantiate(code_id=aterra_code_id, msg=serialize!(init), label="aterra");
+  }
+
+  reply.success register_token() {
+    let response = Wasm.#instantiate.parse_response!($data);
+    $state.token = Addr.validate!(response.contract_address);
+    exec! Cw20($state.token).#mint($env.contract.address, 1000000);
+  }
+
+  exec #register_contracts(overseer_contract: Addr, interest_model: Addr, distribution_model: Addr,
+                           collector_contract: Addr, distributor_contract: Addr) {
+    nonpayable!($info);
+    if $state.registered or $info.sender != $state.owner { fail! "Unauthorized"; }
+    $state.overseer = overseer_contract;
+    $state.model = interest_model;
+    $state.collector = collector_contract;
+    $state.registered = true;
+  }
+
+  fn exchange!(cash: U128, liabilities: Dec, reserves: Dec, supply: U128) -> Dec {
+    if supply == 0 { return Dec.one(); }
+    return (Dec(cash) + liabilities - reserves) / Dec(supply);
+  }
+
+  fn balance!($) -> U128 {
+    let coin = query! Bank.#balance($env.contract.address, $state.denom);
+    return coin.amount;
+  }
+
+  fn target!($) -> Dec {
+    let config = query! Wasm.#smart[Rates]($state.overseer, OverseerQuery.#Config());
+    return config.target_deposit_rate;
+  }
+
+  // Queries project the same interest as executions. Only the caller can save the result.
+  // Cash excludes the coins arriving in this transaction.
+  fn accrue!($, height: U64, cash: U128, target: Dec) -> Book {
+    let old = $state.book;
+    if height < old.last_interest_updated { fail! "Past interest height"; }
+    if height == old.last_interest_updated { return old; }
+    let token = query! Cw20($state.token).#token_info();
+    let supply = token.total_supply;
+    let request = ModelQuery.#BorrowRate(cash, old.total_liabilities, old.total_reserves);
+    let quote = query! Wasm.#smart[BorrowRate]($state.model, request);
+    let blocks = Dec(height - old.last_interest_updated);
+    let factor = blocks * quote.rate;
+    let index = old.global_interest_index * (Dec.one() + factor);
+    let liabilities = old.total_liabilities + old.total_liabilities * factor;
+    let reserves = old.total_reserves;
+    let rate = exchange!(cash, liabilities, reserves, supply);
+    let earned = (rate / old.prev_exchange_rate - Dec.one()) / blocks;
+    if earned > target {
+      let deposits = old.prev_aterra_supply * old.prev_exchange_rate;
+      reserves = reserves + Dec(deposits) * blocks * (earned - target);
+      rate = exchange!(cash, liabilities, reserves, supply);
+    }
+    return Book(liabilities, reserves, index, height, supply, rate);
+  }
+
+  // Anchor floors the multiplication before dividing by the borrower's last index.
+  fn debt!($state, borrower: Addr, index: Dec) -> U128 {
+    let principal = $state.loans[borrower] ?? 0;
+    let previous = $state.indices[borrower] ?? Dec.one();
+    let indexed = principal * index;
+    return indexed.multiply_ratio!(Dec.one().atomics(), previous.atomics());
+  }
+
+  exec #deposit_stable() {
+    let amount = must_pay!($info, $state.denom);
+    let cash = $.balance!() - amount;
+    let book = $.accrue!($env.block.height, cash, $.target!());
+    let token = query! Cw20($state.token).#token_info();
+    let rate = exchange!(cash, book.total_liabilities, book.total_reserves, token.total_supply);
+    let shares: U128 = amount.multiply_ratio!(Dec.one().atomics(), rate.atomics());
+    if shares == 0 { fail! "Deposit below one share"; }
+    $state.book = book;
+    $state.book.prev_aterra_supply += shares;
+    exec! Cw20($state.token).#mint($info.sender, shares);
+    emit event(action="deposit_stable", depositor=$info.sender, mint_amount=shares, deposit_amount=amount);
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    nonpayable!($info);
+    if $info.sender != $state.token { fail! "Unauthorized"; }
+    let hook = deserialize![Hook](msg);
+    if hook is not Hook.#RedeemStable { fail! "Missing redemption hook"; }
+    let cash = $.balance!();
+    let book = $.accrue!($env.block.height, cash, $.target!());
+    let token = query! Cw20($state.token).#token_info();
+    let rate = exchange!(cash, book.total_liabilities, book.total_reserves, token.total_supply);
+    let payout = amount * rate;
+    if Dec(payout) + book.total_reserves > Dec(cash) { fail! "Insufficient liquidity"; }
+    $state.book = book;
+    $state.book.prev_aterra_supply -= amount;
+    exec! Cw20($state.token).#burn(amount);
+    exec! Bank.#send(sender, [Coin(payout, $state.denom)]);
+    emit event(action="redeem_stable", burn_amount=amount, redeem_amount=payout);
+  }
+
+  exec #borrow_stable(borrow_amount: U128, to: Addr?) {
+    nonpayable!($info);
+    let cash = $.balance!();
+    let book = $.accrue!($env.block.height, cash, $.target!());
+    let borrower = $info.sender;
+    let debt = $.debt!(borrower, book.global_interest_index).checked_add!(borrow_amount);
+    let request = OverseerQuery.#BorrowLimit(borrower, $env.block.time.seconds());
+    let limit = query! Wasm.#smart[BorrowLimit]($state.overseer, request);
+    if borrow_amount == 0 or debt > limit.borrow_limit { fail! "Borrow exceeds limit"; }
+    let assets = Dec(cash) + book.total_liabilities - book.total_reserves;
+    let liabilities = book.total_liabilities + Dec(borrow_amount);
+    if liabilities > assets * $state.max_borrow_factor { fail! "Max borrow factor reached"; }
+    if Dec(borrow_amount) + book.total_reserves > Dec(cash) { fail! "Insufficient liquidity"; }
+    $state.loans[borrower] = debt;
+    $state.indices[borrower] = book.global_interest_index;
+    $state.book = book;
+    $state.book.total_liabilities = liabilities;
+    let recipient = to ?? $info.sender;
+    exec! Bank.#send(recipient, [Coin(borrow_amount, $state.denom)]);
+    emit event(action="borrow_stable", borrower=borrower, borrow_amount=borrow_amount);
+  }
+
+  fn repay!(mut $, borrower: Addr, amount: U128) -> U128 {
+    if amount == 0 { fail! "Zero repayment"; }
+    let cash = $.balance!() - amount;
+    let book = $.accrue!($env.block.height, cash, $.target!());
+    let debt = $.debt!(borrower, book.global_interest_index);
+    let paid = debt.min(amount);
+    $state.loans[borrower] = debt - paid;
+    $state.indices[borrower] = book.global_interest_index;
+    $state.book = book;
+    $state.book.total_liabilities -= Dec(paid);
+    return paid;
+  }
+
+  exec #repay_stable() {
+    let amount = must_pay!($info, $state.denom);
+    let paid = $.repay!($info.sender, amount);
+    if amount > paid { exec! Bank.#send($info.sender, [Coin(amount - paid, $state.denom)]); }
+    emit event(action="repay_stable", borrower=$info.sender, repay_amount=paid);
+  }
+
+  exec #repay_stable_from_liquidation(borrower: Addr, prev_balance: U128) {
+    nonpayable!($info);
+    if $info.sender != $state.overseer { fail! "Unauthorized"; }
+    let amount = $.balance!().checked_sub!(prev_balance);
+    let paid = $.repay!(borrower, amount);
+    if amount > paid { exec! Bank.#send(borrower, [Coin(amount - paid, $state.denom)]); }
+    emit event(action="repay_stable", borrower=borrower, repay_amount=paid);
+  }
+
+  exec #execute_epoch_operations(deposit_rate: Dec, target_deposit_rate: Dec,
+                                 threshold_deposit_rate: Dec, distributed_interest: U128) {
+    nonpayable!($info);
+    if $info.sender != $state.overseer { fail! "Unauthorized"; }
+    let balance = $.balance!();
+    let cash = balance.checked_sub!(distributed_interest);
+    let book = $.accrue!($env.block.height, cash, target_deposit_rate);
+    let token = query! Cw20($state.token).#token_info();
+    let rate = exchange!(balance, book.total_liabilities, book.total_reserves, token.total_supply);
+    let collect = U128(1) * book.total_reserves;
+    $state.book = book;
+    $state.book.prev_exchange_rate = rate;
+    if collect > 0 and cash > collect {
+      $state.book.total_reserves -= Dec(collect);
+      exec! Bank.#send($state.collector, [Coin(collect, $state.denom)]);
+    }
+    emit event(action="execute_epoch_operations", total_reserves=collect);
+  }
+
+  query #state(block_height: U64?) -> Book {
+    return $.accrue!(block_height ?? $env.block.height, $.balance!(), $.target!());
+  }
+
+  query #borrower_info(borrower: Addr, block_height: U64?) -> BorrowerInfo {
+    let book = $.accrue!(block_height ?? $env.block.height, $.balance!(), $.target!());
+    let debt = $.debt!(borrower, book.global_interest_index);
+    return BorrowerInfo(borrower, book.global_interest_index, debt);
+  }
+
+  query #epoch_state(block_height: U64?, distributed_interest: U128?) -> EpochState {
+    let balance = $.balance!();
+    let cash = balance.checked_sub!(distributed_interest ?? 0);
+    let height = block_height ?? $state.book.last_interest_updated;
+    let book = $.accrue!(height, cash, $.target!());
+    let token = query! Cw20($state.token).#token_info();
+    let rate = exchange!(balance, book.total_liabilities, book.total_reserves, token.total_supply);
+    return EpochState(rate, token.total_supply);
+  }
+}

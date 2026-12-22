@@ -1,0 +1,5 @@
+{
+  "name": "stake-lock",
+  "version": "0.1.0",
+  "description": "Disable share tokenization for the contract's delegations on Cosmos Hub"
+}

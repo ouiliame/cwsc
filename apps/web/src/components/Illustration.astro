@@ -1,12 +1,12 @@
 ---
 import { asset, href } from '@/utils/site';
 import { plates } from '@/generated/site.json';
-interface Props { path: string; fallback?: string }
-const { path, fallback } = Astro.props;
-type Art = { file: string; alt: string; caption: string };
+interface Props { path: string; fallback?: string; number?: string }
+const { path, fallback, number } = Astro.props;
+type Art = { file: string; small: string; width: number; height: number; alt: string; caption: string };
 const library = plates as Record<string, Art>;
 const aliases: Record<string, string> = {
-  'learn/overview': 'messages', 'language/contracts': 'language',
+  'language/contracts': 'language',
   design: 'problem', 'language/execute': 'messages', 'language/try': 'errors',
   'compiler/tests': 'tests', home: 'hero',
 };
@@ -14,6 +14,9 @@ const plate = library[path] || library[aliases[path]] || library[path.split('/')
 const url = plate ? href(plate.file) : (fallback && asset(fallback));
 ---
 {url && <figure class:list={['illustration', { catalog: plate }]}>
-  <img src={url} alt={plate?.alt || ''} fetchpriority={path === 'home' ? 'high' : 'auto'}/>
-  {plate?.caption && <figcaption>{plate.caption}</figcaption>}
+  <img src={plate?.small ? href(plate.small) : url} width={plate?.width} height={plate?.height}
+    srcset={plate?.small && path === 'home' ? href(plate.small)+' 960w, '+url+' 2400w' : undefined}
+    sizes={path === 'home' ? '(max-width: 800px) 92vw, 54vw' : undefined}
+    loading={path === 'home' ? 'eager' : 'lazy'} alt={plate?.alt || ''} fetchpriority={path === 'home' ? 'high' : 'auto'}/>
+  {plate?.caption && <figcaption>{number && <b>Plate {number}</b>}{plate.caption}</figcaption>}
 </figure>}

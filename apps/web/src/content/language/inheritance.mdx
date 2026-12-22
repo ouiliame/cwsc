@@ -1,20 +1,24 @@
 ---
-title: "Inheritance"
-description: "A contract can extend one parent. The compiler combines the parent’s declarations with the child’s before it generates Rust."
+title: "Contract inheritance"
+description: "Inheritance lets a child contract reuse a single parent’s handlers and storage. The compiler combines their declarations into one contract before generating Rust."
 order: 36
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## An inherited handler
+<span id="an-inherited-handler" class="heading-alias" />
 
-`Stepper` initializes and updates a count. `Even` replaces only the helper that supplies the step. The inherited `#advance` still calls `step`. In the child a first advance takes the count from 0 to 2.
+## Inherited handlers and overrides
+
+`Even` inherits the counter from `Stepper` and replaces just the `step` helper. Because the inherited `#advance` calls the child’s version of `step`, its first call takes the count from 0 to 2.
 
 <Sample name="Even" />
 
-## Generated Rust
+<span id="generated-rust" class="heading-alias" />
 
-The compiler merges ancestors from oldest to youngest. An override keeps the original declaration’s position. The parent has no separate address. The inherited update and the child’s helper appear in the same crate. They use one storage key for `count`.
+## Merged Rust implementation
+
+The compiler merges ancestors from oldest to youngest, keeping an overridden declaration in its original position. The parent has no separate address because the inherited update and the child’s helper belong to the same crate and use the same `count` key.
 
 <Sample rust="even" />
 
@@ -22,9 +26,11 @@ The compiler merges ancestors from oldest to youngest. An override keeps the ori
 
 The [behavior test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs) uses a larger [inheritance example](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/Inheritance.cws) with a starting value of 10. It calls the inherited handler and reads back 12.
 
-## Replacement rules
+<span id="replacement-rules" class="heading-alias" />
 
-<ApiTable caption="How the compiler merges declarations"
+## Declaration override rules
+
+<ApiTable caption="Inherited declarations and overrides"
   columns={["Declaration", "Rule in a child"]}
   rows={[
     ["Item or map", "Each field is inherited separately. A repeat must keep the storage kind and types, including the key type."],
@@ -36,7 +42,9 @@ The [behavior test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler
 
 There is no `super` call or automatic chain of initializers. An overriding initializer must write any inherited items that the child needs. An override can change a callable’s signature only within the [interface requirements](/language/interfaces/) of the whole chain. Inherited callers must still work with that new signature.
 
-## One output per file
+<span id="one-output-per-file" class="heading-alias" />
+
+## Contract selection by export
 
 A single `export contract` selects the output. With no explicit export, the compiler selects the only local contract that no other local contract extends. Declaration order does not decide. Several candidates require an explicit choice.
 

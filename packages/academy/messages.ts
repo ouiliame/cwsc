@@ -34,7 +34,7 @@ const send = `    exec! Wasm.#execute($state.press, serialize!(request));`;
 export default [
   lesson(
     '16-quote',
-    'The price of a print run',
+    'Calculate a swap quote',
     prices,
     'ink.mul!($state.rate)',
     '$state.rate'
@@ -42,7 +42,7 @@ export default [
 
   lesson(
     '17-smart',
-    'A query to another contract',
+    'Query another contract',
     `contract Desk {
   state { press: Addr }
   enum Request { #Quote { ink: U128 } }
@@ -62,7 +62,7 @@ export default [
 
   lesson(
     '18-queue',
-    'A message for the press',
+    'Queue a Wasm execute message',
     `contract Desk {
   state { press: Addr }
 ${order}
@@ -84,7 +84,7 @@ ${send}
 
   lesson(
     '19-success',
-    'A receipt after success',
+    'Request a success reply',
     `contract Desk {
   state { press: Addr; receipts: U32 }
 ${order}
@@ -114,7 +114,7 @@ ${send}
 
   lesson(
     '20-reply',
-    'An unchecked error reply',
+    'Handle a submessage error',
     `contract Desk {
   state { press: Addr; accepted: Bool }
 ${order}

@@ -1,14 +1,16 @@
 ---
-title: "Diagnostics"
-description: "A compiler diagnostic identifies a file, a one-based line and column, a severity and a message."
+title: "Compiler diagnostics"
+description: "A diagnostic points to the part of a source file the compiler could not accept. Line and column numbers start at 1, and the severity tells you whether the compiler can still produce output."
 order: 39
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A valid query
+<span id="a-valid-query" class="heading-alias" />
 
-This query reads the block height. The two diagnostics below come from separate edits to its return statement.
+## Block height query
+
+A query can read the block height because the chain supplies the current block with every query. Changing the return statement in two different ways shows how a syntax error differs from a request for unavailable information.
 
 <Sample name="Echo" />
 
@@ -22,7 +24,9 @@ Removing the expression after `return` leaves the semicolon where the parser exp
 
 A missing delimiter can also cause an error at the following token. The parser collects syntax errors before the compiler attempts to generate a crate.
 
-## Invalid context
+<span id="invalid-context" class="heading-alias" />
+
+## Invalid sender access in queries
 
 Replacing the height with `$info.sender` gives a syntactically valid expression. The [query](/language/query/) has no transaction sender, so static analysis rejects the reference.
 
@@ -30,19 +34,23 @@ Replacing the height with `$info.sender` gives a syntactically valid expression.
 
 A query about an account can take an address parameter. A handler that needs to authorize the immediate caller belongs on the [execute](/language/execute/) path.
 
-## Other failures
+<span id="other-failures" class="heading-alias" />
 
-<ApiTable caption="Where to look after an error"
-  columns={["Stage", "What to inspect"]}
+## Diagnostics by compiler stage
+
+<ApiTable caption="Compiler errors by stage"
+  columns={["Stage", "Possible cause"]}
   rows={[
     ["Declaration checks", "Duplicate names, missing handler prefixes and positional arguments after named arguments"],
-    ["Contract composition", "The required interface signature or the inherited field layout"],
+    ["Contract composition", "A handler disagrees with an interface signature or a field changes the inherited storage layout"],
     ["Generation", "An unresolved local import or an operation that would leave incomplete Rust"],
     ["Cargo", "The inferred Rust type, ownership or trait requirement at the reported line in src/lib.rs"]
   ]} />
 
 A [CLI](/language/cli/) error exits with status 1. The browser returns diagnostics and no generated files on error. A warning can accompany generated output.
 
-## Partial translations
+<span id="partial-translations" class="heading-alias" />
+
+## Partial Rust translations
 
 The default compiler treats a detected placeholder as an error. Some historical examples opt into warnings with `cwsc.allowPlaceholders`, a list of file paths relative to the source directory. It does not suppress interface mismatches or syntax errors. The [status page](/status/) lists the affected files.

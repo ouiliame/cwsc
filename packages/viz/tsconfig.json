@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": ["bun"],
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": ["*.ts", "../compiler/src/*.d.ts"]
+}

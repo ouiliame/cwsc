@@ -1,6 +1,6 @@
-Alice gives Bob 4 copies. The contract validates Bob’s address and stores it in `account`. The update that follows still credits Alice.
+A storage update uses a key to select the account it credits. When Alice gives Bob 4 copies, the handler validates Bob’s address and stores it in `account`, yet the update credits Alice.
 
-In this Rust call, `|v| { ... }` is a function of one argument, like `v => { ... }` in JavaScript. The arrow before `StdResult` gives its return type.
+In the generated Rust, `|v| { ... }` defines a function of one argument, like `v => { ... }` in JavaScript. The arrow before `StdResult` gives its return type. The function updates the value at the key passed just above it.
 
 ```rust
 GIFTS.update(
@@ -22,6 +22,8 @@ Each gift should credit its recipient. Alice and Eve give Bob 4 and 3 copies res
 
 The second argument to `GIFTS.update` selects the map entry. It comes from the expression between square brackets in CWScript.
 
-## What Rust sees
+## Cloned map keys in Rust
+
+<a name="what-rust-sees"></a>
 
 `clone()` copies an address value without changing who it identifies. The function receives the old value at that address. Its default is zero when the entry is missing.

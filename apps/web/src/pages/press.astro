@@ -1,0 +1,87 @@
+---
+import Shell from '@/layouts/Shell.astro';
+import Nav from '@/components/marketing/Nav.astro';
+import Screen from '@/components/marketing/Screen.astro';
+import { products } from '@/components/marketing/products';
+import { plates } from '@/generated/site.json';
+import { href, asset, github } from '@/utils/site';
+import dark from '../../../../packages/brand/lockup-cosmwasm.svg?url';
+import light from '../../../../packages/brand/lockup-cosmwasm-light.svg?url';
+import wordDark from '../../../../packages/brand/lockup.svg?url';
+import wordLight from '../../../../packages/brand/lockup-light.svg?url';
+import Copy from '@/components/Copy.astro';
+const description = 'CWScript logos, usage guidance, project descriptions and screenshots for articles and presentations.';
+const copy = [
+  ['One line','CWScript is a smart contract language that compiles to Rust for CosmWasm 1.5.'],
+  ['Short description','CWScript is a programming language for writing CosmWasm smart contracts. A single declaration describes a message and the code that handles it. The compiler generates Rust for the older cosmwasm-std 1.5 library, and the browser editor lets you try examples on a simulated chain.'],
+  ['Project overview','William Chen designed CWScript for writing smart contracts, programs that a blockchain runs in response to messages. In CWScript, each message appears next to the rules for accepting it. For example, a counter can let anyone add one while reserving resets for the owner. CWScript generates Rust for the older cosmwasm-std 1.5 library. A local build turns the Rust into WebAssembly. The browser editor, CWFiddle, lets readers change a contract and follow a message through its code on a simulated chain. CWScript is an independent project and is not affiliated with CosmWasm.'],
+];
+const colors = [['Orange','#ff7700'],['Page','#1b1b1b'],['Code','#262626'],['Rule','#3a3a3a'],['Text','#f4f4f4']];
+---
+<Shell title="CWScript press and brand" description={description}>
+  <main class="wrap mk" id="main" data-pagefind-body>
+    <Nav/>
+    <div class="mk-head"><div><h1 data-pagefind-meta="title">CWScript press and brand</h1><p>{description}</p></div></div>
+    <nav class="jump">{['Logos','Colors','Descriptions','Screenshots','Plates'].map(text =>
+      <a href={href('press/#'+text.toLowerCase())}>{text} ↓</a>)}</nav>
+    <section id="logos">
+      <h2>CWScript logos</h2>
+      <div class="marks">{[
+        [asset('mark'),'Square mark'], [dark,'Target on charcoal'], [light,'Target on white'],
+        [asset('cosmwasm'),'CosmWasm mark'], [wordDark,'Wordmark on charcoal'], [wordLight,'Wordmark on white']
+      ].map(([url,label]) => <a href={url} download><span><img src={url} alt=""/></span>{label} ↓</a>)}</div>
+      <div class="mk-copy">
+        <p>Keep the orange mark square, with its original lettering and proportions. Use the target line when identifying the version of CosmWasm. Keep the CosmWasm logo unmodified and include the following statement with the combined mark.</p>
+        <p><strong>CWScript is an independent project and is not affiliated with CosmWasm.</strong></p>
+      </div>
+    </section>
+    <section id="colors">
+      <h2>CWScript colors and typefaces</h2>
+      <div class="colors">{colors.map(([name,value]) =>
+        <div><span style={'background:'+value}></span>{name}<br/>{value}</div>)}</div>
+      <div class="mk-copy"><p>Use dark text on orange for controls. The white letters on the square belong to the mark. Berkeley Mono sets headings and code, with the system monospace font as a fallback. Body text uses Figtree.</p>
+        <a href={github+'/blob/HEAD/packages/brand/tokens.css'}>Light and dark color values</a></div>
+    </section>
+    <section id="descriptions">
+      <h2>Project descriptions</h2>
+      {copy.map(([label,text]) => <div class="description mk-copy">
+        <div>{label}<Copy text={text} label={'Copy '+label.toLowerCase()}/></div><p>{text}</p>
+      </div>)}
+      <div class="mk-copy"><p>The <a href={href('credits/')}>contributor history</a> credits work on each compiler, the documentation and the editor tools.</p></div>
+    </section>
+    <section id="screenshots">
+      <h2>CWScript tool screenshots</h2>
+      <div class="shelf">{products.map(product => <Screen product={product} compact/>)}</div>
+    </section>
+    <section id="plates">
+      <h2>CWScript illustration plates</h2>
+      <div class="mk-copy"><p>The illustrations show the fictional Department of Public Works handling a single orange square. Each image links to the full-size artwork made with OpenAI Imagegen. Keep the caption separate so it stays legible when you resize the image.</p></div>
+      <div class="shelf">{Object.values(plates).filter(p=>p.caption).map(p =>
+        <figure><a href={href(p.file)}><img src={href(p.small)} loading="lazy" alt={p.alt} width={p.width} height={p.height}/></a>
+          <figcaption>{p.caption}</figcaption></figure>)}</div>
+    </section>
+    <Nav/>
+  </main>
+</Shell>
+<style>
+  section { padding:36px 0; border-top:var(--rule) }
+  .jump,.marks,.colors,.description div { font:14px/1.5 var(--mono) }
+  .jump { display:flex; gap:12px 24px; flex-wrap:wrap; margin-bottom:25px; color:var(--accent) }
+  .marks,.colors,.description { margin-top:24px; display:grid; gap:16px }
+  .marks { grid-template-columns:1fr 2fr 2fr }
+  .marks span { border:var(--rule); background:#1b1b1b; height:154px; display:grid; place-items:center; margin-bottom:10px; padding:16px }
+  .marks a:nth-child(3n) span { background:white }
+  .marks img { width:100%; height:104px; object-fit:contain }
+  .marks a:hover span { border-color:var(--accent) }
+  .colors { grid-template-columns:repeat(auto-fit,minmax(96px,1fr)) }
+  .colors span { display:block; height:70px; border:var(--rule); margin-bottom:8px }
+  .description { grid-template-columns:1fr 3fr; border-bottom:var(--rule); padding-bottom:22px }
+  .description p { margin:0 }
+  .description div { display:flex; align-items:center; justify-content:space-between; align-self:start; gap:10px }
+  @media(max-width:720px) {
+    .marks,.description { grid-template-columns:100% }
+    .marks span { height:118px }
+    .marks img { height:80px }
+    .description { gap:4px }
+  }
+</style>

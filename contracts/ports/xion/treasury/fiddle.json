@@ -1,0 +1,34 @@
+{
+  "creator": "alice",
+  "sender": "bob",
+  "funds": {},
+  "args": {
+    "instantiate/instantiate": {
+      "admin": "alice",
+      "type_urls": ["/send"],
+      "grant_configs": [
+        { "description": "Mock transfer", "authorization": { "type_url": "/demo", "value": "AQ==" }, "optional": false }
+      ],
+      "fee_config": {
+        "description": "25 uxion",
+        "allowance": { "type_url": "/cosmos.feegrant.v1beta1.BasicAllowance", "value": "CgsKBXV4aW9uEgIyNQ==" },
+        "expiration": null
+      },
+      "params": { "redirect_url": "https://example.org/", "icon_url": "https://example.org/icon.svg", "metadata": "{}" }
+    },
+    "exec/deploy_fee_grant": { "authz_granter": "alice", "authz_grantee": "bob" },
+    "exec/propose_admin": { "new_admin": "bob" },
+    "exec/revoke_allowance": { "grantee": "bob" },
+    "exec/update_grant_config": {
+      "msg_type_url": "/other",
+      "grant_config": { "description": "Optional", "authorization": { "type_url": "/demo", "value": "AQ==" }, "optional": true }
+    },
+    "exec/update_fee_config": { "fee_config": { "description": "Disabled", "allowance": null, "expiration": null } },
+    "exec/update_params": { "params": { "redirect_url": "https://example.org/", "icon_url": "https://example.org/icon.svg", "metadata": "{}" } },
+    "exec/withdraw": { "coins": [ { "denom": "uaaa", "amount": "10" } ] },
+    "exec/migrate": { "new_code_id": 1, "migrate_msg": "e30=" },
+    "exec/remove_grant_config": { "msg_type_url": "/other" },
+    "query/grant_config_by_type_url": { "msg_type_url": "/send" }
+  },
+  "setup": [{ "name": "propose_admin", "sender": "alice", "args": { "new_admin": "bob" } }]
+}

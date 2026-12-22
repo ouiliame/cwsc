@@ -1,0 +1,5 @@
+{
+  "name": "participation",
+  "version": "0.1.0",
+  "description": "Issue one token per account with bonded stake at a past Juno block"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "chihuahua-factory",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Chihuahua token factory messages for CosmWasm 1.5"
+}

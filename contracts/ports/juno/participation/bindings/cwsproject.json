@@ -1,0 +1,6 @@
+{
+  "name": "juno-snapshots",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Juno token factory and historical voting power for CosmWasm 1.5"
+}

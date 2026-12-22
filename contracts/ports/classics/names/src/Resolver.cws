@@ -1,0 +1,90 @@
+// Copyright 2022 mattverse. Modified from icns-resolver. See LICENSE and NOTICE.
+contract Resolver {
+  struct Config { name_address: Addr }
+  struct AdminResponse { admins: List[String] }
+  enum Registry { #Admin {} }
+  struct Adr36Info {
+    signer_bech32_address: String, address_hash: String,
+    pub_key: Binary, signature: Binary, signature_salt: U128
+  }
+  struct AddressResponse { address: String }
+  struct Bech32Address { bech32_prefix: String, address: String }
+  struct AddressesResponse { addresses: List[Bech32Address] }
+  struct PrimaryNameResponse { name: String }
+
+  state {
+    name_address: Addr
+    records[(String, String)]: String
+    prefixes[(String, String)]: String
+    primary[String]: String
+  }
+
+  #instantiate(name_address: String) {
+    nonpayable!($info);
+    $state.name_address = Addr.validate!(name_address);
+  }
+
+  fn require_admin!($) {
+    nonpayable!($info);
+    let response = query! $.#admin();
+    let allowed = false;
+    for admin in response.admins {
+      if admin == String($info.sender) { allowed = true; }
+    }
+    if not allowed { fail! "Admin required"; }
+  }
+
+  // The registry admin supplies the prefix. No signature verification or NFT ownership path.
+  exec #set_record(name: String, bech32_prefix: String, adr36_info: Adr36Info) {
+    $.require_admin!();
+    let address = adr36_info.signer_bech32_address;
+    if name == "" or bech32_prefix == "" or address == "" { fail! "Incomplete record"; }
+    if $state.records[[name, bech32_prefix]]? or $state.prefixes[[address, name]]? {
+      fail! "Remove the existing record first";
+    }
+    $state.records[[name, bech32_prefix]] = address;
+    $state.prefixes[[address, name]] = bech32_prefix;
+    $state.primary[address] = name;
+  }
+
+  exec #set_primary(name: String, bech32_address: String) {
+    $.require_admin!();
+    if not $state.prefixes[[bech32_address, name]]? { fail! "Record missing"; }
+    $state.primary[bech32_address] = name;
+    emit event(method="set_primary", name=name);
+  }
+
+  exec #remove_record(name: String, bech32_address: String) {
+    $.require_admin!();
+    if not $state.prefixes[[bech32_address, name]]? { fail! "Record missing"; }
+    let prefix = $state.prefixes[[bech32_address, name]];
+    if $state.primary[bech32_address] == name {
+      let matches = $state.prefixes.prefix(bech32_address).keys(None, 2);
+      if matches.len() > 1 { fail! "Choose another primary name first"; }
+      $state.primary[bech32_address].remove();
+    }
+    $state.records[[name, prefix]].remove();
+    $state.prefixes[[bech32_address, name]].remove();
+    emit event(method="remove_record", name=name);
+  }
+
+  query #config() -> Config { return Config($state.name_address); }
+  query #admin() -> AdminResponse {
+    return query! Wasm.#smart[AdminResponse]($state.name_address, Registry.#Admin());
+  }
+  query #address(name: String, bech32_prefix: String) -> AddressResponse {
+    let record: String = $state.records[[name, bech32_prefix]] ?? "";
+    return AddressResponse(record);
+  }
+  query #addresses(name: String) -> AddressesResponse {
+    let results: List[Bech32Address] = [];
+    for prefix in $state.records.prefix(name).keys() {
+      results.push(Bech32Address(prefix, $state.records[[name, prefix]]));
+    }
+    return AddressesResponse(results);
+  }
+  query #primary_name(address: String) -> PrimaryNameResponse {
+    let name: String = $state.primary[address] ?? "";
+    return PrimaryNameResponse(name);
+  }
+}

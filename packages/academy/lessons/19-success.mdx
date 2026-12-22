@@ -1,6 +1,6 @@
-The press accepts at most 3 proofs per order. The desk issues one receipt per accepted order, regardless of the number of sheets.
+A success reply lets the desk issue a receipt only after the press fills an order. The press accepts up to 3 proofs per order, and each accepted order earns one receipt regardless of size.
 
-The desk can ask the chain for a reply after the press fills an order. Its `reply.success record()` handler works like a callback. The chain still needs to know which message should trigger it.
+The desk already has a handler, `reply.success record()`, that adds one to the receipt count. The chain needs to know which outgoing message should trigger that handler.
 
 ## Task
 
@@ -10,7 +10,9 @@ Orders for 3 and 2 proofs should each produce one receipt. An intervening order 
 
 The annotation `@reply.success(record)` belongs directly above the outgoing `exec!` statement.
 
-## What Rust sees
+## Rust reply dispatch
+
+<a name="what-rust-sees"></a>
 
 The compiler wraps the outgoing message in a `SubMsg` with `ReplyOn::Success`. The `reply` function picks the handler by message ID.
 

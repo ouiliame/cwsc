@@ -22,11 +22,7 @@ import {
 } from './value';
 
 export type Entry =
-  | A.ExecDefn
-  | A.InstantiateDefn
-  | A.QueryDefn
-  | A.MigrateDefn
-  | A.ReplyDefn;
+  A.ExecDefn | A.InstantiateDefn | A.QueryDefn | A.MigrateDefn | A.ReplyDefn;
 export type Slot = A.StateItemDefn | A.StateMapDefn;
 type Definition = A.StructDefn | A.EnumDefn | A.TypeAliasDefn;
 
@@ -61,7 +57,7 @@ function entryKind(d: Entry): Handler['kind'] {
     case 'InstantiateDefn':
       return 'instantiate';
     case 'MigrateDefn':
-      return 'migrate';
+      return d.host;
     case 'ReplyDefn':
       return 'reply';
   }
@@ -257,8 +253,8 @@ export class Program {
         const element = !t.typeArgs.length
           ? t.ty
           : typeName(t.ty) === 'List' && t.typeArgs.length === 1
-          ? t.typeArgs.at(0)
-          : null;
+            ? t.typeArgs.at(0)
+            : null;
         if (!element) unsupported('generic ' + typeName(t));
         requireValue(Array.isArray(x), 'Expected list');
         return x.map((v) => this.cast(v, element, wire));
@@ -299,7 +295,55 @@ export class Program {
       case 'Bool':
         return bool(x);
       case 'Dec':
-        return decimal(x);
+      case 'SignedDecimal256':
+        return decimal(x, name);
+      case 'Uint64':
+        if (wire)
+          requireValue(
+            typeof x === 'string',
+            'Expected Uint64 as a decimal string'
+          );
+        return integer(x, 'Uint64');
+      case 'Timestamp':
+        if (wire)
+          requireValue(
+            typeof x === 'string',
+            'Expected nanoseconds as a decimal string'
+          );
+        return integer(x, 'Timestamp');
+      case 'Duration':
+      case 'Expiration': {
+        requireValue(
+          record(x) && Object.keys(x).length === 1,
+          'Expected ' + name
+        );
+        const key = Object.keys(x)[0];
+        const tags =
+          name === 'Duration'
+            ? ['height', 'time']
+            : ['at_height', 'at_time', 'never'];
+        requireValue(tags.includes(key), 'Invalid ' + name);
+        const payload = field(x, key);
+        if (key === 'never') {
+          requireValue(
+            record(payload) && !Object.keys(payload).length,
+            'Expected never {}'
+          );
+          return variantValue(key, {});
+        }
+        return variantValue(
+          key,
+          this.named(key === 'at_time' ? 'Timestamp' : 'U64', payload, wire)
+        );
+      }
+      case 'ContractVersion':
+        return {
+          contract: str(field(x, 'contract')),
+          version: str(field(x, 'version')),
+        };
+      case 'CosmosMsg':
+      case 'WasmMsg':
+        return this.message(name, x, wire);
       case 'Coin':
         return {
           denom: str(field(x, 'denom')),
@@ -315,13 +359,27 @@ export class Program {
       typeof x === 'string'
         ? x
         : record(x) && Object.keys(x).length === 1
-        ? Object.keys(x)[0]
-        : undefined;
+          ? Object.keys(x)[0]
+          : undefined;
     const variant = def.variants.find((v) => snake(v.name.value) === key);
     requireValue(key && variant, 'Invalid ' + name + ' variant');
     if (variant.$kind === 'EnumVariantUnitDefn') {
       requireValue(x === key, 'Expected unit ' + key);
       return key;
+    }
+    if (variant.$kind === 'EnumVariantTupleDefn') {
+      const data = field(x, key);
+      const types = (variant as A.EnumVariantTupleDefn).elements;
+      if (types.length === 1)
+        return variantValue(key, this.cast(data, types.at(0)!, wire));
+      requireValue(
+        Array.isArray(data) && data.length === types.length,
+        'Invalid ' + key + ' tuple'
+      );
+      return variantValue(
+        key,
+        types.map((t, i) => this.cast(data[i], t, wire))
+      );
     }
     if (!('fields' in variant)) unsupported('tuple variant ' + key);
     return variantValue(
@@ -332,6 +390,55 @@ export class Program {
         wire
       )
     );
+  }
+  private message(name: string, x: any, wire: boolean): any {
+    requireValue(
+      record(x) && Object.keys(x).length === 1,
+      'Expected one ' + name + ' variant'
+    );
+    const tag = Object.keys(x)[0];
+    if (name === 'CosmosMsg' && tag === 'wasm')
+      return variantValue(tag, this.message('WasmMsg', x.wasm, wire));
+    const bank = name === 'CosmosMsg' && tag === 'bank';
+    const envelope = bank ? x.bank : x;
+    requireValue(
+      record(envelope) && Object.keys(envelope).length === 1,
+      'Invalid message'
+    );
+    const key = Object.keys(envelope)[0];
+    const value = envelope[key];
+    const shape: Record<string, string> | undefined = bank
+      ? key === 'send'
+        ? { to_address: 'String', amount: 'Coins' }
+        : key === 'burn'
+          ? { amount: 'Coins' }
+          : undefined
+      : name !== 'WasmMsg'
+        ? undefined
+        : key === 'execute'
+          ? { contract_addr: 'String', msg: 'Binary', funds: 'Coins' }
+          : key === 'instantiate'
+            ? {
+                admin: 'String?',
+                code_id: 'U64',
+                msg: 'Binary',
+                funds: 'Coins',
+                label: 'String',
+              }
+            : key === 'migrate'
+              ? { contract_addr: 'String', new_code_id: 'U64', msg: 'Binary' }
+              : undefined;
+    requireValue(shape && record(value), 'Unsupported message ' + key);
+    const result = dictionary();
+    for (const [k, t] of Object.entries(shape)) {
+      if (t === 'String?') result[k] = value[k] == null ? null : str(value[k]);
+      else if (t === 'Coins') {
+        requireValue(Array.isArray(value[k]), 'Expected coins');
+        result[k] = value[k].map((v: any) => this.named('Coin', v, wire));
+      } else result[k] = this.named(t, field(value, k), wire);
+    }
+    const msg = variantValue(key, result);
+    return bank ? variantValue('bank', msg) : msg;
   }
   variant(name: string) {
     const [parent, child] = name.split('.');

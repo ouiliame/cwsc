@@ -1,25 +1,29 @@
 ---
-title: Whitelist
+title: Whitelist contract
 order: 7
-description: The contract records membership separately from the authority to change it. Only the owner can edit or freeze the list.
+description: A whitelist records which addresses have a particular permission. In this contract, joining the list gives a member no authority to change it. Only the owner can edit or freeze the list.
 ---
 import Trace from '../../../samples/learn/Trace.astro'
 import Code from '../../../samples/learn/Block.astro'
 import Contract from '../../../samples/learn/Contract.astro'
 
-## Owner and member
+<span id="owner-and-member" class="heading-alias" />
+
+## Owner and member permissions
 
 [CW1Whitelist.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/whitelist/src/CW1Whitelist.cws) starts with the creator as both owner and member. The owner lives in `admin_config`. The membership map stores a Boolean under each address.
 
 The owner adds Alice with `{"add_admin":{"admin":"alice"}}`. Alice now belongs to the list, but a freeze request from Alice still returns `Unauthorized`. Every edit compares the sender to the owner in the configuration.
 
-## Removal leaves a value
+<span id="removal-leaves-a-value" class="heading-alias" />
+
+## Membership queries after removal
 
 <Contract file="examples/CW1Whitelist" focus="exec #remove_admin" />
 
 Removal writes `false` under the address. The query reads the map directly, so it can distinguish that entry from a key the contract has never written.
 
-<Trace caption="The is_admin query for Alice" columns={['State', 'Result']} rows={[
+<Trace caption="is_admin results after membership changes" columns={['State', 'Result']} rows={[
   ['Before the first write', 'StdError'],
   ['After the owner adds Alice', 'true'],
   ['After the owner removes Alice', 'false'],
@@ -27,11 +31,11 @@ Removal writes `false` under the address. The query reads the map directly, so i
 
 The [CW20 balance query](/examples/cw20/) explicitly supplies a default for a missing key. The whitelist leaves that case to the storage library.
 
-## Freeze
+<span id="freeze" class="heading-alias" />
 
-The owner sends `{"freeze":{}}`. The contract saves `frozen: true` and keeps the same owner. Further edits by the owner fail with `ContractFrozen`. Clients can still read the list. This contract has no unfreeze operation.
+## Frozen whitelist
 
-<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs whitelist" />
+When the owner sends `{"freeze":{}}`, the contract saves `frozen: true` and keeps the same owner. Clients can still read the list, but even the owner’s edits now fail with `ContractFrozen`. This contract has no unfreeze operation.
 
 <Code lang="text" title="Simulator" code={`StdError
 Unauthorized

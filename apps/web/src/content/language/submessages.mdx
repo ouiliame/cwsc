@@ -1,20 +1,24 @@
 ---
 title: "Submessages"
-description: "A submessage adds a callback policy and an identifier to a message. The host returns the identifier when it calls reply."
+description: "A submessage lets a contract request a callback after an outgoing message runs. Its reply policy specifies which outcomes trigger a callback, and its ID tells the contract which request finished."
 order: 32
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## An inline callback
+<span id="an-inline-callback" class="heading-alias" />
 
-The `send` statement can carry a `reply(…) on success` block. Here the contract starts with a false flag. A successful call to the target triggers a separate handler that sets the flag.
+## Inline reply handlers
+
+Attach a `reply(…) on success` block to `send` to handle a successful call. Here the contract records delivery only after the destination accepts the message.
 
 <Sample name="Dispatch" />
 
 The request must contain a valid encoded execute message for the target. In this form the `Wasm::Execute` record uses explicit field values and the generator sends an empty funds list.
 
-## Generated Rust
+<span id="generated-rust" class="heading-alias" />
+
+## Generated reply functions
 
 The generator puts the message in the response with an ID and a reply policy. The block becomes a separate function.
 
@@ -22,7 +26,7 @@ The generator puts the message in the response with an ID and a reply policy. Th
 
 <Sample rust="dispatch.inline" />
 
-An inline block cannot capture locals from the original handler. The generated function receives the reply context and the host’s reply. The names inside the inline parameter list do not create ordinary local bindings for those values.
+Because the chain invokes the generated function separately, the block cannot use local variables from the original handler. It receives the reply context and the host’s reply. Names in the inline parameter list do not create ordinary local bindings for those values.
 
 ## Reply policies
 

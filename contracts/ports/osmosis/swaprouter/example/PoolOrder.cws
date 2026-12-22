@@ -1,0 +1,13 @@
+import { Osmosis } from "../../../../../packages/compiler/bindings/osmosis/src/lib.cws";
+
+// The operator trades with #swap, then collects only the balance above a reserve.
+contract PoolOrder extends Osmosis {
+  exec #collect(denom: String, reserve: U128) {
+    if $info.sender != $state.operator { fail! "Only the operator can collect"; }
+    nonpayable!($info);
+    let balance = query! Bank.#balance($env.contract.address, denom);
+    if balance.amount <= reserve { fail! "No surplus"; }
+    let surplus = balance.amount.checked_sub!(reserve);
+    exec! Bank.#send($state.operator, [Coin(surplus, balance.denom)]);
+  }
+}

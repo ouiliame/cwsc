@@ -1,0 +1,246 @@
+// Modified from Anchor Protocol e8853fa, contracts/overseer. See NOTICE and LICENSE.
+import { OracleQuery, Price, CustodyMsg, LiquidationQuery, LiquidationAmount, BorrowLimit, Rates, MarketQuery, MarketMsg, BorrowerInfo, EpochState } from "./Messages.cws"
+
+contract AnchorOverseer {
+  struct Collaterals(borrower: Addr, collaterals: List[[String; 2]])
+  struct Epoch(last_executed_height: U64, prev_aterra_supply: U128, prev_exchange_rate: Dec,
+               prev_interest_buffer: U128, deposit_rate: Dec)
+  struct Dynamic(last_executed_height: U64, prev_yield_reserve: Dec)
+  state {
+    owner: Addr
+    market: Addr
+    liquidation: Addr
+    oracle: Addr
+    collector: Addr
+    denom: String
+    timeframe: U64
+    listed: Bool
+    token: String
+    custody: Addr
+    max_ltv: Dec
+    locked[Addr]: U128
+
+    epoch: Epoch
+    period: U64
+    rates: Rates
+    distribution: Dec
+    purchase: Dec
+    dynamic: Dynamic
+    dyn_period: U64
+    max_change: Dec
+    expectation: Dec
+    minimum: Dec
+    maximum: Dec
+  }
+
+  #instantiate(owner_addr: Addr, oracle_contract: Addr, market_contract: Addr, liquidation_contract: Addr,
+               collector_contract: Addr, stable_denom: String, epoch_period: U64, threshold_deposit_rate: Dec,
+               target_deposit_rate: Dec, buffer_distribution_factor: Dec, anc_purchase_factor: Dec,
+               price_timeframe: U64, dyn_rate_epoch: U64, dyn_rate_maxchange: Dec,
+               dyn_rate_yr_increase_expectation: Dec, dyn_rate_min: Dec, dyn_rate_max: Dec) {
+    nonpayable!($info);
+    if epoch_period == 0 or dyn_rate_epoch == 0 or dyn_rate_min > dyn_rate_max { fail! "Invalid epoch policy"; }
+    if buffer_distribution_factor > Dec.one() or anc_purchase_factor > Dec.one() { fail! "Invalid reserve factor"; }
+    $state.owner = owner_addr;
+    $state.market = market_contract;
+    $state.liquidation = liquidation_contract;
+    $state.oracle = oracle_contract;
+    $state.collector = collector_contract;
+    $state.denom = stable_denom;
+    $state.timeframe = price_timeframe;
+    $state.listed = false;
+    $state.epoch = Epoch($env.block.height, 0, Dec.one(), 0, Dec.zero());
+    $state.period = epoch_period;
+    $state.rates = Rates(target_deposit_rate, threshold_deposit_rate);
+    $state.distribution = buffer_distribution_factor;
+    $state.purchase = anc_purchase_factor;
+    $state.dynamic = Dynamic($env.block.height, Dec.zero());
+    $state.dyn_period = dyn_rate_epoch;
+    $state.max_change = dyn_rate_maxchange;
+    $state.expectation = dyn_rate_yr_increase_expectation;
+    $state.minimum = dyn_rate_min;
+    $state.maximum = dyn_rate_max;
+  }
+
+  exec #whitelist(name: String, symbol: String, collateral_token: String, custody_contract: Addr, max_ltv: Dec) {
+    nonpayable!($info);
+    if $info.sender != $state.owner { fail! "Unauthorized"; }
+    if $state.listed { fail! "Collateral already registered"; }
+    if max_ltv > Dec.one() { fail! "Invalid loan to value ratio"; }
+    $state.token = collateral_token;
+    $state.custody = custody_contract;
+    $state.max_ltv = max_ltv;
+    $state.listed = true;
+  }
+
+  fn quantity!($state, rows: List[[String; 2]]) -> U128 {
+    if rows.len() != 1 { fail! "Expected one collateral"; }
+    let row = rows[0];
+    if row[0] != $state.token { fail! "Unknown collateral"; }
+    return deserialize![U128](serialize!(row[1]));
+  }
+
+  fn price!($, now: U64) -> Dec {
+    let request = OracleQuery.#Price($state.token, $state.denom);
+    let quote = query! Wasm.#smart[Price]($state.oracle, request);
+    let updated = quote.last_updated_base.min(quote.last_updated_quote);
+    if updated + $state.timeframe < now { fail! "Stale price"; }
+    return quote.rate;
+  }
+
+  fn limit!($, locked: U128, now: U64) -> U128 {
+    if locked == 0 { return 0; }
+    let value = locked * $.price!(now);
+    return value * $state.max_ltv;
+  }
+
+  fn debt!($, borrower: Addr) -> U128 {
+    let request = MarketQuery.#BorrowerInfo(borrower, $env.block.height);
+    let info = query! Wasm.#smart[BorrowerInfo]($state.market, request);
+    return info.loan_amount;
+  }
+
+  exec #lock_collateral(collaterals: List[[String; 2]]) {
+    nonpayable!($info);
+    let amount = $.quantity!(collaterals);
+    $state.locked[$info.sender] += amount;
+    let request = CustodyMsg.#LockCollateral($info.sender, amount);
+    exec! Wasm.#execute($state.custody, serialize!(request));
+  }
+
+  exec #unlock_collateral(collaterals: List[[String; 2]]) {
+    nonpayable!($info);
+    let amount = $.quantity!(collaterals);
+    let left = $state.locked[$info.sender].checked_sub!(amount);
+    if $.limit!(left, $env.block.time.seconds()) < $.debt!($info.sender) { fail! "Unlock exceeds limit"; }
+    $state.locked[$info.sender] = left;
+    let request = CustodyMsg.#UnlockCollateral($info.sender, amount);
+    exec! Wasm.#execute($state.custody, serialize!(request));
+  }
+
+  exec #liquidate_collateral(borrower: Addr) {
+    nonpayable!($info);
+    let locked = $state.locked[borrower];
+    let price = $.price!($env.block.time.seconds());
+    let limit = (locked * price) * $state.max_ltv;
+    let debt = $.debt!(borrower);
+    if debt <= limit { fail! "Cannot liquidate a safe loan"; }
+    let rows: List[[String; 2]] = [[$state.token, String(locked)]];
+    let prices: List[Dec] = [price];
+    let request = LiquidationQuery.#LiquidationAmount(debt, limit, rows, prices);
+    let sale = query! Wasm.#smart[LiquidationAmount]($state.liquidation, request);
+    let amount = $.quantity!(sale.collaterals);
+    $state.locked[borrower] = locked.checked_sub!(amount);
+    // The market measures the actual proceeds after the custody and bid callbacks.
+    let before = query! Bank.#balance($state.market, $state.denom);
+    let seize = CustodyMsg.#LiquidateCollateral($info.sender, borrower, amount);
+    let repay = MarketMsg.#RepayStableFromLiquidation(borrower, before.amount);
+    exec! Wasm.#execute($state.custody, serialize!(seize));
+    exec! Wasm.#execute($state.market, serialize!(repay));
+  }
+
+  query #collaterals(borrower: Addr) -> Collaterals {
+    let locked = $state.locked[borrower] ?? 0;
+    let rows: List[[String; 2]] = [];
+    if locked > 0 { rows.push([$state.token, String(locked)]); }
+    return Collaterals(borrower, rows);
+  }
+  query #borrow_limit(borrower: Addr, block_time: U64?) -> BorrowLimit {
+    let locked = $state.locked[borrower] ?? 0;
+    return BorrowLimit(borrower, $.limit!(locked, block_time ?? 0));
+  }
+  query #health(borrower: Addr) -> Dec {
+    let debt = $.debt!(borrower);
+    if debt == 0 { fail! "No outstanding loan"; }
+    let limit = $.limit!($state.locked[borrower] ?? 0, $env.block.time.seconds());
+    return Dec.ratio!(limit, debt);
+  }
+
+  // A direct reserve contribution counts toward both baselines. Only new earnings
+  // are subject to the collector's share at the next epoch.
+  exec #fund_reserve() {
+    let amount = must_pay!($info, $state.denom);
+    $state.epoch.prev_interest_buffer += amount;
+    $state.dynamic.prev_yield_reserve += Dec(amount);
+    emit event(action="fund_reserve", funded_amount=amount);
+  }
+
+  fn market_epoch!($, subsidy: U128) -> EpochState {
+    let request = MarketQuery.#EpochState($env.block.height, subsidy);
+    return query! Wasm.#smart[EpochState]($state.market, request);
+  }
+
+  exec #execute_epoch_operations() {
+    nonpayable!($info);
+    let last = $state.epoch;
+    let blocks = $env.block.height - last.last_executed_height;
+    if blocks < $state.period { fail! "Epoch not passed"; }
+    let current = $.market_epoch!(0);
+    let earned = (current.exchange_rate / last.prev_exchange_rate - Dec.one()) / Dec(blocks);
+    let balance = query! Bank.#balance($env.contract.address, $state.denom);
+    let accrued = balance.amount.checked_sub!(last.prev_interest_buffer);
+    let purchase = accrued * $state.purchase;
+    let buffer = balance.amount - purchase;
+    if purchase > 0 { exec! Bank.#send($state.collector, [Coin(purchase, $state.denom)]); }
+
+    let subsidy = U128(0);
+    if earned < $state.rates.threshold_deposit_rate {
+      let missing = $state.rates.threshold_deposit_rate - earned;
+      let deposits = last.prev_aterra_supply * last.prev_exchange_rate;
+      let shortfall = deposits.checked_mul!(U128(blocks)) * missing;
+      subsidy = shortfall.min(buffer * $state.distribution);
+      if subsidy > 0 { exec! Bank.#send($state.market, [Coin(subsidy, $state.denom)]); }
+    }
+    if $state.listed { exec! Wasm.#execute($state.custody, serialize!(CustodyMsg.#DistributeRewards())); }
+    exec! $.#update_epoch_state(buffer - subsidy, subsidy);
+    emit event(action="epoch_operations", deposit_rate=earned, distributed_interest=subsidy, anc_purchase_amount=purchase);
+  }
+
+  fn adjust_rate!(mut $, reserve: U128) {
+    let old = $state.dynamic;
+    if $env.block.height - old.last_executed_height >= $state.dyn_period {
+      let balance = Dec(reserve);
+      let previous = old.prev_yield_reserve;
+      let increasing = balance > previous;
+      let change = Dec.one();
+      if previous > Dec.zero() {
+        change = (balance.max(previous) - balance.min(previous)) / previous;
+      }
+      if not increasing {
+        change = change + $state.expectation;
+      } else if change > $state.expectation {
+        change = change - $state.expectation;
+      } else {
+        increasing = false;
+        change = $state.expectation - change;
+      }
+      let delta = change.min($state.max_change);
+      let year = Dec(4656810);
+      let annual = $state.rates.threshold_deposit_rate * year;
+      if increasing { annual = annual + delta; }
+      else { annual = annual - annual.min(delta); }
+      let rate = (annual / year).min($state.maximum).max($state.minimum);
+      $state.rates = Rates(rate, rate);
+      $state.dynamic = Dynamic($env.block.height, balance);
+    }
+  }
+
+  exec #update_epoch_state(interest_buffer: U128, distributed_interest: U128) {
+    nonpayable!($info);
+    if $info.sender != $env.contract.address { fail! "Unauthorized"; }
+    let last = $state.epoch;
+    let blocks = $env.block.height - last.last_executed_height;
+    let current = $.market_epoch!(distributed_interest);
+    let rate = (current.exchange_rate / last.prev_exchange_rate - Dec.one()) / Dec(blocks);
+    $state.epoch = Epoch($env.block.height, current.aterra_supply, current.exchange_rate, interest_buffer, rate);
+    let policy = $state.rates;
+    let settle = MarketMsg.#ExecuteEpochOperations(rate, policy.target_deposit_rate, policy.threshold_deposit_rate, distributed_interest);
+    $.adjust_rate!(interest_buffer);
+    exec! Wasm.#execute($state.market, serialize!(settle));
+    emit event(action="update_epoch_state", deposit_rate=rate, exchange_rate=current.exchange_rate, interest_buffer=interest_buffer);
+  }
+
+  query #epoch_state() -> Epoch { return $state.epoch; }
+  query #dynrate_state() -> Dynamic { return $state.dynamic; }
+  query #config() -> Rates { return $state.rates; }
+}

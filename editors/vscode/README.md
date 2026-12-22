@@ -27,6 +27,8 @@ Opening a `.cws` file activates the extension. The compiler and its Rust formatt
 }
 ```
 
+The Problems panel includes [lint warnings](https://github.com/ouiliame/cwsc/tree/HEAD/packages/lint) alongside compiler errors. Each warning carries a rule name. For example, `cwsc lint --explain unchecked-address` explains when an address needs validation.
+
 ## Counter in the editor
 
 Outline groups the storage fields under `state`. In `$state.count = count ?? 0`, **Go to Definition** on the left-hand `count` leads to the field. The other `count` leads to the parameter of `#instantiate`. The field hover shows the generated `Item<u32>`.
@@ -38,7 +40,7 @@ A query can read storage. Writing `$state.count = 1;` inside `query #count()` pr
 | CWScript: Check Contract | Checks the active buffer and its imports. Diagnostics appear in Problems. |
 | CWScript: Build Rust Crate | Writes the generated crate and opens `src/lib.rs` beside the contract. The command asks before replacing files. |
 | CWScript: Open in Online Studio | Opens [Studio](https://cwscript.com/studio/) with the current buffer after confirmation. The URL fragment contains the source and can appear in browser history. Companion files stay local. |
-| Format Document | Adjusts indentation to the editor’s tab settings. It keeps line breaks and comments. Invalid syntax, a changed token or an unstable second pass cancels the edit. |
+| Format Document | Uses the same block layout and spacing as `cwsc fmt` with the editor’s tab settings. It preserves comments and leaves unfinished syntax alone. |
 
 A trusted project uses the nearest `cwsproject.json` that owns the source. Relative imports include edits in open buffers. Package imports use the installed archives and `cws.lock` from `cwsc install`. In Restricted Mode the extension analyzes only the active buffer and disables disk builds.
 

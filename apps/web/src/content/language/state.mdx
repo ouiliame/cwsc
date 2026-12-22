@@ -1,21 +1,25 @@
 ---
-title: "State"
-description: "A state block declares the keys and types that a contract instance uses in persistent storage."
+title: "State blocks"
+description: "A state block declares the values a contract needs to keep between calls. Each instance has its own storage, even when many instances use the same field names."
 order: 3
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Single values
+<span id="single-values" class="heading-alias" />
 
-Each `name: Type` field describes one item. A field declaration reserves a place to store a value. The first assignment writes it.
+## Storage items
+
+Each `name: Type` declaration reserves a storage key for one value, called an item. The key remains empty until the contract writes to it.
 
 <Sample name="Meter" />
 
-The name `readings` supplies the storage key. The Rust constant holds a typed handle to that key. The number belongs to the individual instance.
+The generated Rust constant identifies the key `readings`. The chain supplies the storage for the instance being called, so reading that key can return a different number for each instance.
 
 <Sample rust="meter" />
 
-## Reads and updates
+<span id="reads-and-updates" class="heading-alias" />
+
+## Storage reads and updates
 
 A read of `$state.readings` loads and decodes the item. An assignment with `=` saves a replacement. A compound assignment such as `+=` reads the old value, applies the change and saves the result.
 
@@ -27,6 +31,6 @@ The `.remove()` method deletes the item without loading it. A later assignment c
 
 ## Storage layout
 
-An item can contain a [struct](/language/structs/). An assignment to a field of that stored record can update the entire item. For independently addressable entries the state syntax has a separate [map form](/language/maps/).
+If an item contains a [struct](/language/structs/), changing one field can rewrite the entire record. Use a [storage map](/language/maps/) for entries you need to read or update independently.
 
-The storage key survives a code upgrade. A [migration](/language/migrate/) that changes the name or representation needs a way to read the previous value.
+An upgrade preserves the keys already in storage. To rename a field without moving its data, keep its old key with [`@key`](https://github.com/ouiliame/cwsc/blob/HEAD/docs/contract-bindings.md#storage-keys-and-migration). A [migration](/language/migrate/) that changes the stored representation needs to read the old value before overwriting it.

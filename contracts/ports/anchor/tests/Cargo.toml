@@ -1,0 +1,41 @@
+[package]
+name = "anchor-port-comparison"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[[test]]
+name = "compare"
+path = "compare.rs"
+
+[dev-dependencies]
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+schemars = "0.8"
+cw15 = { package = "cosmwasm-std", version = "~1.5" }
+cw-multi-test = "0.20.1"
+anchor-interest-model = { path = "../build/anchor-interest-model", features = ["library"] }
+anchor-market = { path = "../build/anchor-market", features = ["library"] }
+anchor-oracle = { path = "../build/anchor-oracle", features = ["library"] }
+anchor-custody = { path = "../build/anchor-custody", features = ["library"] }
+anchor-overseer = { path = "../build/anchor-overseer", features = ["library"] }
+anchor-liquidation = { path = "../build/anchor-liquidation", features = ["library"] }
+terraswap-token = { path = "../build/token/build/terraswap-token", features = ["library"] }
+
+# Anchor's 0.16 environment and original test queriers.
+# Keep the paired runner on 0.16.0. The 0.16.7 tests use a separate lockfile
+# because their dependencies require an older zeroize than the 1.5 host.
+cosmwasm-std = "=0.16.0"
+cosmwasm-storage = "0.16"
+cosmwasm-bignumber = "2.2"
+terra-cosmwasm = "2.2"
+cw20 = "0.8"
+terraswap = "=2.4.0"
+moneymarket = { path = "../build/upstream/packages/moneymarket" }
+moneymarket-interest-model = { path = "../build/upstream/contracts/interest_model" }
+moneymarket-market = { path = "../build/upstream/contracts/market" }
+moneymarket-oracle = { path = "../build/upstream/contracts/oracle" }
+moneymarket-custody-base = { path = "../build/upstream/contracts/custody_base" }
+moneymarket-overseer = { path = "../build/upstream/contracts/overseer" }
+moneymarket-liquidation = { path = "../build/upstream/contracts/liquidation" }

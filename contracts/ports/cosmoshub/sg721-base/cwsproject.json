@@ -1,0 +1,5 @@
+{
+  "name": "sg721-base",
+  "version": "0.1.0",
+  "description": "Stargaze collection metadata and CW721 ownership for CosmWasm 1.5"
+}

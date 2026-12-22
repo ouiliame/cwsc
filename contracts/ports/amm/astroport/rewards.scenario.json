@@ -1,0 +1,84 @@
+{
+  "id": "astroport-rewards",
+  "title": "Astroport staking rewards",
+  "description": "Alice stakes first. Bob joins ten seconds later with the same number of shares. Change the reward rate to compare their earnings before Bob withdraws.",
+  "sources": [
+    "src/AstroFactory.cws",
+    "src/AstroXyk.cws",
+    "src/PoolShare.cws",
+    "src/RewardBank.cws",
+    "src/AstroIncentives.cws"
+  ],
+  "actors": {
+    "alice": [
+      {
+        "denom": "uaaa",
+        "amount": "1000000"
+      },
+      {
+        "denom": "ubbb",
+        "amount": "1000000"
+      }
+    ],
+    "bob": [],
+    "funder": [
+      {
+        "denom": "ureward",
+        "amount": "10000"
+      }
+    ]
+  },
+  "parameters": {
+    "rate": {
+      "label": "Rewards per second",
+      "min": 2,
+      "max": 100,
+      "step": 2,
+      "value": 10
+    }
+  },
+  "steps": [
+    {"label":"Create factory","sender":"alice","code":1,"msg":{"token_code_id":3,"owner":"alice","coin_registry_address":"registry","whitelist_code_id":0,"pair_configs":[{"code_id":2,"pair_type":{"xyk":{}},"total_fee_bps":30,"maker_fee_bps":0,"is_disabled":false,"is_generator_disabled":false,"permissioned":false}]}},
+    {"label":"Create XYK pool uaaa/ubbb","sender":"alice","address":"contract0","msg":{"create_pair":{"asset_infos":[{"native_token":{"denom":"uaaa"}},{"native_token":{"denom":"ubbb"}}],"pair_type":{"xyk":{}}}}},
+    {"label":"Deposit uaaa and ubbb","sender":"alice","address":"contract1","msg":{"provide_liquidity":{"assets":[{"info":{"native_token":{"denom":"uaaa"}},"amount":"1000000"},{"info":{"native_token":{"denom":"ubbb"}},"amount":"1000000"}]}},"funds":[{"denom":"uaaa","amount":"1000000"},{"denom":"ubbb","amount":"1000000"}]},
+    {"label":"Fund reward bank","code":4,"sender":"funder","msg":{"distributor":"contract4","denom":"ureward"},"funds":[{"denom":"ureward","amount":"10000"}]},
+    {"label":"Create incentives contract","code":5,"sender":"alice","msg":{"owner":"alice","factory":"contract0","astro_token":{"native_token":{"denom":"ureward"}},"vesting_contract":"contract3"}},
+    {"label":"Assign rewards to pool","sender":"alice","address":"contract4","msg":{"setup_pools":{"pools":[["contract2","1"]]}},"seconds":5},
+    {"label":"Stake Alice’s shares","sender":"alice","address":"contract2","msg":{"send":{"contract":"contract4","amount":"100000","msg":"eyJkZXBvc2l0Ijp7fX0="}},"seconds":5},
+    {"label":"Start rewards","sender":"alice","address":"contract4","msg":{"set_tokens_per_second":{"amount":"$rate:string"}},"seconds":5},
+    {"label":"Stake shares for Bob","sender":"alice","address":"contract2","msg":{"send":{"contract":"contract4","amount":"100000","msg":"eyJkZXBvc2l0X2ZvciI6ImJvYiJ9"}},"seconds":10},
+    {"label":"Claim Alice’s rewards","sender":"alice","address":"contract4","msg":{"claim_rewards":{"lp_tokens":["contract2"]}},"seconds":20},
+    {"label":"Withdraw Bob’s shares","sender":"bob","address":"contract4","msg":{"withdraw":{"lp_token":"contract2","amount":"100000"}},"seconds":10}
+  ],
+  "metrics": {
+    "Alice pending": {
+      "address": "contract4",
+      "query": {
+        "pending_rewards": {
+          "lp_token": "contract2",
+          "user": "alice"
+        }
+      },
+      "path": "0.amount"
+    },
+    "Bob pending": {
+      "address": "contract4",
+      "query": {
+        "pending_rewards": {
+          "lp_token": "contract2",
+          "user": "bob"
+        }
+      },
+      "path": "0.amount"
+    },
+    "Alice paid": {
+      "address": "alice",
+      "denom": "ureward"
+    },
+    "Bob paid": {
+      "address": "bob",
+      "denom": "ureward"
+    }
+  },
+  "view": "chart"
+}

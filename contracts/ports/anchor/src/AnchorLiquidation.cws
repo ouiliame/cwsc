@@ -1,0 +1,117 @@
+// Modified from Anchor Protocol e8853fa, contracts/liquidation. See NOTICE and LICENSE.
+import { OracleQuery, Price, LiquidationAmount } from "./Messages.cws"
+
+contract AnchorLiquidation {
+  struct Settings(owner: Addr, oracle_contract: Addr, stable_denom: String, safe_ratio: Dec,
+                  bid_fee: Dec, max_premium_rate: Dec, liquidation_threshold: U128, price_timeframe: U64)
+  struct Bid(collateral_token: Addr, bidder: Addr, amount: U128, premium_rate: Dec)
+  struct ExecuteBid(liquidator: Addr, fee_address: Addr?, repay_address: Addr?)
+  struct Hook(execute_bid: ExecuteBid)
+  state {
+    settings: Settings
+    amounts[[Addr, Addr]]: U128
+    premiums[[Addr, Addr]]: Dec
+    tax_rate: Dec
+    tax_cap: U128
+  }
+
+  #instantiate(owner: Addr, oracle_contract: Addr, stable_denom: String, safe_ratio: Dec,
+               bid_fee: Dec, max_premium_rate: Dec, liquidation_threshold: U128, price_timeframe: U64,
+               tax_rate: Dec?, tax_cap: U128?) {
+    nonpayable!($info);
+    if safe_ratio > Dec.one() or bid_fee >= Dec.one() or max_premium_rate >= Dec.one() {
+      fail! "Invalid liquidation parameters";
+    }
+    $state.settings = Settings(owner, oracle_contract, stable_denom, safe_ratio, bid_fee,
+                               max_premium_rate, liquidation_threshold, price_timeframe);
+    // Optional stand-ins for the historical Terra treasury queries.
+    $state.tax_rate = tax_rate ?? Dec.zero();
+    $state.tax_cap = tax_cap ?? 0;
+    if $state.tax_rate >= Dec.one() { fail! "Invalid tax rate"; }
+  }
+
+  fn net!($state, gross: U128) -> U128 {
+    let divisor = Dec.one() + $state.tax_rate;
+    let net = gross.multiply_ratio!(Dec.one().atomics(), divisor.atomics());
+    return gross - (gross - net).min($state.tax_cap);
+  }
+
+  exec #submit_bid(collateral_token: Addr, premium_rate: Dec) {
+    let bidder = $info.sender;
+    let previous = $state.amounts[[collateral_token, bidder]] ?? 0;
+    if previous > 0 { fail! "Existing bid"; }
+    if premium_rate > $state.settings.max_premium_rate { fail! "Premium exceeds limit"; }
+    let amount = must_pay!($info, $state.settings.stable_denom);
+    $state.amounts[[collateral_token, bidder]] = amount;
+    $state.premiums[[collateral_token, bidder]] = premium_rate;
+    emit event(action="submit_bid", collateral_token=collateral_token, amount=amount);
+  }
+
+  exec #retract_bid(collateral_token: Addr, amount: U128?) {
+    nonpayable!($info);
+    let bidder = $info.sender;
+    let balance = $state.amounts[[collateral_token, bidder]];
+    let take = amount ?? balance;
+    if take == 0 or take > balance { fail! "Invalid retraction"; }
+    $state.amounts[[collateral_token, bidder]] = balance - take;
+    exec! Bank.#send(bidder, [Coin($.net!(take), $state.settings.stable_denom)]);
+  }
+
+  exec #receive(sender: Addr, amount: U128, msg: Binary) {
+    nonpayable!($info);
+    let hook = deserialize![Hook](msg);
+    let token: Addr = $info.sender;
+    let bidder: Addr = hook.execute_bid.liquidator;
+    let balance = $state.amounts[[token, bidder]];
+    let premium = $state.premiums[[token, bidder]];
+    let config = $state.settings;
+    let price = query! Wasm.#smart[Price](config.oracle_contract, OracleQuery.#Price(String(token), config.stable_denom));
+    let updated = price.last_updated_base.min(price.last_updated_quote);
+    if updated + config.price_timeframe < $env.block.time.seconds() { fail! "Stale price"; }
+    let value = amount * price.rate;
+    let cost = value * (Dec.one() - premium);
+    if cost == 0 or cost > balance { fail! "Insufficient bid balance"; }
+    $state.amounts[[token, bidder]] = balance - cost;
+    let fee = cost * config.bid_fee;
+    let payment = $.net!(cost - fee);
+    let recipient = hook.execute_bid.repay_address ?? Addr.validate!(String(sender));
+    let collector = hook.execute_bid.fee_address ?? sender;
+    exec! Cw20(token).#transfer(bidder, amount);
+    exec! Bank.#send(recipient, [Coin(payment, config.stable_denom)]);
+    if fee > 0 { exec! Bank.#send(collector, [Coin($.net!(fee), config.stable_denom)]); }
+    emit event(action="execute_bid", repay_amount=cost - fee, bid_fee=fee, collateral_amount=amount);
+  }
+
+  query #config() -> Settings { return $state.settings; }
+  query #bid(collateral_token: Addr, bidder: Addr) -> Bid {
+    let amount = $state.amounts[[collateral_token, bidder]];
+    if amount == 0 { fail! "No bid"; }
+    return Bid(collateral_token, bidder, amount, $state.premiums[[collateral_token, bidder]]);
+  }
+
+  query #liquidation_amount(borrow_amount: U128, borrow_limit: U128, collaterals: List[[String; 2]],
+                            collateral_prices: List[Dec]) -> LiquidationAmount {
+    let sales: List[[String; 2]] = [];
+    if borrow_amount <= borrow_limit { return LiquidationAmount(sales); }
+    if collaterals.len() != collateral_prices.len() { fail! "Missing price"; }
+    let config = $state.settings;
+    let value = U128(0);
+    for [i, row] in collaterals.enumerate() {
+      let units = deserialize![U128](serialize!(row[1]));
+      value += units * collateral_prices[i];
+    }
+    let discount = (Dec.one() - config.max_premium_rate) * (Dec.one() - config.bid_fee);
+    let expected = value * (discount * (Dec.one() - $state.tax_rate));
+    if expected <= borrow_amount { return LiquidationAmount(collaterals); }
+    let safe = borrow_limit * config.safe_ratio;
+    let ratio = Dec.ratio!(borrow_amount - safe, expected - safe);
+    if value < config.liquidation_threshold {
+      ratio = Dec.ratio!(borrow_amount, expected);
+    }
+    for [asset, quantity] in collaterals {
+      let sell = deserialize![U128](serialize!(quantity)) * ratio;
+      if sell > 0 { sales.push([asset, String(sell)]); }
+    }
+    return LiquidationAmount(sales);
+  }
+}

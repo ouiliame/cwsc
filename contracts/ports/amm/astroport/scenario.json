@@ -1,0 +1,98 @@
+{
+  "id": "astroport-route",
+  "title": "Astroport XYK and stable swaps",
+  "description": "The first pool trades uaaa for ubbb. A stable pool with amplification 100 converts the result to uccc. Raise the minimum above Bob’s payout to undo both swaps.",
+  "sources": [
+    "src/AstroFactory.cws",
+    "src/AstroXyk.cws",
+    "src/AstroStable.cws",
+    "src/PoolShare.cws",
+    "src/AstroRouter.cws"
+  ],
+  "actors": {
+    "alice": [
+      {
+        "denom": "uaaa",
+        "amount": "1000000"
+      },
+      {
+        "denom": "ubbb",
+        "amount": "2000000"
+      },
+      {
+        "denom": "uccc",
+        "amount": "1000000"
+      }
+    ],
+    "bob": [
+      {
+        "denom": "uccc",
+        "amount": "10000"
+      }
+    ],
+    "carol": [
+      {
+        "denom": "uaaa",
+        "amount": "100000"
+      }
+    ]
+  },
+  "parameters": {
+    "offer": {
+      "label": "Offer (uaaa)",
+      "min": 1000,
+      "max": 100000,
+      "step": 1000,
+      "value": 10000
+    },
+    "minimum": {
+      "label": "Minimum payout (uccc)",
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "value": 0
+    }
+  },
+  "steps": [
+    {"label":"Create factory","sender":"alice","code":1,"msg":{"token_code_id":4,"owner":"alice","coin_registry_address":"registry","whitelist_code_id":0,"pair_configs":[{"code_id":2,"pair_type":{"xyk":{}},"total_fee_bps":30,"maker_fee_bps":0,"is_disabled":false,"is_generator_disabled":false,"permissioned":false},{"code_id":3,"pair_type":{"stable":{}},"total_fee_bps":5,"maker_fee_bps":0,"is_disabled":false,"is_generator_disabled":false,"permissioned":false}]}},
+    {"label":"Create XYK pool uaaa/ubbb","sender":"alice","address":"contract0","msg":{"create_pair":{"asset_infos":[{"native_token":{"denom":"uaaa"}},{"native_token":{"denom":"ubbb"}}],"pair_type":{"xyk":{}}}}},
+    {"label":"Deposit uaaa and ubbb","sender":"alice","address":"contract1","msg":{"provide_liquidity":{"assets":[{"info":{"native_token":{"denom":"uaaa"}},"amount":"1000000"},{"info":{"native_token":{"denom":"ubbb"}},"amount":"1000000"}]}},"funds":[{"denom":"uaaa","amount":"1000000"},{"denom":"ubbb","amount":"1000000"}]},
+    {"label":"Create stable pool ubbb/uccc","sender":"alice","address":"contract0","msg":{"create_pair":{"asset_infos":[{"native_token":{"denom":"ubbb"}},{"native_token":{"denom":"uccc"}}],"pair_type":{"stable":{}},"init_params":"eyJhbXAiOjEwMH0="}}},
+    {"label":"Deposit ubbb and uccc","sender":"alice","address":"contract3","msg":{"provide_liquidity":{"assets":[{"info":{"native_token":{"denom":"ubbb"}},"amount":"1000000"},{"info":{"native_token":{"denom":"uccc"}},"amount":"1000000"}]}},"funds":[{"denom":"ubbb","amount":"1000000"},{"denom":"uccc","amount":"1000000"}]},
+    {"label":"Create router","sender":"alice","code":5,"msg":{"astroport_factory":"contract0"}},
+    {"label":"Swap uaaa for uccc","sender":"carol","address":"contract5","msg":{"execute_swap_operations":{"operations":[{"astro_swap":{"offer_asset_info":{"native_token":{"denom":"uaaa"}},"ask_asset_info":{"native_token":{"denom":"ubbb"}}}},{"astro_swap":{"offer_asset_info":{"native_token":{"denom":"ubbb"}},"ask_asset_info":{"native_token":{"denom":"uccc"}}}}],"minimum_receive":"$minimum:string","to":"bob"}},"funds":[{"denom":"uaaa","amount":"$offer:string"}]}
+  ],
+  "metrics": {
+    "First pool (uaaa)": {
+      "address": "contract1",
+      "denom": "uaaa"
+    },
+    "First pool (ubbb)": {
+      "address": "contract1",
+      "denom": "ubbb"
+    },
+    "Second pool (ubbb)": {
+      "address": "contract3",
+      "denom": "ubbb"
+    },
+    "Second pool (uccc)": {
+      "address": "contract3",
+      "denom": "uccc"
+    },
+    "Bob (uccc)": {
+      "address": "bob",
+      "denom": "uccc"
+    },
+    "Stable invariant D": {
+      "address": "contract3",
+      "query": {
+        "query_compute_d": {}
+      }
+    }
+  },
+  "view": "flow",
+  "amm": {
+    "x": "First pool (uaaa)",
+    "y": "First pool (ubbb)"
+  }
+}

@@ -1,0 +1,14 @@
+import { BabylonQuery, Finalized } from "../../storage/bindings/src/lib.cws"
+
+contract Checkpoint {
+  struct Status(height: U64, last_finalized_height: U64, finalized: Bool)
+  #instantiate() {}
+
+  // Both heights refer to Babylon blocks.
+  query #status(height: U64) -> Status {
+    if height == 0 { fail! "Block heights start at one"; }
+    let result = query! Chain.#query[BabylonQuery, Finalized](BabylonQuery.#LatestFinalizedEpochInfo());
+    let last = result.epoch_info.last_block_height;
+    return Status(height, last, height <= last);
+  }
+}

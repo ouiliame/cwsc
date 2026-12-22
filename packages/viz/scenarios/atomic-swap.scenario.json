@@ -1,0 +1,19 @@
+{
+  "id":"atomic-swap",
+  "title":"AtomicSwap",
+  "description":"This example holds one deposit. The owner can return the coins only to the account that paid them in. The contract then clears the deposit record.",
+  "sources":["../../../contracts/examples/atomic-swap/src/AtomicSwap.cws"],
+  "wasm":["atomic-swap"],
+  "actors":{"owner":[],"alice":[{"denom":"uatom","amount":"100"}]},
+  "parameters":{"deposit":{"label":"Deposit in uatom","min":1,"max":100,"step":1,"value":37}},
+  "steps":[
+    {"label":"Accept deposits in uatom","sender":"owner","code":1,"msg":{"allowed_denom":"uatom"}},
+    {"label":"Deposit coins","sender":"alice","address":"contract0","msg":{"deposit":{}},"funds":[{"denom":"uatom","amount":"$deposit:string"}]},
+    {"label":"Request a refund as Alice","sender":"alice","address":"contract0","msg":{"withdraw":{}}},
+    {"label":"Return the deposit to Alice","sender":"owner","address":"contract0","msg":{"withdraw":{}}},
+    {"label":"Request a second refund","sender":"owner","address":"contract0","msg":{"withdraw":{}}}
+  ],
+  "focus":4,
+  "metrics":{"Alice · uatom":{"address":"alice","denom":"uatom"},"Deposit · uatom":{"address":"contract0","denom":"uatom"}},
+  "view":"flow"
+}

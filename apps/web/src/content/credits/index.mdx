@@ -1,12 +1,14 @@
 ---
-title: Credits
+title: CWScript contributors
 description: William Chen designed CWScript. The language and its tools span several repositories, including three different compilers called cwsc.
 ---
-## The compiler in this repository
+<span id="the-compiler-in-this-repository" class="heading-alias" />
 
-**William Chen** (`ouiliame`) wrote the [early language specification](https://github.com/Terran-One/.CWScript-old/blob/ee9e601464512408fcaccae5c79b27d87531ba9a/spec.md) and [Python parser](https://github.com/Terran-One/.CWScript-old/blob/7d1fee703d9b3a3dafe727c45336bb903525f7f0/cwscript/parser.py). Here he built the [Rust renderer](https://github.com/ouiliame/cwsc/commit/0956012d0c766ff443b46cb4ca035166c3bce6cf) and [connected the parser](https://github.com/ouiliame/cwsc/commit/8604dc5035278602a074234ec741f285a69f4718).
+## CWScript compiler contributors
 
-**mconcat** developed the [symbolic evaluator](https://github.com/ouiliame/cwsc/commit/8480e764d4da3572d8c8e58ed061086ee85d2631), [symbol tables](https://github.com/ouiliame/cwsc/commit/ef06177271bf9ea5618d9f0ae0aa89b0595e3a7c) and [type inference with tests](https://github.com/ouiliame/cwsc/commit/fc7b057dfb6c72688b2b6a7ecd45a7e97e0f3ee4), then [began the move to visitors](https://github.com/ouiliame/cwsc/commit/1c9fb9c7b1201ff35186b78e8f0d413734c42bdb). Chen [removed the experimental evaluator](https://github.com/ouiliame/cwsc/commit/15d1218a32cbfe298ec783395ccd99bf50b28c93) later that December.
+**William Chen** (`ouiliame`) wrote the [early language specification](https://github.com/Terran-One/.CWScript-old/blob/ee9e601464512408fcaccae5c79b27d87531ba9a/spec.md) and [Python parser](https://github.com/Terran-One/.CWScript-old/blob/7d1fee703d9b3a3dafe727c45336bb903525f7f0/cwscript/parser.py). In this repository he built the [Rust renderer](https://github.com/ouiliame/cwsc/commit/0956012d0c766ff443b46cb4ca035166c3bce6cf) and [connected the parser](https://github.com/ouiliame/cwsc/commit/8604dc5035278602a074234ec741f285a69f4718).
+
+**mconcat** developed the [symbolic evaluator](https://github.com/ouiliame/cwsc/commit/8480e764d4da3572d8c8e58ed061086ee85d2631), [symbol tables](https://github.com/ouiliame/cwsc/commit/ef06177271bf9ea5618d9f0ae0aa89b0595e3a7c) and [type inference with tests](https://github.com/ouiliame/cwsc/commit/fc7b057dfb6c72688b2b6a7ecd45a7e97e0f3ee4), then [began the move to visitors](https://github.com/ouiliame/cwsc/commit/1c9fb9c7b1201ff35186b78e8f0d413734c42bdb). In December 2023, Chen [removed the experimental evaluator](https://github.com/ouiliame/cwsc/commit/15d1218a32cbfe298ec783395ccd99bf50b28c93) from this compiler.
 
 The [November 2023 history](https://github.com/ouiliame/cwsc/commit/fc6aab161efdf73e86f47cda7cf5529bda3f7203) records assistance from Aider. Chen’s [February 2026 changes](https://github.com/ouiliame/cwsc/commit/69a5fffa8597a49e9448aefa8673711f8687ad6d) credit Claude Opus 4.6 as co-author. The [July compiler and example suite](https://github.com/ouiliame/cwsc/commit/825a7e2bbb739f53d77bc44574a63e2cdf84016c) credit Claude Opus 4.8.
 
@@ -18,24 +20,30 @@ The [November 2023 history](https://github.com/ouiliame/cwsc/commit/fc6aab161efd
 - **Bunchhieng** contributed [grammar changes and a TerraSwap token example](https://github.com/Terran-One/cwscript-v0/commit/30571753e5f5b61800fee1f1b155ee4319c948ea) to the Python v0 prototype. In the earlier TypeScript project, Bunchhieng opened [a testing proposal](https://github.com/Terran-One/.cwsc-old/pull/3) and [a validation proposal](https://github.com/Terran-One/.cwsc-old/pull/4/commits) with a commit by **Siharany Nina Nong**. Both proposals remained unmerged.
 - **Bun** is the Git author listed on the [Mirror example translations](https://github.com/Terran-One/.cwscript-examples-old/commit/cf13ab4045735754e11f134600739a1475f69930). The commit has no linked account.
 
-## Language tools and the interpreter
+<span id="language-tools-and-the-interpreter" class="heading-alias" />
 
-**Kiruse** worked with Chen on LDTK, including its [grammar API](https://github.com/Terran-One/ldtk/commit/2ecc42e8412fcb9f64036a3fd9a858bb134bee84) and [tree transformations](https://github.com/Terran-One/ldtk/commit/3bc4a555fba26b56d9d46a775d1c23bbba2705ab). Kiruse [moved the CWScript parser](https://github.com/Terran-One/cwsc.ts/commit/2ef0546d36b8ef6a68fc5794344438068a9581b1) to `cwsc.ts`.
+## Language tools and interpreter
+
+**Kiruse** worked with Chen on the language development toolkit LDTK, including its [grammar API](https://github.com/Terran-One/ldtk/commit/2ecc42e8412fcb9f64036a3fd9a858bb134bee84) and [tree transformations](https://github.com/Terran-One/ldtk/commit/3bc4a555fba26b56d9d46a775d1c23bbba2705ab). Kiruse [moved the CWScript parser](https://github.com/Terran-One/cwsc.ts/commit/2ef0546d36b8ef6a68fc5794344438068a9581b1) to `cwsc.ts`.
 
 In the separate **hyperweb-io/cwsc** repository, Chen worked on [parsing and interpretation](https://github.com/hyperweb-io/cwsc/commit/a824b3ab65c0b44d5a0e68cee86a20f7ed62f084). Kiruse added [token ranges](https://github.com/hyperweb-io/cwsc/commit/dcd9b73f57ad068d959c865999ca9c7601df47de) on the main branch and [generator nodes](https://github.com/hyperweb-io/cwsc/commit/60db329ce1d46f12404f86a16dfdab409f5f74ad) on a development branch.
 
 **mconcat** [proposed a Rust generator](https://github.com/hyperweb-io/cwsc/pull/8) there and worked on [templates](https://github.com/hyperweb-io/cwsc/commit/4017705617befa454f3c0259e396a12e08482280). The generator pull request remained unmerged. **pyramation** [updated the license and disclaimer](https://github.com/hyperweb-io/cwsc/commit/c4cf2081ff79b20c58e65f4e742bbb9706aa4c04) and [edited that repository’s README](https://github.com/hyperweb-io/cwsc/commit/9f57fc0abb29c1ceb267fffa80ef945a0b5aad8e).
 
-## Editors and documentation
+<span id="editors-and-documentation" class="heading-alias" />
+
+## CWScript editors and documentation
 
 **Yogesh Dabral** (`dabralyogesh`) [started the documentation repository](https://github.com/ouiliame/cwscript-docs/commit/76201ff08abc9bab40aab33d7b80aa500484e6c7) and [set up Docusaurus](https://github.com/ouiliame/cwscript-docs/commit/1a3ee77f21b5bdc1b58dc02f0cc140618084a57e). He also built [CWFiddle’s layout](https://github.com/Terran-One/cw-fiddle-ui/commit/2b0a1dbc39e65dd4e194a55c8889c31990222889) and [integrated its editor](https://github.com/Terran-One/cw-fiddle-ui/commit/e62196d87cfa254990466570953c3123214e6662). **zmarouf** [added the static export command and pinned Node](https://github.com/Terran-One/cw-fiddle-ui/commit/9376b58157fd72c2fc42b12552bbb253518b2dc0) for CWFiddle.
 
-These pages adapt Chen’s [introduction](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/intro.md) and his earlier guides to [context variables](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/context-vars.mdx), [execution](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/execute.mdx), [errors](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/errors.mdx) and [interfaces](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/interfaces.mdx). The [compiler trace](/compiler/) uses new captures of the present compiler. Codex assisted with these pages and examples.
+These pages adapt Chen’s [introduction](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/intro.md) and his earlier guides to [context variables](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/context-vars.mdx), [execution](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/execute.mdx), [errors](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/errors.mdx) and [interfaces](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/interfaces.mdx). The [compiler trace](/compiler/) uses output from the compiler in this repository. Codex assisted with these pages and examples.
 
 Chen added [Shiki highlighting](https://github.com/ouiliame/cwscript-docs/commit/fb736fa148b456e99e6b6fb9f4a717bb60c6a2b1) to the earlier site and [diagnostics and semantic tokens](https://github.com/hyperweb-io/vscode-cwscript/commit/53c04b672030bbd8ee4de76b651dc6e873c8e6df) to VS Code. Kiruse [corrected the symbol hierarchy](https://github.com/hyperweb-io/vscode-cwscript/commit/907b476c5563057b3ec4ff630845c7de9f6fff8d) on the language server branch. This site adapts the [extension’s TextMate grammar](https://github.com/hyperweb-io/vscode-cwscript/blob/main/syntaxes/cwscript.tmLanguage.json).
 
-## Project identity
+<span id="project-identity" class="heading-alias" />
 
-The orange mark follows the [original CWScript artwork](https://github.com/ouiliame/cwsc/tree/HEAD/packages/brand/original). The site uses Berkeley Mono and Figtree. The illustrations were made with OpenAI Imagegen.
+## CWScript logo and typography
+
+The orange mark follows the [original CWScript artwork](https://github.com/ouiliame/cwsc/tree/HEAD/packages/brand/original). The site pairs Figtree with Berkeley Mono where available and uses a system monospace font otherwise. The illustrations were made with OpenAI Imagegen.
 
 CWScript is an independent project and is not affiliated with CosmWasm.

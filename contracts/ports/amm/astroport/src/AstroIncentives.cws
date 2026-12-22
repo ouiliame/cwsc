@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// CWScript adaptation, 2026-12-22. Astroport, astroport-fi/astroport-core
+// e5193b3903f01324424395022126d4e66258f887. See README.md for differences.
+import { AssetInfo, PairType, PairInfo } from "./market.cws"
+
+contract AstroIncentives {
+  struct Asset(info: AssetInfo, amount: U128)
+  struct Minter(minter: String, cap: U128?)
+  enum TokenQuery { #Minter {} }
+  enum PairQuery { #Pair {} }
+  enum FactoryQuery { #Pair(asset_infos: [AssetInfo; 2]), #BlacklistedPairTypes {} }
+  enum Stake { #Deposit(recipient: String?), #DepositFor([String]) }
+  enum Vesting { #Claim(recipient: String, amount: U128) }
+  struct Pool(total: U128, last: U64, index: U256, orphaned: U256, points: U128, configured: Bool)
+  struct Position(amount: U128, index: U256)
+  state {
+    owner: Addr
+    factory: Addr
+    vesting: Addr
+    reward: AssetInfo
+    rate: U128
+    active: List[String]
+    points: U128
+    pools[String]: Pool
+    positions[[String, Addr]]: Position
+  }
+  error Unauthorized()
+  error UnknownPool()
+  error NoPosition()
+  error DuplicatePool()
+  error AmountExceedsBalance(available: U128, withdraw_amount: U128)
+
+  #instantiate(owner: String, factory: String, astro_token: AssetInfo, vesting_contract: String,
+               incentivization_fee_info?: Binary, guardian?: String) {
+    if incentivization_fee_info? { fail! "External incentives are unsupported"; }
+    if guardian? { fail! "Guardian controls are unsupported"; }
+    if astro_token is AssetInfo.#NativeToken {
+      let denom = astro_token.denom;
+      if not Bank.valid_denom(denom) { fail! "Invalid reward denomination"; }
+    } else { Addr.validate!(astro_token.contract_addr); }
+    $state.owner = Addr.validate!(owner);
+    $state.factory = Addr.validate!(factory);
+    $state.vesting = Addr.validate!(vesting_contract);
+    $state.reward = astro_token;
+    $state.rate = 0;
+    $state.points = 0;
+    let active: List[String] = [];
+    $state.active = active;
+  }
+
+  fn registered!($, lp: String, check_disabled: Bool) {
+    let minter = query! Wasm.#smart[Minter](lp, TokenQuery.#Minter());
+    let pair = query! Wasm.#smart[PairInfo](minter.minter, PairQuery.#Pair());
+    let request = FactoryQuery.#Pair(pair.asset_infos);
+    let known = query! Wasm.#smart[PairInfo]($state.factory, request);
+    if known.liquidity_token != lp or known.contract_addr != minter.minter { fail! UnknownPool(); }
+    if check_disabled {
+      let blocked = query! Wasm.#smart[List[PairType]]($state.factory, FactoryQuery.#BlacklistedPairTypes());
+      for kind in blocked { if kind == known.pair_type { fail! "Blocked pool type"; } }
+    }
+  }
+
+  fn scale() -> U256 { return U256(1000000000000000000); }
+
+  // Rewards per share have 18 fractional digits. Carry rewards from an
+  // empty pool until time advances with at least one share staked.
+  fn accrue!($state, lp: String, now: U64) -> Pool {
+    let pool = $state.pools[lp] ?? Pool(0, now, 0, 0, 0, false);
+    if now <= pool.last { return pool; }
+    let pending = pool.orphaned;
+    if pool.points > 0 {
+      let rate = U256($state.rate) * scale();
+      let per_second = rate.multiply_ratio!(U256(pool.points), U256($state.points));
+      pending = pending.checked_add!(per_second.checked_mul!(U256(now - pool.last)));
+    }
+    if pool.total > 0 {
+      pool.index = pool.index.checked_add!(pending / U256(pool.total));
+      pool.orphaned = U256(0);
+    } else { pool.orphaned = pending; }
+    pool.last = now;
+    return pool;
+  }
+
+  exec #setup_pools(pools: List[[String; 2]]) {
+    if $info.sender != $state.owner { fail! Unauthorized(); }
+    let now = $env.block.time.seconds();
+    for lp in $state.active {
+      let old = $.accrue!(lp, now);
+      old.points = U128(0);
+      $state.pools[lp] = old;
+    }
+    let total = U128(0);
+    let active: List[String] = [];
+    for row in pools {
+      let lp = row[0];
+      let points = deserialize![U128](serialize!(row[1]));
+      if points == 0 { fail! "Allocation must be positive"; }
+      for seen in active { if lp == seen { fail! DuplicatePool(); } }
+      $.registered!(lp, true);
+      let pool = $.accrue!(lp, now);
+      pool.points = points;
+      pool.configured = true;
+      $state.pools[lp] = pool;
+      total = total.checked_add!(points);
+      active.push(lp);
+    }
+    $state.active = active;
+    $state.points = total;
+  }
+
+  exec #set_tokens_per_second(amount: U128) {
+    if $info.sender != $state.owner { fail! Unauthorized(); }
+    for lp in $state.active {
+      let pool = $.accrue!(lp, $env.block.time.seconds());
+      $state.pools[lp] = pool;
+    }
+    $state.rate = amount;
+  }
+
+  fn owed!(pool: Pool, position: Position) -> U128 {
+    let delta = pool.index.checked_sub!(position.index);
+    return U128!(delta.multiply_ratio!(U256(position.amount), scale()));
+  }
+
+  // Settle at the old balance before adding or removing shares.
+  fn settle!(mut $state, lp: String, user: Addr, now: U64, add: U128, remove: U128) -> U128 {
+    let pool = $.accrue!(lp, now);
+    let position = $state.positions[[lp, user]] ?? Position(0, 0);
+    if position.amount == 0 and add == 0 { fail! NoPosition(); }
+    if remove > position.amount { fail! AmountExceedsBalance(position.amount, remove); }
+    let payout = owed!(pool, position);
+    pool.total = pool.total.checked_add!(add) - remove;
+    let amount = position.amount.checked_add!(add) - remove;
+    $state.positions[[lp, user]] = Position(amount, pool.index);
+    $state.pools[lp] = pool;
+    return payout;
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    nonpayable!($info);
+    let lp = String($info.sender);
+    $.registered!(lp, false);
+    let hook = deserialize![Stake](msg);
+    let account = String(sender);
+    if hook is Stake.#DepositFor { account = hook[0]; }
+    else { account = hook.recipient ?? sender; }
+    let user = Addr.validate!(account);
+    let payout = $.settle!(lp, user, $env.block.time.seconds(), amount, U128(0));
+    if payout > 0 {
+      exec! Wasm.#execute($state.vesting, serialize!(Vesting.#Claim(String(user), payout)));
+    }
+  }
+
+  exec #withdraw(lp_token: String, amount: U128) {
+    let user = $info.sender;
+    let payout = $.settle!(lp_token, user, $env.block.time.seconds(), U128(0), amount);
+    if payout > 0 {
+      exec! Wasm.#execute($state.vesting, serialize!(Vesting.#Claim(String(user), payout)));
+    }
+    exec! Cw20(lp_token).#transfer(user, amount);
+  }
+
+  exec #claim_rewards(lp_tokens: List[String]) {
+    let seen: List[String] = [];
+    let payout = U128(0);
+    let user = $info.sender;
+    for lp in lp_tokens {
+      for other in seen { if other == lp { fail! DuplicatePool(); } }
+      seen.push(lp);
+      let earned = $.settle!(lp, user, $env.block.time.seconds(), U128(0), U128(0));
+      payout = payout.checked_add!(earned);
+    }
+    if payout > 0 {
+      exec! Wasm.#execute($state.vesting, serialize!(Vesting.#Claim(String(user), payout)));
+    }
+  }
+
+  query #deposit(lp_token: String, user: Addr) -> U128 {
+    let position = $state.positions[[lp_token, user]] ?? Position(0, 0);
+    return position.amount;
+  }
+
+  query #pending_rewards(lp_token: String, user: Addr) -> List[Asset] {
+    let pool = $.accrue!(lp_token, $env.block.time.seconds());
+    let position = $state.positions[[lp_token, user]];
+    if position.amount == 0 { fail! NoPosition(); }
+    let rewards: List[Asset] = [];
+    if pool.configured { rewards.push(Asset($state.reward, owed!(pool, position))); }
+    return rewards;
+  }
+}

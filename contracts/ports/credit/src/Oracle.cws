@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Adapted from Mars 216e0a83, contracts/oracle/base and osmosis. See NOTICE.
+import { PriceSource, PriceResponse } from "./Types.cws"
+
+contract MarsOracle {
+  state {
+    owner: Addr
+    base_denom: String
+    prices[String]: Dec
+  }
+
+  #instantiate(owner: String, base_denom: String) {
+    nonpayable!($info);
+    $state.owner = Addr.validate!(owner);
+    $state.base_denom = base_denom;
+    $state.prices[base_denom] = Dec.one();
+  }
+
+  exec #set_price_source(denom: String, price_source: PriceSource) {
+    nonpayable!($info);
+    if $info.sender != $state.owner { fail! "Unauthorized"; }
+    let price = price_source.fixed.price;
+    if price == Dec.zero() { fail! "Price must be positive"; }
+    if denom == $state.base_denom and price != Dec.one() { fail! "Base price must equal one"; }
+    $state.prices[denom] = price;
+    emit event(action="set_price_source", denom=denom, price=price);
+  }
+
+  query #price(denom: String, kind: String?) -> PriceResponse {
+    return PriceResponse(denom, $state.prices[denom]);
+  }
+}

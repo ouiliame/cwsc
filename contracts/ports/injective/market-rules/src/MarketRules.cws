@@ -1,0 +1,18 @@
+import { ExchangeQuery, InjectiveQuery, MarketResponse } from "../../atomic-order/bindings/src/lib.cws"
+
+contract MarketRules {
+  struct Limits(ticker: String, minimum: SignedDecimal256, value: SignedDecimal256, meets_minimum: Bool)
+  #instantiate() {}
+  query #check_value(market_id: String, quantity: SignedDecimal256, price: SignedDecimal256) -> Limits {
+    let zero = SignedDecimal256!("0");
+    if quantity <= zero or price <= zero { fail! "Expected positive quantity and price"; }
+    let request = InjectiveQuery("exchange", ExchangeQuery.#SpotMarket(market_id));
+    let response = query! Chain.#query[InjectiveQuery, MarketResponse](request);
+    let market = response.market;
+    if market? {
+      let value = price.checked_mul!(quantity);
+      return Limits(market.ticker, market.min_notional, value, value >= market.min_notional);
+    }
+    fail! "Unknown spot market";
+  }
+}

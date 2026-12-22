@@ -1,34 +1,45 @@
 ---
-title: Optional values
-label: Optional values
+title: Optional values in messages and storage
+label: Defaults and missing values
 order: 5
-description: A missing input, an absent storage key and a stored false value can lead to different decisions. CWScript uses the same punctuation in each context.
+description: A default lets a contract proceed without a value. Where the contract applies that default determines whether it can later tell an omitted value from an explicit choice.
 ---
+import ApiTable from '@/components/ApiTable.astro'
 import Pair from '@/content/compiler/_Pair.astro'
 
-## An omitted input
+<span id="an-omitted-input" class="heading-alias" />
 
-The initializer has two optional values. The Rust message stores each in an `Option`. The contract chooses a different default for each.
+## Optional parameters
+
+Counter accepts an optional count and an optional owner. Rust represents each with an `Option`, which can hold a value or indicate that none arrived. The initializer substitutes zero for a missing count and the sender’s address for a missing owner.
 
 <Pair id="default"/>
 
 An omitted count and a supplied zero leave the same number in storage. Once the initializer saves that number, a later query cannot tell which message arrived. A protocol that needs to remember the difference would have to store more information.
 
-## An absent key
+<span id="an-absent-key" class="heading-alias" />
 
-Directory lets each sender save a flag. It exposes three ways to read it. One requires a record, one tests for a record and one supplies a default.
+## Missing map keys and stored values
+
+Directory lets each sender save a flag. A caller deciding whether to enable a feature might treat everyone without a record as having declined. A caller deciding whom to ask for a preference still needs to know who has answered.
 
 <Pair id="map"/>
 
-| State for this address | `exact` | `known` | `enabled` |
-| --- | --- | --- | --- |
-| No record | Error | false | false |
-| Saved false | false | true | false |
-| Saved true | true | true | true |
+The `exact` query requires a record. The `known` query checks for a record, while `enabled` uses `false` as its default.
 
-The middle row is the useful distinction. A sender can explicitly opt out. The directory remembers that choice even though the feature is disabled in both of the first two rows.
+<ApiTable caption="Directory query results by stored value"
+  columns={["Stored flag", "exact", "known", "enabled"]}
+  rows={[
+    ["No record", "Error", "false", "false"],
+    ["Saved false", "false", "true", "false"],
+    ["Saved true", "true", "true", "true"],
+  ]} />
 
-## Failure during a read
+Because `enabled` applies the default when reading, the stored data still distinguishes the first two rows. A sender who explicitly chose `false` gets `true` from `known` and can be left off the reminder list.
+
+<span id="failure-during-a-read" class="heading-alias" />
+
+## Storage decoding errors
 
 The direct query calls `load`. The other two use `may_load`, which can represent a missing key. The generated Rust propagates a storage decoding error before it tests for presence or applies the default.
 

@@ -1,3 +1,5 @@
+import { sha256 } from '@noble/hashes/sha2.js';
+import { protobuf } from './protobuf';
 import type * as A from '../compiler/src/ast';
 import { EngineError, type Event, type TraceStep } from './api';
 import {
@@ -28,6 +30,7 @@ import {
   display,
   divide,
   encodeJSON,
+  encodeBytes,
   equal,
   Failure,
   field,
@@ -122,7 +125,7 @@ class Frame {
       contract: { address },
       block: {
         height: integer(block.height, 'U64'),
-        time: new Num(BigInt(block.time) * 1_000_000_000n, 'U64'),
+        time: new Num(BigInt(block.time) * 1_000_000_000n, 'Timestamp'),
         chain_id: block.chainId,
       },
     };
@@ -132,6 +135,7 @@ class Frame {
         funds: (funds ?? []).map((c) => this.program.named('Coin', c, true)),
       };
     if (reply) {
+      this.context.$id = integer(reply.id, 'U64');
       if (reply.error !== undefined) this.context.$error = reply.error;
       else {
         this.context.$data = reply.data ?? '';
@@ -323,6 +327,7 @@ class Frame {
   }
   private load(name: string, key?: any): any {
     const s = this.slot(name);
+    name = s.namespace;
     const value = Object.hasOwn(this.ctx.state, name)
       ? this.ctx.state[name]
       : undefined;
@@ -330,10 +335,14 @@ class Frame {
       if (key === undefined) unsupported('unindexed storage map');
       const k = this.program.mapKey(s, key);
       if (!value || !Object.hasOwn(value, k)) throw new Missing();
-      return value[k];
+      return s.keyAnnotation === 'legacy'
+        ? this.program.cast(json(value[k]), s.ty, true)
+        : value[k];
     }
     if (value === undefined) throw new Missing();
-    return value;
+    return s.keyAnnotation === 'legacy'
+      ? this.program.cast(json(value), s.ty, true)
+      : value;
   }
   private path(keys: any[]): StoragePath {
     const slot = this.slot(keys[0]);
@@ -341,10 +350,12 @@ class Frame {
       if (keys.length < 2) unsupported('unindexed storage map');
       keys[1] = this.program.mapKey(slot, keys[1]);
     }
+    keys[0] = slot.namespace;
     return { slot, keys: keys.map(asKey) };
   }
   private write({ slot, keys }: StoragePath, op: string, value: any) {
     this.writable();
+    requireValue(slot.keyAnnotation !== 'legacy', 'Read-only storage');
     const mapped = slot.$kind === 'StateMapDefn';
     const state = this.ctx.state,
       name = keys[0];
@@ -357,6 +368,11 @@ class Frame {
     const rest = keys.slice(mapped ? 2 : 1);
     const exists = Object.hasOwn(container, key);
     const saved = exists ? container[key] : undefined;
+    if (slot.snapshot)
+      this.ctx.host.checkpoint(
+        JSON.stringify([this.ctx.address, name, mapped ? key : null]),
+        saved ?? null
+      );
     let before = saved,
       after;
     if (op === 'remove') {
@@ -538,7 +554,15 @@ class Frame {
           this.slot(e.obj.memberName.value).$kind === 'StateMapDefn'
         )
           return this.load(e.obj.memberName.value, key);
-        return field(list(this.eval(e.obj)), String(index(key)));
+        const item = this.eval(e.obj);
+        if (isVariant(item)) {
+          const payload = Object.values(item)[0];
+          return field(
+            Array.isArray(payload) ? payload : [payload],
+            String(index(key))
+          );
+        }
+        return field(list(item), String(index(key)));
       }
       case 'NotExpr':
         return !bool(this.eval(e.expr));
@@ -568,6 +592,18 @@ class Frame {
       case 'IsExpr': {
         const name = typeName(e.rhs),
           variant = this.program.variant(name);
+        if (
+          !variant &&
+          [
+            'WasmMsg.#Execute',
+            'WasmMsg.#Migrate',
+            'WasmMsg.#Instantiate',
+          ].includes(name)
+        )
+          return (
+            Object.hasOwn(this.eval(e.lhs), snake(name.split('.')[1])) !==
+            e.negative
+          );
         if (!variant) unsupported('type check ' + name);
         const key = snake(variant.name.value),
           value = this.eval(e.lhs);
@@ -588,14 +624,12 @@ class Frame {
         try {
           value = this.eval(e.lhs);
         } catch (err) {
-          if (
-            !(
-              err instanceof Missing ||
-              (err instanceof Failure &&
-                e.lhs.$kind === 'CallExpr' &&
-                e.lhs.fallible)
-            )
-          )
+          if (!(
+            err instanceof Missing ||
+            (err instanceof Failure &&
+              (e.lhs.$kind === 'QueryExpr' ||
+                (e.lhs.$kind === 'CallExpr' && e.lhs.fallible)))
+          ))
             throw err;
         }
         return value ?? this.eval(e.rhs);
@@ -637,6 +671,9 @@ class Frame {
   private construct(name: string, args: Argument[]) {
     if (name === 'Coin')
       return this.program.named('Coin', bind(args, ['amount', 'denom']));
+    const [parent, tag] = name.split('.');
+    if (parent === 'Duration' || parent === 'Expiration')
+      return this.program.named(parent, { [snake(tag)]: args[0]?.value ?? {} });
     const def = this.program.types.get(name);
     if (def?.$kind === 'StructDefn') {
       const fields = def.fields.toArray();
@@ -652,6 +689,12 @@ class Frame {
     if (!variant) unsupported('constructor ' + name);
     const key = snake(variant.name.value);
     if (variant.$kind === 'EnumVariantUnitDefn' && !args.length) return key;
+    if (variant.$kind === 'EnumVariantTupleDefn') {
+      const values = args.map((a) => a.value);
+      return this.program.named(name.split('.')[0], {
+        [key]: values.length === 1 ? values[0] : values,
+      });
+    }
     if (variant.$kind !== 'EnumVariantStructDefn')
       unsupported('variant ' + name);
     const fields = (variant as A.EnumVariantStructDefn).fields.toArray();
@@ -696,6 +739,56 @@ class Frame {
       this.label = label;
     }
   }
+  private page(name: string, method: string, fixed: any, opts: Scope) {
+    const slot = this.slot(name);
+    requireValue(slot.$kind === 'StateMapDefn', 'Expected map');
+    const pair = slot.indexTy.$kind === 'TupleTypeExpr';
+    const compare = (x: any, y: any): number => {
+      if (x instanceof Num && y instanceof Num)
+        return x.raw < y.raw ? -1 : x.raw > y.raw ? 1 : 0;
+      if (Array.isArray(x)) {
+        // cw-storage-plus length-prefixes every component except the last.
+        if (typeof x[0] === 'string') {
+          const bytes = new TextEncoder();
+          const diff = bytes.encode(x[0]).length - bytes.encode(y[0]).length;
+          if (diff) return diff;
+        }
+        return compare(x[0], y[0]) || compare(x[1], y[1]);
+      }
+      const bytes = new TextEncoder();
+      const a = bytes.encode(str(x)),
+        b = bytes.encode(str(y));
+      for (let j = 0; j < Math.min(a.length, b.length); j++)
+        if (a[j] !== b[j]) return a[j] - b[j];
+      return a.length - b.length;
+    };
+    const rows: [any, any][] = [];
+    const direction = opts.descending ? -1 : 1;
+    for (const [key, value] of Object.entries(
+      this.ctx.state[slot.namespace] ?? {}
+    )) {
+      this.ctx.host.tick(this.ctx.depth);
+      let item = this.program.cast(pair ? JSON.parse(key) : key, slot.indexTy);
+      if (fixed !== undefined) {
+        requireValue(pair, 'Expected pair key');
+        if (!equal(item[0], fixed)) continue;
+        item = item[1];
+      }
+      if (
+        opts.start_after != null &&
+        compare(item, opts.start_after) * direction <= 0
+      )
+        continue;
+      rows.push([item, copy(value)]);
+    }
+    rows.sort((a, b) => direction * compare(a[0], b[0]));
+    return rows
+      .slice(0, opts.limit == null ? rows.length : index(opts.limit))
+      .map((row) =>
+        method === 'keys' ? row[0] : method === 'values' ? row[1] : row
+      );
+  }
+
   private call(e: A.CallExpr): any {
     const dot = e.fn.$kind === 'DotExpr' ? e.fn : null;
     const owner = dot ? ident(dot.obj) : '';
@@ -706,14 +799,134 @@ class Frame {
       this.write(this.path(ref.keys), 'remove', null);
       return null;
     }
+    if (dot && method === 'at_height') {
+      const ref = reference(dot.obj, this.eval);
+      const path = this.path(ref.keys);
+      requireValue(
+        ref.root === '$state' && path.slot.snapshot,
+        'Expected snapshot storage'
+      );
+      const [name, key] = path.keys;
+      const current =
+        key === undefined ? this.ctx.state[name] : this.ctx.state[name]?.[key];
+      return this.ctx.host.historical(
+        JSON.stringify([this.ctx.address, name, key ?? null]),
+        integer(this.eval(e.args.at(0)!.value), 'U64').raw,
+        current ?? null
+      );
+    }
+    if (dot && ['range', 'keys', 'values', 'prefix'].includes(method)) {
+      const prefix =
+        dot.obj.$kind === 'CallExpr' &&
+        dot.obj.fn.$kind === 'DotExpr' &&
+        dot.obj.fn.memberName.value === 'prefix'
+          ? dot.obj
+          : null;
+      const root =
+        prefix && prefix.fn.$kind === 'DotExpr' ? prefix.fn.obj : dot.obj;
+      if (root.$kind === 'DotExpr' && selfMember(root)) {
+        const args = this.args(e);
+        const fixed = prefix
+          ? this.args(prefix)[0]?.value
+          : method === 'prefix'
+            ? args.shift()?.value
+            : undefined;
+        return this.page(
+          root.memberName.value,
+          method,
+          fixed,
+          bind(args, ['start_after', 'limit', 'descending'])
+        );
+      }
+    }
+    if (owner === 'CW2') {
+      if (method === 'get_contract_version') {
+        if (!Object.hasOwn(this.ctx.state, 'contract_info'))
+          throw new Missing();
+        return copy(this.ctx.state.contract_info);
+      }
+      if (method === 'set_contract_version') {
+        this.writable();
+        const [contract, version] = e.args
+          .toArray()
+          .slice(-2)
+          .map((x) => str(this.eval(x.value)));
+        this.ctx.state.contract_info = { contract, version };
+        return null;
+      }
+    }
     const args = this.args(e);
     const [a, b] = args.map((arg) => arg.value);
+    if (dot && ['push', 'insert', 'remove_at'].includes(method)) {
+      const ref = reference(dot.obj, this.eval);
+      const stored = ref.root === '$state';
+      const items = stored
+        ? [...list(this.load(ref.keys[0]))]
+        : list(this.eval(dot.obj));
+      if (method === 'push') items.push(copy(a));
+      else {
+        const index = Number(num(a).raw);
+        requireValue(
+          index >= 0 &&
+            (method === 'insert'
+              ? index <= items.length
+              : index < items.length),
+          'List index out of bounds'
+        );
+        if (method === 'insert') items.splice(index, 0, copy(b));
+        else items.splice(index, 1);
+      }
+      if (stored) this.write(this.path(ref.keys), '=', items);
+      return null;
+    }
+    if (owner === 'Proto') return protobuf(method, a, b);
+    if (owner === 'Hex' && method === 'encode')
+      return Array.from(bytes(str(a)), (byte) =>
+        byte.toString(16).padStart(2, '0')
+      ).join('');
+    if (owner === 'Hex' && method === 'decode') {
+      requireValue(/^(?:[0-9a-fA-F]{2})*$/.test(str(a)), 'Invalid hex');
+      return encodeBytes(
+        Uint8Array.from(a.match(/../g) ?? [], (pair: string) =>
+          parseInt(pair, 16)
+        )
+      );
+    }
+    if (owner === 'Bank' && method === 'valid_denom')
+      return /^[a-zA-Z][a-zA-Z0-9/:._-]{2,127}$/.test(str(a));
+    if (!dot && method === 'must_pay') {
+      const funds = list(field(a, 'funds'));
+      requireValue(
+        funds.length === 1 &&
+          funds[0].denom === b &&
+          num(funds[0].amount).raw > 0n,
+        'Invalid payment'
+      );
+      return funds[0].amount;
+    }
+    if (!dot && method === 'nonpayable') {
+      requireValue(!list(field(a, 'funds')).length, 'Unexpected funds');
+      return null;
+    }
+    if (
+      owner === 'Timestamp' &&
+      ['from_nanos', 'from_seconds'].includes(method)
+    )
+      return new Num(
+        num(a).raw * (method === 'from_seconds' ? 1000000000n : 1n),
+        'Timestamp'
+      );
     const fn = this.program.defs.get(method);
     if ((!dot || owner === '$') && fn?.$kind === 'FnDefn')
       return this.helper(fn, args);
     if (!dot) {
       if (args.length === 1) {
         if (integral.test(method)) return integer(a, method);
+        if (method === 'Uint64') return integer(a, 'Uint64');
+        if (method === 'sha256') return encodeBytes(sha256(bytes(str(a))));
+        if (method === 'SignedDecimal256')
+          return decimal(display(a), 'SignedDecimal256');
+        if (method === 'Some') return a;
         if (method === 'String') return display(a);
         if (method === 'Addr') return str(a);
         if (method === 'Dec') return decimal(display(a));
@@ -739,6 +952,8 @@ class Frame {
     if (owner === 'Dec') {
       if (method === 'one' && !args.length) return decimal('1');
       if (method === 'zero' && !args.length) return decimal('0');
+      if (method === 'percent' && args.length === 1)
+        return new Num((num(a).raw * scale) / 100n, 'Dec');
       if (method === 'permille' && args.length === 1)
         return new Num((num(a).raw * scale) / 1000n, 'Dec');
       if (method === 'ratio' && args.length === 2)
@@ -754,7 +969,71 @@ class Frame {
         throw new Failure('Invalid instantiate response');
       return this.ctx.reply.instance;
     }
+    if (
+      method === 'parse_response' &&
+      dot.obj.nearestNodeCtx.text === 'Wasm.#execute'
+    ) {
+      requireValue(
+        this.ctx.reply && this.ctx.reply.data === a && a,
+        'Missing execute response'
+      );
+      const data = bytes(a);
+      requireValue(data[0] === 10, 'Invalid response tag');
+      let pos = 1,
+        length = 0,
+        shift = 0;
+      while (true) {
+        requireValue(pos < data.length && shift < 35, 'Invalid length');
+        const n = data[pos++];
+        length += (n & 127) * 2 ** shift;
+        if (n < 128) break;
+        shift += 7;
+      }
+      requireValue(pos + length === data.length, 'Invalid execute response');
+      return { data: length ? encodeBytes(data.subarray(pos)) : null };
+    }
     const obj = this.eval(dot.obj);
+    if (method === 'shorter') {
+      const unit = Object.hasOwn(obj, 'height') ? 'height' : 'time';
+      requireValue(Object.hasOwn(a, unit), 'Duration units differ');
+      return binary('<', obj[unit], a[unit]);
+    }
+    if (method === 'extend') {
+      if (Object.hasOwn(obj, 'never')) return obj;
+      if (Object.hasOwn(obj, 'at_height') && Object.hasOwn(a, 'height'))
+        return variantValue('at_height', binary('+', obj.at_height, a.height));
+      requireValue(
+        Object.hasOwn(obj, 'at_time') && Object.hasOwn(a, 'time'),
+        'Expiration units differ'
+      );
+      return variantValue(
+        'at_time',
+        new Num(
+          num(obj.at_time).raw + num(a.time).raw * 1000000000n,
+          'Timestamp'
+        )
+      );
+    }
+    if (method === 'after') {
+      if (Object.hasOwn(obj, 'height'))
+        return variantValue('at_height', binary('+', a.height, obj.height));
+      return variantValue(
+        'at_time',
+        new Num(num(a.time).raw + num(obj.time).raw * 1000000000n, 'Timestamp')
+      );
+    }
+    if (method === 'is_expired') {
+      if (Object.hasOwn(obj, 'never')) return false;
+      return Object.hasOwn(obj, 'at_height')
+        ? binary('>=', a.height, obj.at_height)
+        : binary('>=', a.time, obj.at_time);
+    }
+    if (method === 'plus_seconds' || method === 'plus_nanos')
+      return new Num(
+        num(obj).raw +
+          num(a).raw * (method === 'plus_seconds' ? 1000000000n : 1n),
+        'Timestamp'
+      );
     if (!args.length) {
       if (method === 'to_string') return display(obj);
       if (method === 'to_base64') {
@@ -798,6 +1077,23 @@ class Frame {
           obj,
           a
         );
+      if (
+        ['checked_add', 'checked_sub', 'checked_mul', 'checked_div'].includes(
+          method
+        )
+      )
+        return binary(
+          '+-*/'[
+            [
+              'checked_add',
+              'checked_sub',
+              'checked_mul',
+              'checked_div',
+            ].indexOf(method)
+          ],
+          obj,
+          a
+        );
       if (method === 'full_mul')
         return new Num(num(obj).raw * num(a).raw, 'U256');
       if (method === 'saturating_sub')
@@ -820,7 +1116,8 @@ export function run(ctx: Context, kind: string, msg: any) {
   try {
     let params = dictionary();
     if (ctx.reply) {
-      entry = ctx.program.replies[ctx.reply.id - 1];
+      const route = Math.floor(ctx.reply.id / 2 ** 32);
+      entry = ctx.program.replies[(route || ctx.reply.id) - 1];
       requireValue(entry, 'Unknown reply id ' + ctx.reply.id);
       const outcome = ctx.reply.error === undefined ? 'success' : 'error';
       // Rust dispatches by msg.id. With reply_always a single callback can
@@ -833,7 +1130,16 @@ export function run(ctx: Context, kind: string, msg: any) {
             : [ctx.reply.error]),
         ];
         entry.params.forEach((p, i) => (params[p.name.value] = values[i]));
-      } else if (entry.params.length) unsupported('reply parameters');
+      } else if (entry.params.length || route) {
+        requireValue(
+          route && entry.params.length === 1 && entry.kind.value === outcome,
+          'Unknown reply route'
+        );
+        params[entry.params.at(0)!.name.value] = integer(
+          ctx.reply.id % 2 ** 32,
+          'U64'
+        );
+      }
     } else {
       const dispatch = kind === 'exec' || kind === 'query';
       requireValue(
@@ -845,11 +1151,22 @@ export function run(ctx: Context, kind: string, msg: any) {
       if (!entry && kind === 'instantiate' && !Object.keys(msg).length)
         return { value: null, frame };
       requireValue(entry, 'Unknown ' + kind + ' ' + name);
-      params = ctx.program.params(
-        entry.params.toArray(),
-        dispatch ? msg[name] : msg,
-        true
-      );
+      let payload = dispatch ? msg[name] : msg;
+      if (
+        (entry.$kind === 'MigrateDefn' && entry.transparent) ||
+        ((entry.$kind === 'ExecDefn' || entry.$kind === 'QueryDefn') &&
+          entry.isTuple)
+      ) {
+        const values = entry.params.length === 1 ? [payload] : list(payload);
+        requireValue(
+          values.length === entry.params.length,
+          'Invalid tuple message length'
+        );
+        payload = Object.fromEntries(
+          entry.params.map((p, j) => [p.name.value, values[j]])
+        );
+      }
+      params = ctx.program.params(entry.params.toArray(), payload, true);
     }
     return { value: frame.invoke(entry, params), frame };
   } catch (e) {

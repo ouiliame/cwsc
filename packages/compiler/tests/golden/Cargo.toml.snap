@@ -7,7 +7,7 @@ cw-utils = "1.0.3"
 schemars = "0.8.15"
 
   [dependencies.cosmwasm-std]
-  features = [ "cosmwasm_1_3" ]
+  features = [ ]
   version = "~1.5.0"
 
   [dependencies.serde]

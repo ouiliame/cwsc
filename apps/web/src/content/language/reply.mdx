@@ -1,28 +1,34 @@
 ---
-title: "Replies"
-description: "A reply handler runs when a submessage finishes with an outcome the caller requested."
+title: "Reply handlers"
+description: "A reply handler lets a contract react to the outcome of a message it sent. The contract chooses whether to request a callback on success, failure or both."
 order: 33
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A failed request
+<span id="a-failed-request" class="heading-alias" />
 
-The annotation requests an error callback. Its argument is the name after `reply.error`. The initializer writes an empty string first. A successful target call leaves that string alone.
+## Error replies
+
+The initializer sets `last_error` to an empty string before it sends the request. If the request fails, `@reply.error(rejected)` asks the chain to call `rejected` with the failure. A successful call leaves the string empty.
 
 <Sample name="Callback" />
 
-## Dispatch by ID
+<span id="dispatch-by-id" class="heading-alias" />
+
+## Reply dispatch by ID
 
 The generated entry point matches the returned ID. Here ID 1 selects `rejected`. An unknown ID produces a contract error.
 
 <Sample rust="callback" />
 
-The handler reads the error string from the result. The generated unwrap depends on the failure policy above.
+The generated handler can extract the error string directly because the annotation limits this callback to failures.
 
 <Sample rust="callback.error" />
 
-## Result fields
+<span id="result-fields" class="heading-alias" />
+
+## Reply context variables
 
 <ApiTable caption="Callback inputs"
   columns={["Handler", "Values supplied by the reply"]}
@@ -31,10 +37,14 @@ The handler reads the error string from the result. The generated unwrap depends
     ["reply.error", "$error gives the failure text."]
   ]} />
 
-Both receive `$env` and mutable storage. There is no `$info`. A handler that can see either outcome must avoid unconditionally reading a field specific to one outcome. The generated accessors can panic for the wrong result.
+Both handlers receive `$env`, the numeric reply ID (`$id`) and mutable storage. Neither receives `$info`. If a handler accepts either outcome, check which one occurred before reading its fields. Reading a failure from a successful response can panic.
 
-## Identifier limits
+<span id="identifier-limits" class="heading-alias" />
 
-The compiler assigns named handlers IDs starting at 1 in the merged declaration order. [Inline replies](/language/submessages/) receive later IDs. An explicit numeric ID must match the generated table. A change in handler order can redirect it.
+## Reply ID assignment
 
-[CosmWasm 1.5](/status/) has no caller-supplied reply payload. State can hold information that a later callback needs. A successful child’s response data is separate from that information.
+The compiler numbers named handlers from 1 in the order their declarations appear after inheritance. [Inline replies](/language/submessages/) get later IDs. If you supply a numeric ID yourself, reordering the handlers can redirect the reply.
+
+## Reply payloads in CosmWasm 1.5
+
+[CosmWasm 1.5](/status/) has no caller-supplied reply payload. A contract can save information for the callback in storage. For a numeric argument, the [reply ID encoding](https://github.com/ouiliame/cwsc/blob/HEAD/docs/contract-bindings.md#reply-arguments-and-id-encoding) reserves the low 32 bits of the ID. The response bytes in `$data` come from the receiving contract.

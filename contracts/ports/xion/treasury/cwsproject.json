@@ -1,0 +1,5 @@
+{
+  "name": "treasury",
+  "version": "0.1.0",
+  "description": "XION fee grant treasury with a CosmWasm 1.5 adapter"
+}

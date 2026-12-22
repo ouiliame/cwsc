@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// CWScript adaptation, 2026-12-22. Astroport, astroport-fi/astroport-core
+// e5193b3903f01324424395022126d4e66258f887. See README.md for differences.
+import { AssetInfo, PairInfo } from "./market.cws"
+
+contract AstroRouter {
+  struct Config(astroport_factory: Addr)
+  struct Asset(info: AssetInfo, amount: U128)
+  struct Hop(offer_asset_info: AssetInfo, ask_asset_info: AssetInfo)
+  struct Operation(astro_swap: Hop)
+  struct Route(operations: List[Operation], minimum_receive: U128?, to: String?, max_spread: Dec?)
+  struct Hook(execute_swap_operations: Route)
+  struct Pending(target: AssetInfo, receiver: Addr, before: U128, minimum: U128)
+  struct Quote(amount: U128)
+  struct Receipt(return_amount: U128)
+  enum FactoryQuery { #Pair(asset_infos: [AssetInfo; 2]) }
+  enum PairQuery { #Simulation(offer_asset: Asset, ask_asset_info: AssetInfo) }
+  struct Simulation(return_amount: U128, spread_amount: U128, commission_amount: U128)
+  enum Swap { #Swap(offer_asset: Asset, ask_asset_info: AssetInfo, belief_price: Dec?, max_spread: Dec?, to: String?) }
+  enum TokenSwap { #Swap(ask_asset_info: AssetInfo, belief_price: Dec?, max_spread: Dec?, to: String?) }
+
+  state {
+    config: Config
+    pending: Pending
+  }
+  error Unauthorized()
+
+  #instantiate(astroport_factory: String) {
+    $state.config = Config(Addr.validate!(astroport_factory));
+  }
+
+  query #config() -> Config { return $state.config; }
+
+  fn validate!($, operations: List[Operation]) {
+    if operations.is_empty() { fail! "Must specify swap operations!"; }
+    if operations.len() > 50 { fail! "The swap operation limit was exceeded!"; }
+    let next = operations[0].astro_swap.offer_asset_info;
+    for operation in operations {
+      let hop = operation.astro_swap;
+      if hop.offer_asset_info != next { fail! "Discontinuous route"; }
+      if hop.ask_asset_info == next { fail! "Repeated asset"; }
+      let path: List[AssetInfo] = [hop.offer_asset_info, hop.ask_asset_info];
+      for info in path {
+        if info is AssetInfo.#NativeToken {
+          let denom = info.denom;
+          if not Bank.valid_denom(denom) { fail! "Invalid denomination"; }
+        } else { Addr.validate!(info.contract_addr); }
+      }
+      next = path[1];
+    }
+  }
+
+  fn pair!($, hop: Hop) -> String {
+    let req = FactoryQuery.#Pair([hop.offer_asset_info, hop.ask_asset_info]);
+    let pair = query! Wasm.#smart[PairInfo]($state.config.astroport_factory, req);
+    return pair.contract_addr;
+  }
+
+  fn balance!($, account: Addr, info: AssetInfo) -> U128 {
+    if info is AssetInfo.#NativeToken {
+      let coin = query! Bank.#balance(account, info.denom);
+      return coin.amount;
+    }
+    return query! Cw20(info.contract_addr).#balance(account);
+  }
+
+  query #simulate_swap_operations(offer_amount: U128, operations: List[Operation]) -> Quote {
+    $.validate!(operations);
+    let amount = offer_amount;
+    for operation in operations {
+      let hop = operation.astro_swap;
+      let pair = $.pair!(hop);
+      let request = PairQuery.#Simulation(Asset(hop.offer_asset_info, amount), hop.ask_asset_info);
+      let quote = query! Wasm.#smart[Simulation](pair, request);
+      amount = quote.return_amount;
+    }
+    return Quote(amount);
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    let hook = deserialize![Hook](msg);
+    let route = hook.execute_swap_operations;
+    let recipient = route.to ?? sender;
+    delegate_exec! #execute_swap_operations(route.operations, route.minimum_receive, Some(recipient), route.max_spread);
+  }
+
+  exec #execute_swap_operations(operations: List[Operation], minimum_receive?: U128, to?: String, max_spread?: Dec) {
+    $.validate!(operations);
+    let receiver = Addr.validate!(to ?? String($info.sender));
+    let last = operations.len() - 1;
+    let target = operations[last].astro_swap.ask_asset_info;
+    let before = $.balance!(receiver, target);
+    $state.pending = Pending(target, receiver, before, minimum_receive ?? 0);
+    let index: U32 = 0;
+    for operation in operations {
+      if index == last {
+        @reply.success(settle)
+        exec! $.#execute_swap_operation(operation, Some(String(receiver)), max_spread, last == 0);
+      } else {
+        delegate_exec! #execute_swap_operation(operation, None, max_spread, false);
+      }
+      index += 1;
+    }
+  }
+
+  // Each callback runs after the previous pool has paid the router.
+  exec #execute_swap_operation(operation: Operation, to?: String, max_spread?: Dec, single: Bool) {
+    if $info.sender != $env.contract.address { fail! Unauthorized(); }
+    let hop = operation.astro_swap;
+    let pair = $.pair!(hop);
+    let info = hop.offer_asset_info;
+    let amount = $.balance!($env.contract.address, info);
+    let price: Dec? = None;
+    // Astroport uses Decimal::MAX to disable per-hop spread checks on a route.
+    if not single { price = Some(Dec!("340282366920938463463.374607431768211455")); }
+    if info is AssetInfo.#NativeToken {
+      let swap = Swap.#Swap(Asset(info, amount), hop.ask_asset_info, price, max_spread, to);
+      exec! Wasm.#execute(pair, serialize!(swap), [Coin(amount, info.denom)]);
+    } else {
+      let hook = TokenSwap.#Swap(hop.ask_asset_info, price, max_spread, to);
+      exec! Cw20(info.contract_addr).#send(pair, amount, serialize!(hook));
+    }
+  }
+
+  reply.success settle() {
+    let pending = $state.pending;
+    let after = $.balance!(pending.receiver, pending.target);
+    let amount = after.checked_sub!(pending.before);
+    let minimum = pending.minimum;
+    if amount < minimum { fail! "Minimum receive {minimum}, received {amount}"; }
+    $res.data = Some(serialize!(Receipt(amount)));
+  }
+}

@@ -1,41 +1,46 @@
 ---
 title: "Imports and exports"
 description: "A local import selects declarations from a neighboring source file. The path is relative to the file containing the import."
-label: "Imports"
 order: 37
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A two-file project
+<span id="a-two-file-project" class="heading-alias" />
 
-The first file exports a record. It contains no contract and supplies no crate of its own.
+## Local import aliases
+
+`Catalog.cws` exports a record named `Title`. Because the file declares no contract, it produces no crate of its own.
 
 <Sample name="Catalog" local />
 
-The second file uses `as` to give the record a local name. The original declaration remains available under `Title` to other files.
+`Library.cws` uses `as` to call the record `Book` locally. Other files can still import the original `Title`.
 
 <Sample name="Library" local />
 
-## Generated type
+<span id="generated-type" class="heading-alias" />
+
+## Imported types in Rust
 
 The record appears in the consumer’s Rust module under its local name. The output needs no separately compiled Rust library for `Catalog.cws`.
 
 <Sample rust="library" />
 
-## Resolution rules
+<span id="resolution-rules" class="heading-alias" />
+
+## Import path resolution
 
 An import lists names inside braces, followed by `from` and a quoted path. The [CLI](/language/cli/) reads relative paths beginning with a dot and ending in `.cws`. It can resolve a parent contract or interface as well as top-level types and constants.
 
-The [reference project](https://github.com/ouiliame/cwsc/tree/HEAD/apps/web/samples/reference) contains these two files. This command checks just the consumer and its direct import from a checkout.
+The [reference project](https://github.com/ouiliame/cwsc/tree/HEAD/apps/web/samples/reference) contains these two files. The [local check](/learn/install/#run-the-example-tests) can follow the import from the consumer.
 
-```bash
-bun run cwsc check apps/web/samples/reference/src/Library.cws
-```
+<span id="limits" class="heading-alias" />
 
-## Limits
+## Browser and CLI import limits
 
 The browser accepts one source string, so these two files need the CLI. A standalone check of a definitions-only file expects a contract. A project build accepts it alongside a contract.
 
-The CLI follows an [inheritance chain](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/composition.test.ts) across files, resolving each parent in the declaring file’s scope. A type used by the generated crate still needs to be in scope. The compiler lacks general package resolution.
+The CLI follows an [inheritance chain](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/composition.test.ts) across files, resolving each parent in the declaring file’s scope. A type used by the generated crate still needs to be in scope. Named [packages](/build/packages/) use a separate registry.
+
+## Export visibility
 
 The grammar accepts `export` on a declaration and a separate export list in braces. The compiler does not consistently enforce visibility. The [inheritance page](/language/inheritance/) describes the separate effect of exporting a contract.

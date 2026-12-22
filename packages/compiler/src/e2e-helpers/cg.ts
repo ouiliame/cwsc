@@ -63,12 +63,16 @@ export class CgErrorMod {
 export type CgStateField = CgStateFieldItem | CgStateFieldMap;
 
 export interface CgStateFieldItem {
+  snapshot?: boolean;
+  namespace?: string;
   $type: 'item';
   name: string;
   ty: string;
 }
 
 export interface CgStateFieldMap {
+  snapshot?: boolean;
+  namespace?: string;
   $type: 'map';
   name: string;
   idxTy: string;
@@ -81,16 +85,22 @@ export class CgStateMod {
   public buildStateFields(): rs.RustSyntax[] {
     const items: rs.RustSyntax[] = [];
     this.stateFields.forEach((x) => {
-      if (x.$type === 'item') {
+      const key = x.namespace ?? x.name;
+      if (x.snapshot) {
+        const kind = x.$type === 'item' ? 'cw_storage_plus::SnapshotItem' : 'cw_storage_plus::SnapshotMap';
+        const args = x.$type === 'item' ? x.ty.slice(5,-1) : x.idxTy + ', ' + x.ty;
+        const keys = [key, key + '__checkpoints', key + '__changelog'].map(k=>JSON.stringify(k)).join(', ');
+        items.push(rs.konst(x.name.toUpperCase(), kind + '<' + args + '>', rs.raw(kind + '::new(' + keys + ', cw_storage_plus::Strategy::EveryBlock)')));
+      } else if (x.$type === 'item') {
         items.push(
-          rs.konst(x.name.toUpperCase(), x.ty, rs.raw(`Item::new("${x.name}")`))
+          rs.konst(x.name.toUpperCase(), x.ty, rs.raw(`Item::new("${key}")`))
         );
       } else if (x.$type === 'map') {
         items.push(
           rs.konst(
             x.name.toUpperCase(),
             `Map<${x.idxTy}, ${x.ty}>`,
-            rs.raw(`Map::new("${x.name}")`)
+            rs.raw(`Map::new("${key}")`)
           )
         );
       }
@@ -126,6 +136,7 @@ export interface CgQueryMsg {
 }
 
 export class CgMsgMod {
+  public transparent = false;
   constructor(
     public instantiateMsg: CgInstantiateMsg,
     public execMsg: CgExecMsg,
@@ -144,9 +155,11 @@ export class CgMsgMod {
     );
   }
 
+  public sudoType?: string;
   public buildExecMsg(): rs.Annotated<rs.EnumDefn> {
     const execVariants = this.execMsg.variants.map((x) => {
       const fields = x.params.map((x) => rs.structField(x.name, x.ty));
+      if (x.isTuple) return rs.variantTuple(x.msgName, x.params.map(p => rs.raw(p.ty)));
       return rs.variantStruct(x.msgName, fields);
     });
     return rs.ann('#[cw_serde]', rs.enumDefn('ExecuteMsg', execVariants));
@@ -155,6 +168,7 @@ export class CgMsgMod {
   public buildQueryMsg(): rs.Annotated<rs.EnumDefn> {
     const queryVariants = this.queryMsg.variants.map((x) => {
       const fields = x.params.map((x) => rs.structField(x.name, x.ty));
+      if (x.isTuple) return rs.variantTuple(x.msgName, x.params.map(p => rs.raw(p.ty)));
       return rs.variantStruct(x.msgName, fields);
     });
     return rs.ann('#[cw_serde]', rs.enumDefn('QueryMsg', queryVariants));
@@ -174,7 +188,10 @@ export class CgMsgMod {
       this.buildExecMsg(),
       this.buildQueryMsg()
     );
-    if (this.migrateMsg) {
+    if (this.sudoType) items.push(rs.typeAliasDefn('SudoMsg',this.sudoType==='SudoMsg'?'super::types::SudoMsg':this.sudoType));
+    if (this.migrateMsg && this.transparent) {
+      items.push(rs.typeAliasDefn('MigrateMsg',this.migrateMsg.params[0].ty));
+    } else if (this.migrateMsg) {
       items.push(
         rs.ann(
           '#[cw_serde]',
@@ -195,6 +212,7 @@ export interface CgInstantiateEntrypoint {
 }
 
 export interface CgExecFn {
+  isTuple: boolean;
   fnName: string;
   msgName: string;
   params: CgParam[];
@@ -205,6 +223,7 @@ export interface CgExecEntrypoint {
 }
 
 export interface CgQueryFn {
+  isTuple: boolean;
   fnName: string;
   msgName: string;
   params: CgParam[];
@@ -216,12 +235,29 @@ export interface CgQueryEntrypoint {
 }
 
 export interface CgReplyHandler {
+  routed?:boolean;
   name: string;
   id: number;
   kind: string; // 'success' | 'error' | 'always'
 }
 
 export class CgContractMod {
+  public sudo = false;
+  public transparent = false;
+  public features: string[] = [];
+  public dependencies: Record<string,string> = {};
+  public customMessage?: string;
+  public customQuery?: string;
+  public hostTypes() {
+    const items: rs.RustSyntax[] = [];
+    if (this.customMessage)
+      items.push(rs.raw('type Response = cosmwasm_std::Response<super::types::' + this.customMessage + '>;'));
+    if (this.customQuery)
+      for (const ty of ['Deps','DepsMut'])
+        items.push(rs.raw(ty === 'Deps' ? "type Deps<'a> = cosmwasm_std::Deps<'a, super::types::" + this.customQuery + ">;" :
+          "type DepsMut<'a> = cosmwasm_std::DepsMut<'a, super::types::" + this.customQuery + ">;"));
+    return items;
+  }
   constructor(
     public instantiateEntrypoint: CgInstantiateEntrypoint,
     public execEntrypoint: CgExecEntrypoint,
@@ -233,7 +269,8 @@ export class CgContractMod {
 
   public buildReplyEntrypoint(): rs.Annotated<rs.FunctionDefn> {
     const arms = this.replyHandlers.map((r) =>
-      rs.arm(`${r.id}u64`, rs.identExpr(`reply_${r.name}_impl(ctx, msg)`))
+      rs.arm(r.routed ? 'id if id >> 32 == ' + r.id + 'u64 && msg.result.is_ok() == ' + (r.kind==='success') :
+        `${r.id}u64`, rs.identExpr(`reply_${r.name}_impl(ctx, msg)`))
     );
     arms.push(
       rs.arm(
@@ -260,22 +297,22 @@ export class CgContractMod {
     );
   }
 
-  public buildMigrateEntrypoint(): rs.Annotated<rs.FunctionDefn> {
-    const args = (this.migrateParams || [])
+  public buildHostEntrypoint(host: 'migrate' | 'sudo'): rs.Annotated<rs.FunctionDefn> {
+    const args = host === 'sudo' || this.transparent ? ', msg' : (this.migrateParams || [])
       .map((p) => `, msg.${p.name}`)
       .join('');
     return this.entryPoint(
       rs.fnDefn(
-        'migrate',
+        host,
         [
           rs.fnParam('deps', 'DepsMut'),
           rs.fnParam('env', 'Env'),
-          rs.fnParam('msg', 'MigrateMsg'),
+          rs.fnParam('msg', host==='sudo'?'SudoMsg':'MigrateMsg'),
         ],
         'Result<Response, ContractError>',
         [
-          rs.raw('let ctx = MigrateCtx { deps, env };'),
-          rs.raw(`migrate_impl(ctx${args})`),
+          rs.raw('let ctx = ' + (host==='sudo'?'SudoCtx':'MigrateCtx') + ' { deps, env };'),
+          rs.raw(host + `_impl(ctx${args})`),
         ]
       )
     );
@@ -324,7 +361,7 @@ export class CgContractMod {
       ]);
       let paramNames = x.params.map((p) => p.name);
       return rs.arm(
-        `ExecuteMsg::${x.msgName} { ${paramNames.join(', ')} }`,
+        x.isTuple ? `ExecuteMsg::${x.msgName}(${paramNames.join(', ')})` : `ExecuteMsg::${x.msgName} { ${paramNames.join(', ')} }`,
         call
       );
     });
@@ -369,7 +406,7 @@ export class CgContractMod {
       let paramNames = x.params.map((p) => p.name);
       // Impl fn already returns Result<Binary, ContractError>, so just call it directly
       return rs.arm(
-        `QueryMsg::${x.msgName} { ${paramNames.join(', ')} }`,
+        x.isTuple ? `QueryMsg::${x.msgName}(${paramNames.join(', ')})` : `QueryMsg::${x.msgName} { ${paramNames.join(', ')} }`,
         call
       );
     });
@@ -406,6 +443,7 @@ export class CgContractMod {
       rs.use('super::msg::*'),
       rs.use('super::implementation::*'),
       rs.use('cosmwasm_std::*'),
+      ...this.hostTypes(),
       this.buildInstantiateEntrypoint(),
       this.buildExecEntrypoint(),
       this.buildQueryEntrypoint(),
@@ -413,9 +451,8 @@ export class CgContractMod {
     if (this.replyHandlers.length > 0) {
       items.push(this.buildReplyEntrypoint());
     }
-    if (this.migrateParams) {
-      items.push(this.buildMigrateEntrypoint());
-    }
+    if (this.migrateParams) items.push(this.buildHostEntrypoint('migrate'));
+    if (this.sudo) items.push(this.buildHostEntrypoint('sudo'));
     return rs.mod('contract', items);
   }
 }
@@ -488,15 +525,16 @@ export class CgImplentationMod {
     });
   }
 
-  public buildMigrateImplFn(): rs.FunctionDefn | null {
-    if (!this.migrateImplFn) return null;
-    const params = this.migrateImplFn.params.map((p) => rs.fnParam(p.name, p.ty));
-    const body = CgImplentationMod.terminateBody(this.migrateImplFn.body).map(
+  public sudoImplFn?: CgMigrateImplFn;
+  public buildHostImplFn(host: 'migrate' | 'sudo', impl?: CgMigrateImplFn | null): rs.FunctionDefn | null {
+    if (!impl) return null;
+    const params = impl.params.map((p) => rs.fnParam(p.name, p.ty));
+    const body = CgImplentationMod.terminateBody(impl.body).map(
       (b) => rs.raw(b)
     );
     return rs.fnDefn(
-      'migrate_impl',
-      [rs.fnParam('mut ctx', 'MigrateCtx'), ...params],
+      host+'_impl',
+      [rs.fnParam('mut ctx', host==='sudo'?'SudoCtx':'MigrateCtx'), ...params],
       'Result<Response, ContractError>',
       [
         rs.raw('let mut _response = Response::new();'),
@@ -597,8 +635,9 @@ export class CgImplentationMod {
     });
   }
 
-  public build(): rs.ModuleDefn {
+  public build(hostTypes:rs.RustSyntax[]=[]): rs.ModuleDefn {
     const items: rs.RustSyntax[] = [
+      ...hostTypes,
       rs.use('super::cws::*'),
       rs.use('super::error::*'),
       rs.use('super::msg::*'),
@@ -614,13 +653,16 @@ export class CgImplentationMod {
     const queryImplFns = this.buildQueryImplFns();
     const helperFns = this.buildHelperFns();
     const replyImplFns = this.buildReplyImplFns();
-    const migrateImplFn = this.buildMigrateImplFn();
+    const migrateImplFn = this.buildHostImplFn('migrate',this.migrateImplFn);
+    const sudoImplFn = this.buildHostImplFn('sudo',this.sudoImplFn);
+    if (sudoImplFn) items.push(rs.typeAliasDefn("SudoCtx<'a>","ReplyCtx<'a>"));
 
     items.push(
       ...this.extraRawItems.map((r) => rs.raw(r)),
       instImplFn,
       ...execImplFns,
       ...queryImplFns,
+      ...(sudoImplFn ? [sudoImplFn] : []),
       ...(migrateImplFn ? [migrateImplFn] : []),
       ...replyImplFns,
       ...helperFns
@@ -829,7 +871,8 @@ export class CgTypesMod {
   }
 }
 
-export const CWS_MOD = rs.mod('cws', [
+function contextModule(hostTypes: rs.RustSyntax[]) { return rs.mod('cws', [
+  ...hostTypes,
   rs.use('cosmwasm_schema::cw_serde'),
   rs.use('cosmwasm_std::*'),
   rs.structDefn("ExecuteCtx<'a>", [
@@ -850,7 +893,7 @@ export const CWS_MOD = rs.mod('cws', [
   ]),
   rs.typeAliasDefn("MigrateCtx<'a>", "ReplyCtx<'a>"),
   rs.ann('#[cw_serde]', rs.tupleStructDefn('CWSQueryResponse<T>', ['T'])),
-]);
+]); }
 
 export class CgContractCrate {
   public constructor(
@@ -888,9 +931,9 @@ export class CgContractCrate {
       this.errorMod.build(),
       this.msgMod.build(),
       this.contractMod.build(),
-      this.implMod.build(),
+      this.implMod.build(this.contractMod.hostTypes()),
       this.typesMod.build(),
-      CWS_MOD, // TODO: runtime should be a separate crate
+      contextModule(this.contractMod.hostTypes()),
     ]);
     // Crate-level lint allowances: generated code prioritizes correctness
     // over lint cleanliness.
@@ -899,6 +942,10 @@ export class CgContractCrate {
       'unused_parens, dead_code, unreachable_code, unreachable_patterns, ' +
       'path_statements, non_camel_case_types, non_snake_case, clippy::all)]\n\n';
     const code = allows + mod.render();
+    // Select capability markers per crate. Keep the shared template immutable.
+    const features = this.contractMod.features;
+    crate.config.dependencies = { ...cargoToml.dependencies, ...this.contractMod.dependencies,
+      'cosmwasm-std': {features, version: '~1.5.0'} };
     crate.setFile('src/lib.rs', code);
     return crate;
   }

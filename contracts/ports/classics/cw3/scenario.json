@@ -1,0 +1,28 @@
+{
+  "id": "fixed-multisig",
+  "title": "CW3 multisig payments",
+  "description": "Alice proposes a payment from a shared account. Her own vote counts toward the required weight of three. Change the payment to see when the account needs more funds.",
+  "sources": ["src/Multisig.cws"],
+  "actors": {
+    "alice": [{"denom":"uwork","amount":"12"}],
+    "carol": [],
+    "bob": [{"denom":"uwork","amount":"8"}]
+  },
+  "parameters": {
+    "amount": {"label":"Payment in uwork","min":4,"max":20,"step":1,"value":15}
+  },
+  "steps": [
+    {"label":"Fund the shared account","sender":"alice","code":1,"msg":{"voters":[{"addr":"alice","weight":1},{"addr":"bob","weight":2},{"addr":"carol","weight":1}],"threshold":{"absolute_count":{"weight":3}},"max_voting_period":{"height":8}},"funds":[{"denom":"uwork","amount":"12"}]},
+    {"label":"Propose payment to the printer","sender":"alice","address":"contract0","msg":{"propose":{"title":"Printing","description":"Field manuals","msgs":[{"bank":{"send":{"to_address":"printer","amount":[{"denom":"uwork","amount":"$amount:string"}]}}}]}}},
+    {"label":"Try to pay before approval","sender":"carol","address":"contract0","msg":{"execute":{"proposal_id":1}}},
+    {"label":"Cast Bob’s vote with weight two","sender":"bob","address":"contract0","msg":{"vote":{"proposal_id":1,"vote":"yes"}}},
+    {"label":"Execute the payment","sender":"carol","address":"contract0","msg":{"execute":{"proposal_id":1}}},
+    {"label":"Deposit eight more coins","sender":"bob","address":"contract0","funds":[{"denom":"uwork","amount":"8"}]},
+    {"label":"Retry the same proposal","sender":"carol","address":"contract0","msg":{"execute":{"proposal_id":1}}}
+  ],
+  "metrics": {
+    "Shared account": {"address":"contract0","denom":"uwork"},
+    "Printer": {"address":"printer","denom":"uwork"}
+  },
+  "view": "flow"
+}

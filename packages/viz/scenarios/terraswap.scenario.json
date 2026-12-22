@@ -1,0 +1,33 @@
+{
+  "id": "terraswap",
+  "title": "TerraSwap",
+  "description": "A pool holds two coins, uaaa and ubbb. Bob trades uaaa for ubbb. A larger order takes a bigger share of the pool, so each uaaa buys less.",
+  "sources": [
+    "../../../contracts/examples/terraswap/src/TerraswapToken.cws",
+    "../../../contracts/examples/terraswap/src/TerraswapPair.cws",
+    "../../../contracts/examples/terraswap/src/TerraswapFactory.cws"
+  ],
+  "wasm": ["terraswap-token", "terraswap-pair", "terraswap-factory"],
+  "actors": {
+    "alice": [{"denom":"uaaa","amount":"100000"},{"denom":"ubbb","amount":"400000"}],
+    "bob": [{"denom":"uaaa","amount":"80000"}]
+  },
+  "parameters": {
+    "offer": {"label":"Offer in uaaa","min":1000,"max":50000,"step":1000,"value":25000}
+  },
+  "steps": [
+    {"label":"Create the factory","sender":"alice","code":3,"msg":{"pair_code_id":2,"token_code_id":1}},
+    {"label":"Create the pair and its share token","sender":"alice","address":"contract0","msg":{"create_pair":{"asset_infos":[{"native_token":{"denom":"uaaa"}},{"native_token":{"denom":"ubbb"}}]}}},
+    {"label":"Fund the pool","sender":"alice","address":"contract1","msg":{"provide_liquidity":{"assets":[{"info":{"native_token":{"denom":"uaaa"}},"amount":"100000"},{"info":{"native_token":{"denom":"ubbb"}},"amount":"400000"}]}},"funds":[{"denom":"uaaa","amount":"100000"},{"denom":"ubbb","amount":"400000"}]},
+    {"label":"Trade with a 0.1% spread limit","sender":"bob","address":"contract1","msg":{"swap":{"offer_asset":{"info":{"native_token":{"denom":"uaaa"}},"amount":"$offer:string"},"max_spread":"0.001"}},"funds":[{"denom":"uaaa","amount":"$offer:string"}]},
+    {"label":"Trade with a 50% spread limit","sender":"bob","address":"contract1","msg":{"swap":{"offer_asset":{"info":{"native_token":{"denom":"uaaa"}},"amount":"$offer:string"},"max_spread":"0.5"}},"funds":[{"denom":"uaaa","amount":"$offer:string"}]}
+  ],
+  "metrics": {
+    "Pool · uaaa": {"address":"contract1","query":{"pool":{}},"path":"assets.0.amount"},
+    "Pool · ubbb": {"address":"contract1","query":{"pool":{}},"path":"assets.1.amount"},
+    "Bob · ubbb": {"address":"bob","denom":"ubbb"},
+    "Pool shares": {"address":"contract1","query":{"pool":{}},"path":"total_share"}
+  },
+  "amm": {"x":"Pool · uaaa","y":"Pool · ubbb"},
+  "view": "amm"
+}

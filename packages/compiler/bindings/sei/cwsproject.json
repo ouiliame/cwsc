@@ -1,0 +1,7 @@
+{
+  "name": "sei",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Read historical Sei oracle rates and time-weighted averages.",
+  "dependencies": {}
+}

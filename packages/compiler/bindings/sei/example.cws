@@ -1,0 +1,2 @@
+import { Sei } from "sei";
+contract Adapter extends Sei {}

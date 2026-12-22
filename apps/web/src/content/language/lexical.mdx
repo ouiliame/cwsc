@@ -1,14 +1,16 @@
 ---
 title: "Lexical structure"
-description: "The lexer separates names, literals and punctuation before the parser sees a contract."
+description: "The lexer splits the source into tokens, the units the parser recognizes. A space can change where a token ends and turn a type parameter into an arithmetic operator."
 order: 2
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Names and prefixes
+<span id="names-and-prefixes" class="heading-alias" />
 
-A plain name starts with an ASCII letter or underscore. Later characters may also be digits. Names are case sensitive. The compiler requires a contract name to start with a letter.
+## Identifiers and prefixes
+
+Names are case sensitive. Start a plain identifier with an ASCII letter or underscore, then use letters, underscores or digits. A contract name must start with a letter.
 
 <ApiTable caption="Identifier classes"
   columns={["Form", "Meaning"]}
@@ -27,7 +29,7 @@ The compiler leaves the separator in the integer literal. The leading documentat
 
 ## Whitespace and comments
 
-Spaces, tabs and line endings separate tokens. Newlines have no special role as statement terminators. Most statements accept a final semicolon. A semicolon helps separate expressions that could otherwise form a call or index.
+Spaces, tabs and line endings separate tokens. A newline alone does not end a statement, so use a semicolon between expressions that could otherwise form a call or index. Most statements accept a final semicolon.
 
 - `//` begins a line comment. A block comment begins with `/*` and ends at the first `*/`.
 - `///` and `/** … */` produce documentation tokens. They belong before declarations or parameters that accept documentation. A documentation line needs a line ending.
@@ -35,13 +37,15 @@ Spaces, tabs and line endings separate tokens. Newlines have no special role as 
 
 ## Literals
 
-Integers use decimal digits. One underscore may separate adjacent digits. A decimal literal needs digits on both sides of the point. The lexer has no hexadecimal or exponent notation. A decimal literal in an expression becomes a string parsed as `Decimal` at runtime. A separator that the lexer accepts can still fail that conversion.
+Write integers in decimal, with at most one underscore between adjacent digits. Decimal literals require digits on both sides of the point. The lexer accepts neither hexadecimal nor exponent notation. At runtime the contract parses decimal text as `Decimal`, which can reject a separator the lexer accepted.
 
 Boolean literals are `true` and `false`. `None` denotes absence in an [optional value](/language/optionals/). [String literals](/language/strings/) distinguish single and double quotes.
 
 ## Token boundaries
 
 Spaces matter around remainder. In `a%b` the lexer sees a name followed by the type variable `%b`. In `a % b` it sees a binary operator. The two characters in `??` also form a single token.
+
+## Reserved identifiers
 
 The lexer reserves `defer`, but the active statement grammar has no deferred-send modifier. The compiler already places an [outgoing message](/language/calls/) in the response.
 

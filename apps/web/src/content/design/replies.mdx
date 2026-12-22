@@ -1,20 +1,24 @@
 ---
 title: Named reply handlers
-label: Replies
+label: Reply handlers
 order: 15
-description: A factory asks the host to create a child contract. CWScript connects the request to a callback by name. CosmWasm 1.5 connects them by number.
+description: To learn whether an outgoing request succeeded, a contract can ask CosmWasm to call a reply handler. CWScript lets the author name that handler and assigns the number CosmWasm 1.5 uses to find it.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 
-## The request
+<span id="the-request" class="heading-alias" />
 
-Factory stores a flag that starts out false. Its create handler takes an uploaded code ID and an encoded initialization message. The annotation requests a callback if creation succeeds.
+## Submessage creation and reply policy
+
+Factory creates new contracts. Adding a creation request to its response tells CosmWasm to try, so setting `created` at that point would be premature. The flag starts out false. The `@reply.success` annotation asks for a callback only if creation succeeds.
 
 <Pair id="creation"/>
 
-The generated `SubMsg` contains the request, a numeric ID and the success policy. The label `child` belongs to the new instance. It has no role in routing the reply.
+The generated `SubMsg` pairs the uploaded code ID and initialization message with a reply ID and a success policy. The label `child` belongs to the new instance and plays no part in routing the reply.
 
-## The callback
+<span id="the-callback" class="heading-alias" />
+
+## Reply dispatch by ID
 
 The host supplies a `Reply` to the parent’s reply entry point. Its dispatcher uses the ID to choose an implementation.
 
@@ -22,7 +26,9 @@ The host supplies a `Reply` to the parent’s reply entry point. Its dispatcher 
 
 A native test gave Factory the code ID for Counter and an encoded empty object as the initialization message. The flag was false before creation and true after the success callback. This flag records that a child was created at least once. It cannot identify which child.
 
-## The cost of assigned IDs
+<span id="the-cost-of-assigned-ids" class="heading-alias" />
+
+## Reply IDs and declaration order
 
 A handwritten Rust dispatcher can reserve a fixed number for each operation. The generator assigns numbers to named handlers in declaration order. In this file `ready` gets 1. Moving a handler can change the number even when the name stays the same.
 

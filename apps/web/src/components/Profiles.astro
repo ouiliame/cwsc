@@ -1,0 +1,43 @@
+---
+import { chains, artifacts } from '@/content/chains/_checks.json';
+import { href } from '@/utils/site';
+const { summary = false } = Astro.props;
+const matched = chains.filter(p => p.scope === 'matched');
+const scopes = [
+  ['matched', 'Matched chain configurations'],
+  ['proxy', 'Comparison builds of the Wasm checker'],
+  ['historical', 'Historical chain configurations'],
+  ['stale', 'Outdated chain observations'],
+  ['unavailable', 'Unverified chain configurations'],
+  ['inapplicable', 'Different or missing Wasm runtime'],
+];
+---
+{summary ? <p>Of <a href={href('chains/')}>{chains.length} networks in the survey</a>, {matched.length} had a public configuration that matched the sampled node. Those networks were {new Intl.ListFormat('en').format(matched.map(p => p.name))}.</p> :
+  scopes.map(([scope,title]) => <section>
+    <h3>{title}</h3>
+    <div class="table-wrap" tabindex="0" role="region" aria-label={title}>
+      <table>
+        <thead><tr><th>Network and source</th><th>Checker</th><th>Wasm files accepted</th><th>Code uploads</th></tr></thead>
+        <tbody>{chains.filter(p => p.scope === scope).map(row => {
+          return <tr>
+            <th scope="row">{row.source ? <a href={row.source}>{row.name}</a> : row.name}<small>{row.id}</small></th>
+            <td>{row.version ?? 'None'}</td>
+            <td>{row.passes === undefined ? 'No test' : row.passes + ' of ' + artifacts.length}</td>
+            <td>{row.policy ? <a href={row.policy}>{row.access}</a> : row.access}</td>
+          </tr>;
+        })}</tbody>
+      </table>
+    </div>
+  </section>)}
+<style>
+  small { display:block; margin-top:4px; color:var(--dim) }
+  .table-wrap table { table-layout:fixed; min-width:0; font-size:13px }
+  .table-wrap :is(td,th) { padding:10px; overflow-wrap:anywhere }
+  th:first-child { width:32% }
+  tr > :nth-child(2) { width:16% }
+  @media(max-width:620px) {
+    .table-wrap table { font-size:12px }
+    .table-wrap :is(td,th) { padding:8px 4px; line-height:1.4 }
+    tr > :nth-child(2) { width:19% }
+  }
+</style>

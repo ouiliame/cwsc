@@ -1,6 +1,6 @@
-The shop will exchange ink for prints. Both are simulated assets with their own bank balances. One unit of `uink` buys a fixed number of `uprint` units. We call that number the rate.
+A quote tells a customer how many prints an order would buy without moving any coins. The shop exchanges simulated ink (`uink`) for prints (`uprint`) at a fixed rate.
 
-A quote tells a customer how many prints an order would buy without moving any coins. At a rate of 2, an offer of 4 units of ink buys 8 prints.
+The rate is the number of prints per unit of ink. At a rate of 2, an offer of 4 units buys 8 prints.
 
 ## Task
 
@@ -10,6 +10,8 @@ The query should calculate the output for the requested quantity. The checks use
 
 `amount.mul!(factor)` multiplies two `U128` values. The exclamation point marks an operation that can fail if the answer won’t fit.
 
-## What Rust sees
+## Checked multiplication in Rust
+
+<a name="what-rust-sees"></a>
 
 The generated `checked_mul` returns a `Result`, which holds either the product or an error. If multiplication overflows, the query passes back an error instead of a smaller, wrapped quote.

@@ -1,0 +1,203 @@
+import { deepStrictEqual } from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { dirname, join, resolve } from 'node:path';
+import { compileFile } from '../compiler/src/compiler';
+import { typeName, type Program } from '../engine/program';
+import type { Trial } from './context';
+import type { Source } from './source';
+import driver from './replay.rs' with { type: 'text' };
+
+function keyPart(key: Buffer, type: string) {
+  if (/^U(8|16|32|64|128)$/.test(type)) {
+    const n = BigInt('0x' + key.toString('hex'));
+    return n > BigInt(Number.MAX_SAFE_INTEGER) || type === 'U128'
+      ? String(n)
+      : Number(n);
+  }
+  if (['Addr', 'Address', 'String'].includes(type)) return key.toString('utf8');
+  throw Error('Unsupported Rust storage key ' + type);
+}
+
+// cw-storage-plus prefixes each nonfinal key component with a big-endian
+// u16 byte length. Numeric keys are big endian, including inside tuples.
+function decode(program: Program, raw: [string, unknown][]) {
+  const state: Record<string, any> = Object.create(null);
+  const slots = [...program.slots.values()];
+  const history = new Set(
+    slots
+      .filter((s) => s.snapshot)
+      .flatMap((s) => [
+        s.namespace + '__changelog',
+        s.namespace + '__checkpoints',
+      ])
+  );
+  for (const [base64, value] of raw) {
+    let key = Buffer.from(base64, 'base64');
+    function part() {
+      const end = 2 + key.readUInt16BE();
+      const bytes = key.subarray(2, end);
+      key = key.subarray(end);
+      return bytes;
+    }
+    if (key[0] !== 0) {
+      state[key.toString('utf8')] = value;
+      continue;
+    }
+    const namespace = part().toString('utf8');
+    if (history.has(namespace)) continue;
+    const map = slots.find((s) => s.namespace === namespace);
+    if (map?.$kind !== 'StateMapDefn')
+      throw Error('Unknown Rust map ' + namespace);
+    const ty = map.indexTy;
+    const index =
+      ty.$kind === 'TupleTypeExpr'
+        ? JSON.stringify(
+            ty.elements.map((t, i) =>
+              keyPart(i === ty.elements.length - 1 ? key : part(), typeName(t))
+            )
+          )
+        : String(keyPart(key, typeName(ty)));
+    (state[namespace] ??= Object.create(null))[index] = value;
+  }
+  return JSON.parse(JSON.stringify(state));
+}
+
+export class Mismatch extends Error {
+  constructor(
+    readonly position: number,
+    readonly field: string,
+    detail: string
+  ) {
+    super(
+      `Rust and the interpreter disagree at call ${position} (${field})\n${detail}`
+    );
+  }
+}
+
+export function replay(binary: string, index: number, trial: Trial) {
+  const input = JSON.stringify({
+    index,
+    accounts: Object.fromEntries(trial.initial),
+    calls: trial.calls.map(({ call, snapshot }) => ({
+      ...call,
+      addresses: Object.keys(snapshot!.bank),
+    })),
+  });
+  const child = spawnSync(binary, [], {
+    input,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: 30000,
+  });
+  if (child.error) throw child.error;
+  if (child.status !== 0) throw Error('Rust replay failed\n' + child.stderr);
+  const lines = child.stdout.trim().split('\n');
+  if (lines.length !== trial.calls.length)
+    throw Error('Incomplete Rust replay');
+  for (const [i, { result, snapshot }] of trial.calls.entries()) {
+    const row = JSON.parse(lines[i]);
+    const fields = {
+      result: [row.result, result],
+      state: [
+        decode(trial.metrics.source.program, row.storage),
+        snapshot!.state,
+      ],
+      bank: [row.bank, snapshot!.bank],
+    };
+    for (const [name, [rust, engine]] of Object.entries(fields)) {
+      try {
+        deepStrictEqual(rust, engine);
+      } catch (e) {
+        throw new Mismatch(i + 1, name, String(e));
+      }
+    }
+  }
+}
+
+function fingerprint(input: unknown) {
+  return createHash('sha256')
+    .update(JSON.stringify(input))
+    .digest('hex')
+    .slice(0, 20);
+}
+
+export function buildRust(sources: Source[]) {
+  const output: Record<string, string> = {};
+  let manifest = `[workspace]
+[dependencies]
+cosmwasm-std = "~1.5.0"
+cw-multi-test = "=0.20.1"
+cw-utils = "1.0.3"
+serde_json = "1"
+`;
+  const arms = sources.map(({ unit }, i) => {
+    const { files, name, diagnostics } = compileFile(unit);
+    if (!name)
+      throw Error(
+        diagnostics
+          .map(
+            (d) => `${d.file ?? unit.file}:${d.line}:${d.column} ${d.message}`
+          )
+          .join('\n')
+      );
+    const lib = files['src/lib.rs'];
+    const module = lib.match(/^pub mod (\w+) \{/m)?.[1];
+    if (!module) throw Error('Missing generated module in ' + name);
+    // Cargo can reuse the rlib of a different workspace member when
+    // several drivers share a target directory and relative member path.
+    // The crate identity must follow the generated bytes, never its index.
+    const alias = 'fixture_' + fingerprint([lib, files['Cargo.toml']]);
+    if (!Object.hasOwn(output, alias + '/src/lib.rs')) {
+      output[alias + '/src/lib.rs'] = lib;
+      output[alias + '/Cargo.toml'] = files['Cargo.toml'].replace(
+        `name = "${name}"`,
+        `name = "${alias}"`
+      );
+      manifest += `${alias} = { path = "${alias}", features = ["library"] }\n`;
+    }
+    const reply = /pub fn reply\(/.test(lib) ? '.with_reply(reply)' : '';
+    return `${i} => { use ${alias}::${module}::contract::*; Box::new(ContractWrapper::new(execute, instantiate, query)${reply}) },`;
+  });
+  const wrappers = `fn wrapper(i:u64) -> Box<dyn Contract<Empty>> {
+      match i { ${arms.join('\n')} _ => unreachable!() }
+    }`;
+  output['src/main.rs'] = driver.replace('// CWSC_WRAPPERS', wrappers);
+  // Key the driver and its path dependencies together. A change to any
+  // generated file must select a new binary. Unchanged runs reuse Cargo's
+  // lockfile and artifacts, including when only the test inputs change.
+  const digest = fingerprint([manifest, output]);
+  const binary = 'cwsc-replay-' + digest;
+  output['Cargo.toml'] = `[package]
+name = "${binary}"
+version = "0.0.0"
+edition = "2021"
+publish = false
+${manifest}`;
+  const target = resolve(process.env.CARGO_TARGET_DIR ?? '.cache/target');
+  const dir = join(target, 'cwsc-tests', digest);
+  for (const [file, text] of Object.entries(output)) {
+    const path = join(dir, file);
+    if (existsSync(path) && readFileSync(path, 'utf8') === text) continue;
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text);
+  }
+  const proc = spawnSync(
+    'cargo',
+    ['build', '--message-format=json-render-diagnostics', '--quiet'],
+    {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, CARGO_TARGET_DIR: target },
+    }
+  );
+  if (proc.error) throw proc.error;
+  if (proc.status !== 0) throw Error('Rust build failed\n' + proc.stderr);
+  for (const line of proc.stdout.trim().split('\n')) {
+    const artifact = JSON.parse(line);
+    if (artifact.target?.name === binary && artifact.executable)
+      return artifact.executable as string;
+  }
+  throw Error('Cargo did not produce the test driver');
+}

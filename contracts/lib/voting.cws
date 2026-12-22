@@ -1,0 +1,61 @@
+// Single-choice voting rules. The caller selects individual or final votes.
+contract Voting {
+  enum PercentageThreshold { #Majority {}, #Percent([Dec]) }
+  enum Threshold {
+    #AbsolutePercentage(percentage: PercentageThreshold),
+    #ThresholdQuorum(threshold: PercentageThreshold, quorum: PercentageThreshold),
+    #AbsoluteCount(threshold: U128)
+  }
+  struct Votes { yes: U128, no: U128, abstain: U128 }
+  struct Decision { passed: Bool, rejected: Bool }
+
+  fn meets!(rule: PercentageThreshold, weight: U128, options: U128, quorum: Bool) -> Bool {
+    if rule is PercentageThreshold.#Percent {
+      let rate = rule[0];
+      if rate > Dec.one() { fail! "Percentage exceeds one"; }
+      if not quorum and rate == Dec.zero() { fail! "Threshold is zero"; }
+      if options == 0 { return false; }
+      let scaled = options.full_mul(1000000000);
+      let needed = scaled.multiply_ratio!(U256(rate.atomics()), U256(Dec.one().atomics()));
+      return weight.full_mul(1000000000) >= needed;
+    }
+    return weight.full_mul(2) > U256(options);
+  }
+
+  fn decide!(rule: Threshold, votes: Votes, power: U128, expired: Bool, revoting: Bool) -> Decision {
+    let cast = votes.yes.checked_add!(votes.no).checked_add!(votes.abstain);
+    let remaining = power.checked_sub!(cast);
+    let options = power.checked_sub!(votes.abstain);
+    let early = not expired and revoting;
+    if rule is Threshold.#AbsoluteCount {
+      let { threshold } = rule;
+      if threshold == U128(0) { fail! "Threshold is zero"; }
+      if early { return Decision(false, false); }
+      let won = votes.yes >= threshold;
+      return Decision(won, votes.yes.checked_add!(remaining) < threshold);
+    }
+    if rule is Threshold.#AbsolutePercentage {
+      let { percentage } = rule;
+      let won = meets!(percentage, votes.yes, options, false);
+      let possible = meets!(percentage, options.checked_sub!(votes.no), options, false);
+      if early { return Decision(false, false); }
+      return Decision(won, not possible);
+    }
+    if rule is Threshold.#ThresholdQuorum {
+      let { threshold, quorum } = rule;
+      let enough = meets!(quorum, cast, power, true);
+      if expired { options = cast.checked_sub!(votes.abstain); }
+      let won = meets!(threshold, votes.yes, options, false);
+      let possible = meets!(threshold, options.checked_sub!(votes.no), options, false);
+      if early { return Decision(false, false); }
+      if expired and not enough { return Decision(false, true); }
+      return Decision(enough and won, not possible);
+    }
+    fail! "Unknown threshold";
+  }
+
+  #instantiate() {}
+  query #decision(rule: Threshold, votes: Votes, power: U128, expired: Bool, revoting: Bool) -> Decision {
+    return decide!(rule, votes, power, expired, revoting);
+  }
+}

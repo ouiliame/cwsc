@@ -1,0 +1,23 @@
+[package]
+name = "coreum-comparison"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+
+[[test]]
+name = "tickets"
+path = "tickets.rs"
+
+[dev-dependencies]
+tickets = { path = "../build/tickets", features = ["library"] }
+retire-units = { path = "../example/build/retire-units", features = ["library"] }
+original = { package = "coreum-fun-contract", path = "../build/original", features = ["library"] }
+upstream = { package = "cosmwasm-std", version = "=2.2.2", features = ["staking","cosmwasm_2_0"] }
+coreum-wasm-sdk = "=1.2.1"
+cosmwasm-std = "~1.5.0"
+prost = "0.12"
+serde_json = "1"
+
+[profile.test]
+debug = 0

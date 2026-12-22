@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CWFiddle · {{TITLE}}</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+      color: #f4f4f4;
+      background: #1b1b1b;
+    }
+    body {
+      max-width: 84rem;
+      margin: auto;
+      padding: clamp(1rem, 4vw, 4rem);
+    }
+    h1,
+    label,
+    textarea,
+    select,
+    button,
+    pre {
+      font:
+        14px/1.55 'Berkeley Mono',
+        ui-monospace,
+        monospace;
+    }
+    h1 {
+      font-size: 1.4rem;
+      border-left: 1.2rem solid #ff7700;
+      padding-left: 0.65rem;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+    label {
+      display: block;
+      margin: 1rem 0 0.35rem;
+    }
+    select,
+    button,
+    textarea,
+    pre {
+      background: #262626;
+      color: inherit;
+      padding: 0.6rem;
+      border: 1px solid #555;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    p {
+      max-width: 70ch;
+    }
+    textarea,
+    pre {
+      width: 100%;
+      margin: 0;
+      tab-size: 2;
+    }
+    #source {
+      height: 65vh;
+    }
+    pre {
+      max-height: 46vh;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #ff7700;
+    }
+    :focus-visible {
+      outline: 2px solid #ff7700;
+      outline-offset: 2px;
+    }
+    section {
+      min-width: 0;
+    }
+    #note {
+      min-height: 4.5rem;
+    }
+    #output {
+      min-height: 7rem;
+    }
+    #run {
+      background: #ff7700;
+      color: #171717;
+    }
+    @media (max-width: 760px) {
+      main {
+        display: block;
+      }
+      #source {
+        height: 38vh;
+      }
+    }
+  </style>
+  <h1>CWFiddle · {{TITLE}}</h1>
+  <label for="example">Contract</label>
+  <select id="example"></select>
+  <p id="note"></p>
+  <main>
+    <section>
+      <label for="source">CWScript source</label>
+      <textarea id="source" spellcheck="false" autocapitalize="off"></textarea>
+      <button id="restart">Restart with edits</button> <button id="reset">Restore example</button>
+    </section>
+    <section>
+      <label for="call">Contract message or mock action</label
+      ><select id="call"></select>
+      <label for="sender">Sender</label
+      ><select id="sender">
+        <option>alice</option>
+        <option>bob</option>
+      </select>
+      <label for="args">Arguments and funds (JSON)</label>
+      <textarea id="args" rows="10" spellcheck="false"></textarea>
+      <button id="run">Run message</button>
+      <label for="output">Result, state and trace</label>
+      <pre id="output" role="status"></pre>
+    </section>
+  </main>
+  <script type="module">
+    import { cases, start } from 'BUNDLE';
+    const byId = (id) => document.getElementById(id);
+    const example = byId('example'),
+      input = byId('args'),
+      call = byId('call');
+    const source = byId('source'),
+      output = byId('output');
+    let current, live;
+    function show(tx) {
+      output.scrollTop = 0;
+      output.textContent = tx.result + '\n\n' + tx.state + '\n\n' + tx.trace;
+    }
+    function restart() {
+      live = undefined;
+      output.scrollTop = 0;
+      try {
+        live = start(current, source.value);
+        show(live.initial);
+      } catch (err) {
+        output.textContent = err.message;
+      }
+    }
+    function defaults() {
+      input.value = JSON.stringify(
+        { args: current.args[call.value], funds: current.config.funds[call.value] ?? [] },
+        null,
+        2,
+      );
+    }
+    function load() {
+      current = cases[Number(example.value)];
+      byId('note').textContent = current.note;
+      byId('sender').value = 'alice';
+      source.value = current.source;
+      call.replaceChildren(...Object.keys(current.args).map((id) => new Option(id, id)));
+      defaults();
+      restart();
+    }
+    cases.forEach(({ title }, i) => example.add(new Option(title, i)));
+    example.onchange = load;
+    call.onchange = defaults;
+    byId('restart').onclick = restart;
+    byId('reset').onclick = load;
+    source.oninput = () => {
+      live = undefined;
+      output.textContent = 'Restart with edits to run this source.';
+    };
+    byId('run').onclick = () => {
+      try {
+        if (!live) return;
+        const { args, funds } = JSON.parse(input.value);
+        show(live.run(call.value, byId('sender').value, args, funds));
+      } catch (err) {
+        output.textContent = err.message;
+      }
+    };
+    load();
+  </script>
+</html>

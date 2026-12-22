@@ -1,28 +1,38 @@
 ---
 title: "Closures"
-description: "A closure puts a small function directly inside an expression. Vertical bars enclose the parameters."
+description: "A closure is a function you write inside an expression, often to transform or select elements of a collection. Vertical bars enclose its parameters."
 order: 26
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## An expression body
+<span id="an-expression-body" class="heading-alias" />
+
+## Closure expressions
 
 The closure here receives one element and returns twice its value. The result of the query is the JSON array `[2,4,6]`.
 
 <Sample name="Scale" />
 
-## Generated iterator
+<span id="generated-iterator" class="heading-alias" />
 
-The generator clones the collection, maps its elements and collects a vector. A fixed input length does not imply a fixed array result.
+## Rust iterators
+
+In Rust, `map` applies the closure to each element of a copy of the collection. The generator collects the results in a growable vector even when the input is a fixed array.
 
 <Sample rust="scale" />
 
-## Other forms
+<span id="other-forms" class="heading-alias" />
+
+## Closure parameters and block bodies
 
 An empty pair of bars declares no parameters. Parameters may have types after a colon. A block body can follow a return type introduced by `->`. The optional fallibility marker follows the closing bar.
 
-`filter` keeps elements that pass a predicate. `find` can return an absent value if no element passes. The [loop and closure fixture](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/ControlFlow.cws) shows both.
+## Collection searches with filter and find
 
-## Failures inside a closure
+A predicate is a function that returns true or false for each element. `filter` keeps every match, while `find` looks for the first one and can return no value. The [loop and closure fixture](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/ControlFlow.cws) shows both.
+
+<span id="failures-inside-a-closure" class="heading-alias" />
+
+## Errors inside closures
 
 The compiler can unwrap a failed call inside a closure, including one passed to `map!`. That can panic instead of returning a contract error. An explicit [for loop](/language/control-flow/) keeps the call in the surrounding fallible handler.

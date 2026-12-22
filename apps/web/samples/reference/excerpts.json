@@ -57,7 +57,7 @@
   },
   "position": {
     "line": 43,
-    "code": "pub enum ExecuteMsg {\n    MoveBy { delta: i64 },\n}"
+    "code": "pub enum ExecuteMsg {\n    MoveBy(i64),\n}"
   },
   "reading": {
     "line": 113,

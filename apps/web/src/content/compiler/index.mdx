@@ -1,40 +1,38 @@
 ---
-title: Inside cwsc
-label: Counter walkthrough
+title: CWScript compiler stages
+label: Compiler stages
 order: 1
-description: The TypeScript compiler turns Counter.cws into a Rust crate for cosmwasm-std 1.5. The reset handler gives us a name we can follow through every stage.
+description: The CWScript compiler translates a contract into a Rust crate for cosmwasm-std 1.5. Following one handler through the compiler lets you trace a line of generated Rust back to the declaration that produced it.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 import Plate from '@/components/Plate.astro'
 import { asset } from '@/utils/site'
 
-The request `{"reset":{"count":42}}` can succeed or fail depending on who sends it. By the time it reaches Rust, `reset` has become both a case in an enum and a function. The source contains only one declaration.
+Two people can send the same request, `{"reset":{"count":42}}`, and get different results. The message tells Counter which operation to run. The contract has to check the sender separately to decide whether to run it.
 
 <Pair id="reset"/>
 
-The **Generated Rust** tab shows where this declaration ends up. **Full file** contains the same source as [the repository’s Counter](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/counter/src/Counter.cws). The shorter tutorial contract has no owner check.
+In **Generated Rust**, look for `Reset` in the list of messages and `exec_reset_impl` in the code that checks the owner. Both come from the single `exec #reset` declaration in [the repository’s Counter](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/counter/src/Counter.cws). The shorter tutorial contract has no owner check.
 
-## The path through the compiler
+<span id="the-path-through-the-compiler" class="heading-alias" />
 
-<Plate src={asset('compiler')} alt="ANTLR creates a parse tree. The AST builder converts it to source nodes. Checks precede the Rust generation model and crate writer." caption="The diagram ends at the Rust crate. Cargo builds the WebAssembly module separately." number="01"/>
+## Compilation of Counter
 
-1. [Tokens and trees](/compiler/syntax/) follows `#reset` from its character offset into a named node.
-2. [Checks and composition](/compiler/analysis/) shows how the compiler decides whether to emit a crate.
-3. [Rust generation](/compiler/generation/) follows the parameter and the owner check into different modules in `src/lib.rs`.
-4. [Cargo and execution](/compiler/tests/) follows the JSON request through a native test and inspects the exports of a release WebAssembly build.
+<Plate src={asset('compiler')} alt="ANTLR builds a parse tree. The compiler checks a smaller syntax tree and uses it to generate the modules in the Rust crate." caption="The compiler checks the contract before it writes the Rust files." number="01"/>
 
-The [compiler source map](https://github.com/ouiliame/cwsc/blob/HEAD/docs/codebase.md) lists the files on this path. The experimental intermediate representation in `packages/compiler/src/ir` sits outside it. The active compiler builds a Rust generation model directly from the checked syntax tree.
+1. [Tokens and syntax trees](/compiler/syntax/) follows `#reset` from its character offset into a named node.
+2. [Static checks and contract composition](/compiler/analysis/) shows how the compiler decides whether to emit a crate.
+3. [Rust code generation](/compiler/generation/) follows the parameter and the owner check into different modules in `src/lib.rs`.
+4. [Cargo checks and contract tests](/compiler/tests/) follows the JSON request through a native test and inspects the exports of a release WebAssembly build.
 
-## How to reproduce the trace
+The compiler builds a model of the Rust modules directly from the checked syntax tree. The [compiler source map](https://github.com/ouiliame/cwsc/blob/HEAD/docs/codebase.md) identifies the TypeScript files responsible for each step.
 
-With the [toolchain installed](/learn/install/), these commands run at the repository root.
+<span id="how-to-reproduce-the-trace" class="heading-alias" />
 
-```bash
-bun run cwsc check contracts/examples/counter
-bun apps/web/src/content/compiler/_trace.mjs --test
-node apps/web/scripts/check-samples.mjs story
-```
+## Reproduce the compiler trace
 
-The [trace script](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/src/content/compiler/_trace.mjs) compares the source to the repository example. It captures intermediate values, checks that the rendered crate agrees with the ordinary compiler and verifies the excerpts and diagnostics used in these pages. A difference fails the check. With `--test` it also runs the [design examples’ native tests](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/story/behavior.rs) against those same translations.
+The [local test instructions](/learn/install/#run-the-example-tests) cover the trace and sample checks.
 
-The last command compiles each [complete example](https://github.com/ouiliame/cwsc/tree/HEAD/apps/web/samples/story) in isolation and runs Cargo on the resulting crate. The [playground](/playground/) runs the single-file compiler locally in a worker. It stops before Cargo.
+The [trace script](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/src/content/compiler/_trace.mjs) checks that Counter matches the repository example. It records the intermediate results and compares the final crate with the one the compiler normally writes. If an excerpt or diagnostic on these pages differs from the new output, the check fails.
+
+With `--test`, the script also runs [native Rust tests](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/story/behavior.rs) against the same translations. The [playground](/playground/) lets you inspect the Rust from a single file in your browser. Running Cargo on that Rust requires a [local installation](/learn/install/).

@@ -1,42 +1,41 @@
 ---
-title: "2. An owner-only reset"
+title: "Restrict resets to the owner"
 label: "2. Owner checks"
 order: 5
-description: Bob can increment Alice's counter. Only Alice can reset it, even if both send identical JSON.
+description: An owner check lets a contract restrict one operation while leaving others open to everyone. Anyone can increment this counter, but only the owner can reset it.
 ---
 import Trace from '../../../samples/learn/Trace.astro'
-import Code from '../../../samples/learn/Block.astro'
 import Contract from '../../../samples/learn/Contract.astro'
 
-## A second state field
+<span id="a-second-state-field" class="heading-alias" />
 
-The [scaffolded counter](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/counter/src/Counter.cws) stores an address alongside the count. Its initialization field is now `count`, so Alice creates this version with `{"count":7}`.
+## Store the owner address
+
+This [version of Counter](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/counter/src/Counter.cws) stores the owner’s address alongside the count. Its starting value goes in a field named `count`, so Alice creates the instance with `{"count":7}`.
 
 <Contract file="examples/Counter" focus="exec #reset" />
 
-The initializer defaults the owner to `$info.sender`. Alice omits the optional owner field, which makes her the owner. The host supplies this address through the [execution context](/language/context/), separately from the message body.
+Alice omits the optional `owner` field, so the initializer saves her address from `$info.sender`. The chain supplies that address in the [execution context](/language/context/), separately from the message body.
 
 Alice could also choose a different owner when she creates the instance. An `Addr` field alone does not validate an address supplied by a caller. The [1.5 address documentation](https://github.com/CosmWasm/cosmwasm/blob/v1.5.11/packages/std/src/addresses.rs#L19-L26) explains why an application should validate external strings before trusting them.
 
-## The same request from two senders
+<span id="the-same-request-from-two-senders" class="heading-alias" />
 
-When Bob calls `#reset`, `fail!` returns a [contract error](/language/errors/) before the assignment. When Alice calls it, execution reaches `count ?? 0`. An omitted number then resets the count to zero.
+## Check the sender on reset
 
-<Trace caption="Messages to one counter" columns={['Sender', 'Message', 'Result']} rows={[
+With **Sender** set to `bob`, select `#increment` once and then `#reset`. The handler sees that Bob’s address differs from the stored owner and returns a [contract error](/language/errors/) before it can write to storage.
+
+<Trace caption="Counter permissions by sender" columns={['Sender', 'Message', 'Result']} rows={[
   ['Bob', '{"increment":{}}', 'The count rises from 7 to 8.'],
   ['Bob', '{"reset":{}}', 'Unauthorized leaves 8 in storage.'],
   ['Alice', '{"reset":{}}', 'The count becomes 0.'],
   ['Bob', '{"decrement":{}}', 'CountIsZeroError'],
 ]} />
 
-## The local test
+<span id="check-the-saved-count" class="heading-alias" />
 
-<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs owner" />
+## Query the count after reset
 
-The two errors below are expected. The runner checks the stored count immediately after Bob's failed reset, before Alice sends hers.
-
-<Code lang="text" title="Simulator" code={`Unauthorized
-CountIsZeroError
-count = 0`} />
+Run `#count` to confirm that Bob’s rejected reset left the count at 8. Switch **Sender** to `alice` and send `#reset` again. Alice passes the check, and because the message omits the new count, `count ?? 0` saves zero. Run `#count` again to verify it.
 
 The [full Counter example](/examples/counter/) explains how the optional number appears in the message type. In [part 3](/learn/escrow/), the owner check protects a deposit.

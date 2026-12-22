@@ -1,0 +1,122 @@
+[
+  {
+    "name": "01-home",
+    "title": "CWScript",
+    "body": "A language for writing smart contracts for CosmWasm 1.5.",
+    "source": "reference/src/Tally.cws",
+    "line": 8,
+    "code": "exec #increment() {\n  $state.count += 1;\n}",
+    "alt": "A photographer records the moment a factory press delivers one orange square onto a tasseled cushion. Two attendants roll out a carpet.",
+    "url": "https://cwscript.com/tour/"
+  },
+  {
+    "name": "02-messages",
+    "title": "Message handlers",
+    "body": "Each handler declares the message it accepts and the change it makes.",
+    "source": "reference/src/Notebook.cws",
+    "line": 8,
+    "code": "exec #set_note(text: String) {\n  $state.note = text;\n}",
+    "alt": "A postal worker wheels one envelope with an orange stamp past several stories of empty pigeonholes.",
+    "url": "https://cwscript.com/tour/#notebook"
+  },
+  {
+    "name": "03-state",
+    "title": "Storage maps",
+    "body": "A check-in adds one visit for the sender. Each address has its own count.",
+    "source": "reference/src/Visits.cws",
+    "line": 6,
+    "code": "exec #check_in() {\n  $state.visits[$info.sender] += 1;\n}",
+    "alt": "An archivist dusts the orange square in a desk drawer behind a long series of vault doors. A custodian waits with the keys.",
+    "url": "https://cwscript.com/tour/#visits"
+  },
+  {
+    "name": "04-query",
+    "title": "Queries",
+    "body": "A caller can check a reading against a limit without changing the reading.",
+    "source": "reference/src/Reading.cws",
+    "line": 8,
+    "code": "query #above(limit: U32) -> Bool {\n  return $state.value > limit;\n}",
+    "alt": "An observatory telescope points down at a small orange square on a stool. Visitors watch from behind a rail.",
+    "url": "https://cwscript.com/tour/#reading"
+  },
+  {
+    "name": "05-types",
+    "title": "Optional inputs",
+    "body": "The limit defaults to 10. A caller can still set it to zero.",
+    "source": "reference/src/Limit.cws",
+    "line": 7,
+    "code": "#instantiate(limit: U32?) {\n  $state.explicit = limit?;\n  $state.limit = limit ?? 10;\n}",
+    "alt": "Two inspectors peer at one orange square through magnifying glasses beneath a giant pair of dividers.",
+    "url": "https://cwscript.com/tour/#limit"
+  },
+  {
+    "name": "06-tests",
+    "title": "Owner permissions",
+    "body": "Only the owner can reset the counter. A rejected request leaves the count intact.",
+    "source": "examples/Counter.cws",
+    "line": 27,
+    "code": "if $info.sender != $state.owner {\n  fail! Unauthorized();\n}",
+    "alt": "A man clings to his hat in a wind tunnel while the orange square stands perfectly still.",
+    "url": "https://cwscript.com/tour/#counter"
+  },
+  {
+    "name": "07-playground",
+    "title": "Contract calls",
+    "body": "Remote asks a second contract to add one to its count.",
+    "source": "reference/src/Remote.cws",
+    "line": 11,
+    "code": "exec #increment() {\n  let msg = serialize!(Write.#Increment());\n  exec! Wasm.#execute($state.tally, msg);\n}",
+    "alt": "An operator at a bank of levers sends a model train across a viaduct with one orange square on board.",
+    "url": "https://cwscript.com/tour/#remote"
+  },
+  {
+    "name": "08-compiler",
+    "title": "CWScript and Rust",
+    "body": "The compiler turns a query into a Rust message type and the code to handle it.",
+    "source": "reference/src/Tally.cws",
+    "line": 12,
+    "code": "query #count() -> U32 {\n  return $state.count;\n}",
+    "alt": "Packers lash an orange square to all eight corners of an enormous wooden crate.",
+    "url": "https://cwscript.com/rust/"
+  },
+  {
+    "name": "09-errors",
+    "title": "Error replies",
+    "body": "A contract can ask for a reply when a message fails and save the error.",
+    "source": "reference/src/Callback.cws",
+    "line": 10,
+    "code": "reply.error rejected() {\n  $state.last_error = $error;\n}",
+    "alt": "A fire crew aims a hose at a steaming teacup with an orange tea bag tag. The waiter stands by with a refill.",
+    "url": "https://cwscript.com/language/reply/"
+  },
+  {
+    "name": "10-inception",
+    "title": "Contract events",
+    "body": "A check-in publishes the visitor’s address and seat number.",
+    "source": "reference/src/Attendance.cws",
+    "line": 6,
+    "code": "exec #arrive(seat: U32) {\n  emit CheckedIn($info.sender, seat);\n  emit event(action=\"arrive\");\n}",
+    "alt": "Two surveyors in waders map a rock marked by an orange flag. An expedition fleet waits offshore.",
+    "url": "https://cwscript.com/tour/#attendance"
+  },
+  {
+    "name": "11-versions",
+    "title": "Contract instances",
+    "body": "Each new counter starts with its own count and owner.",
+    "source": "examples/Counter.cws",
+    "line": 11,
+    "code": "$state.count = count ?? 0;\n$state.owner = owner ?? $info.sender;",
+    "alt": "Five guards watch five identical orange squares in gilt frames. A visitor compares them through opera glasses.",
+    "url": "https://cwscript.com/learn/owner/"
+  },
+  {
+    "name": "12-examples",
+    "title": "CWScript tour",
+    "body": "Run ten contracts in the browser, starting with a counter you can edit.",
+    "source": "reference/src/Tally.cws",
+    "line": 4,
+    "code": "#instantiate() {\n  $state.count = 0;\n}",
+    "alt": "A presenter points to the only sample in a vast velvet-lined case, a small orange square.",
+    "url": "https://cwscript.com/tour/"
+  }
+]

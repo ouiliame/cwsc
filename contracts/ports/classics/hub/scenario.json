@@ -1,0 +1,31 @@
+{
+  "id": "liquid-hub",
+  "title": "Liquid staking receipts",
+  "description": "A deposit buys transferable receipts for a share of a pool. A donation stands in for staking rewards. A holder returns receipts to start the waiting period for withdrawal.",
+  "sources": ["../../../examples/terraswap/src/TerraswapToken.cws","src/LiquidHub.cws"],
+  "actors": {
+    "user_1": [{"denom":"uluna","amount":"1050000"}],
+    "user_2": [{"denom":"uluna","amount":"12345"}]
+  },
+  "parameters": {
+    "reward": {"label":"Donation in uluna","min":5000,"max":50000,"step":5000,"value":25000}
+  },
+  "steps": [
+    {"label":"Create a receipt token","sender":"user_1","code":1,"msg":{"name":"Workshop BOND","symbol":"BOND","decimals":6,"minter":"contract1"}},
+    {"label":"Set a two-block waiting period","sender":"user_1","code":2,"msg":{"stake_token":"contract0","denom":"uluna","delay":{"height":2}}},
+    {"label":"Bond 1,000,000 uluna","sender":"user_1","address":"contract1","msg":{"bond":{}},"funds":[{"denom":"uluna","amount":"1000000"}]},
+    {"label":"Add simulated rewards","sender":"user_1","address":"contract1","msg":{"donate":{}},"funds":[{"denom":"uluna","amount":"$reward:string"}]},
+    {"label":"Bond on behalf of a second holder","sender":"user_2","address":"contract1","msg":{"bond":{"receiver":"user_3"}},"funds":[{"denom":"uluna","amount":"12345"}]},
+    {"label":"Transfer receipts to another holder","sender":"user_1","address":"contract0","msg":{"transfer":{"recipient":"user_2","amount":"40000"}}},
+    {"label":"Return 40,000 receipts","sender":"user_2","address":"contract0","msg":{"send":{"contract":"contract1","amount":"40000","msg":"eyJxdWV1ZV91bmJvbmQiOnt9fQ=="}}},
+    {"label":"Try to withdraw one block early","sender":"user_2","address":"contract1","msg":{"withdraw_unbonded":{}}},
+    {"label":"Withdraw at the release height","sender":"user_2","address":"contract1","msg":{"withdraw_unbonded":{}}}
+  ],
+  "metrics": {
+    "Bonded uluna": {"address":"contract1","query":{"state":{}},"path":"total_uluna"},
+    "Receipts": {"address":"contract1","query":{"state":{}},"path":"total_ustake"},
+    "Pending uluna": {"address":"contract1","query":{"state":{}},"path":"unbonding"},
+    "User 2 balance in uluna": {"address":"user_2","denom":"uluna"}
+  },
+  "view": "chart"
+}

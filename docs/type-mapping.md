@@ -1,17 +1,19 @@
-# CWScript to Rust Type Mapping
+# CWScript to Rust type mapping
 
 These examples show how CWScript declarations map to Rust for cosmwasm-std 1.5. [Types.cws](../contracts/examples/lang-features/src/Types.cws) exercises primitive and composite declarations. [Compiler status](../STATUS.md) describes the limits of expression translation.
 
-## Primitive Types
+## Primitive types
 
 | CWScript | Rust / CosmWasm | Notes |
 |----------|-----------------|-------|
 | `U8` | `u8` | |
 | `U16` | `u16` | |
 | `U32` | `u32` | |
-| `U64` | `u64` | |
+| `U64` | `u64` | JSON number |
+| `Uint64` | `cosmwasm_std::Uint64` | Decimal string |
+| `SignedDecimal256` | `cosmwasm_std::SignedDecimal256` | Signed fixed point with 18 decimal places |
 | `U128` | `cosmwasm_std::Uint128` | CosmWasm big integer |
-| `U256` | `cosmwasm_std::Uint256` | Storage type. Some mixed arithmetic expressions use `Uint128` internally. |
+| `U256` | `cosmwasm_std::Uint256` | Wide products use `full_mul`. Narrowing to `Uint128` can fail. |
 | `Int` | `i64` | Signed integer |
 | `String` | `String` | |
 | `Bool` | `bool` | |
@@ -22,7 +24,7 @@ These examples show how CWScript declarations map to Rust for cosmwasm-std 1.5. 
 | `Coin` | `cosmwasm_std::Coin` | Amount + denom |
 | `None` | `None` (in Option context) | Absence of value |
 
-## Composite Types
+## Composite types
 
 | CWScript | Rust | Example |
 |----------|------|---------|
@@ -32,7 +34,9 @@ These examples show how CWScript declarations map to Rust for cosmwasm-std 1.5. 
 | `#{K => V}` | `std::collections::HashMap<K, V>` | `#{String => U128}` → `HashMap<String, Uint128>` |
 | `(T1, T2)` | `(T1, T2)` | Equal element types map to fixed arrays except in storage keys. |
 
-## State Storage Types
+<a name="state-storage-types"></a>
+
+## Storage items and maps
 
 State fields map to `cw-storage-plus` storage types:
 
@@ -41,7 +45,9 @@ State fields map to `cw-storage-plus` storage types:
 | `name: T` (item) | `Item<T>` | `count: U32` → `pub const COUNT: Item<u32> = Item::new("count");` |
 | `name[K]: V` (map) | `Map<K, V>` | `balances[Addr]: U128` → `pub const BALANCES: Map<Addr, Uint128> = Map::new("balances");` |
 
-### State Access Translation
+<a name="state-access-translation"></a>
+
+### Storage access in Rust
 
 | CWScript | Rust |
 |----------|------|
@@ -52,7 +58,7 @@ State fields map to `cw-storage-plus` storage types:
 | `$state.balances[addr]` (map read) | `BALANCES.load(deps.storage, addr.clone())?` |
 | `$state.balances[addr] = x` (map write) | `BALANCES.save(deps.storage, addr.clone(), &x)?` |
 
-## Context Variable Mapping
+## Context variable mapping
 
 | CWScript | Rust | Type |
 |----------|------|------|
@@ -67,7 +73,9 @@ State fields map to `cw-storage-plus` storage types:
 | `$events` | `msg.events` (in Reply) | `Vec<Event>` |
 | `$error` | `msg` (in Reply error) | `String` |
 
-## Message Type Generation
+<a name="message-type-generation"></a>
+
+## Generated message types
 
 ### InstantiateMsg
 
@@ -118,7 +126,9 @@ pub enum QueryMsg {
 }
 ```
 
-## Custom Type Generation
+<a name="custom-type-generation"></a>
+
+## User-defined types
 
 ### Structs
 
@@ -157,7 +167,7 @@ pub enum AssetInfo {
 
 Variant name conversion: `#Token` → `Token` (strip `#`).
 
-### Tuple Structs
+### Tuple structs
 
 ```cws
 tuple Pair([Int, String]);
@@ -169,7 +179,7 @@ Generates:
 pub struct Pair(pub i64, pub String);
 ```
 
-### Unit Structs
+### Unit structs
 
 ```cws
 unit Empty;
@@ -180,7 +190,7 @@ Generates:
 pub struct Empty;
 ```
 
-### Type Aliases
+### Type aliases
 
 ```cws
 type Amount = U128;
@@ -191,7 +201,9 @@ Generates:
 pub type Amount = Uint128;
 ```
 
-## Error Type Generation
+<a name="error-type-generation"></a>
+
+## Contract error types
 
 ```cws
 error Unauthorized()
@@ -218,7 +230,9 @@ pub enum ContractError {
 
 A literal failure such as `fail! "Rejected"` adds a string variant to the contract error enum. The error displays the text of the literal. The generator chooses an unused variant name so that a contract can also declare its own `error Message()`.
 
-## Event Type Generation
+<a name="event-type-generation"></a>
+
+## Event types
 
 ```cws
 event Transfer(from: Addr, to: Addr, amount: U128)
@@ -231,7 +245,7 @@ pub enum ContractEvent {
 }
 ```
 
-## Cross-Contract Call Types
+## Cross-contract call types
 
 | CWScript | Rust |
 |----------|------|
@@ -244,7 +258,9 @@ pub enum ContractEvent {
 | `query! Bank.#balance(...)` | `BankQuery::Balance { ... }` via `QuerierWrapper` |
 | `query! Cw20(addr).#token_info()` | `WasmQuery::Smart` with CW20 query msg |
 
-## CosmWasm Special Types
+<a name="cosmwasm-special-types"></a>
+
+## CosmWasm runtime types
 
 | CWScript Usage | Rust Type |
 |---------------|-----------|
@@ -257,7 +273,9 @@ pub enum ContractEvent {
 | `Env` | `cosmwasm_std::Env` |
 | `MessageInfo` | `cosmwasm_std::MessageInfo` |
 
-## Decimal Utilities
+<a name="decimal-utilities"></a>
+
+## Decimal functions
 
 | CWScript | Rust |
 |----------|------|
@@ -266,7 +284,9 @@ pub enum ContractEvent {
 | `Dec.permille(n)` | `Decimal::permille(n)` |
 | `Dec.ratio(a, b)` | `Decimal::from_ratio(a, b)` |
 
-## Address Utilities
+<a name="address-utilities"></a>
+
+## Address functions
 
 | CWScript | Rust |
 |----------|------|

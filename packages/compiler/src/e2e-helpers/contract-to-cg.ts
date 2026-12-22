@@ -41,6 +41,9 @@ const PRIMITIVE_TYPE_MAP: Record<string, string> = {
   Dec: 'Decimal',
   Binary: 'Binary',
   Coin: 'Coin',
+  Duration: 'cw_utils::Duration',
+  Expiration: 'cw_utils::Expiration',
+  ContractVersion: 'cw2::ContractVersion',
   None: '()',
   address: 'Addr',
 };
@@ -245,6 +248,7 @@ export interface ContractNodes {
   eventDefns: Ast.EventDefn[];
   fnDefns: Ast.FnDefn[];
   replyDefns: Ast.ReplyDefn[];
+  sudoDefn?: Ast.MigrateDefn;
   migrateDefn: Ast.MigrateDefn | undefined;
   implDefns: Ast.ImplDefn[];
 }
@@ -302,7 +306,8 @@ export function indexContractNodes(ast: Ast.ContractDefn): ContractNodes {
     } else if (x instanceof Ast.ReplyDefn) {
       contract.replyDefns.push(x);
     } else if (x instanceof Ast.MigrateDefn) {
-      contract.migrateDefn = x;
+      if (x.host === 'sudo') contract.sudoDefn = x;
+      else contract.migrateDefn = x;
     } else if (x instanceof Ast.ImplDefn) {
       contract.implDefns.push(x);
     }
@@ -341,6 +346,7 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     eventDefns,
     fnDefns,
     replyDefns,
+    sudoDefn,
     migrateDefn,
     implDefns,
   } = indexContractNodes(ast);
@@ -360,12 +366,16 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     if (x instanceof Ast.StateItemDefn) {
       return {
         $type: 'item' as const,
+        snapshot: x.snapshot,
+        namespace: x.namespace,
         name: x.name.value,
         ty: `Item<${mapType(x.ty)}>`,
       };
     } else {
       return {
         $type: 'map' as const,
+        snapshot: x.snapshot,
+        namespace: x.namespace,
         name: x.name.value,
         idxTy: mapKeyType(x.indexTy),
         ty: mapType(x.ty),
@@ -425,6 +435,7 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     variants: execDefns.map((x) => {
       return {
         fnName: x.name.value.substring(1),
+        isTuple: x.isTuple,
         msgName: snakeToPascal(x.name.value.substring(1)),
         params: x.params.map((y) => {
           return {
@@ -439,6 +450,7 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     variants: queryDefns.map((x) => {
       return {
         fnName: x.name.value.substring(1),
+        isTuple: x.isTuple,
         msgName: snakeToPascal(x.name.value.substring(1)),
         params: x.params.map((y) => {
           return {
@@ -471,6 +483,7 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     variants: execDefns.map((x) => {
       return {
         fnName: x.name.value.substring(1),
+        isTuple: x.isTuple,
         msgName: snakeToPascal(x.name.value.substring(1)),
         params: x.params.map((y) => {
           return {
@@ -485,6 +498,7 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     variants: queryDefns.map((x) => {
       return {
         fnName: x.name.value.substring(1),
+        isTuple: x.isTuple,
         msgName: snakeToPascal(x.name.value.substring(1)),
         params: x.params.map((y) => {
           return {
@@ -496,7 +510,7 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
       };
     }),
   };
-  const replyHandlers: { name: string; id: number; kind: string }[] = [];
+  const replyHandlers: { name: string; id: number; kind: string; routed?:boolean }[] = [];
   const contractMod = new CgContractMod(
     instantiateEntrypoint,
     execEntrypoint,
@@ -585,13 +599,14 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     tupleTypes[t.name.value] = t.elements.map((e) => mapType(e));
   }
   // State field type info
-  const stateTypes: Record<string, { kind: 'item' | 'map'; ty: string; keyTy?: string }> = {};
+  const stateTypes: Record<string, { kind: 'item' | 'map'; ty: string; keyTy?: string; snapshot?: boolean }> = {};
   for (const x of stateDefns) {
     if (x instanceof Ast.StateItemDefn) {
-      stateTypes[x.name.value] = { kind: 'item', ty: mapType(x.ty) };
+      stateTypes[x.name.value] = { kind: 'item', ty: mapType(x.ty), snapshot: x.snapshot };
     } else {
       stateTypes[x.name.value] = {
         kind: 'map',
+        snapshot: x.snapshot,
         ty: mapType(x.ty),
         keyTy: mapKeyType(x.indexTy),
       };
@@ -1005,8 +1020,9 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
   // known cosmwasm/std type gets an opaque alias so the crate still compiles.
   const KNOWN_RUST_TYPES = new Set([
     'String', 'Option', 'Vec', 'HashMap', 'Result', 'Binary', 'Addr', 'Coin',
-    'Uint128', 'Uint256', 'Decimal', 'Decimal256', 'Response', 'Item', 'Map',
-    'Cw20ReceiveMsg', 'bool', 'Self',
+    'Uint64', 'Uint128', 'Uint256', 'Decimal', 'Decimal256', 'SignedDecimal256', 'Response', 'Item', 'Map',
+    'Cw20ReceiveMsg', 'bool', 'Self', 'CosmosMsg', 'WasmMsg', 'Timestamp',
+    'Duration', 'Expiration', 'ContractVersion',
     ...Object.keys(KNOWN_EXTERNAL_STUBS),
   ]);
   const referencedTys: string[] = [];
@@ -1240,13 +1256,15 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     name: r.kind.value + '_' + r.name.value,
     id: replyIds[r.kind.value + '.' + r.name.value],
     kind: r.kind.value,
-    body: blockToCg(r.body, {
+    body: [
+      ...r.params.map(p => 'let ' + p.name.value + ' = msg.id & u64::from(u32::MAX);'),
+      ...blockToCg(r.body, {
       ...cgCtx,
       handlerType: 'reply' as const,
-      paramNames: [],
-      paramTypes: {},
+      paramNames: r.params.map(p=>p.name.value),
+      paramTypes: Object.fromEntries(r.params.map(p=>[p.name.value,'u64'])),
       returnType: 'Response',
-    }),
+    })],
   }));
 
   // migrate impl fn
@@ -1281,7 +1299,7 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
   }
   // Register all reply handlers on the contract-mod dispatcher
   for (const r of replyImplFns) {
-    replyHandlers.push({ name: r.name, id: r.id, kind: r.kind });
+    replyHandlers.push({ name: r.name, id: r.id, kind: r.kind, routed: !!replyDefns[r.id-1]?.params.length });
   }
 
   const implMod = new CgImplentationMod(
@@ -1292,6 +1310,18 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     replyImplFns,
     migrateImplFn
   );
+  if (sudoDefn) {
+    const params = sudoDefn.params.map(p=>({name:p.name.value,ty:mapParamType(p)}));
+    msgMod.sudoType = params[0].ty;
+    contractMod.sudo = true;
+    implMod.sudoImplFn = {
+      params,
+      body: blockToCg(sudoDefn.body,{
+        ...cgCtx, handlerType: 'migrate', paramNames:params.map(p=>p.name),
+        paramTypes:toParamTypes(params), returnType:'Response'
+      })
+    };
+  }
   implMod.extraRawItems.push(...implExtraItems);
   typesMod.extraRawItems.push(...typesExtraItems);
 
@@ -1352,6 +1382,27 @@ export function contractAstToCg(ast: Ast.ContractDefn, topLevel?: TopLevelTypes)
     }
   }
 
+  if (migrateDefn?.transparent) {
+    msgMod.transparent = true;
+    contractMod.transparent = true;
+  }
+  const calls = ast.descendantsOfType(Ast.CallExpr);
+  const methods = new Set(calls.map(call => call.fn.nearestNodeCtx.text));
+  if ([...methods].some(m=>m.startsWith('Proto.'))) contractMod.dependencies.prost = '0.12.6';
+  if (methods.has('sha256')) contractMod.dependencies.sha2 = '0.10.9';
+  if ([...methods].some(m=>m.startsWith('Hex.'))) contractMod.dependencies.hex = '0.4.3';
+  if (methods.has('Wasm.#instantiate2')) contractMod.features.push('cosmwasm_1_2');
+  else if (methods.has('Bank.#supply')) contractMod.features.push('cosmwasm_1_1');
+  if (methods.has('Stargate.#send')) contractMod.features.push('stargate');
+  for (const [method, trait] of [['Chain.#send','CustomMsg'],['Chain.#query','CustomQuery']]) {
+    const call = calls.find(n=>n.fn.nearestNodeCtx.text===method);
+    if (!call) continue;
+    const name = mapType(call.typeArgs.at(0));
+    typesMod.extraRawItems.push('impl cosmwasm_std::' + trait + ' for ' + name + ' {}');
+    // Explicit aliases make all entry points use the same host types.
+    if (trait === 'CustomQuery') contractMod.customQuery = name;
+    else contractMod.customMessage = name;
+  }
   return new CgContractCrate(
     name,
     stateMod,

@@ -1,0 +1,67 @@
+---
+title: CWScript project layout
+order: 3
+description: A CWScript project groups the source files for one or more contracts. Its configuration tells the compiler where to find your code and where to write the generated Rust.
+---
+import Contract from '../../../samples/learn/Contract.astro'
+import Trace from '../../../samples/learn/Trace.astro'
+import Code from '../../../samples/learn/Block.astro'
+
+<span id="files-in-my-counter" class="heading-alias" />
+
+## Source and build directories
+
+In the [sample project](/learn/install/#create-and-check-a-counter-project), the source and generated files sit in separate directories. This view omits Cargo's build cache.
+
+<Code lang="text" title="my-counter/" code={[
+  '.gitignore',
+  'cwsproject.json',
+  'src/',
+  '  Counter.cws',
+  'build/',
+  '  counter/',
+  '    .cargo/config.toml',
+  '    Cargo.toml',
+  '    Cargo.lock',
+  '    src/lib.rs',
+].join('\n')} />
+
+The compiler names the output directory after the contract, so `Counter` in the `my-counter` project gets its own Rust crate in `build/counter/`. The project’s `.gitignore` excludes this generated directory.
+
+<span id="project-settings" class="heading-alias" />
+
+## Project configuration
+
+<Code lang="json" title="cwsproject.json" code={`{
+  "name": "my-counter",
+  "version": "0.1.0"
+}`} />
+
+The compiler looks for `.cws` files recursively under `src/`. The optional `sourceDir` and `buildDir` fields change the default directories. Both paths resolve from the directory that contains `cwsproject.json`.
+
+A [local import](/language/imports/) resolves relative to the file that declares it. The [import example](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/Imports.cws) imports types from a companion file. That file contributes declarations without producing a separate contract.
+
+<span id="one-file-or-a-project" class="heading-alias" />
+
+## Single-file and project builds
+
+<Contract file="examples/Counter" focus="exec #reset" />
+
+Pass `src/Counter.cws` to `cwsc check` to check just this contract and its imports. Pass the project directory to include every source file. If any source fails during a project build, the compiler stops before writing any crates.
+
+The [tutorial counter](/learn/tutorial/) lives outside a project. For a standalone file, `cwsc build` puts a `build/` directory next to that file.
+
+<span id="the-generated-crate" class="heading-alias" />
+
+## Generated Rust crate
+
+<Trace caption="Files under build/counter/" columns={['File', 'Purpose']} rows={[
+  ['src/lib.rs', "The contract's storage keys, message types and entry points live here alongside the handler implementations."],
+  ['Cargo.toml', 'The manifest selects CosmWasm 1.5 and the Rust release settings.'],
+  ['.cargo/config.toml', 'The local wasm alias builds the release library with the host import settings.'],
+  ['Cargo.lock', 'Cargo records resolved dependency versions on its first check or build.'],
+]} />
+
+Cargo reads the local configuration when it starts inside the crate. The [release build](/learn/install/#build-and-check-release-wasm) produces a module for a specific chain check.
+
+This layout updates William Chen's [original project sketch](https://github.com/ouiliame/cwscript-docs/blob/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/projects.mdx) to match the files that `cwsc new` and `cwsc build` produce.

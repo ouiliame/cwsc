@@ -1,0 +1,36 @@
+contract Hooks {
+  state { admin: Addr hooks: List[Addr] }
+  #instantiate() {
+    $state.admin = $info.sender;
+    $state.hooks = [];
+  }
+  exec #add_hook(addr: String) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    let account = Addr.validate!(addr);
+    for hook in $state.hooks {
+      if hook == account { fail! "Already registered"; }
+    }
+    $state.hooks.push(account);
+  }
+  exec #remove_hook(addr: String) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    let account = Addr.validate!(addr);
+    let idx: U32 = 0;
+    let found = false;
+    for hook in $state.hooks {
+      if hook == account { found = true; }
+      if not found { idx += 1; }
+    }
+    if not found { fail! "Unknown hook"; }
+    $state.hooks.remove_at(idx);
+  }
+  exec #remove_index(index: U32) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    $state.hooks.remove_at(index);
+  }
+  query #hooks() -> List[Addr] { return $state.hooks; }
+  exec #notify(payload: Binary) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    for hook in $state.hooks { exec! Wasm.#execute(hook, payload); }
+  }
+}

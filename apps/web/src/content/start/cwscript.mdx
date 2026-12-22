@@ -1,0 +1,24 @@
+---
+title: Introduction to CWScript
+order: 1
+description: CWScript is a language for writing smart contracts, programs that run on a blockchain and decide who can change a shared record.
+---
+import Contract from '../../../samples/learn/Contract.astro'
+
+In CWScript you define each request a user can send alongside the code that handles it. The compiler uses that definition to generate the Rust code that reads the request and calls the right function.
+
+## Run Counter in the browser
+
+Counter keeps a single number between requests. Anyone can send `#increment` to add one. Try it in the simulation below, which starts with a count of 7.
+
+<Contract file="Counter" />
+
+The line `$state.count += 1` saves the new value. After one increment, send `#count` twice and you’ll get 8 both times, because a [query](/language/query/) can read the number but cannot change it.
+
+Change `1` to `5` in `$state.count += 1`. Each edit starts a new simulation. Once **State** shows 7 again, send `#increment` and then `#count`. The **Result** of the query should be 12. **Trace** shows which lines ran.
+
+Use **Inputs** to change a message’s arguments or attach coins from the simulated bank. **Open in CWFiddle** carries your edited contract into a separate session. The [owner tutorial](/learn/owner/) adds a reset operation and checks who sent the request.
+
+## CosmWasm compilation target
+
+The editor runs CWScript directly in your browser. To run the same contract on a blockchain, you build the generated Rust into a WebAssembly file for [CosmWasm](/start/cosmwasm/). CWScript targets **cosmwasm-std 1.5**, the older Rust library. [Chain compatibility](/start/chains/) explains how to check the file against a particular network.

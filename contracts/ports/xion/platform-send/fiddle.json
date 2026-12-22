@@ -1,0 +1,6 @@
+{
+  "creator": "alice",
+  "sender": "alice",
+  "args": { "instantiate/instantiate": { "recipient": "bob", "denom": "uaaa" } },
+  "funds": { "exec/forward": [ { "denom": "uaaa", "amount": "250" } ] }
+}

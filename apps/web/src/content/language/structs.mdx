@@ -5,15 +5,19 @@ order: 14
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Declaration and construction
+<span id="declaration-and-construction" class="heading-alias" />
 
-A brace declaration lists fields separated by commas. A parenthesized declaration with named fields also produces a record. When local variables have the field names, the constructor can use shorthand.
+## Struct declarations and constructors
+
+List the fields with their names and types, separated by commas. Either braces or parentheses can enclose the declaration. When you construct a record, a local variable with the same name as a field lets you omit the repeated name.
 
 <Sample name="Coordinates" />
 
 <Sample rust="coordinates" />
 
-## Field values
+<span id="field-values" class="heading-alias" />
+
+## Field initialization
 
 In `Point { x, y }` each field takes the local of the same name. A field with a different source can use `name: expression` inside braces. The generated assignment makes both values explicit.
 
@@ -21,7 +25,9 @@ In `Point { x, y }` each field takes the local of the same name. A field with a 
 
 Function-style construction accepts positional arguments in field order or named arguments using `=`. The [methods example](/language/impl/) uses the positional form. A change in declaration order can silently change the meaning of a positional call when fields have the same type.
 
-## Inline records
+<span id="inline-records" class="heading-alias" />
+
+## Inline structs
 
 The grammar also admits a struct definition where it expects a type, including inside a state block or after a query arrow. The generator supplies a name for anonymous records, often the handler name followed by `Response`. An explicit name makes it easier to construct the same record in another handler.
 

@@ -1,18 +1,22 @@
 ---
-title: "Type parameters"
-description: "A generic declaration gives a type a local name beginning with %. The caller or a field type supplies the concrete type."
+title: "Generic types and functions"
+description: "A generic declaration lets you reuse a type or function with several different types of data. A name beginning with % stands for a type the caller or field declaration supplies."
 label: "Generics"
 order: 18
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Declaration and use
+<span id="declaration-and-use" class="heading-alias" />
 
-Square brackets after the name introduce type parameters. `Pair` has two independent parameters. In the state field they become `U32` and `String`. A repeated `%T` would require the same type in both positions.
+## Type parameter declarations
+
+Square brackets after `Pair` introduce two independent type parameters. Here the state field pairs a `U32` with a `String`. Using `%T` in both positions would require the same type for both fields.
 
 <Sample name="Pairs" />
 
-## Generated Rust
+<span id="generated-rust" class="heading-alias" />
+
+## Generic functions in Rust
 
 The generator drops the percent sign and uses angle brackets. The parameter names on a function are local to that function.
 
@@ -22,8 +26,10 @@ The generator drops the percent sign and uses angle brackets. The parameter name
 
 The identity function can return its input without inspecting its type. A fallible generic function puts `!` immediately after the function name and before the type parameter list.
 
-## Inference limits
+<span id="inference-limits" class="heading-alias" />
+
+## Type inference and trait bounds
 
 The generator collects type variables from field and function types. An unused parameter may disappear. Calls often rely on Rust inference. The parser accepts type arguments in square brackets, but a helper call need not preserve those arguments explicitly.
 
-There is no general syntax for declaring Rust trait bounds. Operations such as addition or cloning can introduce requirements the generated signature fails to express. The [CLI](/language/cli/) leaves the final type check to Cargo.
+A Rust trait bound limits the types a generic function accepts. CWScript has no general syntax for declaring these bounds, so addition or cloning can require a trait missing from the generated signature. Cargo checks those requirements when you build the crate.

@@ -1,21 +1,24 @@
 ---
 title: Interface checks
-label: Interfaces
 order: 16
-description: An interface describes the messages a client needs. The compiler checks that the selected contract supplies them, including any it inherits.
+description: An interface lists the messages a client expects a contract to accept. By checking the list against each implementation, the compiler can catch incompatible edits before the client sends a request.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 import Issue from '@/content/compiler/_Issue.astro'
 
-## A counter without a storage layout
+<span id="a-counter-without-a-storage-layout" class="heading-alias" />
 
-A display needs to read a number. A control panel also needs to advance it. The second interface extends the first, so a contract implementing `Adjustable` owes the client both operations.
+## Interface inheritance
+
+A display needs only the `#count` query in `Readable`. A control panel also needs a button to advance the count. Its `Adjustable` interface extends `Readable`, so any contract implementing it must supply both operations.
 
 <Pair id="declarations"/>
 
-The Rust tab shows the message enums of one implementation. The [original interface guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/interfaces.mdx) used a token balance for the same reason. A client can request a value without knowing which key the implementation reads.
+The Rust tab shows how one implementation divides these operations between its execute and query messages. The display can use the same query even if another implementation stores the number under a different key.
 
-## Signature agreement
+<span id="signature-agreement" class="heading-alias" />
+
+## Handler signature checks
 
 The [composition pass](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/semantics/composition.ts) checks the merged contract against all its required interfaces. It compares the handler kind and name, the form and order of the parameters, their names and types, and the declared result. Two interfaces can require the same operation if their signatures agree.
 
@@ -23,12 +26,14 @@ In a diagnostic test, adding a required `by` parameter to the interface while le
 
 <Issue id="signature"/>
 
-The error points to the original implementation in the parent. No crate is emitted. This check is stricter than JSON decoding in one respect. Even when two object fields could arrive in either order, the declarations must list them in the same order.
+The compiler points to the inherited implementation in the parent and stops before generating Rust. It checks parameter order even when the client could send two JSON fields in either order.
 
-## The result type
+<span id="the-result-type" class="heading-alias" />
 
-The query implementation inherits another obligation. The generated Rust binds the return value to the promised type before it serializes the result.
+## Query result types
+
+A query must also return the type its interface promises. To check the value before it becomes bytes, the generated Rust assigns it to a variable of that type.
 
 <Pair id="countType"/>
 
-This gives Rust a place to catch an incompatible value before the result becomes bytes. A type check cannot tell whether advancing the count adds one or two. The [child contract](/design/inheritance/) changes precisely that behavior while keeping the interface intact.
+Rust can catch an incompatible value at that assignment. It cannot tell whether advancing the count should add one or two. The [child contract](/design/inheritance/) changes precisely that behavior while keeping the interface intact.

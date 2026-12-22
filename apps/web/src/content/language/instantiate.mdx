@@ -1,17 +1,21 @@
 ---
-title: "Instantiate"
-description: "CosmWasm calls #instantiate once for each new instance. Its parameters describe the JSON object the creator supplies."
+title: "Instantiate handlers"
+description: "CosmWasm calls #instantiate once to set up each new instance. Use this handler to save the values that later operations expect to find in storage."
 order: 5
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Creation message
+<span id="creation-message" class="heading-alias" />
 
-The special name `#instantiate` takes a parameter list and a body. The caller can supply `{"start":42}` or omit the optional field with `{}`. The initial owner comes from the chain.
+## Instantiation message
+
+The parameters after `#instantiate` specify the fields in the creation message. Here the creator can choose a starting value with `{"start":42}` or send `{}` to use the current block height.
 
 <Sample name="Clock" />
 
-## Generated Rust
+<span id="generated-rust" class="heading-alias" />
+
+## Generated InstantiateMsg and handler
 
 The compiler turns the parameter list into a struct. There is no outer `instantiate` key in the JSON.
 
@@ -21,7 +25,9 @@ The handler sees [sender information and the environment](/language/context/) se
 
 <Sample rust="clock.save" />
 
-## Initialization limits
+<span id="initialization-limits" class="heading-alias" />
+
+## State initialization
 
 The declaration of an item supplies no default. Any [state](/language/state/) that later handlers load unconditionally needs a value first.
 

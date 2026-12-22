@@ -1,0 +1,29 @@
+// Apache-2.0. See NOTICE for the upstream copyright notices.
+// CWScript translation of classic-terra/cosmwasm-contracts at
+// b36a37ced54346084c46eea6049bdaef10098f43 with checked arithmetic.
+contract ClassicSender {
+  enum Route { #Treasury }
+  enum Treasury { #TaxRate {}, #TaxCap(denom: String) }
+  struct TerraQueryWrapper { route: Route, query_data: Treasury }
+  struct TaxRate { rate: Dec }
+  struct TaxCap { cap: U128 }
+
+  #instantiate() {}
+
+  exec #send_to_burn_account() {
+    let funds = query! Bank.#all_balances($env.contract.address);
+    let request = TerraQueryWrapper(Route.#Treasury, Treasury.#TaxRate());
+    let tax = query! Chain.#query[TerraQueryWrapper, TaxRate](request);
+    let scale = Dec.one().atomics();
+    let divisor = scale.checked_add!(tax.rate.atomics());
+    let net: List[Coin] = [];
+    for coin in funds {
+      let lookup = TerraQueryWrapper(Route.#Treasury, Treasury.#TaxCap(coin.denom));
+      let limit = query! Chain.#query[TerraQueryWrapper, TaxCap](lookup);
+      let deduction = coin.amount.multiply_ratio!(scale, divisor);
+      if deduction > limit.cap { deduction = limit.cap; }
+      net.push(Coin(coin.amount.checked_sub!(deduction), coin.denom));
+    }
+    exec! Bank.#send("terra1sk06e3dyexuq4shw77y3dsv480xv42mq73anxu", net);
+  }
+}

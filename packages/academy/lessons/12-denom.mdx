@@ -1,6 +1,6 @@
-The shop accepts only ink. Each deposit adds its amount to `total`, a `U128` field for large nonnegative integers. The current length check lets Alice deposit 5 `upaper` and get credit for 5 units of ink.
+Checking that a payment contains one entry leaves the customer free to choose the asset. The shop accepts only ink, but the starter adds 5 to its `U128` total even if Alice deposits 5 units of `upaper`.
 
-The bank keeps separate balances for each denomination. If Alice later asks for 5 `uink`, the paper in the shop’s account can’t cover her refund.
+Because the bank keeps separate balances for each denomination, the paper in the shop’s account can’t cover a refund of 5 `uink`.
 
 ## Task
 
@@ -10,6 +10,8 @@ The deposit handler must return `WrongDenom` for any denomination other than `ui
 
 As in JavaScript, index `0` picks the first entry. The line `let paid = $info.funds[0];` gives that entry a local name. A guard can compare `paid.denom` with `"uink"` using `!=` before the total changes.
 
-## What Rust sees
+## Denomination checks in Rust
+
+<a name="what-rust-sees"></a>
 
 The generated code indexes `ctx.info.funds` at zero after the length guard. It compares `paid.denom` with `String::from("uink")`.

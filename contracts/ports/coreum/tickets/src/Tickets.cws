@@ -1,0 +1,127 @@
+import { FungibleToken } from "../bindings/src/lib.cws";
+
+// Copyright 2025 wanesurf. Apache-2.0. Adapted from Coreum-Labs/coreum_fun-contract
+// aaaf4405a8aa797f49b163c3085b4945e361a910. Payments stay here until redemption.
+contract Tickets extends FungibleToken {
+  struct CurrentState { state: String, undelegation_done_timestamp: U64? }
+  struct TicketsSold { total_tickets: U128, tickets_sold: U128, tickets_remaining: U128 }
+  struct UserTickets { address: String, tickets: U128 }
+  struct TotalBurned { total_burned: U128 }
+
+  state {
+    owner: Addr
+    denom: String
+    core: String
+    total: U128
+    price: U128
+    limit: U128
+    sold: U128
+    burned: U128
+    phase: String
+    release: U64?
+  }
+
+  #instantiate(ticket_token_symbol: String, core_denom: String, validator_address: String,
+               total_tickets: U128, ticket_price: U128, max_tickets_per_user: U128) {
+    if total_tickets == 0 { fail! "Invalid ticket amount"; }
+    if ticket_price == 0 { fail! "Invalid ticket price"; }
+    let lower = ticket_token_symbol.to_lowercase();
+    let subunit = "u{lower}";
+    let issuer = $env.contract.address;
+    $state.owner = $info.sender;
+    $state.denom = "{subunit}-{issuer}";
+    $state.core = core_denom;
+    $state.total = total_tickets;
+    $state.price = ticket_price;
+    $state.limit = max_tickets_per_user;
+    $state.sold = 0;
+    $state.burned = 0;
+    $state.phase = "TicketSalesOpen";
+    $state.release = None;
+    let data = issue!(issuer, ticket_token_symbol, subunit,
+                      "Draft tickets for Coreum No-Loss Draft on coreum.fun", "https://coreum.fun");
+    exec! Stargate.#send("/coreum.asset.ft.v1.MsgIssue", data);
+    emit event(method="instantiate", owner=$info.sender, ticket_token_symbol=ticket_token_symbol,
+               validator_address=validator_address, total_tickets=String(total_tickets), ticket_price=String(ticket_price));
+  }
+
+  fn require_payment!(funds: List[Coin], denom: String, required: U128) {
+    let funded = false;
+    for coin in funds {
+      if coin.denom == denom and coin.amount >= required { funded = true; }
+    }
+    if not funded { fail! "Insufficient funds"; }
+  }
+
+  exec #buy_ticket(number_of_tickets: U128) {
+    let cost = number_of_tickets.checked_mul!($state.price);
+    require_payment!($info.funds, $state.core, cost);
+    if $state.phase != "TicketSalesOpen" { fail! "Ticket sales closed"; }
+    let sold = $state.sold.checked_add!(number_of_tickets);
+    if sold > $state.total { fail! "Not enough tickets left"; }
+    let balance = query! Bank.#balance($info.sender, $state.denom);
+    let owned = balance.amount.checked_div!(U128(1000000));
+    if owned.checked_add!(number_of_tickets) > $state.limit { fail! "Ticket limit reached"; }
+
+    let units = number_of_tickets.checked_mul!(U128(1000000));
+    let data = mint($env.contract.address, Coin(units, $state.denom), $info.sender);
+    exec! Stargate.#send("/coreum.asset.ft.v1.MsgMint", data);
+    $state.sold = sold;
+    emit event(action="buy_ticket", buyer=$info.sender, tickets_purchased=String(number_of_tickets), payment_amount=String(cost));
+    if sold == $state.total {
+      $state.phase = "TicketsSoldOutAccumulationInProgress";
+      emit event(ticket_sales="closed", new_state=$state.phase);
+    }
+  }
+
+  exec #update_draw_state(new_state: String) {
+    if $info.sender != $state.owner { fail! "Owner required"; }
+    if new_state != "TicketSalesOpen" and new_state != "TicketsSoldOutAccumulationInProgress"
+       and new_state != "WinnerSelectedUndelegationInProcess" and new_state != "UndelegationCompletedTokensCanBeBurned"
+       and new_state != "DrawFinished" { fail! "Invalid draw state"; }
+    $state.phase = new_state;
+    emit event(action="update_draw_state", new_state=$state.phase);
+  }
+
+  exec #set_undelegation_timestamp(timestamp: U64) {
+    if $info.sender != $state.owner { fail! "Owner required"; }
+    if $state.phase != "WinnerSelectedUndelegationInProcess" { fail! "Invalid draw state"; }
+    $state.release = Some(timestamp);
+    emit event(action="set_undelegation_timestamp", timestamp=String(timestamp));
+  }
+
+  exec #burn_tickets(number_of_tickets: U128) {
+    let waiting = $state.phase == "WinnerSelectedUndelegationInProcess";
+    if not waiting and $state.phase != "UndelegationCompletedTokensCanBeBurned" { fail! "Invalid draw state"; }
+    let deadline = $state.release;
+    if waiting and deadline? {
+      if $env.block.time.seconds() < deadline { fail! "Undelegation period not completed"; }
+    }
+    let units = number_of_tickets.checked_mul!(U128(1000000));
+    require_payment!($info.funds, $state.denom, units);
+    let data = burn($env.contract.address, Coin(units, $state.denom));
+    exec! Stargate.#send("/coreum.asset.ft.v1.MsgBurn", data);
+    let refund = number_of_tickets.checked_mul!($state.price);
+    exec! Bank.#send($info.sender, [Coin(refund, $state.core)]);
+    $state.burned = $state.burned.checked_add!(number_of_tickets);
+    if waiting and deadline? { $state.phase = "UndelegationCompletedTokensCanBeBurned"; }
+    emit event(action="burn_tickets", burner=$info.sender, tickets_burned=String(number_of_tickets), refund_amount=String(refund));
+    if $state.burned == $state.sold {
+      $state.phase = "DrawFinished";
+      emit event(new_state=$state.phase);
+    }
+  }
+
+  query #get_current_state() -> CurrentState { return CurrentState($state.phase, $state.release); }
+
+  query #get_number_of_tickets_sold() -> TicketsSold {
+    return TicketsSold($state.total, $state.sold, $state.total.checked_sub!($state.sold));
+  }
+
+  query #get_user_number_of_tickets(address: String) -> UserTickets {
+    let balance = query! Bank.#balance(String(address), $state.denom);
+    return UserTickets(address, balance.amount.checked_div!(U128(1000000)));
+  }
+
+  query #get_total_tickets_burned() -> TotalBurned { return TotalBurned($state.burned); }
+}

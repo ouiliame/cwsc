@@ -1,0 +1,33 @@
+---
+title: Chain compatibility checks
+description: A chain can reject a WebAssembly (Wasm) file even when the contract builds successfully. These offline checks compare the same files against the rules of different chains.
+---
+import Profiles from '@/components/Profiles.astro'
+import { artifacts } from './_checks.json'
+
+<span id="offline-checks-on-december-22-2026" class="heading-alias" />
+
+## Offline Wasm checks (December 22, 2026)
+
+CWScript generates Rust for the older **cosmwasm-std 1.5** library. The **Checker** column identifies the program that inspects the compiled file. A chain with a newer runtime can still accept code built against 1.5, so the version in this column can be higher.
+
+In the survey, all eight [original modules](https://github.com/ouiliame/cwsc/blob/b56d965060ad5734a01b304762c48923e1a5036c/packages/cwsimulate/artifacts/SHA256SUMS) failed validation because they used bulk memory instructions. The table reports a second test on copies that [Binaryen](https://registry.npmjs.org/binaryen/132.0.0) rewrote to use simpler instructions. The [file hashes](#wasm-files-and-checksums) identify those copies. The [release build](https://github.com/ouiliame/cwsc/blob/HEAD/docs/release.md) now rewrites bulk memory operations during compilation. A new build needs its own check.
+
+For a **matched** row, the checker uses the public settings and virtual machine version from the network software we sampled. A **comparison** build differs in at least one respect, such as the version of a private dependency. Historical and outdated rows describe earlier configurations.
+
+**No contract was deployed in these tests.** A network can accept a file and still limit uploads to a list of approved addresses. The last column links to the network rules where available, so you can check for changes since the survey.
+
+<Profiles />
+
+<span id="files-tested" class="heading-alias" />
+
+## Wasm files and checksums
+
+A SHA-256 digest identifies the exact bytes of a file. The checker used these copies for every configuration in the table.
+
+<details>
+  <summary>Show the {artifacts.length} digests</summary>
+  {artifacts.map(file => <p><strong>{file.id}</strong><br/><code>{file.sha256}</code></p>)}
+</details>
+
+The [compiler profiles](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/cli/chains.json) list the host features and limits used for local checks. The [deployment guide](/build/deploy/) explains the evidence a live run would add.

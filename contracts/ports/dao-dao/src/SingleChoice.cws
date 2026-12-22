@@ -1,0 +1,272 @@
+// Copyright 2022 DAO DAO. BSD-3-Clause, see LICENSE. Modified CWScript port.
+// https://github.com/DA0-DA0/dao-contracts/tree/92c44e593e6a0677a437e028514ce207efbd4d66/contracts/proposal/dao-proposal-single
+contract SingleChoice {
+  enum Percentage { #Majority {}, #Percent([Dec]) }
+  enum Threshold {
+    #AbsolutePercentage(percentage: Percentage),
+    #ThresholdQuorum(threshold: Percentage, quorum: Percentage),
+    #AbsoluteCount(threshold: U128)
+  }
+  enum PrePropose { #AnyoneMayPropose {} }
+  enum Policy { #Anyone {} }
+  struct Veto { timelock_duration: Duration, vetoer: String, early_execute: Bool, veto_before_passed: Bool }
+  struct Config {
+    threshold: Threshold, max_voting_period: Duration, min_voting_period: Duration?,
+    only_members_execute: Bool, allow_revoting: Bool, dao: Addr,
+    close_proposal_on_execution_failure: Bool, veto: Veto?
+  }
+  enum Vote { #Yes, #No, #Abstain }
+  struct Votes { yes: U128, no: U128, abstain: U128 }
+  struct AutoVote { vote: Vote, rationale: String? }
+  struct Ballot { voter: Addr, vote: Vote, power: U128, individual_power: U128, rationale: String? }
+  struct VoteResponse { vote: Ballot? }
+  struct VoteList { votes: List[Ballot] }
+  struct Proposal {
+    title: String, description: String, proposer: Addr, start_height: U64,
+    min_voting_period: Expiration?, expiration: Expiration, threshold: Threshold,
+    total_power: U128, msgs: List[CosmosMsg], status: String, votes: Votes,
+    individual_votes: Votes, allow_revoting: Bool, veto: Veto?, delegation_module: Addr?
+  }
+  struct ProposalResponse { id: U64, proposal: Proposal }
+  struct ProposalList { proposals: List[ProposalResponse] }
+  struct Info { info: ContractVersion }
+  enum Core {
+    #VotingModule {},
+    #VotingPowerAtHeight(address: String, height: U64),
+    #TotalPowerAtHeight(height: U64),
+    #ExecuteProposalHook(msgs: List[CosmosMsg])
+  }
+  enum Voting { #IsActive {} }
+  struct Active { active: Bool }
+  struct Power { power: U128, height: U64 }
+  struct Decision { passed: Bool, rejected: Bool }
+
+  state {
+    config: Config
+    proposal_count: U64
+    proposals[U64]: Proposal
+    ballots[(U64, Addr)]: Ballot
+  }
+
+  // Same integer precision as dao-voting. Check rejection against the
+  // complementary percentage separately so rounding matches on both sides.
+  fn meets!(rule: Percentage, weight: U128, options: U128, quorum: Bool) -> Bool {
+    if rule is Percentage.#Percent {
+      let rate = rule[0];
+      if rate > Dec.one() { fail! "Percentage exceeds one"; }
+      if not quorum and rate == Dec.zero() { fail! "Threshold is zero"; }
+      if options == 0 { return false; }
+      let scaled = options.full_mul(1000000000);
+      let needed = scaled.multiply_ratio!(U256(rate.atomics()), U256(Dec.one().atomics()));
+      return weight.full_mul(1000000000) >= needed;
+    }
+    return weight.full_mul(2) > U256(options);
+  }
+
+  fn rejects!(rule: Percentage, no: U128, options: U128) -> Bool {
+    if options == 0 { return true; }
+    if rule is Percentage.#Percent {
+      let rate = Dec.one() - rule[0];
+      let scaled = options.full_mul(1000000000);
+      let allowed = scaled.multiply_ratio!(U256(rate.atomics()), U256(Dec.one().atomics()));
+      return no.full_mul(1000000000) > allowed;
+    }
+    return no.full_mul(2) >= U256(options);
+  }
+
+  fn decide!(rule: Threshold, votes: Votes, total: U128, expired: Bool) -> Decision {
+    let cast = votes.yes.checked_add!(votes.no).checked_add!(votes.abstain);
+    let options = total.checked_sub!(votes.abstain);
+    if rule is Threshold.#AbsoluteCount {
+      let { threshold } = rule;
+      if threshold == U128(0) { fail! "Threshold is zero"; }
+      let remaining = total.checked_sub!(cast);
+      return Decision(votes.yes >= threshold, votes.yes.checked_add!(remaining) < threshold);
+    }
+    if rule is Threshold.#AbsolutePercentage {
+      let { percentage } = rule;
+      return Decision(meets!(percentage, votes.yes, options, false), rejects!(percentage, votes.no, options));
+    }
+    if rule is Threshold.#ThresholdQuorum {
+      let { threshold, quorum } = rule;
+      let enough = meets!(quorum, cast, total, true);
+      if expired { options = cast.checked_sub!(votes.abstain); }
+      let won = meets!(threshold, votes.yes, options, false);
+      return Decision(enough and won, rejects!(threshold, votes.no, options));
+    }
+    fail! "Unknown threshold";
+  }
+
+  fn validated!(config: Config) -> Config {
+    if config.veto != None { fail! "Veto unavailable"; }
+    let min = config.min_voting_period;
+    if min? {
+      if config.max_voting_period.shorter!(min) { fail! "Minimum exceeds maximum"; }
+    }
+    decide!(config.threshold, Votes(U128(0), U128(0), U128(0)), U128(0), false);
+    return config;
+  }
+
+  #instantiate(
+    threshold: Threshold, max_voting_period: Duration, min_voting_period: Duration?,
+    only_members_execute: Bool, allow_revoting: Bool, pre_propose_info: PrePropose,
+    close_proposal_on_execution_failure: Bool, veto: Veto?, delegation_module: String?
+  ) {
+    if delegation_module != None { fail! "Delegation unavailable"; }
+    CW2.set_contract_version!(mut $, "cwscript:single-choice", "0.1.0");
+    $state.proposal_count = 0;
+    $state.config = validated!(Config(threshold, max_voting_period, min_voting_period,
+      only_members_execute, allow_revoting, $info.sender, close_proposal_on_execution_failure, veto));
+    emit event(action="instantiate", dao=$info.sender);
+  }
+
+  exec #update_config(
+    threshold: Threshold, max_voting_period: Duration, min_voting_period: Duration?,
+    only_members_execute: Bool, allow_revoting: Bool, dao: String,
+    close_proposal_on_execution_failure: Bool, veto: Veto?
+  ) {
+    if $info.sender != $state.config.dao { fail! "DAO required"; }
+    $state.config = validated!(Config(threshold, max_voting_period, min_voting_period,
+      only_members_execute, allow_revoting, Addr.validate!(dao), close_proposal_on_execution_failure, veto));
+  }
+
+  // Queries compute the current result without requiring a transaction at expiry.
+  fn current!($, stored: Proposal) -> Proposal {
+    let proposal = stored;
+    if proposal.status != "open" { return proposal; }
+    let expired = proposal.expiration.is_expired($env.block);
+    if proposal.allow_revoting and not expired { return proposal; }
+    let result = decide!(proposal.threshold, proposal.votes, proposal.total_power, expired);
+    let min = proposal.min_voting_period ?? Expiration.#AtHeight(0);
+    if result.passed and min.is_expired($env.block) {
+      proposal.status = "passed";
+    } else {
+      if result.rejected or expired { proposal.status = "rejected"; }
+    }
+    return proposal;
+  }
+
+  exec #propose(title: String, description: String, msgs: List[CosmosMsg], proposer: String?, vote: AutoVote?) {
+    if proposer != None { fail! "Proposer must be the sender"; }
+    let config = $state.config;
+    let voting = query! Wasm.#smart[Addr](config.dao, Core.#VotingModule());
+    let activity = query! Wasm.#smart[Active](voting, Voting.#IsActive()) ?? Active(true);
+    if not activity.active { fail! "Inactive DAO"; }
+    let height = $env.block.height;
+    let total = query! Wasm.#smart[Power](config.dao, Core.#TotalPowerAtHeight(height));
+    let min = config.min_voting_period;
+    let earliest: Expiration? = None;
+    if min? { earliest = Some(min.after($env.block)); }
+    let empty = Votes(U128(0), U128(0), U128(0));
+    let proposal = $.current!(Proposal(title, description, $info.sender, height, earliest,
+      config.max_voting_period.after($env.block), config.threshold, total.power, msgs,
+      "open", empty, empty, config.allow_revoting, None, None));
+    // Two hex characters per byte in the stored JSON, independent of base64 padding.
+    if Hex.encode(serialize!(proposal)).len() > 60000 { fail! "Proposal exceeds 30000 bytes"; }
+    let id = $state.proposal_count.checked_add!(1);
+    $state.proposal_count = id;
+    $state.proposals[id] = proposal;
+    if vote? { $.cast_vote!(id, vote.vote, vote.rationale); }
+    emit event(action="propose", proposal_id=id, proposer=$info.sender);
+  }
+
+  fn cast_vote!($, id: U64, vote: Vote, rationale: String?) {
+    let proposal = $state.proposals[id];
+    if proposal.expiration.is_expired($env.block) { fail! "Expired"; }
+    let voter = $info.sender;
+    let request = Core.#VotingPowerAtHeight(String(voter), proposal.start_height);
+    let response = query! Wasm.#smart[Power]($state.config.dao, request);
+    let power = response.power;
+    if power == 0 { fail! "No voting power"; }
+    let tally = proposal.votes;
+    if $state.ballots[[id, voter]]? {
+      if not proposal.allow_revoting { fail! "Already voted"; }
+      let old = $state.ballots[[id, voter]];
+      if old.vote == vote { fail! "Same vote"; }
+      if old.vote is Vote.#Yes { tally.yes -= old.power; }
+      if old.vote is Vote.#No { tally.no -= old.power; }
+      if old.vote is Vote.#Abstain { tally.abstain -= old.power; }
+    }
+    if vote is Vote.#Yes { tally.yes += power; }
+    if vote is Vote.#No { tally.no += power; }
+    if vote is Vote.#Abstain { tally.abstain += power; }
+    $state.ballots[[id, voter]] = Ballot(voter, vote, power, power, rationale);
+    proposal.votes = Votes(tally.yes, tally.no, tally.abstain);
+    proposal.individual_votes = tally;
+    $state.proposals[id] = $.current!(proposal);
+  }
+
+  exec #vote(proposal_id: U64, vote: Vote, rationale: String?) {
+    $.cast_vote!(proposal_id, vote, rationale);
+    emit event(action="vote", proposal_id=proposal_id, voter=$info.sender);
+  }
+
+  exec #update_rationale(proposal_id: U64, rationale: String?) {
+    $state.ballots[[proposal_id, $info.sender]].rationale = rationale;
+  }
+
+  exec #execute(proposal_id: U64) {
+    let config = $state.config;
+    let proposal = $.current!($state.proposals[proposal_id]);
+    if config.only_members_execute {
+      let request = Core.#VotingPowerAtHeight(String($info.sender), proposal.start_height);
+      let response = query! Wasm.#smart[Power](config.dao, request);
+      if response.power == 0 { fail! "Member required"; }
+    }
+    if proposal.status != "passed" { fail! "Proposal has not passed"; }
+    $state.proposals[proposal_id].status = "executed";
+    if not proposal.msgs.is_empty() {
+      let payload = serialize!(Core.#ExecuteProposalHook(proposal.msgs));
+      if config.close_proposal_on_execution_failure {
+        @reply.error(failed, proposal_id)
+        exec! Wasm.#execute(config.dao, payload);
+      } else {
+        exec! Wasm.#execute(config.dao, payload);
+      }
+    }
+    emit event(action="execute", proposal_id=proposal_id);
+  }
+
+  reply.error failed(id: U64) { $state.proposals[id].status = "execution_failed"; }
+
+  exec #close(proposal_id: U64) {
+    let proposal = $.current!($state.proposals[proposal_id]);
+    if proposal.status != "rejected" { fail! "Proposal has not been rejected"; }
+    $state.proposals[proposal_id].status = "closed";
+    emit event(action="close", proposal_id=proposal_id);
+  }
+
+  query #dao() -> Addr { return $state.config.dao; }
+  query #info() -> Info { return Info(CW2.get_contract_version!()); }
+  query #config() -> Config { return $state.config; }
+  query #proposal_creation_policy() -> Policy { return Policy.#Anyone(); }
+  query #proposal_count() -> U64 { return $state.proposal_count; }
+  query #next_proposal_id() -> U64 { return $state.proposal_count.checked_add!(1); }
+  query #proposal(proposal_id: U64) -> ProposalResponse {
+    return ProposalResponse(proposal_id, $.current!($state.proposals[proposal_id]));
+  }
+  query #list_proposals(start_after: U64?, limit: U64?) -> ProposalList {
+    let proposals: List[ProposalResponse] = [];
+    for id in $state.proposals.keys(start_after, limit ?? 30) {
+      proposals.push(ProposalResponse(id, $.current!($state.proposals[id])));
+    }
+    return ProposalList(proposals);
+  }
+  query #reverse_proposals(start_before: U64?, limit: U64?) -> ProposalList {
+    let proposals: List[ProposalResponse] = [];
+    for id in $state.proposals.keys(start_before, limit ?? 30, true) {
+      proposals.push(ProposalResponse(id, $.current!($state.proposals[id])));
+    }
+    return ProposalList(proposals);
+  }
+  query #get_vote(proposal_id: U64, voter: String) -> VoteResponse {
+    let addr = Addr.validate!(voter);
+    if $state.ballots[[proposal_id, addr]]? { return VoteResponse(Some($state.ballots[[proposal_id, addr]])); }
+    return VoteResponse(None);
+  }
+  query #list_votes(proposal_id: U64, start_after: String?, limit: U64?) -> VoteList {
+    let after: Addr? = None;
+    if start_after? { after = Some(Addr.validate!(start_after)); }
+    return VoteList($state.ballots.prefix(proposal_id).values(after, limit ?? 30));
+  }
+}

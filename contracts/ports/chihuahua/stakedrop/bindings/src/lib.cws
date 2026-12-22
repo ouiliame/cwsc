@@ -1,0 +1,12 @@
+// ChihuahuaChain/chihuahua 581df5a9cdac8e5cc24691711f3e62e82fd56e47
+// The Go binding uses signed 64-bit heights and a decimal string for the amount.
+contract ChihuahuaFactory {
+  enum FactoryMsg {
+    #CreateStakedrop(denom: String, amount: U128, start_block: U64, end_block: U64)
+  }
+  fn distribution!(denom: String, amount: U128, start: U64, end: U64) -> FactoryMsg {
+    if start >= end or end > 9223372036854775807 { fail! "Invalid block range"; }
+    if amount == 0 { fail! "Expected a positive amount"; }
+    return FactoryMsg.#CreateStakedrop(denom, amount, start, end);
+  }
+}

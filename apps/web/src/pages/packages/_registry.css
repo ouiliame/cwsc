@@ -86,6 +86,7 @@
 
 .reg-steps { padding:0; border-top:var(--rule) }
 .reg-steps li { display:grid; grid-template-columns:minmax(128px,1fr) minmax(0,3fr) auto; gap:14px; align-items:center; padding:14px 0; border-bottom:var(--rule); font:14px/1.6 var(--mono) }
+.reg-steps strong { overflow-wrap:anywhere }
 .reg-steps span { font-size:13px; margin-left:8px; color:var(--dim) }
 .reg-steps code { overflow-wrap:anywhere; font-size:13px; white-space:pre-wrap }
 .reg-steps li:last-child code { color:var(--cws-string) }

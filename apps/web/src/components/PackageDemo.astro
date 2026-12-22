@@ -1,0 +1,9 @@
+---
+import Fiddle from './Fiddle.astro';
+import catalog from '../../../../packages/registry/catalog.json';
+import scenarios from '../../../../packages/registry/examples.json';
+interface Props { name: keyof typeof scenarios }
+const { name } = Astro.props;
+const example = catalog.find(item => item.archive.name === name)!;
+---
+<Fiddle code={example.studio} sample={'package/'+name} title="example.cws" demo={scenarios[name]}/>

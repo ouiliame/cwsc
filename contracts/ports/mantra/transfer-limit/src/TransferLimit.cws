@@ -1,0 +1,24 @@
+import { BankHook, Transfer } from "../bindings/src/lib.cws"
+
+contract TransferLimit {
+  state { limit: U128 last_tracked: U128 }
+
+  #instantiate(limit: U128) {
+    $state.limit = limit;
+    $state.last_tracked = 0;
+  }
+
+  sudo([hook: BankHook]) {
+    if hook is BankHook.#BlockBeforeSend {
+      let transfer = hook[0];
+      if transfer.amount.amount > $state.limit { fail! "Transfer exceeds limit"; }
+    }
+    if hook is BankHook.#TrackBeforeSend {
+      let transfer = hook[0];
+      $state.last_tracked = transfer.amount.amount;
+    }
+  }
+
+  query #last_tracked() -> U128 { return $state.last_tracked; }
+  query #allowed(amount: U128) -> Bool { return amount <= $state.limit; }
+}

@@ -50,6 +50,7 @@ EMIT_KW: 'emit';
 AS: 'as';
 MUT: 'mut';
 MIGRATE: 'migrate';
+SUDO: 'sudo';
 SEND: 'send';
 ON: 'on';
 

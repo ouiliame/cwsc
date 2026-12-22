@@ -9,7 +9,7 @@ export const DEFAULT_CARGO_TOML: CargoToml = {
     'cw-utils': '1.0.3',
     schemars: '0.8.15',
     'cosmwasm-std': {
-      features: ['cosmwasm_1_3'],
+      features: [],
       version: '~1.5.0',
     },
     serde: {

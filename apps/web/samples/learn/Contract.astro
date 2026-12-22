@@ -1,32 +1,25 @@
 ---
-import Code from './Block.astro';
-import Tabs from '@/components/Tabs.astro';
-
-interface Props {
-  file: string;
-  focus?: string;
-  local?: boolean;
-}
-const { file, focus, local = false } = Astro.props;
+import Fiddle from '@/components/Fiddle.astro';
+interface Props { file: string; focus?: string; local?: boolean }
+const { file, focus } = Astro.props;
 const inputs = import.meta.glob<string>(['./*.cws', '../examples/*.cws', '../examples/terraswap/src/*.cws'], {
   query: '?raw', import: 'default', eager: true,
 });
 const source = inputs['../' + file + '.cws'] ?? inputs['./' + file + '.cws'];
 if (!source) throw new Error('Missing contract ' + file);
-const title = file.split('/').pop() + '.cws';
-const lines = source.trimEnd().split('\n');
-// Select a complete top-level handler by its declaration, including nested guards.
-// The playground link always has the complete, checked file.
-const from = focus ? lines.findIndex(s => s.trimStart().startsWith(focus + '(')) : 0;
-const until = focus ? lines.findIndex((s, i) => i > from && s === '  }') : lines.length;
-if (from < 0 || until < 0) throw new Error('Missing handler ' + focus + ' in ' + file);
-const excerpt = lines.slice(from, until + 1).map(s => s.slice(2)).join('\n');
+const from = focus ? source.split('\n').findIndex(s => s.trimStart().startsWith(focus + '(')) : 0;
+if (from < 0) throw new Error('Missing handler ' + focus + ' in ' + file);
+const hints: Record<string,string> = {
+  Counter: 'Send #increment to reach 8.',
+  'examples/Counter': 'Send #reset as bob. Only alice can reset this counter.',
+  'examples/AtomicSwap': 'Send #withdraw as admin to refund Alice’s deposit.',
+  'examples/CW1Whitelist': 'Send #remove_admin to set Alice’s membership to false.',
+  'examples/CW20Token': 'Send #transfer to give Alice 30 of the 100 units.',
+  'examples/CW721Nft': 'Send #transfer_nft as alice to give Bob the token.',
+  'examples/Nameservice': 'Send #register with 37 uatom to claim the name iris.',
+  Escrow: 'Send #cancel as alice to reclaim the 37 uatom deposit.',
+  Swap: 'Send #take as bob with 12 uosmo to buy the deposit.',
+};
 ---
-{focus ? (
-  <Tabs name={title} labels={[focus, 'Full source']}>
-    <Code slot="panel0" title={title} line={from + 1} code={excerpt} open={false} />
-    <Code slot="panel1" title={title} code={source.trimEnd()} open={!local} />
-  </Tabs>
-) : (
-  <Code title={title} code={source.trimEnd()} open={!local} />
-)}
+<Fiddle code={source} sample={file.endsWith('TerraswapPair') ? 'TerraswapPair' : file}
+  focusLine={from+1} suggest={focus === 'exec #reset' ? 'reset' : undefined} hint={hints[file]}/>

@@ -1,0 +1,33 @@
+contract Ownable {
+  struct Ownership { owner: Addr?, pending_owner: Addr?, pending_expiry: Expiration? }
+  enum Action {
+    #TransferOwnership(new_owner: String, expiry: Expiration?),
+    #AcceptOwnership,
+    #RenounceOwnership
+  }
+  state { ownership: Ownership }
+
+  #instantiate() {
+    $state.ownership = Ownership(Some($info.sender), None, None);
+  }
+
+  exec #update_ownership([action: Action]) {
+    let current = $state.ownership;
+    if action is Action.#AcceptOwnership {
+      if current.pending_owner != Some($info.sender) { fail! "No matching offer"; }
+      let until = current.pending_expiry ?? Expiration.#Never();
+      if until.is_expired($env.block) { fail! "Offer expired"; }
+      $state.ownership = Ownership(Some($info.sender), None, None);
+    } else {
+      if current.owner != Some($info.sender) { fail! "Owner required"; }
+      if action is Action.#TransferOwnership {
+        let { new_owner, expiry } = action;
+        let account = Addr.validate!(new_owner);
+        $state.ownership = Ownership(current.owner, Some(account), expiry);
+      } else {
+        $state.ownership = Ownership(None, None, None);
+      }
+    }
+  }
+  query #ownership() -> Ownership { return $state.ownership; }
+}

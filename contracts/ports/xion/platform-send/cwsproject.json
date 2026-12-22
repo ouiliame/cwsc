@@ -1,0 +1,5 @@
+{
+  "name": "platform-send",
+  "version": "0.1.0",
+  "description": "Forward a payment through the XION platform module"
+}

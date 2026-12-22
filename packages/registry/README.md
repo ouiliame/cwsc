@@ -4,7 +4,9 @@ A package supplies CWScript declarations that another contract can import. A con
 
 The [package directory](https://cwscript.com/packages/) covers the older `cosmwasm-std` 1.5 API. CosmWasm 2.0 added a payload to submessages and replies. The 2.x test API expects valid Bech32 addresses when a contract validates them. The [official migration guide](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) covers these changes.
 
-## First import
+<a name="first-import"></a>
+
+## Import the ownership package
 
 These commands work with the registry snapshot bundled into the CLI.
 
@@ -40,7 +42,9 @@ contract Meter extends Ownership {
 
 `cwsc build` prints the manifest path for each generated crate. The [tested meter](../../contracts/lib/ownership/example.cws) also accepts a replacement value. The meter inherits its owner from `Ownership`. Before the first write, `$state.count ?? 0` returns zero and leaves storage empty.
 
-## Manifest and lockfile
+<a name="manifest-and-lockfile"></a>
+
+## Project manifest
 
 Package commands use `cwsproject.json` in the current directory. An application can declare a dependency without publishing its own source.
 
@@ -53,6 +57,8 @@ Package commands use `cwsproject.json` in the current directory. An application 
 }
 ```
 
+## Package commands
+
 | Command | Effect |
 | --- | --- |
 | `cwsc search owner` | Searches the index by name and description. This also works outside a project. |
@@ -63,17 +69,29 @@ Package commands use `cwsproject.json` in the current directory. An application 
 | `cwsc remove pausable` | Removes the direct requirement and prunes unreachable packages from the lockfile. Cached archives remain available for offline use. |
 | `cwsc publish --dry-run` | Checks a library and its example locally. Adding `--json` prints the archive. Publication requires a pull request. |
 
+## Package names and imports
+
 Package names start with a lowercase letter and use lowercase letters, digits and single hyphens. A package has one entry point. Imports use its bare name. Local project files still use relative paths ending in `.cws`. A project must declare every package it imports directly.
+
+## Dependency resolution
 
 The resolver chooses one version per package and backtracks when requirements conflict. It supports exact versions, caret and tilde ranges, wildcards, space-separated comparisons and alternatives with `||`. For example, `^0.1.0` accepts 0.1.2 and excludes 0.2.0. A dependency on a Git URL or local directory falls outside the static registry format.
 
+## Package lockfile
+
 The project commits `cws.lock` alongside its manifest. The lock records each selected version, the required ranges and a SHA-256 digest of the archive bytes. The CLI checks the bytes before installation and again when the compiler loads the packages. The digest protects an existing pin. The initial choice of registry and the first lockfile still need review.
 
-## Offline use and mirrors
+<a name="offline-use-and-mirrors"></a>
+
+## Offline package cache
 
 `--offline` disables network requests and reads the cache or the bundled default registry. The shared cache follows `XDG_CACHE_HOME` and accepts a `CWSC_CACHE` override. Each project keeps installed archives under `packages/.cwsc/` by default. A custom `packagesDir` must stay inside the project. Builds work without a network connection.
 
+## Registry mirrors
+
 The CLI reads [index.json](https://cwscript.com/packages/registry/index.json) and `archives/<name>-<version>.json`. The public site emits these as ordinary static files. If that host is unavailable, the CLI announces when it uses the bundled snapshot. A custom mirror takes a directory path or an HTTP(S) base URL in `CWSC_REGISTRY`. A mirror needs its own cached index for offline searches.
+
+## Browser package resolution
 
 The browser compiler resolves the active releases bundled with it. It has no access to a visitor's project lockfile. The registry's editor links carry a self-contained copy of the example for the interpreter. The verifier compares that copy's generated Rust with the imported version. Simulated chains live in the visitor's tab.
 
@@ -90,6 +108,8 @@ The archive includes only these files and the public package metadata.
 A package with dependencies needs `cwsc install` before its local dry run. The dry run prints the file list and digest. It performs no upload and executes no package scripts.
 
 A registry change includes a [transaction test](../../contracts/lib/tests/packages.rs) in a Rust module named after the package with underscores in place of hyphens. The [test manifest](../../contracts/lib/Cargo.toml) points to the generated example crate. The [message sequence](examples.json) supplies the JSON shown on the package page and its expected result.
+
+## Verify a package release
 
 From the repository root, the following commands rebuild the snapshot and verify the release. They need Bun, Cargo and the repository's installed dependencies.
 

@@ -1,10 +1,10 @@
-One customer wants 5 copies. A single transaction can carry the entire order.
+A message parameter lets a customer order several copies in one transaction. For an order of five copies, the customer sends this JSON message.
 
 ```json
 {"print":{"copies":5}}
 ```
 
-The field inside `print` supplies the value of the `copies: U32` parameter. A different customer can use the same handler for a different quantity.
+The handler declares `copies: U32`, so the value of `copies` inside `print` is available as an unsigned integer.
 
 ## Task
 
@@ -14,6 +14,8 @@ The handler should add the requested quantity. With 2 sheets on the counter, ord
 
 Only the right side of `+=` needs to change. The handler already has the quantity as a local name.
 
-## What Rust sees
+## ExecuteMsg variants in Rust
 
-An enum lists the possible forms of a value. The Rust enum `ExecuteMsg` lists the messages the contract can execute. One such form, or variant, is `Print { copies: u32 }`. Rust passes its field to the function `exec_print_impl`.
+<a name="what-rust-sees"></a>
+
+The Rust enum `ExecuteMsg` lists the forms an execute message can take. Each form is called a variant. When Rust matches `Print { copies: u32 }`, it passes the number of copies to `exec_print_impl`.

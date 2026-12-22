@@ -1,19 +1,20 @@
 ---
-title: Counter
+title: Counter contract
 order: 2
-description: A reset message can carry a new count or leave it out. The owner check applies to both forms.
+description: Counter stores a shared number. Anyone can add or subtract one, but the owner alone can reset it to a chosen value or use the default of zero.
 ---
 import Contract from '../../../samples/learn/Contract.astro'
 import Trace from '../../../samples/learn/Trace.astro'
-import Code from '../../../samples/learn/Block.astro'
 
-## The reset message
+<span id="the-reset-message" class="heading-alias" />
+
+## Reset message parameters
 
 <Contract file="examples/Counter" focus="exec #reset" />
 
-In [Counter.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/counter/src/Counter.cws), `#reset` contributes one variant to the generated execute message. The `?` on its parameter lets a client leave out the field. The assignment supplies the policy for that case.
+In [Counter.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/counter/src/Counter.cws), the `?` in `count: U32?` lets the owner omit the field. The assignment `count ?? 0` determines the new value when that happens.
 
-<Trace caption="Three forms of the same message" columns={['Message from the owner', 'Value saved']} rows={[
+<Trace caption="Reset parameters and saved counts" columns={['Message from the owner', 'Value saved']} rows={[
   ['{"reset":{"count":42}}', '42'],
   ['{"reset":{"count":0}}', '0'],
   ['{"reset":{}}', '0'],
@@ -21,14 +22,16 @@ In [Counter.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/c
 
 The outer `reset` key still matters. Only the object inside it can be empty. A client reads the new value with `{"count":{}}` and gets a JSON number.
 
-## Two independent checks
+<span id="two-independent-checks" class="heading-alias" />
 
-The sender guard applies only to reset. A non-owner can call `#decrement`, which checks a different condition. The count must be positive before the handler subtracts one.
+## Reset authorization and decrement limits
+
+Anyone can call `#decrement` because the owner check applies only to reset. To prevent the count from going below zero, `#decrement` checks that the count is positive before subtracting one.
 
 The [native tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs) exercise both a default owner and an explicit one. After the owner resets to 42, Alice decrements and the count query returns 41.
 
-## A Wasm run
+<span id="the-wasm-test" class="heading-alias" />
 
-<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs owner" />
+## Wasm tests for rejected messages
 
-The [owner tutorial](/learn/owner/) follows the failed reset and the zero check in this run. Both failures leave the previous count intact.
+The [Wasm test](/learn/install/#run-the-example-tests) checks that a rejected reset and a decrement at zero both leave the count intact. You can try the same messages in the [owner tutorial](/learn/owner/).

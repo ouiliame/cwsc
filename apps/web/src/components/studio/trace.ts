@@ -199,7 +199,7 @@ export function trace(s: Snapshot, mode: Mode, r: Receipt | undefined, index: nu
     <div class="st-group"><h3>${rollback ? 'Rollback diff' : 'State diff'}</h3>
       ${changes.map((d) => diff(d.before, d.after, (d.address !== current ? addressLink(d.address) + '.' : '') + esc(d.path.join('.')))).join('') || '<span>' + (rollback ? 'No writes committed' : 'No writes on this step') + '</span>'}
     </div>
-    <div class="st-group"><h3>Locals</h3>
+    <div class="st-group"><h3>Local variables</h3>
       ${locals.map(([k, v]) => `<div class="st-local"><span>${esc(k)}</span><b>${esc(JSON.stringify(v))}</b></div>`).join('') || (mode === 'wasm' ? 'Unavailable in Wasm' : 'No local variables')}
     </div>
     <details ${messages.length ? 'open' : ''}><summary>Messages · ${messages.length}</summary>

@@ -1,0 +1,12 @@
+// Historical treasury responses for two local test tokens.
+contract MockTreasury {
+  struct TaxRate { rate: Dec }
+  struct TaxCap { cap: U128 }
+  #instantiate() {}
+  query #tax_rate() -> TaxRate { return TaxRate(Dec.percent(10)); }
+  query #tax_cap(denom: String) -> TaxCap {
+    if denom == "uaaa" { return TaxCap(30); }
+    if denom == "ubbb" { return TaxCap(1000); }
+    fail! "Unknown mock denomination";
+  }
+}

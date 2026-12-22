@@ -1,0 +1,19 @@
+[package]
+name = "dao-dao-comparison"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "BSD-3-Clause AND Apache-2.0"
+
+[dev-dependencies]
+cosmwasm-std = "~1.5.0"
+cw-multi-test = { version = "=0.20.1", features = ["cosmwasm_1_2"] }
+cw4-group = { version = "=1.1.2", features = ["library"] }
+dao-dao-core = { git = "https://github.com/DA0-DA0/dao-contracts", rev = "92c44e593e6a0677a437e028514ce207efbd4d66", features = ["library"] }
+dao-voting-cw4 = { git = "https://github.com/DA0-DA0/dao-contracts", rev = "92c44e593e6a0677a437e028514ce207efbd4d66", features = ["library"] }
+dao-proposal-single = { git = "https://github.com/DA0-DA0/dao-contracts", rev = "92c44e593e6a0677a437e028514ce207efbd4d66", features = ["library"] }
+serde_json = "1"
+member-group = { path = "build/member-group", features = ["library"] }
+group-voting = { path = "build/group-voting", features = ["library"] }
+dao-core = { path = "build/dao-core", features = ["library"] }
+single-choice = { path = "build/single-choice", features = ["library"] }

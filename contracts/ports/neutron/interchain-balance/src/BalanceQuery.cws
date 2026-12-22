@@ -1,0 +1,58 @@
+// Apache-2.0. Adapted from neutron-org/neutron-sdk at 82b2e86786618a35bcc7678670dbc4bfc7c95bc6.
+// Track each successful registration separately and verify callback IDs.
+contract BalanceQuery {
+  struct Keys { keys: List[Binary] }
+  struct Balances { coins: List[Coin] }
+  struct RemoteBalance { balances: Balances, last_submitted_local_height: U64 }
+  enum Host {
+    #BankKeys(addr: String, denoms: List[String]),
+    #Read(query_id: U64, keys: List[Binary])
+  }
+  enum Callback { #KvQueryResult(query_id: U64) }
+
+  state {
+    pending: Keys
+    tracked[U64]: Keys
+    submitted[U64]: U64
+  }
+
+  #instantiate() { CW2.set_contract_version!(mut $, "cwscript:interchain-balance", "0.1.0"); }
+
+  exec #register_balances_query(connection_id: String, update_period: U64, addr: String, denoms: List[String]) {
+    let request = Host.#BankKeys(addr, denoms);
+    let bank = query! Chain.#query[Host, Keys](request);
+    let fields: List[Binary] = [];
+    fields.push(Proto.text(1, "kv"));
+    for key in bank.keys {
+      let kv = Proto.join([Proto.text(1, "bank"), Proto.bytes(2, key)]);
+      fields.push(Proto.bytes(2, kv));
+    }
+    fields.push(Proto.text(4, connection_id));
+    fields.push(Proto.uint64(5, update_period));
+    fields.push(Proto.text(6, String($env.contract.address)));
+    $state.pending = bank;
+    @reply.success(registered)
+    exec! Stargate.#send("/neutron.interchainqueries.MsgRegisterInterchainQuery", Proto.join(fields));
+  }
+
+  reply.success registered() {
+    let id = Proto.read_uint64!(1, $data);
+    if $state.tracked[id]? { fail! "Duplicate registration"; }
+    $state.tracked[id] = $state.pending;
+    $state.pending.remove!();
+  }
+
+  sudo([callback: Callback]) {
+    if callback is Callback.#KvQueryResult {
+      let { query_id } = callback;
+      let tracked = $state.tracked[query_id];
+      let response = query! Chain.#query[Host, RemoteBalance](Host.#Read(query_id, tracked.keys));
+      $state.submitted[query_id] = response.last_submitted_local_height;
+    }
+  }
+
+  query #balance(query_id: U64) -> RemoteBalance {
+    let tracked = $state.tracked[query_id];
+    return query! Chain.#query[Host, RemoteBalance](Host.#Read(query_id, tracked.keys));
+  }
+}

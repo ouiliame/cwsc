@@ -1,0 +1,78 @@
+---
+import { compile } from 'cwsc/browser';
+import { readFileSync } from 'node:fs';
+import Shell from '@/layouts/Shell.astro';
+import Nav from '@/components/marketing/Nav.astro';
+import Compare from '@/components/Compare.astro';
+import Code from '@/components/Code.astro';
+import { github, href } from '@/utils/site';
+import { count } from '../../samples/comparison/lines.mjs';
+const description = 'Compare two small CosmWasm contracts written in CWScript and Rust, including the generated code and tests for both versions.';
+const contracts = [
+  ['Tally','Counter updates','Tally starts at zero. Each increment adds one to a stored number. The test reads the count before the first increment and after each of two increments. Both implementations return 0, then 1, then 2.'],
+  ['Reading','Threshold queries','Reading stores 7 at creation. Its query asks whether that value exceeds a supplied limit. With limits of 5, 7 and 8, both implementations return true, false and false. The equal case distinguishes a strict comparison from an inclusive one.'],
+].map(([name, topic, body]) => {
+  const source = readFileSync('samples/reference/src/'+name+'.cws','utf8').trimEnd();
+  const rust = readFileSync('samples/comparison/'+name.toLowerCase()+'.rs','utf8').trimEnd();
+  const { files, diagnostics } = compile(source);
+  if (diagnostics.length) throw Error(JSON.stringify(diagnostics));
+  return { name,topic,body,source,rust,generated:files['src/lib.rs'].trimEnd() };
+});
+const path = github+'/tree/HEAD/apps/web/samples/comparison';
+---
+<Shell title="CWScript and Rust | CosmWasm contracts" description={description}>
+  <main class="wrap mk" id="main" data-pagefind-body>
+    <Nav/>
+    <div class="mk-head"><div>
+      <h1 data-pagefind-meta="title">CWScript and Rust</h1>
+      <p>CWScript generates a Rust contract for the older cosmwasm-std 1.5 library. Comparing it with a handwritten version shows which decisions the compiler makes for you, including how to route each message to its handler.</p>
+    </div></div>
+    <table>
+      <caption>Nonblank lines per contract</caption>
+      <thead><tr><th>Contract</th><th>CWScript</th><th>Handwritten Rust</th><th>Generated Rust</th></tr></thead>
+      <tbody>{contracts.map(c => <tr><th><a href={href('rust/#'+c.name.toLowerCase())}>{c.name}</a></th>
+        <td>{count(c.source)}</td><td>{count(c.rust)}</td><td>{count(c.generated)}</td></tr>)}</tbody>
+    </table>
+    <p class="note">The first two columns of numbers measure source a developer writes. The last measures the compiler’s output, including its helper types and unused entry points.</p>
+    {contracts.map(c => <section id={c.name.toLowerCase()}>
+      <div class="mk-copy"><h2>{c.topic}</h2><p>{c.body}</p></div>
+      <Compare source={c.source} rust={c.rust} file={c.name+'.cws'} output="Handwritten Rust"/>
+      <details><summary>Generated Rust for {c.name} · {count(c.generated)} nonblank lines</summary>
+        <Code code={c.generated} title="src/lib.rs" lang="rust"/>
+      </details>
+    </section>)}
+    <section class="mk-copy">
+      <h2>Rust libraries and storage layout</h2>
+      <p>In the handwritten counter, Rust lets you see the exact storage key and the type of error that an update can return. You can change the encoding to match an existing contract, or bring in a Rust library that has no CWScript binding.</p>
+      <p>When you extend the handwritten Tally contract, a new execute operation needs a variant in <code>ExecuteMsg</code> and an arm in the <code>match</code> expression. In CWScript the compiler derives both from the handler. Rust still checks the types and ownership rules when you build the generated crate.</p>
+      <p>Because Reading has no execute messages, the handwritten contract omits the execute entry point entirely. The compiler still generates an empty message type and the code for routing it.</p>
+    </section>
+    <section class="mk-copy">
+      <h2>Line counts and behavior tests</h2>
+      <p>The table counts every line containing a non-whitespace character in each complete source file, including imports and braces. The totals include the formatting shown here, with rustfmt applied to the Rust files, and exclude tests and manifests. These figures depend on formatting and say nothing about execution cost or development time.</p>
+      <p>The <a href={path}>comparison test</a> compiles each CWScript source and runs both Rust implementations against mock storage. It sends the same JSON inputs and checks each response against the expected bytes. This covers the calls described above. It leaves overflow and malformed inputs untested.</p>
+      <p>With the <a href={href('learn/install/')}>development tools</a> installed and the workspace built, run this command from the repository root.</p>
+      <Code code="node apps/web/samples/comparison/verify.mjs" lang="bash" title="Reproduce the comparison"/>
+    </section>
+    <Nav/>
+  </main>
+</Shell>
+<style>
+  table { width:100%; border-collapse:collapse; text-align:right; font-size:clamp(12px,1.4vw,17px); line-height:1.4 }
+  caption { text-align:left; margin-bottom:10px; color:var(--accent); font-size:14px }
+  th,td { border-block:var(--rule); padding:14px 8px }
+  th { font-weight:400; color:var(--dim) }
+  th:first-child { text-align:left; color:var(--ink) }
+  tbody th a { text-decoration:underline; text-underline-offset:3px }
+  .note { max-width:73ch; color:var(--dim); margin-bottom:32px }
+  section { margin-bottom:42px }
+  section :global(.compare) { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:12px; align-items:start; margin:22px 0 0 }
+  section :global(pre) { max-height:31rem; overflow:auto; font-size:13px }
+  summary { font-size:14px; color:var(--accent); padding:14px 0; list-style:revert }
+  @media(max-width:860px) {
+    section :global(.compare) { grid-template-columns:100% }
+    th,td { padding:10px 3px }
+    table { font-size:11px }
+    thead th { vertical-align:bottom }
+  }
+</style>

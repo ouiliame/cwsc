@@ -1,0 +1,25 @@
+{
+  "id": "mirror-mint",
+  "title": "Mirror synthetic assets",
+  "description": "A borrower locks collateral and receives tokens representing a debt. Both assets have a fixed unit price. The borrower must burn the tokens before withdrawing all the collateral.",
+  "sources": ["../../../examples/terraswap/src/TerraswapToken.cws","src/SyntheticMint.cws"],
+  "actors": {
+    "alice": [{"denom":"uusd","amount":"1000000"}]
+  },
+  "steps": [
+    {"label":"Give the mint sole issuance rights","sender":"alice","code":1,"msg":{"name":"Workshop SYN","symbol":"SYN","decimals":6,"minter":"contract1"}},
+    {"label":"Choose the collateral denomination","sender":"alice","code":2,"msg":{"asset_token":"contract0","base_denom":"uusd"}},
+    {"label":"Try a ratio of 1.4","sender":"alice","address":"contract1","msg":{"open_position":{"collateral":{"info":{"native_token":{"denom":"uusd"}},"amount":"1000000"},"asset_info":{"token":{"contract_addr":"contract0"}},"collateral_ratio":"1.4"}},"funds":[{"denom":"uusd","amount":"1000000"}]},
+    {"label":"Open at the minimum ratio of 1.5","sender":"alice","address":"contract1","msg":{"open_position":{"collateral":{"info":{"native_token":{"denom":"uusd"}},"amount":"1000000"},"asset_info":{"token":{"contract_addr":"contract0"}},"collateral_ratio":"1.5"}},"funds":[{"denom":"uusd","amount":"1000000"}]},
+    {"label":"Request all the collateral while in debt","sender":"alice","address":"contract1","msg":{"withdraw":{"position_idx":"1"}}},
+    {"label":"Burn the borrowed tokens","sender":"alice","address":"contract0","msg":{"send":{"contract":"contract1","amount":"666666","msg":"eyJidXJuIjp7InBvc2l0aW9uX2lkeCI6IjEifX0="}}},
+    {"label":"Withdraw the collateral","sender":"alice","address":"contract1","msg":{"withdraw":{"position_idx":"1"}}}
+  ],
+  "metrics": {
+    "Locked uusd": {"address":"contract1","denom":"uusd"},
+    "Borrower’s SYN": {"address":"contract0","query":{"balance":{"address":"alice"}},"path":"balance"},
+    "Debt in SYN": {"address":"contract1","query":{"position":{"position_idx":"1"}},"path":"asset.amount"}
+  },
+  "view": "chart",
+  "focus": 4
+}

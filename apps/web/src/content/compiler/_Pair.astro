@@ -1,4 +1,5 @@
 ---
+import Fiddle from '@/components/Fiddle.astro';
 import Code from '@/components/Code.astro';
 import Tabs from '@/components/Tabs.astro';
 import { pairs } from './_evidence.json';
@@ -16,20 +17,23 @@ const lines = full.split('\n').slice(line - 1, line + count - 1);
 const margin = Math.min(...lines.filter(Boolean).map(s => s.match(/^ */)![0].length));
 const excerpt = lines.map(s => s.slice(margin)).join('\n');
 const title = file + ' · L' + line;
+const suggest: Record<string,string> = { reset:'reset', decrement:'decrement', count:'count',
+  statement:'statement', expression:'expression', relay:'inspect', guard:'record', map:'enabled' };
 const output = item === undefined ? rust : [rust[item]];
 ---
 <div class="listing">
   {view === 'pair' ?
-    <Tabs name={file + ' · ' + id} labels={['CWScript', 'Generated Rust', 'Full file']}>
+    <Tabs name={file + ' · ' + id} labels={['CWScript', 'Generated Rust']}>
       <Code slot="panel0" code={excerpt} open={false} title={title} line={line}/>
       <Fragment slot="panel1">
         {output.map(r => <Code lang="rust" title={'src/lib.rs · L' + r.line} {...r}/>)}
       </Fragment>
-      <Code slot="panel2" code={full} title={file}/>
+
     </Tabs>
     : view === 'source' ? <Code code={excerpt} open={false} title={title} line={line}/>
     : output.map(r => <Code lang="rust" title={'src/lib.rs · L' + r.line} {...r}/>)}
 </div>
+{view !== 'rust' && <Fiddle sample={'story/'+name} code={full} focusLine={line} suggest={suggest[id]}/>}
 <style>
   .listing :global([role=tabpanel]) { padding: 0 }
   .listing :global([role=tabpanel] .code-frame) { border: 0; margin: 0 }

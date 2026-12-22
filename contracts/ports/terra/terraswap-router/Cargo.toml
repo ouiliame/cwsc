@@ -1,0 +1,25 @@
+[package]
+name = "router-comparison"
+version = "0.2.0"
+publish = false
+edition = "2021"
+autotests = false
+
+[lib]
+path = "tests/compare.rs"
+
+[dev-dependencies]
+cosmwasm-std = "~1.5.0"
+cw2 = "0.13.4"
+cw20 = "0.13.4"
+cw-storage-plus = "0.13.4"
+schemars = "0.8"
+serde = "1"
+terraswap = { path = "build/upstream/packages/terraswap" }
+generated = { package = "terraswap-router", path = "build/terraswap-router", features = ["library"] }
+cw-multi-test = "0.20.1"
+serde_json = "1"
+terraswap-pair = { path = "build/upstream/contracts/terraswap_pair" }
+terraswap-factory = { path = "build/upstream/contracts/terraswap_factory" }
+terraswap-token = { path = "build/upstream/contracts/terraswap_token" }
+ticket-denom = { path = "../ticket-denom/build/ticket-denom", features = ["library"] }

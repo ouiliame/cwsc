@@ -54,6 +54,7 @@ function diagnostic(doc, issue) {
   const severity = { error: 0, warning: 1, info: 2, hint: 3 }[issue.severity]
   const result = new vscode.Diagnostic(where, issue.message, severity)
   result.source = 'cwsc'
+  if (issue.code) result.code = issue.code
   return result
 }
 const isSource = (doc) => doc.languageId === 'cwscript' && doc.uri.scheme !== 'cwscript-package'

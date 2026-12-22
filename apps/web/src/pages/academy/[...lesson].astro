@@ -1,4 +1,5 @@
 ---
+import reports from '@/generated/academy.json';
 import Shell from '@/layouts/Shell.astro';
 import Icon from '@/components/Icon.astro';
 import Copy from '@/components/Copy.astro';
@@ -20,7 +21,7 @@ const { index } = Astro.props;
 const lesson = lessons[index];
 const chapter = chapters.find(c => c.lessons.includes(lesson))!;
 const section = chapters.indexOf(chapter);
-const { intro, task, hint, rust } = await readLesson(lesson);
+const { intro, task, hint, rust, rustTitle } = await readLesson(lesson);
 const { id, title, starter, solution, companions, checks } = lesson;
 const prev = lessons[index - 1], next = lessons[index + 1];
 const illustrations = import.meta.glob<string>('../../../../../packages/brand/illustrations/*-small.webp',
@@ -29,10 +30,12 @@ const art = ['hero', 'state', 'tests', 'messages', 'errors', 'compiler'][section
 const plate = illustrations['../../../../../packages/brand/illustrations/' + art + '-small.webp'];
 const breadcrumb = 'Lesson ' + number(index);
 ---
-<Shell title={title + ' | ' + course.title} description={breadcrumb + ' of ' + course.title + '. ' + chapter.title + '. Each exercise runs on a simulated chain in this tab.'}>
+<Shell title={title + ' | ' + course.title} description={title + ' on a simulated chain in your browser. ' + breadcrumb + ' of ' + course.title + '.'}>
   <main class="academy" id="main" data-pagefind-body data-id={id} data-grammar={JSON.stringify(grammar.patterns)}
     data-worker={href('academy/checks.js')} data-compiler={asset('bundle')}
     data-exercise={JSON.stringify({ starter, solution, companions, checks })}>
+    <script is:inline id="starter-report" type="application/json"
+      set:html={JSON.stringify(reports[id as keyof typeof reports]).replaceAll('<', '\\u003c')}/>
     <div class="ac-header">
       <div>
         <a class="eyebrow" href={href('academy/')} aria-current={index === 0 && 'page'}>Academy</a>
@@ -61,7 +64,7 @@ const breadcrumb = 'Lesson ' + number(index);
           <span class="ac-chapter">{chapter.title}</span>
         </div>
         <article class="ac-scroll" tabindex="0" aria-label="Lesson text">
-          {plate && <img class="ac-plate" src={plate} alt="" />}
+          {plate && <img class="ac-plate" loading="lazy" src={plate} alt="" />}
           <div class="ac-reading">
             <h2 id="ac-title" data-pagefind-meta="title">{title}</h2>
             <Fragment set:html={intro}/>
@@ -69,7 +72,7 @@ const breadcrumb = 'Lesson ' + number(index);
         </article>
         <div class="ac-reading ac-task">
           <button id="read-on" hidden>More lesson text <Icon name="down" size={13}/></button>
-          <h3 class="eyebrow">Your task</h3>
+          <h3 class="eyebrow">Task</h3>
           <Fragment set:html={task}/>
         </div>
         <div class="ac-actions" data-pagefind-ignore>
@@ -91,7 +94,7 @@ const breadcrumb = 'Lesson ' + number(index);
         <div id="ac-code" data-pagefind-ignore></div>
         <aside class="ac-rust">
           <div>
-            <h3>What Rust sees</h3>
+            <h3>{rustTitle}</h3>
             {asset('bundle') && <button data-dialog="generated" aria-haspopup="dialog">src/lib.rs <Icon name="external" size={14}/></button>}
           </div>
           <Fragment set:html={rust}/>
@@ -170,7 +173,7 @@ const breadcrumb = 'Lesson ' + number(index);
       </dl>
     </Dialog>
     <Dialog id="target" title="CosmWasm 1.5">
-      <p>CWScript generates Rust for <code>{course.target}</code>. The exercises run in a CWScript interpreter in this tab. Each run starts with a fresh simulated chain.</p>
+      <p>CWScript generates Rust for <code>{course.target}</code>. When you run the checks, an interpreter runs your CWScript directly on a fresh simulated chain in this tab.</p>
       <p>CosmWasm 2.0 added <code>payload</code> to <code>SubMsg</code> and <code>Reply</code>. Its test API requires Bech32 addresses when a contract validates an address. The exercises use short names such as <code>alice</code> with the older 1.5 API.</p>
       <p><a href="https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200">Official migration notes <Icon name="external" size={15}/></a></p>
     </Dialog>

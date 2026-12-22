@@ -1,8 +1,9 @@
-# CWScript Language Specification
+# CWScript language specification
 
 CWScript compiles smart contracts to Rust for cosmwasm-std 1.5. This document describes the language design. The [status table](../STATUS.md) identifies the implemented subset and its tests. Some fragments use proposed features or omit surrounding definitions. The [Counter](../contracts/examples/counter/src/Counter.cws) is a complete runnable example.
+The [contract bindings](contract-bindings.md) describe stored messages, reply decoding and deadlines.
 
-## Source Files
+## Source files
 
 CWScript source files have the `.cws` extension. A lone `.cws` file is implicitly its own project. For multi-file projects, a `cwsproject.json` must exist (analogous to `Cargo.toml` or `package.json`).
 
@@ -118,7 +119,7 @@ Interfaces support inheritance:
 interface IChild extends IParent1, IParent2 {}
 ```
 
-## State Blocks
+## State blocks
 
 State declares the contract's persistent storage. There are two storage types:
 
@@ -156,6 +157,8 @@ state {
 }
 ```
 
+## State access and defaults
+
 State is accessed via the `$state` context variable:
 
 ```cws
@@ -167,9 +170,13 @@ $state.balances[$info.sender] += 100; // Map access
 
 A plain item read requires an existing value. The expression `$state.count ?? 0` returns zero when the item is absent. It leaves storage unchanged. The same rule applies to a map entry such as `$state.balances[addr] ?? 0`. A stored zero or `false` remains a value. The fallback runs only on absence or `None`. A decoding error still fails the call.
 
-## Entry Points (Message Handlers)
+<a name="entry-points-message-handlers"></a>
 
-### Instantiate
+## Message handlers
+
+<a name="instantiate"></a>
+
+### Instantiate handlers
 
 Called when a new instance of the contract is created via `wasm/MsgInstantiateContract`. Has access to `$info`, `$env`, and `$state`.
 
@@ -194,7 +201,7 @@ Parameters with doc comments:
 }
 ```
 
-### Execute Handlers
+### Execute handlers
 
 Called against an existing contract instance via `wasm/MsgExecuteContract`. Has access to `$info` (sender, funds), `$env`, and `$state`. May emit events and trigger submessages.
 
@@ -230,7 +237,7 @@ exec #swap_spot(quantity: FPDecimal, price: FPDecimal) {
 }
 ```
 
-### Query Handlers
+### Query handlers
 
 A query reads an existing contract without a transaction. It can access `$env` and read `$state`. It has no sender, attached funds or response builder.
 
@@ -252,7 +259,9 @@ query #pool() {
 }
 ```
 
-### Tuple Parameter Syntax
+<a name="tuple-parameter-syntax"></a>
+
+### Tuple parameters
 
 Execute/query handlers can use tuple-style parameters (destructured from the message):
 
@@ -264,7 +273,9 @@ exec #receive([msg: Cw20ReceiveMsg]) {
 }
 ```
 
-### Migrate Handler
+<a name="migrate-handler"></a>
+
+### Migration handlers
 
 When an administrator upgrades a contract, its `migrate` handler can read the previous state and write the new layout. The [meter test](../packages/compiler/tests/meter.test.ts) covers a compatible layout.
 
@@ -274,7 +285,7 @@ migrate() {
 }
 ```
 
-### Reply Handlers
+### Reply handlers
 
 A reply handler runs after a submessage. The contract can request a callback on success or on error. The following order sketch assumes an external Exchange binding. See [Replies.cws](../contracts/examples/lang-features/src/Replies.cws) for a compilable Wasm example.
 
@@ -316,11 +327,13 @@ exec! Wasm.#instantiate(...).reply_on_success(gas_limit=None, id=REPLY_ID);
 exec! Exchange.#create_spot_market_order(contract, order);
 ```
 
-## Special Context Variables (`$`)
+<a name="special-context-variables-"></a>
+
+## Context variables (`$`)
 
 The handler determines which values are in scope. A helper can ask for part of that context in its parameter list.
 
-| Variable | Value | Available in |
+| Variable | Value | Handler scope |
 | --- | --- | --- |
 | `$state` | Persistent storage | All handlers. Queries have read access only. |
 | `$env` | Contract address, block time and height | All handlers |
@@ -332,7 +345,9 @@ The handler determines which values are in scope. A helper can ask for part of t
 
 The [context example](../contracts/examples/lang-features/src/ContextVars.cws) uses `$info.funds` inside an execute handler. A query can accept an address as a parameter. That parameter carries no proof of who called the query.
 
-### Passing Context to Functions
+<a name="passing-context-to-functions"></a>
+
+### Function context parameters
 
 Functions within a contract can explicitly request context via the `$` parameter. Functions that reside inside a contract will infer that `$` refers to the surrounding contract.
 
@@ -365,7 +380,7 @@ fn generic[%T](x: %T) { ... }          // Generic function
 fn fallible_generic![%T](x: %T) { ... } // Both
 ```
 
-Functions that take context:
+The following helpers take ordinary parameters and need no execution context.
 
 ```cws
 fn compute_swap!(offer_pool: U128, ask_pool: U128, offer_amount: U128) -> [U128; 3] {
@@ -385,9 +400,9 @@ fn assert_max_spread!(
 }
 ```
 
-## Type System
+## Type system
 
-### Primitive Types
+### Primitive types
 
 | CWScript | Description |
 |----------|-------------|
@@ -402,7 +417,7 @@ fn assert_max_spread!(
 | `Coin` | CosmWasm coin (amount + denom) |
 | `None` | Absence of value |
 
-### Composite Types
+### Composite types
 
 ```cws
 T?                  // Option type (Some(T) or None)
@@ -412,7 +427,7 @@ List[T]             // Dynamic list (Vec)
 (T1, T2)            // Tuple type
 ```
 
-### Struct Definitions
+### Struct definitions
 
 Both struct declarations accept a positional constructor call.
 
@@ -442,20 +457,22 @@ let config = ContractConfigState {
 };
 ```
 
-### Tuple Definitions
+### Tuple definitions
 
 ```cws
 tuple Pair([Int, String]);
 tuple Triple[%T]([%T, Int, %T]);
 ```
 
-### Unit Definitions
+<a name="unit-definitions"></a>
+
+### Unit types
 
 ```cws
 unit Empty;
 ```
 
-### Enum Definitions
+### Enum definitions
 
 Enum variants are prefixed with `#`. This creates a visual parallel with entrypoint handlers (`exec #name`) and cross-contract calls (`Contract.#method`), reinforcing that `#` denotes a "variant" or "member" of a namespace.
 
@@ -487,14 +504,16 @@ let b = AssetInfo.#Token("...");    // Shorthand positional
 let o = OrderType.#BuyAtomic;      // Unit variant
 ```
 
-### Type Aliases
+### Type aliases
 
 ```cws
 type Amount = U128;
 type Pair[%T] = struct InlinePair { a: %T, b: %T };
 ```
 
-### Type Conversion with `!`
+<a name="type-conversion-with-"></a>
+
+### Fallible type conversions
 
 Types can be used as fallible conversion functions:
 
@@ -504,14 +523,20 @@ let y = FPDecimal!(trade_data.quantity);
 let z = String!(msg.asset_infos[0]);
 ```
 
-## Error and Event Definitions
+<a name="error-and-event-definitions"></a>
+
+## Error declarations
 
 ```cws
 error Unauthorized()
 error InsufficientFunds(required: U128, available: U128)
 error MaxSpreadAssertion()
 error InvalidZeroAmount()
+```
 
+## Event declarations
+
+```cws
 event Transfer(from: Addr, to: Addr, amount: U128)
 event Swap(sender: String, offer: Asset, return_amount: U128)
 event ProvideLiquidity(
@@ -560,7 +585,7 @@ a?                  // Exists check (is not None/Error)
 fn_call!(args)      // Fallible function call (can propagate errors)
 ```
 
-### Type Checks
+### Type checks
 
 ```cws
 if asset_info is AssetInfo.#Token { ... }
@@ -578,7 +603,7 @@ let { config, cache } = $state;
 let [return_amount, spread_amount, commission_amount] = compute_swap!(...);
 ```
 
-### Control Flow
+### Control flow
 
 ```cws
 // If-else (expression or statement)
@@ -598,7 +623,11 @@ for [i, pool] in pools.enumerate() { ... }
 for { name as alias } in structs { ... }
 for min_asset in min_assets { ... }
 
-// Closures
+```
+
+### Closures
+
+```cws
 items.map(|x| x + 1)
 items.filter(|x| x > 0)
 items.find(|asset| asset.info == min_asset.info)
@@ -608,7 +637,7 @@ pair_info.asset_infos.map!(|ai| {
 })
 ```
 
-### Error Handling
+### Error handling
 
 CWScript uses `try-catch-else` instead of Rust's monadic Result combinators, because:
 - There is a limited number of well-known places where errors occur in contracts
@@ -647,13 +676,17 @@ try divide!(5, 0) else try divide!(3, 0) else 0
 
 A fallible helper can propagate an error to its caller. A chain of `??` expressions can supply a fallback for a failed helper call. For a storage read, `??` handles a missing value or a stored `None`. Decoding errors still propagate. The [meter example](../packages/compiler/tests/fixtures/CW20Meter.cws) covers chained item and map reads.
 
-## Cross-Contract Calls
+## Cross-contract calls
 
-### Module Contracts
+<a name="module-contracts"></a>
+
+### Bank and Wasm modules
 
 The compiler targets the Bank and Wasm messages in cosmwasm-std 1.5. Wasm calls use an address for an existing instance and a code ID for a new instance. The Exchange examples describe a chain-specific module that needs its own bindings.
 
-### Execute (`exec!`)
+<a name="execute-exec"></a>
+
+### Execute messages (`exec!`)
 
 ```cws
 exec! Wasm.#instantiate(code_id=id, msg=serialize!(init), label="lp");
@@ -672,7 +705,9 @@ exec! Wasm.#migrate(msg=payload, contract_addr=target, new_code_id=code_id);
 
 The [meter fixture](../packages/compiler/tests/fixtures/CW20Meter.cws) sends this message. Its test passes the binary encoding of `{}` to a handler with no parameters.
 
-### Delegate Execute (`delegate_exec!`)
+<a name="delegate-execute-delegate_exec"></a>
+
+### Self-calls (`delegate_exec!`)
 
 Both forms below send a message to the current contract. Each queues a separate invocation. The receiving handler sees the contract address in `$info.sender`. A helper function is appropriate when the sender must stay the same.
 
@@ -681,7 +716,9 @@ delegate_exec! #something_else(1);
 exec! $.#something_else(1);
 ```
 
-### Query (`query!`)
+<a name="query-query"></a>
+
+### External queries (`query!`)
 
 ```cws
 let result = query! Bank.#balance(addr, denom);
@@ -689,7 +726,9 @@ let info = query! Cw20(addr).#token_info();
 let count = query! Wasm.#smart[U32](address, CounterQuery.#Count());
 ```
 
-### With Reply Handlers
+<a name="with-reply-handlers"></a>
+
+### Submessage reply annotations
 
 The [factory](../contracts/examples/terraswap/src/TerraswapFactory.cws) requests a named success reply after creating a pair. The compiler assigns the submessage ID. The reply can decode the new instance address with `Wasm.#instantiate.parse_response!($data)`.
 
@@ -698,19 +737,25 @@ The [factory](../contracts/examples/terraswap/src/TerraswapFactory.cws) requests
 exec! Wasm.#instantiate(code_id=id, msg=serialize!(init), label="pair");
 ```
 
-### CW2 Version Management
+<a name="cw2-version-management"></a>
+
+## CW2 contract versions
 
 ```cws
 CW2.set_contract_version!(mut $, CONTRACT_NAME, CONTRACT_VERSION);
 ```
 
-### Deserialization
+<a name="deserialization"></a>
+
+## Message deserialization
 
 ```cws
 let inner = deserialize![Cw20HookMsg](msg.msg);
 ```
 
-### Parse Submessage Response
+<a name="parse-submessage-response"></a>
+
+## Instantiation reply decoding
 
 ```cws
 let response = Wasm.#instantiate.parse_response!($data);
@@ -718,7 +763,9 @@ let response = Wasm.#instantiate.parse_response!($data);
 
 This decoder reads an instantiation reply. Other protocols need their own response decoders.
 
-### Emit Events
+<a name="emit-events"></a>
+
+## Event emission
 
 ```cws
 // Named event (uses a defined event type)
@@ -729,7 +776,9 @@ emit ProvideLiquidity($info.sender, receiver, assets[0], assets[1], share);
 emit event(method="instantiate", owner=$info.sender);
 ```
 
-### Log Attributes
+<a name="log-attributes"></a>
+
+## Response attributes
 
 ```cws
 log {
@@ -751,7 +800,7 @@ exec! $.#reject();
 
 The [meter example](../packages/compiler/tests/fixtures/CW20Meter.cws) uses this form to record a rejected self call. The general annotation mechanism and chain-specific extensions in [Annotations.cws](../contracts/examples/lang-features/src/Annotations.cws) are design sketches.
 
-## Impl Blocks
+## Impl blocks
 
 ```cws
 impl Point[] {
@@ -761,7 +810,9 @@ impl Point[] {
 }
 ```
 
-## Address Utilities
+<a name="address-utilities"></a>
+
+## Address functions
 
 ```cws
 Addr.validate!(to.to_addr)          // Validate address string
@@ -772,7 +823,9 @@ Addr.empty()                        // Empty address placeholder
 // For a chain-specific subaccount ID, accept a String parameter.
 ```
 
-## Decimal Utilities
+<a name="decimal-utilities"></a>
+
+## Decimal functions
 
 ```cws
 Dec.one()                    // 1.0
@@ -782,7 +835,7 @@ Dec.ratio(a, b)              // a / b as decimal
 Dec.ratio!(a, b)             // Fallible decimal ratio
 ```
 
-## Identifier Prefixes
+## Identifier prefixes
 
 CWScript uses prefix characters to visually distinguish identifier categories:
 
@@ -793,13 +846,19 @@ CWScript uses prefix characters to visually distinguish identifier categories:
 | `$` | Special context variables | `$state`, `$info`, `$env` |
 | `%` | Type parameters (generics) | `%T`, `%U`, `%Key` |
 
-## Design Principles
+<a name="design-principles"></a>
+
+## Language design
 
 [The design notes](design.md) explain why a handler declares its message and implementation together, how context flows into a helper and which decisions the generator leaves to Rust.
 
-## Examples
+<a name="examples"></a>
 
-### Counter Contract (Simple)
+## Example contracts
+
+<a name="counter-contract-simple"></a>
+
+### Counter contract
 
 ```cws
 contract Counter {
@@ -844,7 +903,9 @@ contract Counter {
 }
 ```
 
-### AtomicOrderExample (design sketch)
+<a name="atomicorderexample-design-sketch"></a>
+
+### AtomicOrderExample contract sketch
 
 This sketch depends on external Injective bindings. The compiler cannot generate a working contract from it.
 

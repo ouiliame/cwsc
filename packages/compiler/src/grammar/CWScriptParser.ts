@@ -77,66 +77,67 @@ export class CWScriptParser extends Parser {
 	public static readonly AS = 47;
 	public static readonly MUT = 48;
 	public static readonly MIGRATE = 49;
-	public static readonly SEND = 50;
-	public static readonly ON = 51;
-	public static readonly LPAREN = 52;
-	public static readonly RPAREN = 53;
-	public static readonly LBRACK = 54;
-	public static readonly RBRACK = 55;
-	public static readonly H_LBRACE = 56;
-	public static readonly LBRACE = 57;
-	public static readonly RBRACE = 58;
-	public static readonly BAR = 59;
-	public static readonly DOT = 60;
-	public static readonly COMMA = 61;
-	public static readonly D_QUEST = 62;
-	public static readonly QUEST = 63;
-	public static readonly BANG = 64;
-	public static readonly SEMI = 65;
-	public static readonly D_COLON = 66;
-	public static readonly COLON = 67;
-	public static readonly AT = 68;
-	public static readonly AMP = 69;
-	public static readonly ARROW = 70;
-	public static readonly FAT_ARROW = 71;
-	public static readonly S_QUOTE = 72;
-	public static readonly D_QUOTE = 73;
-	public static readonly F_DQUOTE = 74;
-	public static readonly BACKTICK = 75;
-	public static readonly EQ = 76;
-	public static readonly D_EQ = 77;
-	public static readonly NEQ = 78;
-	public static readonly PLUS_EQ = 79;
-	public static readonly PLUS = 80;
-	public static readonly MINUS_EQ = 81;
-	public static readonly MINUS = 82;
-	public static readonly MUL_EQ = 83;
-	public static readonly MUL = 84;
-	public static readonly DIV_EQ = 85;
-	public static readonly DIV = 86;
-	public static readonly MOD_EQ = 87;
-	public static readonly MOD = 88;
-	public static readonly LT_EQ = 89;
-	public static readonly LT = 90;
-	public static readonly GT_EQ = 91;
-	public static readonly GT = 92;
-	public static readonly POW = 93;
-	public static readonly BoolLiteral = 94;
-	public static readonly HashIdent = 95;
-	public static readonly DollarIdent = 96;
-	public static readonly PercentIdent = 97;
-	public static readonly EscapedIdent = 98;
-	public static readonly Ident = 99;
-	public static readonly StringLiteral = 100;
-	public static readonly DoubleQuotedString = 101;
-	public static readonly SingleQuotedString = 102;
-	public static readonly DecLiteral = 103;
-	public static readonly IntLiteral = 104;
-	public static readonly DOC_LINE_COMMENT = 105;
-	public static readonly DOC_BLOCK_COMMENT = 106;
-	public static readonly LINE_COMMENT = 107;
-	public static readonly BLOCK_COMMENT = 108;
-	public static readonly WS = 109;
+	public static readonly SUDO = 50;
+	public static readonly SEND = 51;
+	public static readonly ON = 52;
+	public static readonly LPAREN = 53;
+	public static readonly RPAREN = 54;
+	public static readonly LBRACK = 55;
+	public static readonly RBRACK = 56;
+	public static readonly H_LBRACE = 57;
+	public static readonly LBRACE = 58;
+	public static readonly RBRACE = 59;
+	public static readonly BAR = 60;
+	public static readonly DOT = 61;
+	public static readonly COMMA = 62;
+	public static readonly D_QUEST = 63;
+	public static readonly QUEST = 64;
+	public static readonly BANG = 65;
+	public static readonly SEMI = 66;
+	public static readonly D_COLON = 67;
+	public static readonly COLON = 68;
+	public static readonly AT = 69;
+	public static readonly AMP = 70;
+	public static readonly ARROW = 71;
+	public static readonly FAT_ARROW = 72;
+	public static readonly S_QUOTE = 73;
+	public static readonly D_QUOTE = 74;
+	public static readonly F_DQUOTE = 75;
+	public static readonly BACKTICK = 76;
+	public static readonly EQ = 77;
+	public static readonly D_EQ = 78;
+	public static readonly NEQ = 79;
+	public static readonly PLUS_EQ = 80;
+	public static readonly PLUS = 81;
+	public static readonly MINUS_EQ = 82;
+	public static readonly MINUS = 83;
+	public static readonly MUL_EQ = 84;
+	public static readonly MUL = 85;
+	public static readonly DIV_EQ = 86;
+	public static readonly DIV = 87;
+	public static readonly MOD_EQ = 88;
+	public static readonly MOD = 89;
+	public static readonly LT_EQ = 90;
+	public static readonly LT = 91;
+	public static readonly GT_EQ = 92;
+	public static readonly GT = 93;
+	public static readonly POW = 94;
+	public static readonly BoolLiteral = 95;
+	public static readonly HashIdent = 96;
+	public static readonly DollarIdent = 97;
+	public static readonly PercentIdent = 98;
+	public static readonly EscapedIdent = 99;
+	public static readonly Ident = 100;
+	public static readonly StringLiteral = 101;
+	public static readonly DoubleQuotedString = 102;
+	public static readonly SingleQuotedString = 103;
+	public static readonly DecLiteral = 104;
+	public static readonly IntLiteral = 105;
+	public static readonly DOC_LINE_COMMENT = 106;
+	public static readonly DOC_BLOCK_COMMENT = 107;
+	public static readonly LINE_COMMENT = 108;
+	public static readonly BLOCK_COMMENT = 109;
+	public static readonly WS = 110;
 	public static readonly RULE_sourceFile = 0;
 	public static readonly RULE_docComment = 1;
 	public static readonly RULE_stmt = 2;
@@ -256,11 +257,11 @@ export class CWScriptParser extends Parser {
 		"'if'", "'is'", "'try'", "'catch'", "'else'", "'not'", "'None'", "'and'", 
 		"'or'", "'true'", "'false'", "'fn'", "'let'", "'const'", "'fail!'", "'return'", 
 		"'struct'", "'tuple'", "'unit'", "'enum'", "'type'", "'emit!'", "'emit'", 
-		"'as'", "'mut'", "'migrate'", "'send'", "'on'", "'('", "')'", "'['", "']'", 
-		"'#{'", "'{'", "'}'", "'|'", "'.'", "','", "'??'", "'?'", "'!'", "';'", 
-		"'::'", "':'", "'@'", "'&'", "'->'", "'=>'", "'''", "'\"'", "'f\"'", "'`'", 
-		"'='", "'=='", "'!='", "'+='", "'+'", "'-='", "'-'", "'*='", "'*'", "'/='", 
-		"'/'", "'%='", "'%'", "'<='", "'<'", "'>='", "'>'", "'**'",
+		"'as'", "'mut'", "'migrate'", "'sudo'", "'send'", "'on'", "'('", "')'", 
+		"'['", "']'", "'#{'", "'{'", "'}'", "'|'", "'.'", "','", "'??'", "'?'", 
+		"'!'", "';'", "'::'", "':'", "'@'", "'&'", "'->'", "'=>'", "'''", "'\"'", 
+		"'f\"'", "'`'", "'='", "'=='", "'!='", "'+='", "'+'", "'-='", "'-'", "'*='", 
+		"'*'", "'/='", "'/'", "'%='", "'%'", "'<='", "'<'", "'>='", "'>'", "'**'",
 	];
 	private static readonly _SYMBOLIC_NAMES: Array<string | undefined> = [
 		undefined, "CONTRACT", "INTERFACE", "IMPORT", "EXPORT", "IMPLEMENTS", 
@@ -269,9 +270,9 @@ export class CWScriptParser extends Parser {
 		"QUERY", "REPLY", "FOR", "IN", "FROM", "STATE", "IF", "IS", "TRY", "CATCH", 
 		"ELSE", "NOT", "NONE", "AND", "OR", "TRUE", "FALSE", "FN", "LET", "CONST", 
 		"FAIL", "RETURN", "STRUCT", "TUPLE", "UNIT", "ENUM", "TYPE", "EMIT", "EMIT_KW", 
-		"AS", "MUT", "MIGRATE", "SEND", "ON", "LPAREN", "RPAREN", "LBRACK", "RBRACK", 
-		"H_LBRACE", "LBRACE", "RBRACE", "BAR", "DOT", "COMMA", "D_QUEST", "QUEST", 
-		"BANG", "SEMI", "D_COLON", "COLON", "AT", "AMP", "ARROW", "FAT_ARROW", 
+		"AS", "MUT", "MIGRATE", "SUDO", "SEND", "ON", "LPAREN", "RPAREN", "LBRACK", 
+		"RBRACK", "H_LBRACE", "LBRACE", "RBRACE", "BAR", "DOT", "COMMA", "D_QUEST", 
+		"QUEST", "BANG", "SEMI", "D_COLON", "COLON", "AT", "AMP", "ARROW", "FAT_ARROW", 
 		"S_QUOTE", "D_QUOTE", "F_DQUOTE", "BACKTICK", "EQ", "D_EQ", "NEQ", "PLUS_EQ", 
 		"PLUS", "MINUS_EQ", "MINUS", "MUL_EQ", "MUL", "DIV_EQ", "DIV", "MOD_EQ", 
 		"MOD", "LT_EQ", "LT", "GT_EQ", "GT", "POW", "BoolLiteral", "HashIdent", 
@@ -317,7 +318,7 @@ export class CWScriptParser extends Parser {
 			this.state = 183;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.INSTANTIATE_NOW) | (1 << CWScriptParser.EXEC_NOW) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.DELEGATE_EXEC) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 68)) & ~0x1F) === 0 && ((1 << (_la - 68)) & ((1 << (CWScriptParser.AT - 68)) | (1 << (CWScriptParser.BoolLiteral - 68)) | (1 << (CWScriptParser.HashIdent - 68)) | (1 << (CWScriptParser.DollarIdent - 68)) | (1 << (CWScriptParser.PercentIdent - 68)) | (1 << (CWScriptParser.EscapedIdent - 68)) | (1 << (CWScriptParser.Ident - 68)))) !== 0) || ((((_la - 100)) & ~0x1F) === 0 && ((1 << (_la - 100)) & ((1 << (CWScriptParser.StringLiteral - 100)) | (1 << (CWScriptParser.DecLiteral - 100)) | (1 << (CWScriptParser.IntLiteral - 100)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 100)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 100)))) !== 0)) {
+			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.INSTANTIATE_NOW) | (1 << CWScriptParser.EXEC_NOW) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.DELEGATE_EXEC) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 69)) & ~0x1F) === 0 && ((1 << (_la - 69)) & ((1 << (CWScriptParser.AT - 69)) | (1 << (CWScriptParser.BoolLiteral - 69)) | (1 << (CWScriptParser.HashIdent - 69)) | (1 << (CWScriptParser.DollarIdent - 69)) | (1 << (CWScriptParser.PercentIdent - 69)) | (1 << (CWScriptParser.EscapedIdent - 69)) | (1 << (CWScriptParser.Ident - 69)))) !== 0) || ((((_la - 101)) & ~0x1F) === 0 && ((1 << (_la - 101)) & ((1 << (CWScriptParser.StringLiteral - 101)) | (1 << (CWScriptParser.DecLiteral - 101)) | (1 << (CWScriptParser.IntLiteral - 101)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 101)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 101)))) !== 0)) {
 				{
 				{
 				this.state = 180;
@@ -751,7 +752,7 @@ export class CWScriptParser extends Parser {
 			this.state = 246;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)))) !== 0)) {
 				{
 				this.state = 238;
 				this.ident();
@@ -806,7 +807,7 @@ export class CWScriptParser extends Parser {
 			this.state = 259;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)))) !== 0)) {
 				{
 				this.state = 251;
 				this.binding();
@@ -1258,7 +1259,7 @@ export class CWScriptParser extends Parser {
 			this.state = 370;
 			_localctx._assignOp = this._input.LT(1);
 			_la = this._input.LA(1);
-			if (!(((((_la - 76)) & ~0x1F) === 0 && ((1 << (_la - 76)) & ((1 << (CWScriptParser.EQ - 76)) | (1 << (CWScriptParser.PLUS_EQ - 76)) | (1 << (CWScriptParser.MINUS_EQ - 76)) | (1 << (CWScriptParser.MUL_EQ - 76)) | (1 << (CWScriptParser.DIV_EQ - 76)) | (1 << (CWScriptParser.MOD_EQ - 76)))) !== 0))) {
+			if (!(((((_la - 77)) & ~0x1F) === 0 && ((1 << (_la - 77)) & ((1 << (CWScriptParser.EQ - 77)) | (1 << (CWScriptParser.PLUS_EQ - 77)) | (1 << (CWScriptParser.MINUS_EQ - 77)) | (1 << (CWScriptParser.MUL_EQ - 77)) | (1 << (CWScriptParser.DIV_EQ - 77)) | (1 << (CWScriptParser.MOD_EQ - 77)))) !== 0))) {
 				_localctx._assignOp = this._errHandler.recoverInline(this);
 			} else {
 				if (this._input.LA(1) === Token.EOF) {
@@ -1319,7 +1320,7 @@ export class CWScriptParser extends Parser {
 			this.state = 378;
 			_localctx._assignOp = this._input.LT(1);
 			_la = this._input.LA(1);
-			if (!(((((_la - 76)) & ~0x1F) === 0 && ((1 << (_la - 76)) & ((1 << (CWScriptParser.EQ - 76)) | (1 << (CWScriptParser.PLUS_EQ - 76)) | (1 << (CWScriptParser.MINUS_EQ - 76)) | (1 << (CWScriptParser.MUL_EQ - 76)) | (1 << (CWScriptParser.DIV_EQ - 76)) | (1 << (CWScriptParser.MOD_EQ - 76)))) !== 0))) {
+			if (!(((((_la - 77)) & ~0x1F) === 0 && ((1 << (_la - 77)) & ((1 << (CWScriptParser.EQ - 77)) | (1 << (CWScriptParser.PLUS_EQ - 77)) | (1 << (CWScriptParser.MINUS_EQ - 77)) | (1 << (CWScriptParser.MUL_EQ - 77)) | (1 << (CWScriptParser.DIV_EQ - 77)) | (1 << (CWScriptParser.MOD_EQ - 77)))) !== 0))) {
 				_localctx._assignOp = this._errHandler.recoverInline(this);
 			} else {
 				if (this._input.LA(1) === Token.EOF) {
@@ -1380,7 +1381,7 @@ export class CWScriptParser extends Parser {
 			this.state = 387;
 			_localctx._assignOp = this._input.LT(1);
 			_la = this._input.LA(1);
-			if (!(((((_la - 76)) & ~0x1F) === 0 && ((1 << (_la - 76)) & ((1 << (CWScriptParser.EQ - 76)) | (1 << (CWScriptParser.PLUS_EQ - 76)) | (1 << (CWScriptParser.MINUS_EQ - 76)) | (1 << (CWScriptParser.MUL_EQ - 76)) | (1 << (CWScriptParser.DIV_EQ - 76)) | (1 << (CWScriptParser.MOD_EQ - 76)))) !== 0))) {
+			if (!(((((_la - 77)) & ~0x1F) === 0 && ((1 << (_la - 77)) & ((1 << (CWScriptParser.EQ - 77)) | (1 << (CWScriptParser.PLUS_EQ - 77)) | (1 << (CWScriptParser.MINUS_EQ - 77)) | (1 << (CWScriptParser.MUL_EQ - 77)) | (1 << (CWScriptParser.DIV_EQ - 77)) | (1 << (CWScriptParser.MOD_EQ - 77)))) !== 0))) {
 				_localctx._assignOp = this._errHandler.recoverInline(this);
 			} else {
 				if (this._input.LA(1) === Token.EOF) {
@@ -2391,7 +2392,7 @@ export class CWScriptParser extends Parser {
 				this.state = 543;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
-				if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)))) !== 0)) {
+				if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)))) !== 0)) {
 					{
 					this.state = 542;
 					(_localctx as StructDefnBraceContext)._name = this.ident();
@@ -2694,7 +2695,7 @@ export class CWScriptParser extends Parser {
 			this.state = 613;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 96)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 96)))) !== 0)) {
 				{
 				this.state = 612;
 				_localctx._variants = this.enumVariantDefnList();
@@ -3594,7 +3595,17 @@ export class CWScriptParser extends Parser {
 			}
 
 			this.state = 801;
-			this.match(CWScriptParser.MIGRATE);
+			_la = this._input.LA(1);
+			if (!(_la === CWScriptParser.MIGRATE || _la === CWScriptParser.SUDO)) {
+			this._errHandler.recoverInline(this);
+			} else {
+				if (this._input.LA(1) === Token.EOF) {
+					this.matchedEOF = true;
+				}
+
+				this._errHandler.reportMatch(this);
+				this.consume();
+			}
 			this.state = 803;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
@@ -3605,34 +3616,47 @@ export class CWScriptParser extends Parser {
 				}
 			}
 
-			{
-			this.state = 805;
-			_localctx._params = this.parenParamList();
+			this.state = 807;
+			this._errHandler.sync(this);
+			switch ( this.interpreter.adaptivePredict(this._input, 130, this._ctx) ) {
+			case 1:
+				{
+				this.state = 805;
+				_localctx._params = this.parenParamList();
+				}
+				break;
+
+			case 2:
+				{
+				this.state = 806;
+				_localctx._transparent = this.tupleParamList();
+				}
+				break;
 			}
-			this.state = 808;
+			this.state = 811;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.ARROW) {
 				{
-				this.state = 806;
+				this.state = 809;
 				this.match(CWScriptParser.ARROW);
 				{
-				this.state = 807;
+				this.state = 810;
 				_localctx._returnTy = this.typeExpr(0);
 				}
 				}
 			}
 
 			{
-			this.state = 810;
+			this.state = 813;
 			_localctx._body = this.block();
 			}
-			this.state = 812;
+			this.state = 815;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.SEMI) {
 				{
-				this.state = 811;
+				this.state = 814;
 				this.match(CWScriptParser.SEMI);
 				}
 			}
@@ -3661,42 +3685,42 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 815;
+			this.state = 818;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.DOC_LINE_COMMENT || _la === CWScriptParser.DOC_BLOCK_COMMENT) {
 				{
-				this.state = 814;
+				this.state = 817;
 				_localctx._doc = this.docComment();
 				}
 			}
 
-			this.state = 818;
+			this.state = 821;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.EXPORT) {
 				{
-				this.state = 817;
+				this.state = 820;
 				_localctx._exported = this.match(CWScriptParser.EXPORT);
 				}
 			}
 
-			this.state = 820;
+			this.state = 823;
 			this.match(CWScriptParser.ERROR);
 			{
-			this.state = 821;
+			this.state = 824;
 			_localctx._name = this.ident();
 			}
 			{
-			this.state = 822;
+			this.state = 825;
 			_localctx._params = this.parenParamList();
 			}
-			this.state = 824;
+			this.state = 827;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.SEMI) {
 				{
-				this.state = 823;
+				this.state = 826;
 				this.match(CWScriptParser.SEMI);
 				}
 			}
@@ -3725,42 +3749,42 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 827;
+			this.state = 830;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.DOC_LINE_COMMENT || _la === CWScriptParser.DOC_BLOCK_COMMENT) {
 				{
-				this.state = 826;
+				this.state = 829;
 				_localctx._doc = this.docComment();
 				}
 			}
 
-			this.state = 830;
+			this.state = 833;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.EXPORT) {
 				{
-				this.state = 829;
+				this.state = 832;
 				_localctx._exported = this.match(CWScriptParser.EXPORT);
 				}
 			}
 
-			this.state = 832;
+			this.state = 835;
 			this.match(CWScriptParser.EVENT);
 			{
-			this.state = 833;
+			this.state = 836;
 			_localctx._name = this.ident();
 			}
 			{
-			this.state = 834;
+			this.state = 837;
 			_localctx._params = this.parenParamList();
 			}
-			this.state = 836;
+			this.state = 839;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.SEMI) {
 				{
-				this.state = 835;
+				this.state = 838;
 				this.match(CWScriptParser.SEMI);
 				}
 			}
@@ -3789,43 +3813,43 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 839;
+			this.state = 842;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.DOC_LINE_COMMENT || _la === CWScriptParser.DOC_BLOCK_COMMENT) {
 				{
-				this.state = 838;
+				this.state = 841;
 				_localctx._doc = this.docComment();
 				}
 			}
 
-			this.state = 841;
+			this.state = 844;
 			this.match(CWScriptParser.STATE);
-			this.state = 842;
+			this.state = 845;
 			this.match(CWScriptParser.LBRACE);
-			this.state = 846;
+			this.state = 849;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
+			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 69)) & ~0x1F) === 0 && ((1 << (_la - 69)) & ((1 << (CWScriptParser.AT - 69)) | (1 << (CWScriptParser.HashIdent - 69)) | (1 << (CWScriptParser.DollarIdent - 69)) | (1 << (CWScriptParser.EscapedIdent - 69)) | (1 << (CWScriptParser.Ident - 69)))) !== 0) || _la === CWScriptParser.DOC_LINE_COMMENT || _la === CWScriptParser.DOC_BLOCK_COMMENT) {
 				{
 				{
-				this.state = 843;
+				this.state = 846;
 				_localctx._stateDefn = this.stateDefn();
 				_localctx._stateFields.push(_localctx._stateDefn);
 				}
 				}
-				this.state = 848;
+				this.state = 851;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 			}
-			this.state = 849;
+			this.state = 852;
 			this.match(CWScriptParser.RBRACE);
-			this.state = 851;
+			this.state = 854;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.SEMI) {
 				{
-				this.state = 850;
+				this.state = 853;
 				this.match(CWScriptParser.SEMI);
 				}
 			}
@@ -3850,25 +3874,45 @@ export class CWScriptParser extends Parser {
 	public stateDefn(): StateDefnContext {
 		let _localctx: StateDefnContext = new StateDefnContext(this._ctx, this.state);
 		this.enterRule(_localctx, 96, CWScriptParser.RULE_stateDefn);
+		let _la: number;
 		try {
-			this.state = 855;
+			this.enterOuterAlt(_localctx, 1);
+			{
+			this.state = 862;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 141, this._ctx) ) {
-			case 1:
-				this.enterOuterAlt(_localctx, 1);
+			_la = this._input.LA(1);
+			if (_la === CWScriptParser.AT) {
 				{
-				this.state = 853;
+				this.state = 856;
+				this.match(CWScriptParser.AT);
+				this.state = 857;
+				_localctx._keyName = this.ident();
+				this.state = 858;
+				this.match(CWScriptParser.LPAREN);
+				this.state = 859;
+				_localctx._keyText = this.stringLit();
+				this.state = 860;
+				this.match(CWScriptParser.RPAREN);
+				}
+			}
+
+			this.state = 866;
+			this._errHandler.sync(this);
+			switch ( this.interpreter.adaptivePredict(this._input, 143, this._ctx) ) {
+			case 1:
+				{
+				this.state = 864;
 				this.stateItemDefn();
 				}
 				break;
 
 			case 2:
-				this.enterOuterAlt(_localctx, 2);
 				{
-				this.state = 854;
+				this.state = 865;
 				this.stateMapDefn();
 				}
 				break;
+			}
 			}
 		}
 		catch (re) {
@@ -3893,32 +3937,32 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 858;
+			this.state = 869;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.DOC_LINE_COMMENT || _la === CWScriptParser.DOC_BLOCK_COMMENT) {
 				{
-				this.state = 857;
+				this.state = 868;
 				_localctx._doc = this.docComment();
 				}
 			}
 
 			{
-			this.state = 860;
+			this.state = 871;
 			_localctx._name = this.ident();
 			}
-			this.state = 861;
+			this.state = 872;
 			this.match(CWScriptParser.COLON);
 			{
-			this.state = 862;
+			this.state = 873;
 			_localctx._ty = this.typeExpr(0);
 			}
-			this.state = 864;
+			this.state = 875;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.SEMI) {
 				{
-				this.state = 863;
+				this.state = 874;
 				this.match(CWScriptParser.SEMI);
 				}
 			}
@@ -3947,40 +3991,40 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 867;
+			this.state = 878;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.DOC_LINE_COMMENT || _la === CWScriptParser.DOC_BLOCK_COMMENT) {
 				{
-				this.state = 866;
+				this.state = 877;
 				_localctx._doc = this.docComment();
 				}
 			}
 
 			{
-			this.state = 869;
+			this.state = 880;
 			_localctx._name = this.ident();
 			}
-			this.state = 870;
+			this.state = 881;
 			this.match(CWScriptParser.LBRACK);
 			{
-			this.state = 871;
+			this.state = 882;
 			_localctx._indexTy = this.typeExpr(0);
 			}
-			this.state = 872;
+			this.state = 883;
 			this.match(CWScriptParser.RBRACK);
-			this.state = 873;
+			this.state = 884;
 			this.match(CWScriptParser.COLON);
 			{
-			this.state = 874;
+			this.state = 885;
 			_localctx._ty = this.typeExpr(0);
 			}
-			this.state = 876;
+			this.state = 887;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.SEMI) {
 				{
-				this.state = 875;
+				this.state = 886;
 				this.match(CWScriptParser.SEMI);
 				}
 			}
@@ -4009,36 +4053,36 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 879;
+			this.state = 890;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.DOC_LINE_COMMENT || _la === CWScriptParser.DOC_BLOCK_COMMENT) {
 				{
-				this.state = 878;
+				this.state = 889;
 				_localctx._doc = this.docComment();
 				}
 			}
 
-			this.state = 881;
+			this.state = 892;
 			this.match(CWScriptParser.IMPL);
 			{
-			this.state = 882;
+			this.state = 893;
 			_localctx._name = this.ident();
 			}
 			{
-			this.state = 883;
+			this.state = 894;
 			_localctx._typeParams = this.brackTypeParamList();
 			}
 			{
-			this.state = 884;
+			this.state = 895;
 			_localctx._body = this.block();
 			}
-			this.state = 886;
+			this.state = 897;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.SEMI) {
 				{
-				this.state = 885;
+				this.state = 896;
 				this.match(CWScriptParser.SEMI);
 				}
 			}
@@ -4066,14 +4110,14 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 888;
+			this.state = 899;
 			this.expr(0);
-			this.state = 890;
+			this.state = 901;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 148, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 150, this._ctx) ) {
 			case 1:
 				{
-				this.state = 889;
+				this.state = 900;
 				_localctx._semi = this.match(CWScriptParser.SEMI);
 				}
 				break;
@@ -4114,18 +4158,18 @@ export class CWScriptParser extends Parser {
 			let _alt: number;
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 912;
+			this.state = 923;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 149, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 151, this._ctx) ) {
 			case 1:
 				{
 				_localctx = new NotExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
 
-				this.state = 893;
+				this.state = 904;
 				this.match(CWScriptParser.NOT);
-				this.state = 894;
+				this.state = 905;
 				this.expr(24);
 				}
 				break;
@@ -4135,9 +4179,9 @@ export class CWScriptParser extends Parser {
 				_localctx = new QueryExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 895;
+				this.state = 906;
 				this.match(CWScriptParser.QUERY_NOW);
-				this.state = 896;
+				this.state = 907;
 				this.expr(19);
 				}
 				break;
@@ -4147,7 +4191,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new IfExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 897;
+				this.state = 908;
 				this.ifExpr_();
 				}
 				break;
@@ -4157,7 +4201,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new TryCatchElseExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 898;
+				this.state = 909;
 				this.tryCatchElseExpr_();
 				}
 				break;
@@ -4167,7 +4211,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new MapExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 899;
+				this.state = 910;
 				this.mapExpr_();
 				}
 				break;
@@ -4177,7 +4221,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new ClosureExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 900;
+				this.state = 911;
 				this.blockClosureExpr();
 				}
 				break;
@@ -4187,7 +4231,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new ClosureExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 901;
+				this.state = 912;
 				this.exprClosureExpr();
 				}
 				break;
@@ -4197,7 +4241,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new StructExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 902;
+				this.state = 913;
 				this.structExpr_();
 				}
 				break;
@@ -4207,7 +4251,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new TupleExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 903;
+				this.state = 914;
 				this.tupleExpr_();
 				}
 				break;
@@ -4217,7 +4261,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new LiteralExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 904;
+				this.state = 915;
 				this.literal();
 				}
 				break;
@@ -4227,7 +4271,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new ReturnExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 905;
+				this.state = 916;
 				this.returnExpr_();
 				}
 				break;
@@ -4237,7 +4281,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new FailExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 906;
+				this.state = 917;
 				this.failExpr_();
 				}
 				break;
@@ -4247,7 +4291,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new IdentExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 907;
+				this.state = 918;
 				this.ident();
 				}
 				break;
@@ -4257,19 +4301,19 @@ export class CWScriptParser extends Parser {
 				_localctx = new GroupedExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 908;
+				this.state = 919;
 				this.match(CWScriptParser.LPAREN);
-				this.state = 909;
+				this.state = 920;
 				this.expr(0);
-				this.state = 910;
+				this.state = 921;
 				this.match(CWScriptParser.RPAREN);
 				}
 				break;
 			}
 			this._ctx._stop = this._input.tryLT(-1);
-			this.state = 981;
+			this.state = 992;
 			this._errHandler.sync(this);
-			_alt = this.interpreter.adaptivePredict(this._input, 157, this._ctx);
+			_alt = this.interpreter.adaptivePredict(this._input, 159, this._ctx);
 			while (_alt !== 2 && _alt !== ATN.INVALID_ALT_NUMBER) {
 				if (_alt === 1) {
 					if (this._parseListeners != null) {
@@ -4277,22 +4321,22 @@ export class CWScriptParser extends Parser {
 					}
 					_prevctx = _localctx;
 					{
-					this.state = 979;
+					this.state = 990;
 					this._errHandler.sync(this);
-					switch ( this.interpreter.adaptivePredict(this._input, 156, this._ctx) ) {
+					switch ( this.interpreter.adaptivePredict(this._input, 158, this._ctx) ) {
 					case 1:
 						{
 						_localctx = new PowExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 914;
+						this.state = 925;
 						if (!(this.precpred(this._ctx, 23))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 23)");
 						}
 						{
-						this.state = 915;
+						this.state = 926;
 						(_localctx as PowExprContext)._op = this.match(CWScriptParser.POW);
 						}
-						this.state = 916;
+						this.state = 927;
 						this.expr(23);
 						}
 						break;
@@ -4301,15 +4345,15 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new MulExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 917;
+						this.state = 928;
 						if (!(this.precpred(this._ctx, 22))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 22)");
 						}
 						{
-						this.state = 918;
+						this.state = 929;
 						(_localctx as MulExprContext)._op = this._input.LT(1);
 						_la = this._input.LA(1);
-						if (!(((((_la - 84)) & ~0x1F) === 0 && ((1 << (_la - 84)) & ((1 << (CWScriptParser.MUL - 84)) | (1 << (CWScriptParser.DIV - 84)) | (1 << (CWScriptParser.MOD - 84)))) !== 0))) {
+						if (!(((((_la - 85)) & ~0x1F) === 0 && ((1 << (_la - 85)) & ((1 << (CWScriptParser.MUL - 85)) | (1 << (CWScriptParser.DIV - 85)) | (1 << (CWScriptParser.MOD - 85)))) !== 0))) {
 							(_localctx as MulExprContext)._op = this._errHandler.recoverInline(this);
 						} else {
 							if (this._input.LA(1) === Token.EOF) {
@@ -4320,7 +4364,7 @@ export class CWScriptParser extends Parser {
 							this.consume();
 						}
 						}
-						this.state = 919;
+						this.state = 930;
 						this.expr(23);
 						}
 						break;
@@ -4329,12 +4373,12 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new AddExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 920;
+						this.state = 931;
 						if (!(this.precpred(this._ctx, 21))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 21)");
 						}
 						{
-						this.state = 921;
+						this.state = 932;
 						(_localctx as AddExprContext)._op = this._input.LT(1);
 						_la = this._input.LA(1);
 						if (!(_la === CWScriptParser.PLUS || _la === CWScriptParser.MINUS)) {
@@ -4348,7 +4392,7 @@ export class CWScriptParser extends Parser {
 							this.consume();
 						}
 						}
-						this.state = 922;
+						this.state = 933;
 						this.expr(22);
 						}
 						break;
@@ -4357,15 +4401,15 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new CompExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 923;
+						this.state = 934;
 						if (!(this.precpred(this._ctx, 20))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 20)");
 						}
 						{
-						this.state = 924;
+						this.state = 935;
 						(_localctx as CompExprContext)._op = this._input.LT(1);
 						_la = this._input.LA(1);
-						if (!(((((_la - 89)) & ~0x1F) === 0 && ((1 << (_la - 89)) & ((1 << (CWScriptParser.LT_EQ - 89)) | (1 << (CWScriptParser.LT - 89)) | (1 << (CWScriptParser.GT_EQ - 89)) | (1 << (CWScriptParser.GT - 89)))) !== 0))) {
+						if (!(((((_la - 90)) & ~0x1F) === 0 && ((1 << (_la - 90)) & ((1 << (CWScriptParser.LT_EQ - 90)) | (1 << (CWScriptParser.LT - 90)) | (1 << (CWScriptParser.GT_EQ - 90)) | (1 << (CWScriptParser.GT - 90)))) !== 0))) {
 							(_localctx as CompExprContext)._op = this._errHandler.recoverInline(this);
 						} else {
 							if (this._input.LA(1) === Token.EOF) {
@@ -4376,7 +4420,7 @@ export class CWScriptParser extends Parser {
 							this.consume();
 						}
 						}
-						this.state = 925;
+						this.state = 936;
 						this.expr(21);
 						}
 						break;
@@ -4385,13 +4429,13 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new ShortTryExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 926;
+						this.state = 937;
 						if (!(this.precpred(this._ctx, 18))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 18)");
 						}
-						this.state = 927;
+						this.state = 938;
 						this.match(CWScriptParser.D_QUEST);
-						this.state = 928;
+						this.state = 939;
 						this.expr(19);
 						}
 						break;
@@ -4400,23 +4444,23 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new InExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 929;
+						this.state = 940;
 						if (!(this.precpred(this._ctx, 17))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 17)");
 						}
-						this.state = 931;
+						this.state = 942;
 						this._errHandler.sync(this);
 						_la = this._input.LA(1);
 						if (_la === CWScriptParser.NOT) {
 							{
-							this.state = 930;
+							this.state = 941;
 							(_localctx as InExprContext)._negative = this.match(CWScriptParser.NOT);
 							}
 						}
 
-						this.state = 933;
+						this.state = 944;
 						this.match(CWScriptParser.IN);
-						this.state = 934;
+						this.state = 945;
 						this.expr(18);
 						}
 						break;
@@ -4425,12 +4469,12 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new EqExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 935;
+						this.state = 946;
 						if (!(this.precpred(this._ctx, 15))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 15)");
 						}
 						{
-						this.state = 936;
+						this.state = 947;
 						(_localctx as EqExprContext)._op = this._input.LT(1);
 						_la = this._input.LA(1);
 						if (!(_la === CWScriptParser.D_EQ || _la === CWScriptParser.NEQ)) {
@@ -4444,7 +4488,7 @@ export class CWScriptParser extends Parser {
 							this.consume();
 						}
 						}
-						this.state = 937;
+						this.state = 948;
 						this.expr(16);
 						}
 						break;
@@ -4453,13 +4497,13 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new AndExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 938;
+						this.state = 949;
 						if (!(this.precpred(this._ctx, 14))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 14)");
 						}
-						this.state = 939;
+						this.state = 950;
 						this.match(CWScriptParser.AND);
-						this.state = 940;
+						this.state = 951;
 						this.expr(15);
 						}
 						break;
@@ -4468,13 +4512,13 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new OrExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 941;
+						this.state = 952;
 						if (!(this.precpred(this._ctx, 13))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 13)");
 						}
-						this.state = 942;
+						this.state = 953;
 						this.match(CWScriptParser.OR);
-						this.state = 943;
+						this.state = 954;
 						this.expr(14);
 						}
 						break;
@@ -4483,14 +4527,14 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new DotExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 944;
+						this.state = 955;
 						if (!(this.precpred(this._ctx, 28))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 28)");
 						}
-						this.state = 945;
+						this.state = 956;
 						this.match(CWScriptParser.DOT);
 						{
-						this.state = 946;
+						this.state = 957;
 						(_localctx as DotExprContext)._memberName = this.ident();
 						}
 						}
@@ -4500,63 +4544,63 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new CallExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 947;
+						this.state = 958;
 						if (!(this.precpred(this._ctx, 27))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 27)");
 						}
-						this.state = 949;
+						this.state = 960;
 						this._errHandler.sync(this);
 						_la = this._input.LA(1);
 						if (_la === CWScriptParser.BANG) {
 							{
-							this.state = 948;
+							this.state = 959;
 							(_localctx as CallExprContext)._fallible = this.match(CWScriptParser.BANG);
 							}
 						}
 
-						this.state = 952;
+						this.state = 963;
 						this._errHandler.sync(this);
 						_la = this._input.LA(1);
 						if (_la === CWScriptParser.LBRACK) {
 							{
-							this.state = 951;
+							this.state = 962;
 							(_localctx as CallExprContext)._typeArgs = this.brackTypeExprList();
 							}
 						}
 
-						this.state = 954;
+						this.state = 965;
 						this.match(CWScriptParser.LPAREN);
-						this.state = 963;
+						this.state = 974;
 						this._errHandler.sync(this);
 						_la = this._input.LA(1);
-						if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 94)) & ~0x1F) === 0 && ((1 << (_la - 94)) & ((1 << (CWScriptParser.BoolLiteral - 94)) | (1 << (CWScriptParser.HashIdent - 94)) | (1 << (CWScriptParser.DollarIdent - 94)) | (1 << (CWScriptParser.PercentIdent - 94)) | (1 << (CWScriptParser.EscapedIdent - 94)) | (1 << (CWScriptParser.Ident - 94)) | (1 << (CWScriptParser.StringLiteral - 94)) | (1 << (CWScriptParser.DecLiteral - 94)) | (1 << (CWScriptParser.IntLiteral - 94)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 94)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 94)))) !== 0)) {
+						if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.BoolLiteral - 95)) | (1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.PercentIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.StringLiteral - 95)) | (1 << (CWScriptParser.DecLiteral - 95)) | (1 << (CWScriptParser.IntLiteral - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
 							{
 							{
-							this.state = 955;
+							this.state = 966;
 							(_localctx as CallExprContext)._arg = this.arg();
 							(_localctx as CallExprContext)._args.push((_localctx as CallExprContext)._arg);
 							}
-							this.state = 960;
+							this.state = 971;
 							this._errHandler.sync(this);
 							_la = this._input.LA(1);
 							while (_la === CWScriptParser.COMMA) {
 								{
 								{
-								this.state = 956;
+								this.state = 967;
 								this.match(CWScriptParser.COMMA);
-								this.state = 957;
+								this.state = 968;
 								(_localctx as CallExprContext)._arg = this.arg();
 								(_localctx as CallExprContext)._args.push((_localctx as CallExprContext)._arg);
 								}
 								}
-								this.state = 962;
+								this.state = 973;
 								this._errHandler.sync(this);
 								_la = this._input.LA(1);
 							}
 							}
 						}
 
-						this.state = 965;
+						this.state = 976;
 						this.match(CWScriptParser.RPAREN);
 						}
 						break;
@@ -4565,17 +4609,17 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new IndexExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 966;
+						this.state = 977;
 						if (!(this.precpred(this._ctx, 26))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 26)");
 						}
-						this.state = 967;
+						this.state = 978;
 						this.match(CWScriptParser.LBRACK);
 						{
-						this.state = 968;
+						this.state = 979;
 						(_localctx as IndexExprContext)._index = this.expr(0);
 						}
-						this.state = 969;
+						this.state = 980;
 						this.match(CWScriptParser.RBRACK);
 						}
 						break;
@@ -4584,11 +4628,11 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new ExistsExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 971;
+						this.state = 982;
 						if (!(this.precpred(this._ctx, 25))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 25)");
 						}
-						this.state = 972;
+						this.state = 983;
 						this.match(CWScriptParser.QUEST);
 						}
 						break;
@@ -4597,24 +4641,24 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new IsExprContext(new ExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_expr);
-						this.state = 973;
+						this.state = 984;
 						if (!(this.precpred(this._ctx, 16))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 16)");
 						}
-						this.state = 974;
+						this.state = 985;
 						this.match(CWScriptParser.IS);
-						this.state = 976;
+						this.state = 987;
 						this._errHandler.sync(this);
 						_la = this._input.LA(1);
 						if (_la === CWScriptParser.NOT) {
 							{
-							this.state = 975;
+							this.state = 986;
 							(_localctx as IsExprContext)._negative = this.match(CWScriptParser.NOT);
 							}
 						}
 
 						{
-						this.state = 978;
+						this.state = 989;
 						(_localctx as IsExprContext)._ty = this.typeExpr(0);
 						}
 						}
@@ -4622,9 +4666,9 @@ export class CWScriptParser extends Parser {
 					}
 					}
 				}
-				this.state = 983;
+				this.state = 994;
 				this._errHandler.sync(this);
-				_alt = this.interpreter.adaptivePredict(this._input, 157, this._ctx);
+				_alt = this.interpreter.adaptivePredict(this._input, 159, this._ctx);
 			}
 			}
 		}
@@ -4649,36 +4693,36 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 984;
+			this.state = 995;
 			this.match(CWScriptParser.IF);
 			{
-			this.state = 985;
+			this.state = 996;
 			_localctx._pred = this.expr(0);
 			}
 			{
-			this.state = 986;
+			this.state = 997;
 			_localctx._thenBody = this.blockOrExpr();
 			}
-			this.state = 989;
+			this.state = 1000;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 158, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 160, this._ctx) ) {
 			case 1:
 				{
-				this.state = 987;
+				this.state = 998;
 				this.match(CWScriptParser.ELSE);
 				{
-				this.state = 988;
+				this.state = 999;
 				_localctx._elseBody = this.blockOrExpr();
 				}
 				}
 				break;
 			}
-			this.state = 992;
+			this.state = 1003;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 159, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 161, this._ctx) ) {
 			case 1:
 				{
-				this.state = 991;
+				this.state = 1002;
 				this.match(CWScriptParser.SEMI);
 				}
 				break;
@@ -4707,49 +4751,49 @@ export class CWScriptParser extends Parser {
 			let _alt: number;
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 994;
+			this.state = 1005;
 			this.match(CWScriptParser.TRY);
 			{
-			this.state = 995;
+			this.state = 1006;
 			_localctx._body = this.block();
 			}
-			this.state = 999;
+			this.state = 1010;
 			this._errHandler.sync(this);
-			_alt = this.interpreter.adaptivePredict(this._input, 160, this._ctx);
+			_alt = this.interpreter.adaptivePredict(this._input, 162, this._ctx);
 			while (_alt !== 2 && _alt !== ATN.INVALID_ALT_NUMBER) {
 				if (_alt === 1) {
 					{
 					{
-					this.state = 996;
+					this.state = 1007;
 					_localctx._catchClause = this.catchClause();
 					_localctx._catchClauses.push(_localctx._catchClause);
 					}
 					}
 				}
-				this.state = 1001;
+				this.state = 1012;
 				this._errHandler.sync(this);
-				_alt = this.interpreter.adaptivePredict(this._input, 160, this._ctx);
+				_alt = this.interpreter.adaptivePredict(this._input, 162, this._ctx);
 			}
-			this.state = 1004;
+			this.state = 1015;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 161, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 163, this._ctx) ) {
 			case 1:
 				{
-				this.state = 1002;
+				this.state = 1013;
 				this.match(CWScriptParser.ELSE);
 				{
-				this.state = 1003;
+				this.state = 1014;
 				_localctx._elseBody = this.block();
 				}
 				}
 				break;
 			}
-			this.state = 1007;
+			this.state = 1018;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 162, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 164, this._ctx) ) {
 			case 1:
 				{
-				this.state = 1006;
+				this.state = 1017;
 				this.match(CWScriptParser.SEMI);
 				}
 				break;
@@ -4777,14 +4821,14 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1009;
+			this.state = 1020;
 			this.match(CWScriptParser.CATCH);
 			{
-			this.state = 1010;
+			this.state = 1021;
 			_localctx._ty = this.typeExpr(0);
 			}
 			{
-			this.state = 1011;
+			this.state = 1022;
 			_localctx._body = this.block();
 			}
 			}
@@ -4811,13 +4855,13 @@ export class CWScriptParser extends Parser {
 			this.enterOuterAlt(_localctx, 1);
 			{
 			{
-			this.state = 1013;
+			this.state = 1024;
 			_localctx._key = this.expr(0);
 			}
-			this.state = 1014;
+			this.state = 1025;
 			this.match(CWScriptParser.FAT_ARROW);
 			{
-			this.state = 1015;
+			this.state = 1026;
 			_localctx._value = this.expr(0);
 			}
 			}
@@ -4844,37 +4888,37 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1017;
+			this.state = 1028;
 			this.match(CWScriptParser.H_LBRACE);
-			this.state = 1026;
+			this.state = 1037;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 94)) & ~0x1F) === 0 && ((1 << (_la - 94)) & ((1 << (CWScriptParser.BoolLiteral - 94)) | (1 << (CWScriptParser.HashIdent - 94)) | (1 << (CWScriptParser.DollarIdent - 94)) | (1 << (CWScriptParser.PercentIdent - 94)) | (1 << (CWScriptParser.EscapedIdent - 94)) | (1 << (CWScriptParser.Ident - 94)) | (1 << (CWScriptParser.StringLiteral - 94)) | (1 << (CWScriptParser.DecLiteral - 94)) | (1 << (CWScriptParser.IntLiteral - 94)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 94)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 94)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.BoolLiteral - 95)) | (1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.PercentIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.StringLiteral - 95)) | (1 << (CWScriptParser.DecLiteral - 95)) | (1 << (CWScriptParser.IntLiteral - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
 				{
-				this.state = 1018;
+				this.state = 1029;
 				_localctx._mapEntry = this.mapEntry();
 				_localctx._entries.push(_localctx._mapEntry);
-				this.state = 1023;
+				this.state = 1034;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 				while (_la === CWScriptParser.COMMA) {
 					{
 					{
-					this.state = 1019;
+					this.state = 1030;
 					this.match(CWScriptParser.COMMA);
-					this.state = 1020;
+					this.state = 1031;
 					_localctx._mapEntry = this.mapEntry();
 					_localctx._entries.push(_localctx._mapEntry);
 					}
 					}
-					this.state = 1025;
+					this.state = 1036;
 					this._errHandler.sync(this);
 					_la = this._input.LA(1);
 				}
 				}
 			}
 
-			this.state = 1028;
+			this.state = 1039;
 			this.match(CWScriptParser.RBRACE);
 			}
 		}
@@ -4901,35 +4945,35 @@ export class CWScriptParser extends Parser {
 			this.enterOuterAlt(_localctx, 1);
 			{
 			{
-			this.state = 1030;
+			this.state = 1041;
 			_localctx._params = this.barsParamList();
 			}
-			this.state = 1032;
+			this.state = 1043;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.BANG) {
 				{
-				this.state = 1031;
+				this.state = 1042;
 				_localctx._fallible = this.match(CWScriptParser.BANG);
 				}
 			}
 
-			this.state = 1036;
+			this.state = 1047;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.ARROW) {
 				{
-				this.state = 1034;
+				this.state = 1045;
 				this.match(CWScriptParser.ARROW);
 				{
-				this.state = 1035;
+				this.state = 1046;
 				_localctx._returnTy = this.typeExpr(0);
 				}
 				}
 			}
 
 			{
-			this.state = 1038;
+			this.state = 1049;
 			_localctx._body = this.block();
 			}
 			}
@@ -4957,21 +5001,21 @@ export class CWScriptParser extends Parser {
 			this.enterOuterAlt(_localctx, 1);
 			{
 			{
-			this.state = 1040;
+			this.state = 1051;
 			_localctx._params = this.barsParamList();
 			}
-			this.state = 1042;
+			this.state = 1053;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.BANG) {
 				{
-				this.state = 1041;
+				this.state = 1052;
 				_localctx._fallible = this.match(CWScriptParser.BANG);
 				}
 			}
 
 			{
-			this.state = 1044;
+			this.state = 1055;
 			_localctx._body = this.exprStmt();
 			}
 			}
@@ -4998,11 +5042,11 @@ export class CWScriptParser extends Parser {
 			this.enterOuterAlt(_localctx, 1);
 			{
 			{
-			this.state = 1046;
+			this.state = 1057;
 			_localctx._ty = this.typeExpr(0);
 			}
 			{
-			this.state = 1047;
+			this.state = 1058;
 			_localctx._fields = this.braceFieldList();
 			}
 			}
@@ -5029,41 +5073,41 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1049;
+			this.state = 1060;
 			this.match(CWScriptParser.LBRACK);
-			this.state = 1058;
+			this.state = 1069;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 94)) & ~0x1F) === 0 && ((1 << (_la - 94)) & ((1 << (CWScriptParser.BoolLiteral - 94)) | (1 << (CWScriptParser.HashIdent - 94)) | (1 << (CWScriptParser.DollarIdent - 94)) | (1 << (CWScriptParser.PercentIdent - 94)) | (1 << (CWScriptParser.EscapedIdent - 94)) | (1 << (CWScriptParser.Ident - 94)) | (1 << (CWScriptParser.StringLiteral - 94)) | (1 << (CWScriptParser.DecLiteral - 94)) | (1 << (CWScriptParser.IntLiteral - 94)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 94)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 94)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.BoolLiteral - 95)) | (1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.PercentIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.StringLiteral - 95)) | (1 << (CWScriptParser.DecLiteral - 95)) | (1 << (CWScriptParser.IntLiteral - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
 				{
 				{
-				this.state = 1050;
+				this.state = 1061;
 				_localctx._expr = this.expr(0);
 				_localctx._elements.push(_localctx._expr);
 				}
-				this.state = 1055;
+				this.state = 1066;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 				while (_la === CWScriptParser.COMMA) {
 					{
 					{
-					this.state = 1051;
+					this.state = 1062;
 					this.match(CWScriptParser.COMMA);
 					{
-					this.state = 1052;
+					this.state = 1063;
 					_localctx._expr = this.expr(0);
 					_localctx._elements.push(_localctx._expr);
 					}
 					}
 					}
-					this.state = 1057;
+					this.state = 1068;
 					this._errHandler.sync(this);
 					_la = this._input.LA(1);
 				}
 				}
 			}
 
-			this.state = 1060;
+			this.state = 1071;
 			this.match(CWScriptParser.RBRACK);
 			}
 		}
@@ -5088,10 +5132,10 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1062;
+			this.state = 1073;
 			this.match(CWScriptParser.RETURN);
 			{
-			this.state = 1063;
+			this.state = 1074;
 			_localctx._value = this.expr(0);
 			}
 			}
@@ -5117,10 +5161,10 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1065;
+			this.state = 1076;
 			this.match(CWScriptParser.FAIL);
 			{
-			this.state = 1066;
+			this.state = 1077;
 			_localctx._value = this.expr(0);
 			}
 			}
@@ -5144,41 +5188,41 @@ export class CWScriptParser extends Parser {
 		let _localctx: LiteralContext = new LiteralContext(this._ctx, this.state);
 		this.enterRule(_localctx, 130, CWScriptParser.RULE_literal);
 		try {
-			this.state = 1073;
+			this.state = 1084;
 			this._errHandler.sync(this);
 			switch (this._input.LA(1)) {
 			case CWScriptParser.StringLiteral:
 				this.enterOuterAlt(_localctx, 1);
 				{
-				this.state = 1068;
+				this.state = 1079;
 				this.stringLit();
 				}
 				break;
 			case CWScriptParser.IntLiteral:
 				this.enterOuterAlt(_localctx, 2);
 				{
-				this.state = 1069;
+				this.state = 1080;
 				this.intLit();
 				}
 				break;
 			case CWScriptParser.DecLiteral:
 				this.enterOuterAlt(_localctx, 3);
 				{
-				this.state = 1070;
+				this.state = 1081;
 				this.decLit();
 				}
 				break;
 			case CWScriptParser.BoolLiteral:
 				this.enterOuterAlt(_localctx, 4);
 				{
-				this.state = 1071;
+				this.state = 1082;
 				this.boolLit();
 				}
 				break;
 			case CWScriptParser.NONE:
 				this.enterOuterAlt(_localctx, 5);
 				{
-				this.state = 1072;
+				this.state = 1083;
 				this.noneLit();
 				}
 				break;
@@ -5207,7 +5251,7 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1075;
+			this.state = 1086;
 			this.match(CWScriptParser.StringLiteral);
 			}
 		}
@@ -5232,7 +5276,7 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1077;
+			this.state = 1088;
 			this.match(CWScriptParser.IntLiteral);
 			}
 		}
@@ -5257,7 +5301,7 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1079;
+			this.state = 1090;
 			this.match(CWScriptParser.DecLiteral);
 			}
 		}
@@ -5282,7 +5326,7 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1081;
+			this.state = 1092;
 			this.match(CWScriptParser.BoolLiteral);
 			}
 		}
@@ -5307,7 +5351,7 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1083;
+			this.state = 1094;
 			this.match(CWScriptParser.NONE);
 			}
 		}
@@ -5345,20 +5389,20 @@ export class CWScriptParser extends Parser {
 			let _alt: number;
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1126;
+			this.state = 1137;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 174, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 176, this._ctx) ) {
 			case 1:
 				{
 				_localctx = new GroupedTypeExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
 
-				this.state = 1086;
+				this.state = 1097;
 				this.match(CWScriptParser.LPAREN);
-				this.state = 1087;
+				this.state = 1098;
 				this.typeExpr(0);
-				this.state = 1088;
+				this.state = 1099;
 				this.match(CWScriptParser.RPAREN);
 				}
 				break;
@@ -5368,11 +5412,11 @@ export class CWScriptParser extends Parser {
 				_localctx = new ParenTupleTypeExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 1090;
+				this.state = 1101;
 				this.match(CWScriptParser.LPAREN);
-				this.state = 1091;
+				this.state = 1102;
 				this.typeExpr(0);
-				this.state = 1094;
+				this.state = 1105;
 				this._errHandler.sync(this);
 				_alt = 1;
 				do {
@@ -5380,9 +5424,9 @@ export class CWScriptParser extends Parser {
 					case 1:
 						{
 						{
-						this.state = 1092;
+						this.state = 1103;
 						this.match(CWScriptParser.COMMA);
-						this.state = 1093;
+						this.state = 1104;
 						this.typeExpr(0);
 						}
 						}
@@ -5390,21 +5434,21 @@ export class CWScriptParser extends Parser {
 					default:
 						throw new NoViableAltException(this);
 					}
-					this.state = 1096;
+					this.state = 1107;
 					this._errHandler.sync(this);
-					_alt = this.interpreter.adaptivePredict(this._input, 171, this._ctx);
+					_alt = this.interpreter.adaptivePredict(this._input, 173, this._ctx);
 				} while (_alt !== 2 && _alt !== ATN.INVALID_ALT_NUMBER);
-				this.state = 1099;
+				this.state = 1110;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 				if (_la === CWScriptParser.COMMA) {
 					{
-					this.state = 1098;
+					this.state = 1109;
 					this.match(CWScriptParser.COMMA);
 					}
 				}
 
-				this.state = 1101;
+				this.state = 1112;
 				this.match(CWScriptParser.RPAREN);
 				}
 				break;
@@ -5415,7 +5459,7 @@ export class CWScriptParser extends Parser {
 				this._ctx = _localctx;
 				_prevctx = _localctx;
 				{
-				this.state = 1103;
+				this.state = 1114;
 				(_localctx as TupleTypeExprContext)._elements = this.brackTypeExprList();
 				}
 				}
@@ -5426,17 +5470,17 @@ export class CWScriptParser extends Parser {
 				_localctx = new ArrayTypeExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 1104;
+				this.state = 1115;
 				this.match(CWScriptParser.LBRACK);
-				this.state = 1105;
+				this.state = 1116;
 				this.typeExpr(0);
-				this.state = 1106;
+				this.state = 1117;
 				this.match(CWScriptParser.SEMI);
 				{
-				this.state = 1107;
+				this.state = 1118;
 				(_localctx as ArrayTypeExprContext)._size = this.intLit();
 				}
-				this.state = 1108;
+				this.state = 1119;
 				this.match(CWScriptParser.RBRACK);
 				}
 				break;
@@ -5446,27 +5490,27 @@ export class CWScriptParser extends Parser {
 				_localctx = new MapTypeExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 1110;
+				this.state = 1121;
 				this.match(CWScriptParser.H_LBRACE);
-				this.state = 1111;
+				this.state = 1122;
 				this.typeExpr(0);
-				this.state = 1112;
+				this.state = 1123;
 				this.match(CWScriptParser.FAT_ARROW);
-				this.state = 1113;
+				this.state = 1124;
 				this.typeExpr(0);
-				this.state = 1116;
+				this.state = 1127;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 				if (_la === CWScriptParser.EQ) {
 					{
-					this.state = 1114;
+					this.state = 1125;
 					this.match(CWScriptParser.EQ);
-					this.state = 1115;
+					this.state = 1126;
 					(_localctx as MapTypeExprContext)._defaultExpr = this.expr(0);
 					}
 				}
 
-				this.state = 1118;
+				this.state = 1129;
 				this.match(CWScriptParser.RBRACE);
 				}
 				break;
@@ -5476,7 +5520,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new StructDefnTypeExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 1120;
+				this.state = 1131;
 				this.structDefn();
 				}
 				break;
@@ -5486,7 +5530,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new TupleDefnTypeExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 1121;
+				this.state = 1132;
 				this.tupleDefn();
 				}
 				break;
@@ -5496,7 +5540,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new UnitDefnTypeExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 1122;
+				this.state = 1133;
 				this.unitDefn();
 				}
 				break;
@@ -5506,7 +5550,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new EnumDefnTypeExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 1123;
+				this.state = 1134;
 				this.enumDefn();
 				}
 				break;
@@ -5516,7 +5560,7 @@ export class CWScriptParser extends Parser {
 				_localctx = new TypeVarExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 1124;
+				this.state = 1135;
 				this.typeVar();
 				}
 				break;
@@ -5526,15 +5570,15 @@ export class CWScriptParser extends Parser {
 				_localctx = new IdentTypeExprContext(_localctx);
 				this._ctx = _localctx;
 				_prevctx = _localctx;
-				this.state = 1125;
+				this.state = 1136;
 				this.ident();
 				}
 				break;
 			}
 			this._ctx._stop = this._input.tryLT(-1);
-			this.state = 1140;
+			this.state = 1151;
 			this._errHandler.sync(this);
-			_alt = this.interpreter.adaptivePredict(this._input, 176, this._ctx);
+			_alt = this.interpreter.adaptivePredict(this._input, 178, this._ctx);
 			while (_alt !== 2 && _alt !== ATN.INVALID_ALT_NUMBER) {
 				if (_alt === 1) {
 					if (this._parseListeners != null) {
@@ -5542,19 +5586,19 @@ export class CWScriptParser extends Parser {
 					}
 					_prevctx = _localctx;
 					{
-					this.state = 1138;
+					this.state = 1149;
 					this._errHandler.sync(this);
-					switch ( this.interpreter.adaptivePredict(this._input, 175, this._ctx) ) {
+					switch ( this.interpreter.adaptivePredict(this._input, 177, this._ctx) ) {
 					case 1:
 						{
 						_localctx = new ParameterizedTypeExprContext(new TypeExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_typeExpr);
-						this.state = 1128;
+						this.state = 1139;
 						if (!(this.precpred(this._ctx, 13))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 13)");
 						}
 						{
-						this.state = 1129;
+						this.state = 1140;
 						(_localctx as ParameterizedTypeExprContext)._typeArgs = this.brackTypeExprList();
 						}
 						}
@@ -5564,14 +5608,14 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new MemberTypeExprContext(new TypeExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_typeExpr);
-						this.state = 1130;
+						this.state = 1141;
 						if (!(this.precpred(this._ctx, 12))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 12)");
 						}
-						this.state = 1131;
+						this.state = 1142;
 						this.match(CWScriptParser.DOT);
 						{
-						this.state = 1132;
+						this.state = 1143;
 						(_localctx as MemberTypeExprContext)._memberName = this.ident();
 						}
 						}
@@ -5581,14 +5625,14 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new PathTypeExprContext(new TypeExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_typeExpr);
-						this.state = 1133;
+						this.state = 1144;
 						if (!(this.precpred(this._ctx, 11))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 11)");
 						}
-						this.state = 1134;
+						this.state = 1145;
 						this.match(CWScriptParser.D_COLON);
 						{
-						this.state = 1135;
+						this.state = 1146;
 						(_localctx as PathTypeExprContext)._memberName = this.ident();
 						}
 						}
@@ -5598,20 +5642,20 @@ export class CWScriptParser extends Parser {
 						{
 						_localctx = new OptionTypeExprContext(new TypeExprContext(_parentctx, _parentState));
 						this.pushNewRecursionContext(_localctx, _startState, CWScriptParser.RULE_typeExpr);
-						this.state = 1136;
+						this.state = 1147;
 						if (!(this.precpred(this._ctx, 3))) {
 							throw this.createFailedPredicateException("this.precpred(this._ctx, 3)");
 						}
-						this.state = 1137;
+						this.state = 1148;
 						this.match(CWScriptParser.QUEST);
 						}
 						break;
 					}
 					}
 				}
-				this.state = 1142;
+				this.state = 1153;
 				this._errHandler.sync(this);
-				_alt = this.interpreter.adaptivePredict(this._input, 176, this._ctx);
+				_alt = this.interpreter.adaptivePredict(this._input, 178, this._ctx);
 			}
 			}
 		}
@@ -5637,17 +5681,17 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1144;
+			this.state = 1155;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.DOC_LINE_COMMENT || _la === CWScriptParser.DOC_BLOCK_COMMENT) {
 				{
-				this.state = 1143;
+				this.state = 1154;
 				_localctx._doc = this.docComment();
 				}
 			}
 
-			this.state = 1146;
+			this.state = 1157;
 			this.match(CWScriptParser.PercentIdent);
 			}
 		}
@@ -5670,34 +5714,34 @@ export class CWScriptParser extends Parser {
 		let _localctx: IdentContext = new IdentContext(this._ctx, this.state);
 		this.enterRule(_localctx, 146, CWScriptParser.RULE_ident);
 		try {
-			this.state = 1153;
+			this.state = 1164;
 			this._errHandler.sync(this);
 			switch (this._input.LA(1)) {
 			case CWScriptParser.HashIdent:
 				this.enterOuterAlt(_localctx, 1);
 				{
-				this.state = 1148;
+				this.state = 1159;
 				this.match(CWScriptParser.HashIdent);
 				}
 				break;
 			case CWScriptParser.DollarIdent:
 				this.enterOuterAlt(_localctx, 2);
 				{
-				this.state = 1149;
+				this.state = 1160;
 				this.match(CWScriptParser.DollarIdent);
 				}
 				break;
 			case CWScriptParser.Ident:
 				this.enterOuterAlt(_localctx, 3);
 				{
-				this.state = 1150;
+				this.state = 1161;
 				this.match(CWScriptParser.Ident);
 				}
 				break;
 			case CWScriptParser.EscapedIdent:
 				this.enterOuterAlt(_localctx, 4);
 				{
-				this.state = 1151;
+				this.state = 1162;
 				this.match(CWScriptParser.EscapedIdent);
 				}
 				break;
@@ -5737,11 +5781,12 @@ export class CWScriptParser extends Parser {
 			case CWScriptParser.EMIT_KW:
 			case CWScriptParser.MUT:
 			case CWScriptParser.MIGRATE:
+			case CWScriptParser.SUDO:
 			case CWScriptParser.SEND:
 			case CWScriptParser.ON:
 				this.enterOuterAlt(_localctx, 5);
 				{
-				this.state = 1152;
+				this.state = 1163;
 				this.keywordIdent();
 				}
 				break;
@@ -5771,49 +5816,49 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1156;
+			this.state = 1167;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.DOC_LINE_COMMENT || _la === CWScriptParser.DOC_BLOCK_COMMENT) {
 				{
-				this.state = 1155;
+				this.state = 1166;
 				_localctx._doc = this.docComment();
 				}
 			}
 
-			this.state = 1159;
+			this.state = 1170;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 180, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 182, this._ctx) ) {
 			case 1:
 				{
-				this.state = 1158;
+				this.state = 1169;
 				_localctx._mut = this.match(CWScriptParser.MUT);
 				}
 				break;
 			}
 			{
-			this.state = 1161;
+			this.state = 1172;
 			_localctx._name = this.ident();
 			}
-			this.state = 1163;
+			this.state = 1174;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.QUEST) {
 				{
-				this.state = 1162;
+				this.state = 1173;
 				_localctx._optional = this.match(CWScriptParser.QUEST);
 				}
 			}
 
-			this.state = 1167;
+			this.state = 1178;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.COLON) {
 				{
-				this.state = 1165;
+				this.state = 1176;
 				this.match(CWScriptParser.COLON);
 				{
-				this.state = 1166;
+				this.state = 1177;
 				_localctx._ty = this.typeExpr(0);
 				}
 				}
@@ -5844,18 +5889,18 @@ export class CWScriptParser extends Parser {
 			this.enterOuterAlt(_localctx, 1);
 			{
 			{
-			this.state = 1169;
+			this.state = 1180;
 			_localctx._name = this.ident();
 			}
-			this.state = 1172;
+			this.state = 1183;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.COLON) {
 				{
-				this.state = 1170;
+				this.state = 1181;
 				this.match(CWScriptParser.COLON);
 				{
-				this.state = 1171;
+				this.state = 1182;
 				_localctx._value = this.expr(0);
 				}
 				}
@@ -5885,13 +5930,13 @@ export class CWScriptParser extends Parser {
 			this.enterOuterAlt(_localctx, 1);
 			{
 			{
-			this.state = 1174;
+			this.state = 1185;
 			_localctx._name = this.ident();
 			}
-			this.state = 1175;
+			this.state = 1186;
 			this.match(CWScriptParser.EQ);
 			{
-			this.state = 1176;
+			this.state = 1187;
 			_localctx._value = this.expr(0);
 			}
 			}
@@ -5917,29 +5962,29 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1179;
+			this.state = 1190;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 184, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 186, this._ctx) ) {
 			case 1:
 				{
-				this.state = 1178;
+				this.state = 1189;
 				_localctx._mut = this.match(CWScriptParser.MUT);
 				}
 				break;
 			}
-			this.state = 1183;
+			this.state = 1194;
 			this._errHandler.sync(this);
-			switch ( this.interpreter.adaptivePredict(this._input, 185, this._ctx) ) {
+			switch ( this.interpreter.adaptivePredict(this._input, 187, this._ctx) ) {
 			case 1:
 				{
-				this.state = 1181;
+				this.state = 1192;
 				this.expr(0);
 				}
 				break;
 
 			case 2:
 				{
-				this.state = 1182;
+				this.state = 1193;
 				this.namedArg();
 				}
 				break;
@@ -5969,21 +6014,21 @@ export class CWScriptParser extends Parser {
 			this.enterOuterAlt(_localctx, 1);
 			{
 			{
-			this.state = 1185;
+			this.state = 1196;
 			this.ident();
-			this.state = 1190;
+			this.state = 1201;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			while (_la === CWScriptParser.COMMA) {
 				{
 				{
-				this.state = 1186;
+				this.state = 1197;
 				this.match(CWScriptParser.COMMA);
-				this.state = 1187;
+				this.state = 1198;
 				this.ident();
 				}
 				}
-				this.state = 1192;
+				this.state = 1203;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 			}
@@ -6012,35 +6057,35 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1193;
+			this.state = 1204;
 			this.match(CWScriptParser.LPAREN);
-			this.state = 1202;
+			this.state = 1213;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 96)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 96)))) !== 0)) {
 				{
-				this.state = 1194;
+				this.state = 1205;
 				this.param();
-				this.state = 1199;
+				this.state = 1210;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 				while (_la === CWScriptParser.COMMA) {
 					{
 					{
-					this.state = 1195;
+					this.state = 1206;
 					this.match(CWScriptParser.COMMA);
-					this.state = 1196;
+					this.state = 1207;
 					this.param();
 					}
 					}
-					this.state = 1201;
+					this.state = 1212;
 					this._errHandler.sync(this);
 					_la = this._input.LA(1);
 				}
 				}
 			}
 
-			this.state = 1204;
+			this.state = 1215;
 			this.match(CWScriptParser.RPAREN);
 			}
 		}
@@ -6066,35 +6111,35 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1206;
+			this.state = 1217;
 			this.match(CWScriptParser.BAR);
-			this.state = 1215;
+			this.state = 1226;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 96)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 96)))) !== 0)) {
 				{
-				this.state = 1207;
+				this.state = 1218;
 				this.param();
-				this.state = 1212;
+				this.state = 1223;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 				while (_la === CWScriptParser.COMMA) {
 					{
 					{
-					this.state = 1208;
+					this.state = 1219;
 					this.match(CWScriptParser.COMMA);
-					this.state = 1209;
+					this.state = 1220;
 					this.param();
 					}
 					}
-					this.state = 1214;
+					this.state = 1225;
 					this._errHandler.sync(this);
 					_la = this._input.LA(1);
 				}
 				}
 			}
 
-			this.state = 1217;
+			this.state = 1228;
 			this.match(CWScriptParser.BAR);
 			}
 		}
@@ -6120,39 +6165,39 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1219;
+			this.state = 1230;
 			this.match(CWScriptParser.LPAREN);
-			this.state = 1220;
+			this.state = 1231;
 			this.match(CWScriptParser.LBRACK);
-			this.state = 1229;
+			this.state = 1240;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 96)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 96)))) !== 0)) {
 				{
-				this.state = 1221;
+				this.state = 1232;
 				this.param();
-				this.state = 1226;
+				this.state = 1237;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 				while (_la === CWScriptParser.COMMA) {
 					{
 					{
-					this.state = 1222;
+					this.state = 1233;
 					this.match(CWScriptParser.COMMA);
-					this.state = 1223;
+					this.state = 1234;
 					this.param();
 					}
 					}
-					this.state = 1228;
+					this.state = 1239;
 					this._errHandler.sync(this);
 					_la = this._input.LA(1);
 				}
 				}
 			}
 
-			this.state = 1231;
+			this.state = 1242;
 			this.match(CWScriptParser.RBRACK);
-			this.state = 1232;
+			this.state = 1243;
 			this.match(CWScriptParser.RPAREN);
 			}
 		}
@@ -6179,47 +6224,47 @@ export class CWScriptParser extends Parser {
 			let _alt: number;
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1234;
+			this.state = 1245;
 			this.match(CWScriptParser.LBRACE);
-			this.state = 1243;
+			this.state = 1254;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 96)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 96)))) !== 0)) {
 				{
-				this.state = 1235;
+				this.state = 1246;
 				this.param();
-				this.state = 1240;
+				this.state = 1251;
 				this._errHandler.sync(this);
-				_alt = this.interpreter.adaptivePredict(this._input, 193, this._ctx);
+				_alt = this.interpreter.adaptivePredict(this._input, 195, this._ctx);
 				while (_alt !== 2 && _alt !== ATN.INVALID_ALT_NUMBER) {
 					if (_alt === 1) {
 						{
 						{
-						this.state = 1236;
+						this.state = 1247;
 						this.match(CWScriptParser.COMMA);
-						this.state = 1237;
+						this.state = 1248;
 						this.param();
 						}
 						}
 					}
-					this.state = 1242;
+					this.state = 1253;
 					this._errHandler.sync(this);
-					_alt = this.interpreter.adaptivePredict(this._input, 193, this._ctx);
+					_alt = this.interpreter.adaptivePredict(this._input, 195, this._ctx);
 				}
 				}
 			}
 
-			this.state = 1246;
+			this.state = 1257;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.COMMA) {
 				{
-				this.state = 1245;
+				this.state = 1256;
 				this.match(CWScriptParser.COMMA);
 				}
 			}
 
-			this.state = 1248;
+			this.state = 1259;
 			this.match(CWScriptParser.RBRACE);
 			}
 		}
@@ -6245,35 +6290,35 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1250;
+			this.state = 1261;
 			this.match(CWScriptParser.LBRACK);
-			this.state = 1259;
+			this.state = 1270;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if (((((_la - 97)) & ~0x1F) === 0 && ((1 << (_la - 97)) & ((1 << (CWScriptParser.PercentIdent - 97)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 97)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 97)))) !== 0)) {
+			if (((((_la - 98)) & ~0x1F) === 0 && ((1 << (_la - 98)) & ((1 << (CWScriptParser.PercentIdent - 98)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 98)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 98)))) !== 0)) {
 				{
-				this.state = 1251;
+				this.state = 1262;
 				this.typeVar();
-				this.state = 1256;
+				this.state = 1267;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 				while (_la === CWScriptParser.COMMA) {
 					{
 					{
-					this.state = 1252;
+					this.state = 1263;
 					this.match(CWScriptParser.COMMA);
-					this.state = 1253;
+					this.state = 1264;
 					this.typeVar();
 					}
 					}
-					this.state = 1258;
+					this.state = 1269;
 					this._errHandler.sync(this);
 					_la = this._input.LA(1);
 				}
 				}
 			}
 
-			this.state = 1261;
+			this.state = 1272;
 			this.match(CWScriptParser.RBRACK);
 			}
 		}
@@ -6299,35 +6344,35 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1263;
+			this.state = 1274;
 			this.match(CWScriptParser.LBRACK);
-			this.state = 1272;
+			this.state = 1283;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.PercentIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 95)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 95)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.PercentIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 96)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 96)))) !== 0)) {
 				{
-				this.state = 1264;
+				this.state = 1275;
 				this.typeExpr(0);
-				this.state = 1269;
+				this.state = 1280;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 				while (_la === CWScriptParser.COMMA) {
 					{
 					{
-					this.state = 1265;
+					this.state = 1276;
 					this.match(CWScriptParser.COMMA);
-					this.state = 1266;
+					this.state = 1277;
 					this.typeExpr(0);
 					}
 					}
-					this.state = 1271;
+					this.state = 1282;
 					this._errHandler.sync(this);
 					_la = this._input.LA(1);
 				}
 				}
 			}
 
-			this.state = 1274;
+			this.state = 1285;
 			this.match(CWScriptParser.RBRACK);
 			}
 		}
@@ -6354,47 +6399,47 @@ export class CWScriptParser extends Parser {
 			let _alt: number;
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1276;
+			this.state = 1287;
 			this.match(CWScriptParser.LBRACE);
-			this.state = 1285;
+			this.state = 1296;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 95)) & ~0x1F) === 0 && ((1 << (_la - 95)) & ((1 << (CWScriptParser.HashIdent - 95)) | (1 << (CWScriptParser.DollarIdent - 95)) | (1 << (CWScriptParser.EscapedIdent - 95)) | (1 << (CWScriptParser.Ident - 95)))) !== 0)) {
+			if ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0) || ((((_la - 96)) & ~0x1F) === 0 && ((1 << (_la - 96)) & ((1 << (CWScriptParser.HashIdent - 96)) | (1 << (CWScriptParser.DollarIdent - 96)) | (1 << (CWScriptParser.EscapedIdent - 96)) | (1 << (CWScriptParser.Ident - 96)))) !== 0)) {
 				{
-				this.state = 1277;
+				this.state = 1288;
 				this.field();
-				this.state = 1282;
+				this.state = 1293;
 				this._errHandler.sync(this);
-				_alt = this.interpreter.adaptivePredict(this._input, 200, this._ctx);
+				_alt = this.interpreter.adaptivePredict(this._input, 202, this._ctx);
 				while (_alt !== 2 && _alt !== ATN.INVALID_ALT_NUMBER) {
 					if (_alt === 1) {
 						{
 						{
-						this.state = 1278;
+						this.state = 1289;
 						this.match(CWScriptParser.COMMA);
-						this.state = 1279;
+						this.state = 1290;
 						this.field();
 						}
 						}
 					}
-					this.state = 1284;
+					this.state = 1295;
 					this._errHandler.sync(this);
-					_alt = this.interpreter.adaptivePredict(this._input, 200, this._ctx);
+					_alt = this.interpreter.adaptivePredict(this._input, 202, this._ctx);
 				}
 				}
 			}
 
-			this.state = 1288;
+			this.state = 1299;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			if (_la === CWScriptParser.COMMA) {
 				{
-				this.state = 1287;
+				this.state = 1298;
 				this.match(CWScriptParser.COMMA);
 				}
 			}
 
-			this.state = 1290;
+			this.state = 1301;
 			this.match(CWScriptParser.RBRACE);
 			}
 		}
@@ -6421,21 +6466,21 @@ export class CWScriptParser extends Parser {
 			this.enterOuterAlt(_localctx, 1);
 			{
 			{
-			this.state = 1292;
+			this.state = 1303;
 			this.typeExpr(0);
-			this.state = 1297;
+			this.state = 1308;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
 			while (_la === CWScriptParser.COMMA) {
 				{
 				{
-				this.state = 1293;
+				this.state = 1304;
 				this.match(CWScriptParser.COMMA);
-				this.state = 1294;
+				this.state = 1305;
 				this.typeExpr(0);
 				}
 				}
-				this.state = 1299;
+				this.state = 1310;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 			}
@@ -6464,24 +6509,24 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1300;
+			this.state = 1311;
 			this.match(CWScriptParser.LBRACE);
-			this.state = 1304;
+			this.state = 1315;
 			this._errHandler.sync(this);
 			_la = this._input.LA(1);
-			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.INSTANTIATE_NOW) | (1 << CWScriptParser.EXEC_NOW) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.DELEGATE_EXEC) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 68)) & ~0x1F) === 0 && ((1 << (_la - 68)) & ((1 << (CWScriptParser.AT - 68)) | (1 << (CWScriptParser.BoolLiteral - 68)) | (1 << (CWScriptParser.HashIdent - 68)) | (1 << (CWScriptParser.DollarIdent - 68)) | (1 << (CWScriptParser.PercentIdent - 68)) | (1 << (CWScriptParser.EscapedIdent - 68)) | (1 << (CWScriptParser.Ident - 68)))) !== 0) || ((((_la - 100)) & ~0x1F) === 0 && ((1 << (_la - 100)) & ((1 << (CWScriptParser.StringLiteral - 100)) | (1 << (CWScriptParser.DecLiteral - 100)) | (1 << (CWScriptParser.IntLiteral - 100)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 100)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 100)))) !== 0)) {
+			while ((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.INSTANTIATE_NOW) | (1 << CWScriptParser.EXEC_NOW) | (1 << CWScriptParser.QUERY_NOW) | (1 << CWScriptParser.DELEGATE_EXEC) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.TRY) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NOT) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.FAIL - 32)) | (1 << (CWScriptParser.RETURN - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)) | (1 << (CWScriptParser.LPAREN - 32)) | (1 << (CWScriptParser.LBRACK - 32)) | (1 << (CWScriptParser.H_LBRACE - 32)) | (1 << (CWScriptParser.BAR - 32)))) !== 0) || ((((_la - 69)) & ~0x1F) === 0 && ((1 << (_la - 69)) & ((1 << (CWScriptParser.AT - 69)) | (1 << (CWScriptParser.BoolLiteral - 69)) | (1 << (CWScriptParser.HashIdent - 69)) | (1 << (CWScriptParser.DollarIdent - 69)) | (1 << (CWScriptParser.PercentIdent - 69)) | (1 << (CWScriptParser.EscapedIdent - 69)) | (1 << (CWScriptParser.Ident - 69)))) !== 0) || ((((_la - 101)) & ~0x1F) === 0 && ((1 << (_la - 101)) & ((1 << (CWScriptParser.StringLiteral - 101)) | (1 << (CWScriptParser.DecLiteral - 101)) | (1 << (CWScriptParser.IntLiteral - 101)) | (1 << (CWScriptParser.DOC_LINE_COMMENT - 101)) | (1 << (CWScriptParser.DOC_BLOCK_COMMENT - 101)))) !== 0)) {
 				{
 				{
-				this.state = 1301;
+				this.state = 1312;
 				_localctx._stmt = this.stmt();
 				_localctx._stmts.push(_localctx._stmt);
 				}
 				}
-				this.state = 1306;
+				this.state = 1317;
 				this._errHandler.sync(this);
 				_la = this._input.LA(1);
 			}
-			this.state = 1307;
+			this.state = 1318;
 			this.match(CWScriptParser.RBRACE);
 			}
 		}
@@ -6504,13 +6549,13 @@ export class CWScriptParser extends Parser {
 		let _localctx: BlockOrExprContext = new BlockOrExprContext(this._ctx, this.state);
 		this.enterRule(_localctx, 176, CWScriptParser.RULE_blockOrExpr);
 		try {
-			this.state = 1311;
+			this.state = 1322;
 			this._errHandler.sync(this);
 			switch (this._input.LA(1)) {
 			case CWScriptParser.LBRACE:
 				this.enterOuterAlt(_localctx, 1);
 				{
-				this.state = 1309;
+				this.state = 1320;
 				this.block();
 				}
 				break;
@@ -6555,6 +6600,7 @@ export class CWScriptParser extends Parser {
 			case CWScriptParser.EMIT_KW:
 			case CWScriptParser.MUT:
 			case CWScriptParser.MIGRATE:
+			case CWScriptParser.SUDO:
 			case CWScriptParser.SEND:
 			case CWScriptParser.ON:
 			case CWScriptParser.LPAREN:
@@ -6574,7 +6620,7 @@ export class CWScriptParser extends Parser {
 			case CWScriptParser.DOC_BLOCK_COMMENT:
 				this.enterOuterAlt(_localctx, 2);
 				{
-				this.state = 1310;
+				this.state = 1321;
 				this.expr(0);
 				}
 				break;
@@ -6604,9 +6650,9 @@ export class CWScriptParser extends Parser {
 		try {
 			this.enterOuterAlt(_localctx, 1);
 			{
-			this.state = 1313;
+			this.state = 1324;
 			_la = this._input.LA(1);
-			if (!((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0))) {
+			if (!((((_la) & ~0x1F) === 0 && ((1 << _la) & ((1 << CWScriptParser.CONTRACT) | (1 << CWScriptParser.INTERFACE) | (1 << CWScriptParser.IMPORT) | (1 << CWScriptParser.EXPORT) | (1 << CWScriptParser.IMPLEMENTS) | (1 << CWScriptParser.IMPL) | (1 << CWScriptParser.EXTENDS) | (1 << CWScriptParser.ERROR) | (1 << CWScriptParser.EVENT) | (1 << CWScriptParser.H_INSTANTIATE) | (1 << CWScriptParser.INSTANTIATE) | (1 << CWScriptParser.EXEC) | (1 << CWScriptParser.QUERY) | (1 << CWScriptParser.REPLY) | (1 << CWScriptParser.FOR) | (1 << CWScriptParser.IN) | (1 << CWScriptParser.FROM) | (1 << CWScriptParser.STATE) | (1 << CWScriptParser.IF) | (1 << CWScriptParser.ELSE) | (1 << CWScriptParser.NONE) | (1 << CWScriptParser.AND))) !== 0) || ((((_la - 32)) & ~0x1F) === 0 && ((1 << (_la - 32)) & ((1 << (CWScriptParser.OR - 32)) | (1 << (CWScriptParser.TRUE - 32)) | (1 << (CWScriptParser.FALSE - 32)) | (1 << (CWScriptParser.FN - 32)) | (1 << (CWScriptParser.LET - 32)) | (1 << (CWScriptParser.CONST - 32)) | (1 << (CWScriptParser.STRUCT - 32)) | (1 << (CWScriptParser.TUPLE - 32)) | (1 << (CWScriptParser.UNIT - 32)) | (1 << (CWScriptParser.ENUM - 32)) | (1 << (CWScriptParser.TYPE - 32)) | (1 << (CWScriptParser.EMIT_KW - 32)) | (1 << (CWScriptParser.MUT - 32)) | (1 << (CWScriptParser.MIGRATE - 32)) | (1 << (CWScriptParser.SUDO - 32)) | (1 << (CWScriptParser.SEND - 32)) | (1 << (CWScriptParser.ON - 32)))) !== 0))) {
 			this._errHandler.recoverInline(this);
 			} else {
 				if (this._input.LA(1) === Token.EOF) {
@@ -6708,7 +6754,7 @@ export class CWScriptParser extends Parser {
 
 	private static readonly _serializedATNSegments: number = 3;
 	private static readonly _serializedATNSegment0: string =
-		"\x03\uC91D\uCABA\u058D\uAFBA\u4F53\u0607\uEA8B\uC241\x03o\u0526\x04\x02" +
+		"\x03\uC91D\uCABA\u058D\uAFBA\u4F53\u0607\uEA8B\uC241\x03p\u0531\x04\x02" +
 		"\t\x02\x04\x03\t\x03\x04\x04\t\x04\x04\x05\t\x05\x04\x06\t\x06\x04\x07" +
 		"\t\x07\x04\b\t\b\x04\t\t\t\x04\n\t\n\x04\v\t\v\x04\f\t\f\x04\r\t\r\x04" +
 		"\x0E\t\x0E\x04\x0F\t\x0F\x04\x10\t\x10\x04\x11\t\x11\x04\x12\t\x12\x04" +
@@ -6784,47 +6830,48 @@ export class CWScriptParser extends Parser {
 		",\x05,\u0303\n,\x03,\x03,\x03,\x05,\u0308\n,\x03,\x03,\x03,\x05,\u030D" +
 		"\n,\x03,\x05,\u0310\n,\x03,\x05,\u0313\n,\x03-\x05-\u0316\n-\x03-\x03" +
 		"-\x03-\x03-\x03-\x03-\x03-\x05-\u031F\n-\x03.\x05.\u0322\n.\x03.\x03." +
-		"\x05.\u0326\n.\x03.\x03.\x03.\x05.\u032B\n.\x03.\x03.\x05.\u032F\n.\x03" +
-		"/\x05/\u0332\n/\x03/\x05/\u0335\n/\x03/\x03/\x03/\x03/\x05/\u033B\n/\x03" +
-		"0\x050\u033E\n0\x030\x050\u0341\n0\x030\x030\x030\x030\x050\u0347\n0\x03" +
-		"1\x051\u034A\n1\x031\x031\x031\x071\u034F\n1\f1\x0E1\u0352\v1\x031\x03" +
-		"1\x051\u0356\n1\x032\x032\x052\u035A\n2\x033\x053\u035D\n3\x033\x033\x03" +
-		"3\x033\x053\u0363\n3\x034\x054\u0366\n4\x034\x034\x034\x034\x034\x034" +
-		"\x034\x054\u036F\n4\x035\x055\u0372\n5\x035\x035\x035\x035\x035\x055\u0379" +
-		"\n5\x036\x036\x056\u037D\n6\x037\x037\x037\x037\x037\x037\x037\x037\x03" +
-		"7\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x057\u0393\n" +
+		"\x05.\u0326\n.\x03.\x03.\x05.\u032A\n.\x03.\x03.\x05.\u032E\n.\x03.\x03" +
+		".\x05.\u0332\n.\x03/\x05/\u0335\n/\x03/\x05/\u0338\n/\x03/\x03/\x03/\x03" +
+		"/\x05/\u033E\n/\x030\x050\u0341\n0\x030\x050\u0344\n0\x030\x030\x030\x03" +
+		"0\x050\u034A\n0\x031\x051\u034D\n1\x031\x031\x031\x071\u0352\n1\f1\x0E" +
+		"1\u0355\v1\x031\x031\x051\u0359\n1\x032\x032\x032\x032\x032\x032\x052" +
+		"\u0361\n2\x032\x032\x052\u0365\n2\x033\x053\u0368\n3\x033\x033\x033\x03" +
+		"3\x053\u036E\n3\x034\x054\u0371\n4\x034\x034\x034\x034\x034\x034\x034" +
+		"\x054\u037A\n4\x035\x055\u037D\n5\x035\x035\x035\x035\x035\x055\u0384" +
+		"\n5\x036\x036\x056\u0388\n6\x037\x037\x037\x037\x037\x037\x037\x037\x03" +
+		"7\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x057\u039E\n" +
 		"7\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x03" +
-		"7\x037\x037\x037\x057\u03A6\n7\x037\x037\x037\x037\x037\x037\x037\x03" +
-		"7\x037\x037\x037\x037\x037\x037\x037\x037\x057\u03B8\n7\x037\x057\u03BB" +
-		"\n7\x037\x037\x037\x037\x077\u03C1\n7\f7\x0E7\u03C4\v7\x057\u03C6\n7\x03" +
-		"7\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x057\u03D3\n7\x03" +
-		"7\x077\u03D6\n7\f7\x0E7\u03D9\v7\x038\x038\x038\x038\x038\x058\u03E0\n" +
-		"8\x038\x058\u03E3\n8\x039\x039\x039\x079\u03E8\n9\f9\x0E9\u03EB\v9\x03" +
-		"9\x039\x059\u03EF\n9\x039\x059\u03F2\n9\x03:\x03:\x03:\x03:\x03;\x03;" +
-		"\x03;\x03;\x03<\x03<\x03<\x03<\x07<\u0400\n<\f<\x0E<\u0403\v<\x05<\u0405" +
-		"\n<\x03<\x03<\x03=\x03=\x05=\u040B\n=\x03=\x03=\x05=\u040F\n=\x03=\x03" +
-		"=\x03>\x03>\x05>\u0415\n>\x03>\x03>\x03?\x03?\x03?\x03@\x03@\x03@\x03" +
-		"@\x07@\u0420\n@\f@\x0E@\u0423\v@\x05@\u0425\n@\x03@\x03@\x03A\x03A\x03" +
-		"A\x03B\x03B\x03B\x03C\x03C\x03C\x03C\x03C\x05C\u0434\nC\x03D\x03D\x03" +
+		"7\x037\x037\x037\x057\u03B1\n7\x037\x037\x037\x037\x037\x037\x037\x03" +
+		"7\x037\x037\x037\x037\x037\x037\x037\x037\x057\u03C3\n7\x037\x057\u03C6" +
+		"\n7\x037\x037\x037\x037\x077\u03CC\n7\f7\x0E7\u03CF\v7\x057\u03D1\n7\x03" +
+		"7\x037\x037\x037\x037\x037\x037\x037\x037\x037\x037\x057\u03DE\n7\x03" +
+		"7\x077\u03E1\n7\f7\x0E7\u03E4\v7\x038\x038\x038\x038\x038\x058\u03EB\n" +
+		"8\x038\x058\u03EE\n8\x039\x039\x039\x079\u03F3\n9\f9\x0E9\u03F6\v9\x03" +
+		"9\x039\x059\u03FA\n9\x039\x059\u03FD\n9\x03:\x03:\x03:\x03:\x03;\x03;" +
+		"\x03;\x03;\x03<\x03<\x03<\x03<\x07<\u040B\n<\f<\x0E<\u040E\v<\x05<\u0410" +
+		"\n<\x03<\x03<\x03=\x03=\x05=\u0416\n=\x03=\x03=\x05=\u041A\n=\x03=\x03" +
+		"=\x03>\x03>\x05>\u0420\n>\x03>\x03>\x03?\x03?\x03?\x03@\x03@\x03@\x03" +
+		"@\x07@\u042B\n@\f@\x0E@\u042E\v@\x05@\u0430\n@\x03@\x03@\x03A\x03A\x03" +
+		"A\x03B\x03B\x03B\x03C\x03C\x03C\x03C\x03C\x05C\u043F\nC\x03D\x03D\x03" +
 		"E\x03E\x03F\x03F\x03G\x03G\x03H\x03H\x03I\x03I\x03I\x03I\x03I\x03I\x03" +
-		"I\x03I\x03I\x06I\u0449\nI\rI\x0EI\u044A\x03I\x05I\u044E\nI\x03I\x03I\x03" +
-		"I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x05I\u045F" +
-		"\nI\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x05I\u0469\nI\x03I\x03I\x03" +
-		"I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x07I\u0475\nI\fI\x0EI\u0478\vI\x03" +
-		"J\x05J\u047B\nJ\x03J\x03J\x03K\x03K\x03K\x03K\x03K\x05K\u0484\nK\x03L" +
-		"\x05L\u0487\nL\x03L\x05L\u048A\nL\x03L\x03L\x05L\u048E\nL\x03L\x03L\x05" +
-		"L\u0492\nL\x03M\x03M\x03M\x05M\u0497\nM\x03N\x03N\x03N\x03N\x03O\x05O" +
-		"\u049E\nO\x03O\x03O\x05O\u04A2\nO\x03P\x03P\x03P\x07P\u04A7\nP\fP\x0E" +
-		"P\u04AA\vP\x03Q\x03Q\x03Q\x03Q\x07Q\u04B0\nQ\fQ\x0EQ\u04B3\vQ\x05Q\u04B5" +
-		"\nQ\x03Q\x03Q\x03R\x03R\x03R\x03R\x07R\u04BD\nR\fR\x0ER\u04C0\vR\x05R" +
-		"\u04C2\nR\x03R\x03R\x03S\x03S\x03S\x03S\x03S\x07S\u04CB\nS\fS\x0ES\u04CE" +
-		"\vS\x05S\u04D0\nS\x03S\x03S\x03S\x03T\x03T\x03T\x03T\x07T\u04D9\nT\fT" +
-		"\x0ET\u04DC\vT\x05T\u04DE\nT\x03T\x05T\u04E1\nT\x03T\x03T\x03U\x03U\x03" +
-		"U\x03U\x07U\u04E9\nU\fU\x0EU\u04EC\vU\x05U\u04EE\nU\x03U\x03U\x03V\x03" +
-		"V\x03V\x03V\x07V\u04F6\nV\fV\x0EV\u04F9\vV\x05V\u04FB\nV\x03V\x03V\x03" +
-		"W\x03W\x03W\x03W\x07W\u0503\nW\fW\x0EW\u0506\vW\x05W\u0508\nW\x03W\x05" +
-		"W\u050B\nW\x03W\x03W\x03X\x03X\x03X\x07X\u0512\nX\fX\x0EX\u0515\vX\x03" +
-		"Y\x03Y\x07Y\u0519\nY\fY\x0EY\u051C\vY\x03Y\x03Y\x03Z\x03Z\x05Z\u0522\n" +
+		"I\x03I\x03I\x06I\u0454\nI\rI\x0EI\u0455\x03I\x05I\u0459\nI\x03I\x03I\x03" +
+		"I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x05I\u046A" +
+		"\nI\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x05I\u0474\nI\x03I\x03I\x03" +
+		"I\x03I\x03I\x03I\x03I\x03I\x03I\x03I\x07I\u0480\nI\fI\x0EI\u0483\vI\x03" +
+		"J\x05J\u0486\nJ\x03J\x03J\x03K\x03K\x03K\x03K\x03K\x05K\u048F\nK\x03L" +
+		"\x05L\u0492\nL\x03L\x05L\u0495\nL\x03L\x03L\x05L\u0499\nL\x03L\x03L\x05" +
+		"L\u049D\nL\x03M\x03M\x03M\x05M\u04A2\nM\x03N\x03N\x03N\x03N\x03O\x05O" +
+		"\u04A9\nO\x03O\x03O\x05O\u04AD\nO\x03P\x03P\x03P\x07P\u04B2\nP\fP\x0E" +
+		"P\u04B5\vP\x03Q\x03Q\x03Q\x03Q\x07Q\u04BB\nQ\fQ\x0EQ\u04BE\vQ\x05Q\u04C0" +
+		"\nQ\x03Q\x03Q\x03R\x03R\x03R\x03R\x07R\u04C8\nR\fR\x0ER\u04CB\vR\x05R" +
+		"\u04CD\nR\x03R\x03R\x03S\x03S\x03S\x03S\x03S\x07S\u04D6\nS\fS\x0ES\u04D9" +
+		"\vS\x05S\u04DB\nS\x03S\x03S\x03S\x03T\x03T\x03T\x03T\x07T\u04E4\nT\fT" +
+		"\x0ET\u04E7\vT\x05T\u04E9\nT\x03T\x05T\u04EC\nT\x03T\x03T\x03U\x03U\x03" +
+		"U\x03U\x07U\u04F4\nU\fU\x0EU\u04F7\vU\x05U\u04F9\nU\x03U\x03U\x03V\x03" +
+		"V\x03V\x03V\x07V\u0501\nV\fV\x0EV\u0504\vV\x05V\u0506\nV\x03V\x03V\x03" +
+		"W\x03W\x03W\x03W\x07W\u050E\nW\fW\x0EW\u0511\vW\x05W\u0513\nW\x03W\x05" +
+		"W\u0516\nW\x03W\x03W\x03X\x03X\x03X\x07X\u051D\nX\fX\x0EX\u0520\vX\x03" +
+		"Y\x03Y\x07Y\u0524\nY\fY\x0EY\u0527\vY\x03Y\x03Y\x03Z\x03Z\x05Z\u052D\n" +
 		"Z\x03[\x03[\x03[\x02\x02\x04l\x90\\\x02\x02\x04\x02\x06\x02\b\x02\n\x02" +
 		"\f\x02\x0E\x02\x10\x02\x12\x02\x14\x02\x16\x02\x18\x02\x1A\x02\x1C\x02" +
 		"\x1E\x02 \x02\"\x02$\x02&\x02(\x02*\x02,\x02.\x020\x022\x024\x026\x02" +
@@ -6833,585 +6880,590 @@ export class CWScriptParser extends Parser {
 		"p\x02r\x02t\x02v\x02x\x02z\x02|\x02~\x02\x80\x02\x82\x02\x84\x02\x86\x02" +
 		"\x88\x02\x8A\x02\x8C\x02\x8E\x02\x90\x02\x92\x02\x94\x02\x96\x02\x98\x02" +
 		"\x9A\x02\x9C\x02\x9E\x02\xA0\x02\xA2\x02\xA4\x02\xA6\x02\xA8\x02\xAA\x02" +
-		"\xAC\x02\xAE\x02\xB0\x02\xB2\x02\xB4\x02\x02\n\x03\x02kl\b\x02NNQQSSU" +
-		"UWWYY\x03\x02/0\x05\x02VVXXZZ\x04\x02RRTT\x03\x02[^\x03\x02OP\t\x02\x03" +
-		"\v\x11\x1A\x1E\x1E \'*.0025\x02\u05EA\x02\xB9\x03\x02\x02\x02\x04\xBE" +
-		"\x03\x02\x02\x02\x06\xD4\x03\x02\x02\x02\b\xD6\x03\x02\x02\x02\n\xDD\x03" +
-		"\x02\x02\x02\f\xE2\x03\x02\x02\x02\x0E\xE7\x03\x02\x02\x02\x10\xEF\x03" +
-		"\x02\x02\x02\x12\xFC\x03\x02\x02\x02\x14\u0139\x03\x02\x02\x02\x16\u0171" +
-		"\x03\x02\x02\x02\x18\u0173\x03\x02\x02\x02\x1A\u0179\x03\x02\x02\x02\x1C" +
-		"\u0181\x03\x02\x02\x02\x1E\u018A\x03\x02\x02\x02 \u018E\x03\x02\x02\x02" +
-		"\"\u0192\x03\x02\x02\x02$\u0196\x03\x02\x02\x02&\u01B2\x03\x02\x02\x02" +
-		"(\u01B4\x03\x02\x02\x02*\u01B9\x03\x02\x02\x02,\u01BE\x03\x02\x02\x02" +
-		".\u01C3\x03\x02\x02\x020\u01C9\x03\x02\x02\x022\u01CF\x03\x02\x02\x02" +
-		"4\u01D2\x03\x02\x02\x026\u01DA\x03\x02\x02\x028\u01F3\x03\x02\x02\x02" +
-		":\u01F6\x03\x02\x02\x02<\u020A\x03\x02\x02\x02>\u0239\x03\x02\x02\x02" +
-		"@\u023C\x03\x02\x02\x02B\u024D\x03\x02\x02\x02D\u025B\x03\x02\x02\x02" +
-		"F\u026D\x03\x02\x02\x02H\u028D\x03\x02\x02\x02J\u0290\x03\x02\x02\x02" +
-		"L\u02A0\x03\x02\x02\x02N\u02B7\x03\x02\x02\x02P\u02C9\x03\x02\x02\x02" +
-		"R\u02DC\x03\x02\x02\x02T\u02EF\x03\x02\x02\x02V\u0302\x03\x02\x02\x02" +
-		"X\u0315\x03\x02\x02\x02Z\u0321\x03\x02\x02\x02\\\u0331\x03\x02\x02\x02" +
-		"^\u033D\x03\x02\x02\x02`\u0349\x03\x02\x02\x02b\u0359\x03\x02\x02\x02" +
-		"d\u035C\x03\x02\x02\x02f\u0365\x03\x02\x02\x02h\u0371\x03\x02\x02\x02" +
-		"j\u037A\x03\x02\x02\x02l\u0392\x03\x02\x02\x02n\u03DA\x03\x02\x02\x02" +
-		"p\u03E4\x03\x02\x02\x02r\u03F3\x03\x02\x02\x02t\u03F7\x03\x02\x02\x02" +
-		"v\u03FB\x03\x02\x02\x02x\u0408\x03\x02\x02\x02z\u0412\x03\x02\x02\x02" +
-		"|\u0418\x03\x02\x02\x02~\u041B\x03\x02\x02\x02\x80\u0428\x03\x02\x02\x02" +
-		"\x82\u042B\x03\x02\x02\x02\x84\u0433\x03\x02\x02\x02\x86\u0435\x03\x02" +
-		"\x02\x02\x88\u0437\x03\x02\x02\x02\x8A\u0439\x03\x02\x02\x02\x8C\u043B" +
-		"\x03\x02\x02\x02\x8E\u043D\x03\x02\x02\x02\x90\u0468\x03\x02\x02\x02\x92" +
-		"\u047A\x03\x02\x02\x02\x94\u0483\x03\x02\x02\x02\x96\u0486\x03\x02\x02" +
-		"\x02\x98\u0493\x03\x02\x02\x02\x9A\u0498\x03\x02\x02\x02\x9C\u049D\x03" +
-		"\x02\x02\x02\x9E\u04A3\x03\x02\x02\x02\xA0\u04AB\x03\x02\x02\x02\xA2\u04B8" +
-		"\x03\x02\x02\x02\xA4\u04C5\x03\x02\x02\x02\xA6\u04D4\x03\x02\x02\x02\xA8" +
-		"\u04E4\x03\x02\x02\x02\xAA\u04F1\x03\x02\x02\x02\xAC\u04FE\x03\x02\x02" +
-		"\x02\xAE\u050E\x03\x02\x02\x02\xB0\u0516\x03\x02\x02\x02\xB2\u0521\x03" +
-		"\x02\x02\x02\xB4\u0523\x03\x02\x02\x02\xB6\xB8\x05\x06\x04\x02\xB7\xB6" +
-		"\x03\x02\x02\x02\xB8\xBB\x03\x02\x02\x02\xB9\xB7\x03\x02\x02\x02\xB9\xBA" +
-		"\x03\x02\x02\x02\xBA\xBC\x03\x02\x02\x02\xBB\xB9\x03\x02\x02\x02\xBC\xBD" +
-		"\x07\x02\x02\x03\xBD\x03\x03\x02\x02\x02\xBE\xBF\t\x02\x02\x02\xBF\x05" +
-		"\x03\x02\x02\x02\xC0\xD5\x05\b\x05\x02\xC1\xD5\x05\n\x06\x02\xC2\xD5\x05" +
-		"8\x1D\x02\xC3\xD5\x05\x14\v\x02\xC4\xD5\x05\x16\f\x02\xC5\xD5\x05\x18" +
-		"\r\x02\xC6\xD5\x05\x1A\x0E\x02\xC7\xD5\x05\x1C\x0F\x02\xC8\xD5\x05 \x11" +
-		"\x02\xC9\xD5\x05\x1E\x10\x02\xCA\xD5\x05&\x14\x02\xCB\xD5\x05(\x15\x02" +
-		"\xCC\xD5\x05*\x16\x02\xCD\xD5\x05,\x17\x02\xCE\xD5\x05.\x18\x02\xCF\xD5" +
-		"\x054\x1B\x02\xD0\xD5\x050\x19\x02\xD1\xD5\x05$\x13\x02\xD2\xD5\x05\"" +
-		"\x12\x02\xD3\xD5\x05j6\x02\xD4\xC0\x03\x02\x02\x02\xD4\xC1\x03\x02\x02" +
-		"\x02\xD4\xC2\x03\x02\x02\x02\xD4\xC3\x03\x02\x02\x02\xD4\xC4\x03\x02\x02" +
-		"\x02\xD4\xC5\x03\x02\x02\x02\xD4\xC6\x03\x02\x02\x02\xD4\xC7\x03\x02\x02" +
-		"\x02\xD4\xC8\x03\x02\x02\x02\xD4\xC9\x03\x02\x02\x02\xD4\xCA\x03\x02\x02" +
-		"\x02\xD4\xCB\x03\x02\x02\x02\xD4\xCC\x03\x02\x02\x02\xD4\xCD\x03\x02\x02" +
-		"\x02\xD4\xCE\x03\x02\x02\x02\xD4\xCF\x03\x02\x02\x02\xD4\xD0\x03\x02\x02" +
-		"\x02\xD4\xD1\x03\x02\x02\x02\xD4\xD2\x03\x02\x02\x02\xD4\xD3\x03\x02\x02" +
-		"\x02\xD5\x07\x03\x02\x02\x02\xD6\xD7\x07\x05\x02\x02\xD7\xD8\x05\x12\n" +
-		"\x02\xD8\xD9\x07\x18\x02\x02\xD9\xDB\x05\x86D\x02\xDA\xDC\x07C\x02\x02" +
+		"\xAC\x02\xAE\x02\xB0\x02\xB2\x02\xB4\x02\x02\v\x03\x02lm\b\x02OORRTTV" +
+		"VXXZZ\x03\x02/0\x03\x0234\x05\x02WWYY[[\x04\x02SSUU\x03\x02\\_\x03\x02" +
+		"PQ\t\x02\x03\v\x11\x1A\x1E\x1E \'*.0026\x02\u05F7\x02\xB9\x03\x02\x02" +
+		"\x02\x04\xBE\x03\x02\x02\x02\x06\xD4\x03\x02\x02\x02\b\xD6\x03\x02\x02" +
+		"\x02\n\xDD\x03\x02\x02\x02\f\xE2\x03\x02\x02\x02\x0E\xE7\x03\x02\x02\x02" +
+		"\x10\xEF\x03\x02\x02\x02\x12\xFC\x03\x02\x02\x02\x14\u0139\x03\x02\x02" +
+		"\x02\x16\u0171\x03\x02\x02\x02\x18\u0173\x03\x02\x02\x02\x1A\u0179\x03" +
+		"\x02\x02\x02\x1C\u0181\x03\x02\x02\x02\x1E\u018A\x03\x02\x02\x02 \u018E" +
+		"\x03\x02\x02\x02\"\u0192\x03\x02\x02\x02$\u0196\x03\x02\x02\x02&\u01B2" +
+		"\x03\x02\x02\x02(\u01B4\x03\x02\x02\x02*\u01B9\x03\x02\x02\x02,\u01BE" +
+		"\x03\x02\x02\x02.\u01C3\x03\x02\x02\x020\u01C9\x03\x02\x02\x022\u01CF" +
+		"\x03\x02\x02\x024\u01D2\x03\x02\x02\x026\u01DA\x03\x02\x02\x028\u01F3" +
+		"\x03\x02\x02\x02:\u01F6\x03\x02\x02\x02<\u020A\x03\x02\x02\x02>\u0239" +
+		"\x03\x02\x02\x02@\u023C\x03\x02\x02\x02B\u024D\x03\x02\x02\x02D\u025B" +
+		"\x03\x02\x02\x02F\u026D\x03\x02\x02\x02H\u028D\x03\x02\x02\x02J\u0290" +
+		"\x03\x02\x02\x02L\u02A0\x03\x02\x02\x02N\u02B7\x03\x02\x02\x02P\u02C9" +
+		"\x03\x02\x02\x02R\u02DC\x03\x02\x02\x02T\u02EF\x03\x02\x02\x02V\u0302" +
+		"\x03\x02\x02\x02X\u0315\x03\x02\x02\x02Z\u0321\x03\x02\x02\x02\\\u0334" +
+		"\x03\x02\x02\x02^\u0340\x03\x02\x02\x02`\u034C\x03\x02\x02\x02b\u0360" +
+		"\x03\x02\x02\x02d\u0367\x03\x02\x02\x02f\u0370\x03\x02\x02\x02h\u037C" +
+		"\x03\x02\x02\x02j\u0385\x03\x02\x02\x02l\u039D\x03\x02\x02\x02n\u03E5" +
+		"\x03\x02\x02\x02p\u03EF\x03\x02\x02\x02r\u03FE\x03\x02\x02\x02t\u0402" +
+		"\x03\x02\x02\x02v\u0406\x03\x02\x02\x02x\u0413\x03\x02\x02\x02z\u041D" +
+		"\x03\x02\x02\x02|\u0423\x03\x02\x02\x02~\u0426\x03\x02\x02\x02\x80\u0433" +
+		"\x03\x02\x02\x02\x82\u0436\x03\x02\x02\x02\x84\u043E\x03\x02\x02\x02\x86" +
+		"\u0440\x03\x02\x02\x02\x88\u0442\x03\x02\x02\x02\x8A\u0444\x03\x02\x02" +
+		"\x02\x8C\u0446\x03\x02\x02\x02\x8E\u0448\x03\x02\x02\x02\x90\u0473\x03" +
+		"\x02\x02\x02\x92\u0485\x03\x02\x02\x02\x94\u048E\x03\x02\x02\x02\x96\u0491" +
+		"\x03\x02\x02\x02\x98\u049E\x03\x02\x02\x02\x9A\u04A3\x03\x02\x02\x02\x9C" +
+		"\u04A8\x03\x02\x02\x02\x9E\u04AE\x03\x02\x02\x02\xA0\u04B6\x03\x02\x02" +
+		"\x02\xA2\u04C3\x03\x02\x02\x02\xA4\u04D0\x03\x02\x02\x02\xA6\u04DF\x03" +
+		"\x02\x02\x02\xA8\u04EF\x03\x02\x02\x02\xAA\u04FC\x03\x02\x02\x02\xAC\u0509" +
+		"\x03\x02\x02\x02\xAE\u0519\x03\x02\x02\x02\xB0\u0521\x03\x02\x02\x02\xB2" +
+		"\u052C\x03\x02\x02\x02\xB4\u052E\x03\x02\x02\x02\xB6\xB8\x05\x06\x04\x02" +
+		"\xB7\xB6\x03\x02\x02\x02\xB8\xBB\x03\x02\x02\x02\xB9\xB7\x03\x02\x02\x02" +
+		"\xB9\xBA\x03\x02\x02\x02\xBA\xBC\x03\x02\x02\x02\xBB\xB9\x03\x02\x02\x02" +
+		"\xBC\xBD\x07\x02\x02\x03\xBD\x03\x03\x02\x02\x02\xBE\xBF\t\x02\x02\x02" +
+		"\xBF\x05\x03\x02\x02\x02\xC0\xD5\x05\b\x05\x02\xC1\xD5\x05\n\x06\x02\xC2" +
+		"\xD5\x058\x1D\x02\xC3\xD5\x05\x14\v\x02\xC4\xD5\x05\x16\f\x02\xC5\xD5" +
+		"\x05\x18\r\x02\xC6\xD5\x05\x1A\x0E\x02\xC7\xD5\x05\x1C\x0F\x02\xC8\xD5" +
+		"\x05 \x11\x02\xC9\xD5\x05\x1E\x10\x02\xCA\xD5\x05&\x14\x02\xCB\xD5\x05" +
+		"(\x15\x02\xCC\xD5\x05*\x16\x02\xCD\xD5\x05,\x17\x02\xCE\xD5\x05.\x18\x02" +
+		"\xCF\xD5\x054\x1B\x02\xD0\xD5\x050\x19\x02\xD1\xD5\x05$\x13\x02\xD2\xD5" +
+		"\x05\"\x12\x02\xD3\xD5\x05j6\x02\xD4\xC0\x03\x02\x02\x02\xD4\xC1\x03\x02" +
+		"\x02\x02\xD4\xC2\x03\x02\x02\x02\xD4\xC3\x03\x02\x02\x02\xD4\xC4\x03\x02" +
+		"\x02\x02\xD4\xC5\x03\x02\x02\x02\xD4\xC6\x03\x02\x02\x02\xD4\xC7\x03\x02" +
+		"\x02\x02\xD4\xC8\x03\x02\x02\x02\xD4\xC9\x03\x02\x02\x02\xD4\xCA\x03\x02" +
+		"\x02\x02\xD4\xCB\x03\x02\x02\x02\xD4\xCC\x03\x02\x02\x02\xD4\xCD\x03\x02" +
+		"\x02\x02\xD4\xCE\x03\x02\x02\x02\xD4\xCF\x03\x02\x02\x02\xD4\xD0\x03\x02" +
+		"\x02\x02\xD4\xD1\x03\x02\x02\x02\xD4\xD2\x03\x02\x02\x02\xD4\xD3\x03\x02" +
+		"\x02\x02\xD5\x07\x03\x02\x02\x02\xD6\xD7\x07\x05\x02\x02\xD7\xD8\x05\x12" +
+		"\n\x02\xD8\xD9\x07\x18\x02\x02\xD9\xDB\x05\x86D\x02\xDA\xDC\x07D\x02\x02" +
 		"\xDB\xDA\x03\x02\x02\x02\xDB\xDC\x03\x02\x02\x02\xDC\t\x03\x02\x02\x02" +
-		"\xDD\xDE\x07\x06\x02\x02\xDE\xE0\x05\xACW\x02\xDF\xE1\x07C\x02\x02\xE0" +
+		"\xDD\xDE\x07\x06\x02\x02\xDE\xE0\x05\xACW\x02\xDF\xE1\x07D\x02\x02\xE0" +
 		"\xDF\x03\x02\x02\x02\xE0\xE1\x03\x02\x02\x02\xE1\v\x03\x02\x02\x02\xE2" +
 		"\xE5\x05\x94K\x02\xE3\xE4\x071\x02\x02\xE4\xE6\x05\x94K\x02\xE5\xE3\x03" +
 		"\x02\x02\x02\xE5\xE6\x03\x02\x02\x02\xE6\r\x03\x02\x02\x02\xE7\xEC\x05" +
-		"\f\x07\x02\xE8\xE9\x07?\x02\x02\xE9\xEB\x05\f\x07\x02\xEA\xE8\x03\x02" +
+		"\f\x07\x02\xE8\xE9\x07@\x02\x02\xE9\xEB\x05\f\x07\x02\xEA\xE8\x03\x02" +
 		"\x02\x02\xEB\xEE\x03\x02\x02\x02\xEC\xEA\x03\x02\x02\x02\xEC\xED\x03\x02" +
-		"\x02\x02\xED\x0F\x03\x02\x02\x02\xEE\xEC\x03\x02\x02\x02\xEF\xF8\x078" +
-		"\x02\x02\xF0\xF5\x05\x94K\x02\xF1\xF2\x07?\x02\x02\xF2\xF4\x05\x94K\x02" +
+		"\x02\x02\xED\x0F\x03\x02\x02\x02\xEE\xEC\x03\x02\x02\x02\xEF\xF8\x079" +
+		"\x02\x02\xF0\xF5\x05\x94K\x02\xF1\xF2\x07@\x02\x02\xF2\xF4\x05\x94K\x02" +
 		"\xF3\xF1\x03\x02\x02\x02\xF4\xF7\x03\x02\x02\x02\xF5\xF3\x03\x02\x02\x02" +
 		"\xF5\xF6\x03\x02\x02\x02\xF6\xF9\x03\x02\x02\x02\xF7\xF5\x03\x02\x02\x02" +
 		"\xF8\xF0\x03\x02\x02\x02\xF8\xF9\x03\x02\x02\x02\xF9\xFA\x03\x02\x02\x02" +
-		"\xFA\xFB\x079\x02\x02\xFB\x11\x03\x02\x02\x02\xFC\u0105\x07;\x02\x02\xFD" +
-		"\u0102\x05\f\x07\x02\xFE\xFF\x07?\x02\x02\xFF\u0101\x05\f\x07\x02\u0100" +
+		"\xFA\xFB\x07:\x02\x02\xFB\x11\x03\x02\x02\x02\xFC\u0105\x07<\x02\x02\xFD" +
+		"\u0102\x05\f\x07\x02\xFE\xFF\x07@\x02\x02\xFF\u0101\x05\f\x07\x02\u0100" +
 		"\xFE\x03\x02\x02\x02\u0101\u0104\x03\x02\x02\x02\u0102\u0100\x03\x02\x02" +
 		"\x02\u0102\u0103\x03\x02\x02\x02\u0103\u0106\x03\x02\x02\x02\u0104\u0102" +
 		"\x03\x02\x02\x02\u0105\xFD\x03\x02\x02\x02\u0105\u0106\x03\x02\x02\x02" +
-		"\u0106\u0108\x03\x02\x02\x02\u0107\u0109\x07?\x02\x02\u0108\u0107\x03" +
+		"\u0106\u0108\x03\x02\x02\x02\u0107\u0109\x07@\x02\x02\u0108\u0107\x03" +
 		"\x02\x02\x02\u0108\u0109\x03\x02\x02\x02\u0109\u010A\x03\x02\x02\x02\u010A" +
-		"\u010B\x07<\x02\x02\u010B\x13\x03\x02\x02\x02\u010C\u010E\x05\x04\x03" +
+		"\u010B\x07=\x02\x02\u010B\x13\x03\x02\x02\x02\u010C\u010E\x05\x04\x03" +
 		"\x02\u010D\u010C\x03\x02\x02\x02\u010D\u010E\x03\x02\x02\x02\u010E\u010F" +
 		"\x03\x02\x02\x02\u010F\u0110\x07&\x02\x02\u0110\u0113\x05\x94K\x02\u0111" +
-		"\u0112\x07E\x02\x02\u0112\u0114\x05\x90I\x02\u0113\u0111\x03\x02\x02\x02" +
+		"\u0112\x07F\x02\x02\u0112\u0114\x05\x90I\x02\u0113\u0111\x03\x02\x02\x02" +
 		"\u0113\u0114\x03\x02\x02\x02\u0114\u0115\x03\x02\x02\x02\u0115\u0116\x07" +
-		"N\x02\x02\u0116\u0117\x05l7\x02\u0117\u0119\x03\x02\x02\x02\u0118\u011A" +
-		"\x07C\x02\x02\u0119\u0118\x03\x02\x02\x02\u0119\u011A\x03\x02\x02\x02" +
+		"O\x02\x02\u0116\u0117\x05l7\x02\u0117\u0119\x03\x02\x02\x02\u0118\u011A" +
+		"\x07D\x02\x02\u0119\u0118\x03\x02\x02\x02\u0119\u011A\x03\x02\x02\x02" +
 		"\u011A\u013A\x03\x02\x02\x02\u011B\u011D\x05\x04\x03\x02\u011C\u011B\x03" +
 		"\x02\x02\x02\u011C\u011D\x03\x02\x02\x02\u011D\u011E\x03\x02\x02\x02\u011E" +
-		"\u011F\x07&\x02\x02\u011F\u0122\x05\x10\t\x02\u0120\u0121\x07E\x02\x02" +
+		"\u011F\x07&\x02\x02\u011F\u0122\x05\x10\t\x02\u0120\u0121\x07F\x02\x02" +
 		"\u0121\u0123\x05\x90I\x02\u0122\u0120\x03\x02\x02\x02\u0122\u0123\x03" +
-		"\x02\x02\x02\u0123\u0124\x03\x02\x02\x02\u0124\u0125\x07N\x02\x02\u0125" +
-		"\u0126\x05l7\x02\u0126\u0128\x03\x02\x02\x02\u0127\u0129\x07C\x02\x02" +
+		"\x02\x02\x02\u0123\u0124\x03\x02\x02\x02\u0124\u0125\x07O\x02\x02\u0125" +
+		"\u0126\x05l7\x02\u0126\u0128\x03\x02\x02\x02\u0127\u0129\x07D\x02\x02" +
 		"\u0128\u0127\x03\x02\x02\x02\u0128\u0129\x03\x02\x02\x02\u0129\u013A\x03" +
 		"\x02\x02\x02\u012A\u012C\x05\x04\x03\x02\u012B\u012A\x03\x02\x02\x02\u012B" +
 		"\u012C\x03\x02\x02\x02\u012C\u012D\x03\x02\x02\x02\u012D\u012E\x07&\x02" +
-		"\x02\u012E\u0131\x05\x12\n\x02\u012F\u0130\x07E\x02\x02\u0130\u0132\x05" +
+		"\x02\u012E\u0131\x05\x12\n\x02\u012F\u0130\x07F\x02\x02\u0130\u0132\x05" +
 		"\x90I\x02\u0131\u012F\x03\x02\x02\x02\u0131\u0132\x03\x02\x02\x02\u0132" +
-		"\u0133\x03\x02\x02\x02\u0133\u0134\x07N\x02\x02\u0134\u0135\x05l7\x02" +
-		"\u0135\u0137\x03\x02\x02\x02\u0136\u0138\x07C\x02\x02\u0137\u0136\x03" +
+		"\u0133\x03\x02\x02\x02\u0133\u0134\x07O\x02\x02\u0134\u0135\x05l7\x02" +
+		"\u0135\u0137\x03\x02\x02\x02\u0136\u0138\x07D\x02\x02\u0137\u0136\x03" +
 		"\x02\x02\x02\u0137\u0138\x03\x02\x02\x02\u0138\u013A\x03\x02\x02\x02\u0139" +
 		"\u010D\x03\x02\x02\x02\u0139\u011C\x03\x02\x02\x02\u0139\u012B\x03\x02" +
 		"\x02\x02\u013A\x15\x03\x02\x02\x02\u013B\u013D\x05\x04\x03\x02\u013C\u013B" +
 		"\x03\x02\x02\x02\u013C\u013D\x03\x02\x02\x02\u013D\u013F\x03\x02\x02\x02" +
 		"\u013E\u0140\x07\x06\x02\x02\u013F\u013E\x03\x02\x02\x02\u013F\u0140\x03" +
 		"\x02\x02\x02\u0140\u0141\x03\x02\x02\x02\u0141\u0142\x07\'\x02\x02\u0142" +
-		"\u0145\x05\x94K\x02\u0143\u0144\x07E\x02\x02\u0144\u0146\x05\x90I\x02" +
+		"\u0145\x05\x94K\x02\u0143\u0144\x07F\x02\x02\u0144\u0146\x05\x90I\x02" +
 		"\u0145\u0143\x03\x02\x02\x02\u0145\u0146\x03\x02\x02\x02\u0146\u0147\x03" +
-		"\x02\x02\x02\u0147\u0148\x07N\x02\x02\u0148\u0149\x05l7\x02\u0149\u014B" +
-		"\x03\x02\x02\x02\u014A\u014C\x07C\x02\x02\u014B\u014A\x03\x02\x02\x02" +
+		"\x02\x02\x02\u0147\u0148\x07O\x02\x02\u0148\u0149\x05l7\x02\u0149\u014B" +
+		"\x03\x02\x02\x02\u014A\u014C\x07D\x02\x02\u014B\u014A\x03\x02\x02\x02" +
 		"\u014B\u014C\x03\x02\x02\x02\u014C\u0172\x03\x02\x02\x02\u014D\u014F\x05" +
 		"\x04\x03\x02\u014E\u014D\x03\x02\x02\x02\u014E\u014F\x03\x02\x02\x02\u014F" +
 		"\u0151\x03\x02\x02\x02\u0150\u0152\x07\x06\x02\x02\u0151\u0150\x03\x02" +
 		"\x02\x02\u0151\u0152\x03\x02\x02\x02\u0152\u0153\x03\x02\x02\x02\u0153" +
-		"\u0154\x07\'\x02\x02\u0154\u0157\x05\x10\t\x02\u0155\u0156\x07E\x02\x02" +
+		"\u0154\x07\'\x02\x02\u0154\u0157\x05\x10\t\x02\u0155\u0156\x07F\x02\x02" +
 		"\u0156\u0158\x05\x90I\x02\u0157\u0155\x03\x02\x02\x02\u0157\u0158\x03" +
-		"\x02\x02\x02\u0158\u0159\x03\x02\x02\x02\u0159\u015A\x07N\x02\x02\u015A" +
-		"\u015B\x05l7\x02\u015B\u015D\x03\x02\x02\x02\u015C\u015E\x07C\x02\x02" +
+		"\x02\x02\x02\u0158\u0159\x03\x02\x02\x02\u0159\u015A\x07O\x02\x02\u015A" +
+		"\u015B\x05l7\x02\u015B\u015D\x03\x02\x02\x02\u015C\u015E\x07D\x02\x02" +
 		"\u015D\u015C\x03\x02\x02\x02\u015D\u015E\x03\x02\x02\x02\u015E\u0172\x03" +
-		"\x02\x02\x02\u015F\u0161\x05\x04\x03\x02\u0160\u015F\x03\x02\x02\x02\u0160" +
-		"\u0161\x03\x02\x02\x02\u0161\u0163\x03\x02\x02\x02\u0162\u0164\x07\x06" +
-		"\x02\x02\u0163\u0162\x03\x02\x02\x02";
+		"\x02\x02\x02\u015F\u0161\x05\x04\x03\x02\u0160\u015F";
 	private static readonly _serializedATNSegment1: string =
-		"\u0163\u0164\x03\x02\x02\x02\u0164\u0165\x03\x02\x02\x02\u0165\u0166\x07" +
-		"\'\x02\x02\u0166\u0169\x05\x12\n\x02\u0167\u0168\x07E\x02\x02\u0168\u016A" +
-		"\x05\x90I\x02\u0169\u0167\x03\x02\x02\x02\u0169\u016A\x03\x02\x02\x02" +
-		"\u016A\u016B\x03\x02\x02\x02\u016B\u016C\x07N\x02\x02\u016C\u016D\x05" +
-		"l7\x02\u016D\u016F\x03\x02\x02\x02\u016E\u0170\x07C\x02\x02\u016F\u016E" +
-		"\x03\x02\x02\x02\u016F\u0170\x03\x02\x02\x02\u0170\u0172\x03\x02\x02\x02" +
-		"\u0171\u013C\x03\x02\x02\x02\u0171\u014E\x03\x02\x02\x02\u0171\u0160\x03" +
-		"\x02\x02\x02\u0172\x17\x03\x02\x02\x02\u0173\u0174\x05\x94K\x02\u0174" +
-		"\u0175\t\x03\x02\x02\u0175\u0177\x05l7\x02\u0176\u0178\x07C\x02\x02\u0177" +
-		"\u0176\x03\x02\x02\x02\u0177\u0178\x03\x02\x02\x02\u0178\x19\x03\x02\x02" +
-		"\x02\u0179\u017A\x05l7\x02\u017A\u017B\x07>\x02\x02\u017B\u017C\x05\x94" +
-		"K\x02\u017C\u017D\t\x03\x02\x02\u017D\u017F\x05l7\x02\u017E\u0180\x07" +
-		"C\x02\x02\u017F\u017E\x03\x02\x02\x02\u017F\u0180\x03\x02\x02\x02\u0180" +
-		"\x1B\x03\x02\x02\x02\u0181\u0182\x05l7\x02\u0182\u0183\x078\x02\x02\u0183" +
-		"\u0184\x05l7\x02\u0184\u0185\x079\x02\x02\u0185\u0186\t\x03\x02\x02\u0186" +
-		"\u0188\x05l7\x02\u0187\u0189\x07C\x02\x02\u0188\u0187\x03\x02\x02\x02" +
-		"\u0188\u0189\x03\x02\x02\x02\u0189\x1D\x03\x02\x02\x02\u018A\u018C\x05" +
-		"p9\x02\u018B\u018D\x07C\x02\x02\u018C\u018B\x03\x02\x02\x02\u018C\u018D" +
-		"\x03\x02\x02\x02\u018D\x1F\x03\x02\x02\x02\u018E\u0190\x05n8\x02\u018F" +
-		"\u0191\x07C\x02\x02\u0190\u018F\x03\x02\x02\x02\u0190\u0191\x03\x02\x02" +
-		"\x02\u0191!\x03\x02\x02\x02\u0192\u0194\x05\x80A\x02\u0193\u0195\x07C" +
-		"\x02\x02\u0194\u0193\x03\x02\x02\x02\u0194\u0195\x03\x02\x02\x02\u0195" +
-		"#\x03\x02\x02\x02\u0196\u0198\x05\x82B\x02\u0197\u0199\x07C\x02\x02\u0198" +
-		"\u0197\x03\x02\x02\x02\u0198\u0199\x03\x02\x02\x02\u0199%\x03\x02\x02" +
-		"\x02\u019A\u019B\x07\x16\x02\x02\u019B\u019C\x05\x94K\x02\u019C\u019D" +
-		"\x07\x17\x02\x02\u019D\u019E\x05l7\x02\u019E\u01A0\x05\xB0Y\x02\u019F" +
-		"\u01A1\x07C\x02\x02\u01A0\u019F\x03\x02\x02\x02\u01A0\u01A1\x03\x02\x02" +
-		"\x02\u01A1\u01B3\x03\x02\x02\x02\u01A2\u01A3\x07\x16\x02\x02\u01A3\u01A4" +
-		"\x05\x10\t\x02\u01A4\u01A5\x07\x17\x02\x02\u01A5\u01A6\x05l7\x02\u01A6" +
-		"\u01A8\x05\xB0Y\x02\u01A7\u01A9\x07C\x02\x02\u01A8\u01A7\x03\x02\x02\x02" +
-		"\u01A8\u01A9\x03\x02\x02\x02\u01A9\u01B3\x03\x02\x02\x02\u01AA\u01AB\x07" +
-		"\x16\x02\x02\u01AB\u01AC\x05\x12\n\x02\u01AC\u01AD\x07\x17\x02\x02\u01AD" +
-		"\u01AE\x05l7\x02\u01AE\u01B0\x05\xB0Y\x02\u01AF\u01B1\x07C\x02\x02\u01B0" +
-		"\u01AF\x03\x02\x02\x02\u01B0\u01B1\x03\x02\x02\x02\u01B1\u01B3\x03\x02" +
-		"\x02\x02\u01B2\u019A\x03\x02\x02\x02\u01B2\u01A2\x03\x02\x02\x02\u01B2" +
-		"\u01AA\x03\x02\x02\x02\u01B3\'\x03\x02\x02\x02\u01B4\u01B5\x07\x0E\x02" +
-		"\x02\u01B5\u01B7\x05l7\x02\u01B6\u01B8\x07C\x02\x02\u01B7\u01B6\x03\x02" +
-		"\x02\x02\u01B7\u01B8\x03\x02\x02\x02\u01B8)\x03\x02\x02\x02\u01B9\u01BA" +
-		"\x07\x10\x02\x02\u01BA\u01BC\x05l7\x02\u01BB\u01BD\x07C\x02\x02\u01BC" +
-		"\u01BB\x03\x02\x02\x02\u01BC\u01BD\x03\x02\x02\x02\u01BD+\x03\x02\x02" +
-		"\x02\u01BE\u01BF\x07\r\x02\x02\u01BF\u01C1\x05l7\x02\u01C0\u01C2\x07C" +
-		"\x02\x02\u01C1\u01C0\x03\x02\x02\x02\u01C1\u01C2\x03\x02\x02\x02\u01C2" +
-		"-\x03\x02\x02\x02\u01C3\u01C4\t\x04\x02\x02\u01C4\u01C6\x05l7\x02\u01C5" +
-		"\u01C7\x07C\x02\x02\u01C6\u01C5\x03\x02\x02\x02\u01C6\u01C7\x03\x02\x02" +
-		"\x02\u01C7/\x03\x02\x02\x02\u01C8\u01CA\x052\x1A\x02\u01C9\u01C8\x03\x02" +
-		"\x02\x02\u01CA\u01CB\x03\x02\x02\x02\u01CB\u01C9\x03\x02\x02\x02\u01CB" +
-		"\u01CC\x03\x02\x02\x02\u01CC\u01CD\x03\x02\x02\x02\u01CD\u01CE\x05\x06" +
-		"\x04\x02\u01CE1\x03\x02\x02\x02\u01CF\u01D0\x07F\x02\x02\u01D0\u01D1\x05" +
-		"l7\x02\u01D13\x03\x02\x02\x02\u01D2\u01D3\x074\x02\x02\u01D3\u01D5\x05" +
-		"l7\x02\u01D4\u01D6\x056\x1C\x02\u01D5\u01D4\x03\x02\x02\x02\u01D5\u01D6" +
-		"\x03\x02\x02\x02\u01D6\u01D8\x03\x02\x02\x02\u01D7\u01D9\x07C\x02\x02" +
-		"\u01D8\u01D7\x03\x02\x02\x02\u01D8\u01D9\x03\x02\x02\x02\u01D95\x03\x02" +
-		"\x02\x02\u01DA\u01DB\x07\x15\x02\x02\u01DB\u01DC\x05\xA0Q\x02\u01DC\u01DD" +
-		"\x075\x02\x02\u01DD\u01DE\x05\x94K\x02\u01DE\u01DF\x05\xB0Y\x02\u01DF" +
-		"7\x03\x02\x02\x02\u01E0\u01F4\x05:\x1E\x02\u01E1\u01F4\x05<\x1F\x02\u01E2" +
-		"\u01F4\x05> \x02\u01E3\u01F4\x05@!\x02\u01E4\u01F4\x05B\"\x02\u01E5\u01F4" +
-		"\x05D#\x02\u01E6\u01F4\x05J&\x02\u01E7\u01F4\x05L\'\x02\u01E8\u01F4\x05" +
-		"N(\x02\u01E9\u01F4\x05P)\x02\u01EA\u01F4\x05R*\x02\u01EB\u01F4\x05T+\x02" +
-		"\u01EC\u01F4\x05V,\x02\u01ED\u01F4\x05X-\x02\u01EE\u01F4\x05Z.\x02\u01EF" +
-		"\u01F4\x05\\/\x02\u01F0\u01F4\x05^0\x02\u01F1\u01F4\x05`1\x02\u01F2\u01F4" +
-		"\x05h5\x02\u01F3\u01E0\x03\x02\x02\x02\u01F3\u01E1\x03\x02\x02\x02\u01F3" +
-		"\u01E2\x03\x02\x02\x02\u01F3\u01E3\x03\x02\x02\x02\u01F3\u01E4\x03\x02" +
-		"\x02\x02\u01F3\u01E5\x03\x02\x02\x02\u01F3\u01E6\x03\x02\x02\x02\u01F3" +
-		"\u01E7\x03\x02\x02\x02\u01F3\u01E8\x03\x02\x02\x02\u01F3\u01E9\x03\x02" +
-		"\x02\x02\u01F3\u01EA\x03\x02\x02\x02\u01F3\u01EB\x03\x02\x02\x02\u01F3" +
-		"\u01EC\x03\x02\x02\x02\u01F3\u01ED\x03\x02\x02\x02\u01F3\u01EE\x03\x02" +
-		"\x02\x02\u01F3\u01EF\x03\x02\x02\x02\u01F3\u01F0\x03\x02\x02\x02\u01F3" +
-		"\u01F1\x03\x02\x02\x02\u01F3\u01F2\x03\x02\x02\x02\u01F49\x03\x02\x02" +
-		"\x02\u01F5\u01F7\x05\x04\x03\x02\u01F6\u01F5\x03\x02\x02\x02\u01F6\u01F7" +
-		"\x03\x02\x02\x02\u01F7\u01F9\x03\x02\x02\x02\u01F8\u01FA\x07\x06\x02\x02" +
-		"\u01F9\u01F8\x03\x02\x02\x02\u01F9\u01FA\x03\x02\x02\x02\u01FA\u01FB\x03" +
-		"\x02\x02\x02\u01FB\u01FC\x07\x03\x02\x02\u01FC\u01FF\x05\x94K\x02\u01FD" +
-		"\u01FE\x07\t\x02\x02\u01FE\u0200\x05\x90I\x02\u01FF\u01FD\x03\x02\x02" +
-		"\x02\u01FF\u0200\x03\x02\x02\x02\u0200\u0203\x03\x02\x02\x02\u0201\u0202" +
-		"\x07\x07\x02\x02\u0202\u0204\x05\xAEX\x02\u0203\u0201\x03\x02\x02\x02" +
-		"\u0203\u0204\x03\x02\x02\x02\u0204\u0205\x03\x02\x02\x02\u0205\u0207\x05" +
-		"\xB0Y\x02\u0206\u0208\x07C\x02\x02\u0207\u0206\x03\x02\x02\x02\u0207\u0208" +
-		"\x03\x02\x02\x02\u0208;\x03\x02\x02\x02\u0209\u020B\x05\x04\x03\x02\u020A" +
-		"\u0209\x03\x02\x02\x02\u020A\u020B\x03\x02\x02\x02\u020B\u020D\x03\x02" +
-		"\x02\x02\u020C\u020E\x07\x06\x02\x02\u020D\u020C\x03\x02\x02\x02\u020D" +
-		"\u020E\x03\x02\x02\x02\u020E\u020F\x03\x02\x02\x02\u020F\u0210\x07\x04" +
-		"\x02\x02\u0210\u0213\x05\x94K\x02\u0211\u0212\x07\t\x02\x02\u0212\u0214" +
-		"\x05\xAEX\x02\u0213\u0211\x03\x02\x02\x02\u0213\u0214\x03\x02\x02\x02" +
-		"\u0214\u0215\x03\x02\x02\x02\u0215\u0217\x05\xB0Y\x02\u0216\u0218\x07" +
-		"C\x02\x02\u0217\u0216\x03\x02\x02\x02\u0217\u0218\x03\x02\x02\x02\u0218" +
-		"=\x03\x02\x02\x02\u0219\u021B\x05\x04\x03\x02\u021A\u0219\x03\x02\x02" +
-		"\x02\u021A\u021B\x03\x02\x02\x02\u021B\u021D\x03\x02\x02\x02\u021C\u021E" +
-		"\x07\x06\x02\x02\u021D\u021C\x03\x02\x02\x02\u021D\u021E\x03\x02\x02\x02" +
-		"\u021E\u021F\x03\x02\x02\x02\u021F\u0221\x07*\x02\x02\u0220\u0222\x05" +
-		"\x94K\x02\u0221\u0220\x03\x02\x02\x02\u0221\u0222\x03\x02\x02\x02\u0222" +
-		"\u0224\x03\x02\x02\x02\u0223\u0225\x05\xA8U\x02\u0224\u0223\x03\x02\x02" +
-		"\x02\u0224\u0225\x03\x02\x02\x02\u0225\u0226\x03\x02\x02\x02\u0226\u0228" +
-		"\x05\xA6T\x02\u0227\u0229\x07C\x02\x02\u0228\u0227\x03\x02\x02\x02\u0228" +
-		"\u0229\x03\x02\x02\x02\u0229\u023A\x03\x02\x02\x02\u022A\u022C\x05\x04" +
-		"\x03\x02\u022B\u022A\x03\x02\x02\x02\u022B\u022C\x03\x02\x02\x02\u022C" +
-		"\u022E\x03\x02\x02\x02\u022D\u022F\x07\x06\x02\x02\u022E\u022D\x03\x02" +
-		"\x02\x02\u022E\u022F\x03\x02\x02\x02\u022F\u0230\x03\x02\x02\x02\u0230" +
-		"\u0231\x07*\x02\x02\u0231\u0233\x05\x94K\x02\u0232\u0234\x05\xA8U\x02" +
-		"\u0233\u0232\x03\x02\x02\x02\u0233\u0234\x03\x02\x02\x02\u0234\u0235\x03" +
-		"\x02\x02\x02\u0235\u0237\x05\xA0Q\x02\u0236\u0238\x07C\x02\x02\u0237\u0236" +
-		"\x03\x02\x02\x02\u0237\u0238\x03\x02\x02\x02\u0238\u023A\x03\x02\x02\x02" +
-		"\u0239\u021A\x03\x02\x02\x02\u0239\u022B\x03\x02\x02\x02\u023A?\x03\x02" +
-		"\x02\x02\u023B\u023D\x05\x04\x03\x02\u023C\u023B\x03\x02\x02\x02\u023C" +
-		"\u023D\x03\x02\x02\x02\u023D\u023F\x03\x02\x02\x02\u023E\u0240\x07\x06" +
-		"\x02\x02\u023F\u023E\x03\x02\x02\x02\u023F\u0240\x03\x02\x02\x02\u0240" +
-		"\u0241\x03\x02\x02\x02\u0241\u0242\x07+\x02\x02\u0242\u0244\x05\x94K\x02" +
-		"\u0243\u0245\x05\xA8U\x02\u0244\u0243\x03\x02\x02\x02\u0244\u0245\x03" +
-		"\x02\x02\x02\u0245\u0246\x03\x02\x02\x02\u0246\u0247\x076\x02\x02\u0247" +
-		"\u0248\x05\xAAV\x02\u0248\u024A\x077\x02\x02\u0249\u024B\x07C\x02\x02" +
-		"\u024A\u0249\x03\x02\x02\x02\u024A\u024B\x03\x02\x02\x02\u024BA\x03\x02" +
-		"\x02\x02\u024C\u024E\x05\x04\x03\x02\u024D\u024C\x03\x02\x02\x02\u024D" +
-		"\u024E\x03\x02\x02\x02\u024E\u0250\x03\x02\x02\x02\u024F\u0251\x07\x06" +
-		"\x02\x02\u0250\u024F\x03\x02\x02\x02\u0250\u0251\x03\x02\x02\x02\u0251" +
-		"\u0252\x03\x02\x02\x02\u0252\u0254\x07,\x02\x02\u0253\u0255\x05\xA8U\x02" +
-		"\u0254\u0253\x03\x02\x02\x02\u0254\u0255\x03\x02\x02\x02\u0255\u0256\x03" +
-		"\x02\x02\x02\u0256\u0258\x05\x94K\x02\u0257\u0259\x07C\x02\x02\u0258\u0257" +
-		"\x03\x02\x02\x02\u0258\u0259\x03\x02\x02\x02\u0259C\x03\x02\x02\x02\u025A" +
-		"\u025C\x05\x04\x03\x02\u025B\u025A\x03\x02\x02\x02\u025B\u025C\x03\x02" +
-		"\x02\x02\u025C\u025E\x03\x02\x02\x02\u025D\u025F\x07\x06\x02\x02\u025E" +
-		"\u025D\x03\x02\x02\x02\u025E\u025F\x03\x02\x02\x02\u025F\u0260\x03\x02" +
-		"\x02\x02\u0260\u0261\x07-\x02\x02\u0261\u0263\x05\x94K\x02\u0262\u0264" +
-		"\x05\xA8U\x02\u0263\u0262\x03\x02\x02\x02\u0263\u0264\x03\x02\x02\x02" +
-		"\u0264\u0265\x03\x02\x02\x02\u0265\u0267\x07;\x02\x02\u0266\u0268\x05" +
-		"F$\x02\u0267\u0266\x03\x02\x02\x02\u0267\u0268\x03\x02\x02\x02\u0268\u0269" +
-		"\x03\x02\x02\x02\u0269\u026B\x07<\x02\x02\u026A\u026C\x07C\x02\x02\u026B" +
-		"\u026A\x03\x02\x02\x02\u026B\u026C\x03\x02\x02\x02\u026CE\x03\x02\x02" +
-		"\x02\u026D\u0272\x05H%\x02\u026E\u026F\x07?\x02\x02\u026F\u0271\x05H%" +
-		"\x02\u0270\u026E\x03\x02\x02\x02\u0271\u0274\x03\x02\x02\x02\u0272\u0270" +
-		"\x03\x02\x02\x02\u0272\u0273\x03\x02\x02\x02\u0273G\x03\x02\x02\x02\u0274" +
-		"\u0272\x03\x02\x02\x02\u0275\u0277\x05\x04\x03\x02\u0276\u0275\x03\x02" +
-		"\x02\x02\u0276\u0277\x03\x02\x02\x02\u0277\u0278\x03\x02\x02\x02\u0278" +
-		"\u0279\x05\x94K\x02\u0279\u027A\x05\xA6T\x02\u027A\u028E\x03\x02\x02\x02" +
-		"\u027B\u027D\x05\x04\x03\x02\u027C\u027B\x03\x02\x02\x02\u027C\u027D\x03" +
-		"\x02\x02\x02\u027D\u027E\x03\x02\x02\x02\u027E\u027F\x05\x94K\x02\u027F" +
-		"\u0280\x05\xA0Q\x02\u0280\u028E\x03\x02\x02\x02\u0281\u0283\x05\x04\x03" +
-		"\x02\u0282\u0281\x03\x02\x02\x02\u0282\u0283\x03\x02\x02\x02\u0283\u0284" +
-		"\x03\x02\x02\x02\u0284\u0285\x05\x94K\x02\u0285\u0286\x076\x02\x02\u0286" +
-		"\u0287\x05\xAAV\x02\u0287\u0288\x077\x02\x02\u0288\u028E\x03\x02\x02\x02" +
-		"\u0289\u028B\x05\x04\x03\x02\u028A\u0289\x03\x02\x02\x02\u028A\u028B\x03" +
-		"\x02\x02\x02\u028B\u028C\x03\x02\x02\x02\u028C\u028E\x05\x94K\x02\u028D" +
-		"\u0276\x03\x02\x02\x02\u028D\u027C\x03\x02\x02\x02\u028D\u0282\x03\x02" +
-		"\x02\x02\u028D\u028A\x03\x02\x02\x02\u028EI\x03\x02\x02\x02\u028F\u0291" +
-		"\x05\x04\x03\x02\u0290\u028F\x03\x02\x02\x02\u0290\u0291\x03\x02\x02\x02" +
-		"\u0291\u0293\x03\x02\x02\x02\u0292\u0294\x07\x06\x02\x02\u0293\u0292\x03" +
-		"\x02\x02\x02\u0293\u0294\x03\x02\x02\x02\u0294\u0295\x03\x02\x02\x02\u0295" +
-		"\u0296\x07.\x02\x02\u0296\u0298\x05\x94K\x02\u0297\u0299\x05\xA8U\x02" +
-		"\u0298\u0297\x03\x02\x02\x02\u0298\u0299\x03\x02\x02\x02\u0299\u029A\x03" +
-		"\x02\x02\x02\u029A\u029B\x07N\x02\x02\u029B\u029D\x05\x90I\x02\u029C\u029E" +
-		"\x07C\x02\x02\u029D\u029C\x03\x02\x02\x02\u029D\u029E\x03\x02\x02\x02" +
-		"\u029EK\x03\x02\x02\x02\u029F\u02A1\x05\x04\x03\x02\u02A0\u029F\x03\x02" +
-		"\x02\x02\u02A0\u02A1\x03\x02\x02\x02\u02A1\u02A3\x03\x02\x02\x02\u02A2" +
-		"\u02A4\x07\x06\x02\x02\u02A3\u02A2\x03\x02\x02\x02\u02A3\u02A4\x03\x02" +
-		"\x02\x02\u02A4\u02A5\x03\x02\x02\x02\u02A5\u02A6\x07%\x02\x02\u02A6\u02A8" +
-		"\x05\x94K\x02\u02A7\u02A9\x07B\x02\x02\u02A8\u02A7\x03\x02\x02\x02\u02A8" +
-		"\u02A9\x03\x02\x02\x02\u02A9\u02AB\x03\x02\x02\x02\u02AA\u02AC\x05\xA8" +
-		"U\x02\u02AB\u02AA\x03\x02\x02\x02\u02AB\u02AC\x03\x02\x02\x02\u02AC\u02AD" +
-		"\x03\x02\x02\x02\u02AD\u02B0\x05\xA0Q\x02\u02AE\u02AF\x07H\x02\x02\u02AF" +
-		"\u02B1\x05\x90I\x02\u02B0\u02AE\x03\x02\x02\x02\u02B0\u02B1\x03\x02\x02" +
-		"\x02\u02B1\u02B2\x03\x02\x02\x02\u02B2\u02B4\x05\xB0Y\x02\u02B3\u02B5" +
-		"\x07C\x02\x02\u02B4\u02B3\x03\x02\x02\x02\u02B4\u02B5\x03\x02\x02\x02" +
-		"\u02B5M\x03\x02\x02\x02\u02B6\u02B8\x05\x04\x03\x02\u02B7\u02B6\x03\x02" +
-		"\x02\x02\u02B7\u02B8\x03\x02\x02\x02\u02B8\u02B9\x03\x02\x02\x02\u02B9" +
-		"\u02BB\x07\x11\x02\x02\u02BA\u02BC\x07B\x02\x02\u02BB\u02BA\x03\x02\x02" +
-		"\x02\u02BB\u02BC\x03\x02\x02\x02\u02BC\u02BD\x03\x02\x02\x02\u02BD\u02C0" +
-		"\x05\xA0Q\x02\u02BE\u02BF\x07H\x02\x02\u02BF\u02C1\x05\x90I\x02\u02C0" +
-		"\u02BE\x03\x02\x02\x02\u02C0\u02C1\x03\x02\x02\x02\u02C1\u02C3\x03\x02" +
-		"\x02\x02\u02C2\u02C4\x05\xB0Y\x02\u02C3\u02C2\x03\x02\x02\x02\u02C3\u02C4" +
-		"\x03\x02\x02\x02\u02C4\u02C6\x03\x02\x02\x02\u02C5\u02C7\x07C\x02\x02" +
-		"\u02C6\u02C5\x03\x02\x02\x02\u02C6\u02C7\x03\x02\x02\x02\u02C7O\x03\x02" +
-		"\x02\x02\u02C8\u02CA\x05\x04\x03\x02\u02C9\u02C8\x03\x02\x02\x02\u02C9" +
-		"\u02CA\x03\x02\x02\x02\u02CA\u02CB\x03\x02\x02\x02\u02CB\u02CC\x07\x13" +
-		"\x02\x02\u02CC\u02CE\x05\x94K\x02\u02CD\u02CF\x07B\x02\x02\u02CE\u02CD" +
-		"\x03\x02\x02\x02\u02CE\u02CF\x03\x02\x02\x02\u02CF\u02D0\x03\x02\x02\x02" +
-		"\u02D0\u02D3\x05\xA0Q\x02\u02D1\u02D2\x07H\x02\x02\u02D2\u02D4\x05\x90" +
-		"I\x02\u02D3\u02D1\x03\x02\x02\x02\u02D3\u02D4\x03\x02\x02\x02\u02D4\u02D6" +
-		"\x03\x02\x02\x02\u02D5\u02D7\x05\xB0Y\x02\u02D6\u02D5\x03\x02\x02\x02" +
-		"\u02D6\u02D7\x03\x02\x02\x02\u02D7\u02D9\x03\x02\x02\x02\u02D8\u02DA\x07" +
-		"C\x02\x02\u02D9\u02D8\x03\x02\x02\x02\u02D9\u02DA\x03\x02\x02\x02\u02DA" +
-		"Q\x03\x02\x02\x02\u02DB\u02DD\x05\x04\x03\x02\u02DC\u02DB\x03\x02\x02" +
-		"\x02\u02DC\u02DD\x03\x02\x02\x02\u02DD\u02DE\x03\x02\x02\x02\u02DE\u02DF" +
-		"\x07\x13\x02\x02\u02DF\u02E1\x05\x94K\x02\u02E0\u02E2\x07B\x02\x02\u02E1" +
-		"\u02E0\x03\x02\x02\x02\u02E1\u02E2\x03\x02\x02\x02\u02E2\u02E3\x03\x02" +
-		"\x02\x02\u02E3\u02E6\x05\xA4S\x02\u02E4\u02E5\x07H\x02\x02\u02E5\u02E7" +
-		"\x05\x90I\x02\u02E6\u02E4\x03\x02\x02\x02\u02E6\u02E7\x03\x02\x02\x02" +
-		"\u02E7\u02E9\x03\x02\x02\x02\u02E8\u02EA\x05\xB0Y\x02\u02E9\u02E8\x03" +
-		"\x02\x02\x02\u02E9\u02EA\x03\x02\x02\x02\u02EA\u02EC\x03\x02\x02\x02\u02EB" +
-		"\u02ED\x07C\x02\x02\u02EC\u02EB\x03\x02\x02\x02\u02EC\u02ED\x03\x02\x02" +
-		"\x02\u02EDS\x03\x02\x02\x02\u02EE\u02F0\x05\x04\x03\x02\u02EF\u02EE\x03" +
-		"\x02\x02\x02\u02EF\u02F0\x03\x02\x02\x02\u02F0\u02F1\x03\x02\x02\x02\u02F1" +
-		"\u02F2\x07\x14\x02\x02\u02F2\u02F4\x05\x94K\x02\u02F3\u02F5\x07B\x02\x02" +
-		"\u02F4\u02F3\x03\x02\x02\x02\u02F4\u02F5\x03\x02\x02\x02\u02F5\u02F6\x03" +
-		"\x02\x02\x02\u02F6\u02F9\x05\xA0Q\x02\u02F7\u02F8\x07H\x02\x02\u02F8\u02FA" +
-		"\x05\x90I\x02\u02F9\u02F7\x03\x02\x02\x02\u02F9\u02FA\x03\x02\x02\x02" +
-		"\u02FA\u02FC\x03\x02\x02\x02\u02FB\u02FD\x05\xB0Y\x02\u02FC\u02FB\x03" +
-		"\x02\x02\x02\u02FC\u02FD\x03\x02\x02\x02\u02FD\u02FF\x03\x02\x02\x02\u02FE" +
-		"\u0300\x07C\x02\x02\u02FF\u02FE\x03\x02\x02\x02\u02FF\u0300\x03\x02\x02" +
-		"\x02\u0300U\x03\x02\x02\x02\u0301\u0303\x05\x04\x03\x02\u0302\u0301\x03" +
-		"\x02\x02\x02\u0302\u0303\x03\x02\x02\x02\u0303\u0304\x03\x02\x02\x02\u0304" +
-		"\u0305\x07\x14\x02\x02\u0305\u0307\x05\x94K\x02\u0306\u0308\x07B\x02\x02" +
-		"\u0307\u0306\x03\x02\x02\x02\u0307\u0308\x03\x02\x02\x02\u0308\u0309\x03" +
-		"\x02\x02\x02\u0309\u030C\x05\xA4S\x02\u030A\u030B\x07H\x02\x02\u030B\u030D" +
-		"\x05\x90I\x02\u030C\u030A\x03\x02\x02\x02\u030C\u030D\x03\x02\x02\x02" +
-		"\u030D\u030F\x03\x02\x02\x02\u030E\u0310\x05\xB0Y\x02\u030F\u030E\x03" +
-		"\x02\x02\x02\u030F\u0310\x03\x02\x02\x02\u0310\u0312\x03\x02\x02\x02\u0311" +
-		"\u0313\x07C\x02\x02\u0312\u0311\x03\x02\x02\x02\u0312\u0313\x03\x02\x02" +
-		"\x02\u0313W\x03\x02\x02\x02\u0314\u0316\x05\x04\x03\x02\u0315\u0314\x03" +
-		"\x02\x02\x02\u0315\u0316\x03\x02\x02\x02\u0316\u0317\x03\x02\x02\x02\u0317" +
-		"\u0318\x07\x15\x02\x02\u0318\u0319\x07>\x02\x02\u0319\u031A\x05\x94K\x02" +
-		"\u031A\u031B\x05\x94K\x02\u031B\u031C\x05\xA0Q\x02\u031C\u031E\x05\xB0" +
-		"Y\x02\u031D\u031F\x07C\x02\x02\u031E\u031D\x03\x02\x02\x02\u031E\u031F" +
-		"\x03\x02\x02\x02\u031FY\x03\x02\x02\x02\u0320\u0322\x05\x04\x03\x02\u0321" +
+		"\x03\x02\x02\x02\u0160\u0161\x03\x02\x02\x02\u0161\u0163\x03\x02\x02\x02" +
+		"\u0162\u0164\x07\x06\x02\x02\u0163\u0162\x03\x02\x02\x02\u0163\u0164\x03" +
+		"\x02\x02\x02\u0164\u0165\x03\x02\x02\x02\u0165\u0166\x07\'\x02\x02\u0166" +
+		"\u0169\x05\x12\n\x02\u0167\u0168\x07F\x02\x02\u0168\u016A\x05\x90I\x02" +
+		"\u0169\u0167\x03\x02\x02\x02\u0169\u016A\x03\x02\x02\x02\u016A\u016B\x03" +
+		"\x02\x02\x02\u016B\u016C\x07O\x02\x02\u016C\u016D\x05l7\x02\u016D\u016F" +
+		"\x03\x02\x02\x02\u016E\u0170\x07D\x02\x02\u016F\u016E\x03\x02\x02\x02" +
+		"\u016F\u0170\x03\x02\x02\x02\u0170\u0172\x03\x02\x02\x02\u0171\u013C\x03" +
+		"\x02\x02\x02\u0171\u014E\x03\x02\x02\x02\u0171\u0160\x03\x02\x02\x02\u0172" +
+		"\x17\x03\x02\x02\x02\u0173\u0174\x05\x94K\x02\u0174\u0175\t\x03\x02\x02" +
+		"\u0175\u0177\x05l7\x02\u0176\u0178\x07D\x02\x02\u0177\u0176\x03\x02\x02" +
+		"\x02\u0177\u0178\x03\x02\x02\x02\u0178\x19\x03\x02\x02\x02\u0179\u017A" +
+		"\x05l7\x02\u017A\u017B\x07?\x02\x02\u017B\u017C\x05\x94K\x02\u017C\u017D" +
+		"\t\x03\x02\x02\u017D\u017F\x05l7\x02\u017E\u0180\x07D\x02\x02\u017F\u017E" +
+		"\x03\x02\x02\x02\u017F\u0180\x03\x02\x02\x02\u0180\x1B\x03\x02\x02\x02" +
+		"\u0181\u0182\x05l7\x02\u0182\u0183\x079\x02\x02\u0183\u0184\x05l7\x02" +
+		"\u0184\u0185\x07:\x02\x02\u0185\u0186\t\x03\x02\x02\u0186\u0188\x05l7" +
+		"\x02\u0187\u0189\x07D\x02\x02\u0188\u0187\x03\x02\x02\x02\u0188\u0189" +
+		"\x03\x02\x02\x02\u0189\x1D\x03\x02\x02\x02\u018A\u018C\x05p9\x02\u018B" +
+		"\u018D\x07D\x02\x02\u018C\u018B\x03\x02\x02\x02\u018C\u018D\x03\x02\x02" +
+		"\x02\u018D\x1F\x03\x02\x02\x02\u018E\u0190\x05n8\x02\u018F\u0191\x07D" +
+		"\x02\x02\u0190\u018F\x03\x02\x02\x02\u0190\u0191\x03\x02\x02\x02\u0191" +
+		"!\x03\x02\x02\x02\u0192\u0194\x05\x80A\x02\u0193\u0195\x07D\x02\x02\u0194" +
+		"\u0193\x03\x02\x02\x02\u0194\u0195\x03\x02\x02\x02\u0195#\x03\x02\x02" +
+		"\x02\u0196\u0198\x05\x82B\x02\u0197\u0199\x07D\x02\x02\u0198\u0197\x03" +
+		"\x02\x02\x02\u0198\u0199\x03\x02\x02\x02\u0199%\x03\x02\x02\x02\u019A" +
+		"\u019B\x07\x16\x02\x02\u019B\u019C\x05\x94K\x02\u019C\u019D\x07\x17\x02" +
+		"\x02\u019D\u019E\x05l7\x02\u019E\u01A0\x05\xB0Y\x02\u019F\u01A1\x07D\x02" +
+		"\x02\u01A0\u019F\x03\x02\x02\x02\u01A0\u01A1\x03\x02\x02\x02\u01A1\u01B3" +
+		"\x03\x02\x02\x02\u01A2\u01A3\x07\x16\x02\x02\u01A3\u01A4\x05\x10\t\x02" +
+		"\u01A4\u01A5\x07\x17\x02\x02\u01A5\u01A6\x05l7\x02\u01A6\u01A8\x05\xB0" +
+		"Y\x02\u01A7\u01A9\x07D\x02\x02\u01A8\u01A7\x03\x02\x02\x02\u01A8\u01A9" +
+		"\x03\x02\x02\x02\u01A9\u01B3\x03\x02\x02\x02\u01AA\u01AB\x07\x16\x02\x02" +
+		"\u01AB\u01AC\x05\x12\n\x02\u01AC\u01AD\x07\x17\x02\x02\u01AD\u01AE\x05" +
+		"l7\x02\u01AE\u01B0\x05\xB0Y\x02\u01AF\u01B1\x07D\x02\x02\u01B0\u01AF\x03" +
+		"\x02\x02\x02\u01B0\u01B1\x03\x02\x02\x02\u01B1\u01B3\x03\x02\x02\x02\u01B2" +
+		"\u019A\x03\x02\x02\x02\u01B2\u01A2\x03\x02\x02\x02\u01B2\u01AA\x03\x02" +
+		"\x02\x02\u01B3\'\x03\x02\x02\x02\u01B4\u01B5\x07\x0E\x02\x02\u01B5\u01B7" +
+		"\x05l7\x02\u01B6\u01B8\x07D\x02\x02\u01B7\u01B6\x03\x02\x02\x02\u01B7" +
+		"\u01B8\x03\x02\x02\x02\u01B8)\x03\x02\x02\x02\u01B9\u01BA\x07\x10\x02" +
+		"\x02\u01BA\u01BC\x05l7\x02\u01BB\u01BD\x07D\x02\x02\u01BC\u01BB\x03\x02" +
+		"\x02\x02\u01BC\u01BD\x03\x02\x02\x02\u01BD+\x03\x02\x02\x02\u01BE\u01BF" +
+		"\x07\r\x02\x02\u01BF\u01C1\x05l7\x02\u01C0\u01C2\x07D\x02\x02\u01C1\u01C0" +
+		"\x03\x02\x02\x02\u01C1\u01C2\x03\x02\x02\x02\u01C2-\x03\x02\x02\x02\u01C3" +
+		"\u01C4\t\x04\x02\x02\u01C4\u01C6\x05l7\x02\u01C5\u01C7\x07D\x02\x02\u01C6" +
+		"\u01C5\x03\x02\x02\x02\u01C6\u01C7\x03\x02\x02\x02\u01C7/\x03\x02\x02" +
+		"\x02\u01C8\u01CA\x052\x1A\x02\u01C9\u01C8\x03\x02\x02\x02\u01CA\u01CB" +
+		"\x03\x02\x02\x02\u01CB\u01C9\x03\x02\x02\x02\u01CB\u01CC\x03\x02\x02\x02" +
+		"\u01CC\u01CD\x03\x02\x02\x02\u01CD\u01CE\x05\x06\x04\x02\u01CE1\x03\x02" +
+		"\x02\x02\u01CF\u01D0\x07G\x02\x02\u01D0\u01D1\x05l7\x02\u01D13\x03\x02" +
+		"\x02\x02\u01D2\u01D3\x075\x02\x02\u01D3\u01D5\x05l7\x02\u01D4\u01D6\x05" +
+		"6\x1C\x02\u01D5\u01D4\x03\x02\x02\x02\u01D5\u01D6\x03\x02\x02\x02\u01D6" +
+		"\u01D8\x03\x02\x02\x02\u01D7\u01D9\x07D\x02\x02\u01D8\u01D7\x03\x02\x02" +
+		"\x02\u01D8\u01D9\x03\x02\x02\x02\u01D95\x03\x02\x02\x02\u01DA\u01DB\x07" +
+		"\x15\x02\x02\u01DB\u01DC\x05\xA0Q\x02\u01DC\u01DD\x076\x02\x02\u01DD\u01DE" +
+		"\x05\x94K\x02\u01DE\u01DF\x05\xB0Y\x02\u01DF7\x03\x02\x02\x02\u01E0\u01F4" +
+		"\x05:\x1E\x02\u01E1\u01F4\x05<\x1F\x02\u01E2\u01F4\x05> \x02\u01E3\u01F4" +
+		"\x05@!\x02\u01E4\u01F4\x05B\"\x02\u01E5\u01F4\x05D#\x02\u01E6\u01F4\x05" +
+		"J&\x02\u01E7\u01F4\x05L\'\x02\u01E8\u01F4\x05N(\x02\u01E9\u01F4\x05P)" +
+		"\x02\u01EA\u01F4\x05R*\x02\u01EB\u01F4\x05T+\x02\u01EC\u01F4\x05V,\x02" +
+		"\u01ED\u01F4\x05X-\x02\u01EE\u01F4\x05Z.\x02\u01EF\u01F4\x05\\/\x02\u01F0" +
+		"\u01F4\x05^0\x02\u01F1\u01F4\x05`1\x02\u01F2\u01F4\x05h5\x02\u01F3\u01E0" +
+		"\x03\x02\x02\x02\u01F3\u01E1\x03\x02\x02\x02\u01F3\u01E2\x03\x02\x02\x02" +
+		"\u01F3\u01E3\x03\x02\x02\x02\u01F3\u01E4\x03\x02\x02\x02\u01F3\u01E5\x03" +
+		"\x02\x02\x02\u01F3\u01E6\x03\x02\x02\x02\u01F3\u01E7\x03\x02\x02\x02\u01F3" +
+		"\u01E8\x03\x02\x02\x02\u01F3\u01E9\x03\x02\x02\x02\u01F3\u01EA\x03\x02" +
+		"\x02\x02\u01F3\u01EB\x03\x02\x02\x02\u01F3\u01EC\x03\x02\x02\x02\u01F3" +
+		"\u01ED\x03\x02\x02\x02\u01F3\u01EE\x03\x02\x02\x02\u01F3\u01EF\x03\x02" +
+		"\x02\x02\u01F3\u01F0\x03\x02\x02\x02\u01F3\u01F1\x03\x02\x02\x02\u01F3" +
+		"\u01F2\x03\x02\x02\x02\u01F49\x03\x02\x02\x02\u01F5\u01F7\x05\x04\x03" +
+		"\x02\u01F6\u01F5\x03\x02\x02\x02\u01F6\u01F7\x03\x02\x02\x02\u01F7\u01F9" +
+		"\x03\x02\x02\x02\u01F8\u01FA\x07\x06\x02\x02\u01F9\u01F8\x03\x02\x02\x02" +
+		"\u01F9\u01FA\x03\x02\x02\x02\u01FA\u01FB\x03\x02\x02\x02\u01FB\u01FC\x07" +
+		"\x03\x02\x02\u01FC\u01FF\x05\x94K\x02\u01FD\u01FE\x07\t\x02\x02\u01FE" +
+		"\u0200\x05\x90I\x02\u01FF\u01FD\x03\x02\x02\x02\u01FF\u0200\x03\x02\x02" +
+		"\x02\u0200\u0203\x03\x02\x02\x02\u0201\u0202\x07\x07\x02\x02\u0202\u0204" +
+		"\x05\xAEX\x02\u0203\u0201\x03\x02\x02\x02\u0203\u0204\x03\x02\x02\x02" +
+		"\u0204\u0205\x03\x02\x02\x02\u0205\u0207\x05\xB0Y\x02\u0206\u0208\x07" +
+		"D\x02\x02\u0207\u0206\x03\x02\x02\x02\u0207\u0208\x03\x02\x02\x02\u0208" +
+		";\x03\x02\x02\x02\u0209\u020B\x05\x04\x03\x02\u020A\u0209\x03\x02\x02" +
+		"\x02\u020A\u020B\x03\x02\x02\x02\u020B\u020D\x03\x02\x02\x02\u020C\u020E" +
+		"\x07\x06\x02\x02\u020D\u020C\x03\x02\x02\x02\u020D\u020E\x03\x02\x02\x02" +
+		"\u020E\u020F\x03\x02\x02\x02\u020F\u0210\x07\x04\x02\x02\u0210\u0213\x05" +
+		"\x94K\x02\u0211\u0212\x07\t\x02\x02\u0212\u0214\x05\xAEX\x02\u0213\u0211" +
+		"\x03\x02\x02\x02\u0213\u0214\x03\x02\x02\x02\u0214\u0215\x03\x02\x02\x02" +
+		"\u0215\u0217\x05\xB0Y\x02\u0216\u0218\x07D\x02\x02\u0217\u0216\x03\x02" +
+		"\x02\x02\u0217\u0218\x03\x02\x02\x02\u0218=\x03\x02\x02\x02\u0219\u021B" +
+		"\x05\x04\x03\x02\u021A\u0219\x03\x02\x02\x02\u021A\u021B\x03\x02\x02\x02" +
+		"\u021B\u021D\x03\x02\x02\x02\u021C\u021E\x07\x06\x02\x02\u021D\u021C\x03" +
+		"\x02\x02\x02\u021D\u021E\x03\x02\x02\x02\u021E\u021F\x03\x02\x02\x02\u021F" +
+		"\u0221\x07*\x02\x02\u0220\u0222\x05\x94K\x02\u0221\u0220\x03\x02\x02\x02" +
+		"\u0221\u0222\x03\x02\x02\x02\u0222\u0224\x03\x02\x02\x02\u0223\u0225\x05" +
+		"\xA8U\x02\u0224\u0223\x03\x02\x02\x02\u0224\u0225\x03\x02\x02\x02\u0225" +
+		"\u0226\x03\x02\x02\x02\u0226\u0228\x05\xA6T\x02\u0227\u0229\x07D\x02\x02" +
+		"\u0228\u0227\x03\x02\x02\x02\u0228\u0229\x03\x02\x02\x02\u0229\u023A\x03" +
+		"\x02\x02\x02\u022A\u022C\x05\x04\x03\x02\u022B\u022A\x03\x02\x02\x02\u022B" +
+		"\u022C\x03\x02\x02\x02\u022C\u022E\x03\x02\x02\x02\u022D\u022F\x07\x06" +
+		"\x02\x02\u022E\u022D\x03\x02\x02\x02\u022E\u022F\x03\x02\x02\x02\u022F" +
+		"\u0230\x03\x02\x02\x02\u0230\u0231\x07*\x02\x02\u0231\u0233\x05\x94K\x02" +
+		"\u0232\u0234\x05\xA8U\x02\u0233\u0232\x03\x02\x02\x02\u0233\u0234\x03" +
+		"\x02\x02\x02\u0234\u0235\x03\x02\x02\x02\u0235\u0237\x05\xA0Q\x02\u0236" +
+		"\u0238\x07D\x02\x02\u0237\u0236\x03\x02\x02\x02\u0237\u0238\x03\x02\x02" +
+		"\x02\u0238\u023A\x03\x02\x02\x02\u0239\u021A\x03\x02\x02\x02\u0239\u022B" +
+		"\x03\x02\x02\x02\u023A?\x03\x02\x02\x02\u023B\u023D\x05\x04\x03\x02\u023C" +
+		"\u023B\x03\x02\x02\x02\u023C\u023D\x03\x02\x02\x02\u023D\u023F\x03\x02" +
+		"\x02\x02\u023E\u0240\x07\x06\x02\x02\u023F\u023E\x03\x02\x02\x02\u023F" +
+		"\u0240\x03\x02\x02\x02\u0240\u0241\x03\x02\x02\x02\u0241\u0242\x07+\x02" +
+		"\x02\u0242\u0244\x05\x94K\x02\u0243\u0245\x05\xA8U\x02\u0244\u0243\x03" +
+		"\x02\x02\x02\u0244\u0245\x03\x02\x02\x02\u0245\u0246\x03\x02\x02\x02\u0246" +
+		"\u0247\x077\x02\x02\u0247\u0248\x05\xAAV\x02\u0248\u024A\x078\x02\x02" +
+		"\u0249\u024B\x07D\x02\x02\u024A\u0249\x03\x02\x02\x02\u024A\u024B\x03" +
+		"\x02\x02\x02\u024BA\x03\x02\x02\x02\u024C\u024E\x05\x04\x03\x02\u024D" +
+		"\u024C\x03\x02\x02\x02\u024D\u024E\x03\x02\x02\x02\u024E\u0250\x03\x02" +
+		"\x02\x02\u024F\u0251\x07\x06\x02\x02\u0250\u024F\x03\x02\x02\x02\u0250" +
+		"\u0251\x03\x02\x02\x02\u0251\u0252\x03\x02\x02\x02\u0252\u0254\x07,\x02" +
+		"\x02\u0253\u0255\x05\xA8U\x02\u0254\u0253\x03\x02\x02\x02\u0254\u0255" +
+		"\x03\x02\x02\x02\u0255\u0256\x03\x02\x02\x02\u0256\u0258\x05\x94K\x02" +
+		"\u0257\u0259\x07D\x02\x02\u0258\u0257\x03\x02\x02\x02\u0258\u0259\x03" +
+		"\x02\x02\x02\u0259C\x03\x02\x02\x02\u025A\u025C\x05\x04\x03\x02\u025B" +
+		"\u025A\x03\x02\x02\x02\u025B\u025C\x03\x02\x02\x02\u025C\u025E\x03\x02" +
+		"\x02\x02\u025D\u025F\x07\x06\x02\x02\u025E\u025D\x03\x02\x02\x02\u025E" +
+		"\u025F\x03\x02\x02\x02\u025F\u0260\x03\x02\x02\x02\u0260\u0261\x07-\x02" +
+		"\x02\u0261\u0263\x05\x94K\x02\u0262\u0264\x05\xA8U\x02\u0263\u0262\x03" +
+		"\x02\x02\x02\u0263\u0264\x03\x02\x02\x02\u0264\u0265\x03\x02\x02\x02\u0265" +
+		"\u0267\x07<\x02\x02\u0266\u0268\x05F$\x02\u0267\u0266\x03\x02\x02\x02" +
+		"\u0267\u0268\x03\x02\x02\x02\u0268\u0269\x03\x02\x02\x02\u0269\u026B\x07" +
+		"=\x02\x02\u026A\u026C\x07D\x02\x02\u026B\u026A\x03\x02\x02\x02\u026B\u026C" +
+		"\x03\x02\x02\x02\u026CE\x03\x02\x02\x02\u026D\u0272\x05H%\x02\u026E\u026F" +
+		"\x07@\x02\x02\u026F\u0271\x05H%\x02\u0270\u026E\x03\x02\x02\x02\u0271" +
+		"\u0274\x03\x02\x02\x02\u0272\u0270\x03\x02\x02\x02\u0272\u0273\x03\x02" +
+		"\x02\x02\u0273G\x03\x02\x02\x02\u0274\u0272\x03\x02\x02\x02\u0275\u0277" +
+		"\x05\x04\x03\x02\u0276\u0275\x03\x02\x02\x02\u0276\u0277\x03\x02\x02\x02" +
+		"\u0277\u0278\x03\x02\x02\x02\u0278\u0279\x05\x94K\x02\u0279\u027A\x05" +
+		"\xA6T\x02\u027A\u028E\x03\x02\x02\x02\u027B\u027D\x05\x04\x03\x02\u027C" +
+		"\u027B\x03\x02\x02\x02\u027C\u027D\x03\x02\x02\x02\u027D\u027E\x03\x02" +
+		"\x02\x02\u027E\u027F\x05\x94K\x02\u027F\u0280\x05\xA0Q\x02\u0280\u028E" +
+		"\x03\x02\x02\x02\u0281\u0283\x05\x04\x03\x02\u0282\u0281\x03\x02\x02\x02" +
+		"\u0282\u0283\x03\x02\x02\x02\u0283\u0284\x03\x02\x02\x02\u0284\u0285\x05" +
+		"\x94K\x02\u0285\u0286\x077\x02\x02\u0286\u0287\x05\xAAV\x02\u0287\u0288" +
+		"\x078\x02\x02\u0288\u028E\x03\x02\x02\x02\u0289\u028B\x05\x04\x03\x02" +
+		"\u028A\u0289\x03\x02\x02\x02\u028A\u028B\x03\x02\x02\x02\u028B\u028C\x03" +
+		"\x02\x02\x02\u028C\u028E\x05\x94K\x02\u028D\u0276\x03\x02\x02\x02\u028D" +
+		"\u027C\x03\x02\x02\x02\u028D\u0282\x03\x02\x02\x02\u028D\u028A\x03\x02" +
+		"\x02\x02\u028EI\x03\x02\x02\x02\u028F\u0291\x05\x04\x03\x02\u0290\u028F" +
+		"\x03\x02\x02\x02\u0290\u0291\x03\x02\x02\x02\u0291\u0293\x03\x02\x02\x02" +
+		"\u0292\u0294\x07\x06\x02\x02\u0293\u0292\x03\x02\x02\x02\u0293\u0294\x03" +
+		"\x02\x02\x02\u0294\u0295\x03\x02\x02\x02\u0295\u0296\x07.\x02\x02\u0296" +
+		"\u0298\x05\x94K\x02\u0297\u0299\x05\xA8U\x02\u0298\u0297\x03\x02\x02\x02" +
+		"\u0298\u0299\x03\x02\x02\x02\u0299\u029A\x03\x02\x02\x02\u029A\u029B\x07" +
+		"O\x02\x02\u029B\u029D\x05\x90I\x02\u029C\u029E\x07D\x02\x02\u029D\u029C" +
+		"\x03\x02\x02\x02\u029D\u029E\x03\x02\x02\x02\u029EK\x03\x02\x02\x02\u029F" +
+		"\u02A1\x05\x04\x03\x02\u02A0\u029F\x03\x02\x02\x02\u02A0\u02A1\x03\x02" +
+		"\x02\x02\u02A1\u02A3\x03\x02\x02\x02\u02A2\u02A4\x07\x06\x02\x02\u02A3" +
+		"\u02A2\x03\x02\x02\x02\u02A3\u02A4\x03\x02\x02\x02\u02A4\u02A5\x03\x02" +
+		"\x02\x02\u02A5\u02A6\x07%\x02\x02\u02A6\u02A8\x05\x94K\x02\u02A7\u02A9" +
+		"\x07C\x02\x02\u02A8\u02A7\x03\x02\x02\x02\u02A8\u02A9\x03\x02\x02\x02" +
+		"\u02A9\u02AB\x03\x02\x02\x02\u02AA\u02AC\x05\xA8U\x02\u02AB\u02AA\x03" +
+		"\x02\x02\x02\u02AB\u02AC\x03\x02\x02\x02\u02AC\u02AD\x03\x02\x02\x02\u02AD" +
+		"\u02B0\x05\xA0Q\x02\u02AE\u02AF\x07I\x02\x02\u02AF\u02B1\x05\x90I\x02" +
+		"\u02B0\u02AE\x03\x02\x02\x02\u02B0\u02B1\x03\x02\x02\x02\u02B1\u02B2\x03" +
+		"\x02\x02\x02\u02B2\u02B4\x05\xB0Y\x02\u02B3\u02B5\x07D\x02\x02\u02B4\u02B3" +
+		"\x03\x02\x02\x02\u02B4\u02B5\x03\x02\x02\x02\u02B5M\x03\x02\x02\x02\u02B6" +
+		"\u02B8\x05\x04\x03\x02\u02B7\u02B6\x03\x02\x02\x02\u02B7\u02B8\x03\x02" +
+		"\x02\x02\u02B8\u02B9\x03\x02\x02\x02\u02B9\u02BB\x07\x11\x02\x02\u02BA" +
+		"\u02BC\x07C\x02\x02\u02BB\u02BA\x03\x02\x02\x02\u02BB\u02BC\x03\x02\x02" +
+		"\x02\u02BC\u02BD\x03\x02\x02\x02\u02BD\u02C0\x05\xA0Q\x02\u02BE\u02BF" +
+		"\x07I\x02\x02\u02BF\u02C1\x05\x90I\x02\u02C0\u02BE\x03\x02\x02\x02\u02C0" +
+		"\u02C1\x03\x02\x02\x02\u02C1\u02C3\x03\x02\x02\x02\u02C2\u02C4\x05\xB0" +
+		"Y\x02\u02C3\u02C2\x03\x02\x02\x02\u02C3\u02C4\x03\x02\x02\x02\u02C4\u02C6" +
+		"\x03\x02\x02\x02\u02C5\u02C7\x07D\x02\x02\u02C6\u02C5\x03\x02\x02\x02" +
+		"\u02C6\u02C7\x03\x02\x02\x02\u02C7O\x03\x02\x02\x02\u02C8\u02CA\x05\x04" +
+		"\x03\x02\u02C9\u02C8\x03\x02\x02\x02\u02C9\u02CA\x03\x02\x02\x02\u02CA" +
+		"\u02CB\x03\x02\x02\x02\u02CB\u02CC\x07\x13\x02\x02\u02CC\u02CE\x05\x94" +
+		"K\x02\u02CD\u02CF\x07C\x02\x02\u02CE\u02CD\x03\x02\x02\x02\u02CE\u02CF" +
+		"\x03\x02\x02\x02\u02CF\u02D0\x03\x02\x02\x02\u02D0\u02D3\x05\xA0Q\x02" +
+		"\u02D1\u02D2\x07I\x02\x02\u02D2\u02D4\x05\x90I\x02\u02D3\u02D1\x03\x02" +
+		"\x02\x02\u02D3\u02D4\x03\x02\x02\x02\u02D4\u02D6\x03\x02\x02\x02\u02D5" +
+		"\u02D7\x05\xB0Y\x02\u02D6\u02D5\x03\x02\x02\x02\u02D6\u02D7\x03\x02\x02" +
+		"\x02\u02D7\u02D9\x03\x02\x02\x02\u02D8\u02DA\x07D\x02\x02\u02D9\u02D8" +
+		"\x03\x02\x02\x02\u02D9\u02DA\x03\x02\x02\x02\u02DAQ\x03\x02\x02\x02\u02DB" +
+		"\u02DD\x05\x04\x03\x02\u02DC\u02DB\x03\x02\x02\x02\u02DC\u02DD\x03\x02" +
+		"\x02\x02\u02DD\u02DE\x03\x02\x02\x02\u02DE\u02DF\x07\x13\x02\x02\u02DF" +
+		"\u02E1\x05\x94K\x02\u02E0\u02E2\x07C\x02\x02\u02E1\u02E0\x03\x02\x02\x02" +
+		"\u02E1\u02E2\x03\x02\x02\x02\u02E2\u02E3\x03\x02\x02\x02\u02E3\u02E6\x05" +
+		"\xA4S\x02\u02E4\u02E5\x07I\x02\x02\u02E5\u02E7\x05\x90I\x02\u02E6\u02E4" +
+		"\x03\x02\x02\x02\u02E6\u02E7\x03\x02\x02\x02\u02E7\u02E9\x03\x02\x02\x02" +
+		"\u02E8\u02EA\x05\xB0Y\x02\u02E9\u02E8\x03\x02\x02\x02\u02E9\u02EA\x03" +
+		"\x02\x02\x02\u02EA\u02EC\x03\x02\x02\x02\u02EB\u02ED\x07D\x02\x02\u02EC" +
+		"\u02EB\x03\x02\x02\x02\u02EC\u02ED\x03\x02\x02\x02\u02EDS\x03\x02\x02" +
+		"\x02\u02EE\u02F0\x05\x04\x03\x02\u02EF\u02EE\x03\x02\x02\x02\u02EF\u02F0" +
+		"\x03\x02\x02\x02\u02F0\u02F1\x03\x02\x02\x02\u02F1\u02F2\x07\x14\x02\x02" +
+		"\u02F2\u02F4\x05\x94K\x02\u02F3\u02F5\x07C\x02\x02\u02F4\u02F3\x03\x02" +
+		"\x02\x02\u02F4\u02F5\x03\x02\x02\x02\u02F5\u02F6\x03\x02\x02\x02\u02F6" +
+		"\u02F9\x05\xA0Q\x02\u02F7\u02F8\x07I\x02\x02\u02F8\u02FA\x05\x90I\x02" +
+		"\u02F9\u02F7\x03\x02\x02\x02\u02F9\u02FA\x03\x02\x02\x02\u02FA\u02FC\x03" +
+		"\x02\x02\x02\u02FB\u02FD\x05\xB0Y\x02\u02FC\u02FB\x03\x02\x02\x02\u02FC" +
+		"\u02FD\x03\x02\x02\x02\u02FD\u02FF\x03\x02\x02\x02\u02FE\u0300\x07D\x02" +
+		"\x02\u02FF\u02FE\x03\x02\x02\x02\u02FF\u0300\x03\x02\x02\x02\u0300U\x03" +
+		"\x02\x02\x02\u0301\u0303\x05\x04\x03\x02\u0302\u0301\x03\x02\x02\x02\u0302" +
+		"\u0303\x03\x02\x02\x02\u0303\u0304\x03\x02\x02\x02\u0304\u0305\x07\x14" +
+		"\x02\x02\u0305\u0307\x05\x94K\x02\u0306\u0308\x07C\x02\x02\u0307\u0306" +
+		"\x03\x02\x02\x02\u0307\u0308\x03\x02\x02\x02\u0308\u0309\x03\x02\x02\x02" +
+		"\u0309\u030C\x05\xA4S\x02\u030A\u030B\x07I\x02\x02\u030B\u030D\x05\x90" +
+		"I\x02\u030C\u030A\x03\x02\x02\x02\u030C\u030D\x03\x02\x02\x02\u030D\u030F" +
+		"\x03\x02\x02\x02\u030E\u0310\x05\xB0Y\x02\u030F\u030E\x03\x02\x02\x02" +
+		"\u030F\u0310\x03\x02\x02\x02\u0310\u0312\x03\x02\x02\x02\u0311\u0313\x07" +
+		"D\x02\x02\u0312\u0311\x03\x02\x02\x02\u0312\u0313\x03\x02\x02\x02\u0313" +
+		"W\x03\x02\x02\x02\u0314\u0316\x05\x04\x03\x02\u0315\u0314\x03\x02\x02" +
+		"\x02\u0315\u0316\x03\x02\x02\x02\u0316\u0317\x03\x02\x02\x02\u0317\u0318" +
+		"\x07\x15\x02\x02\u0318\u0319\x07?\x02\x02\u0319\u031A\x05\x94K\x02\u031A" +
+		"\u031B\x05\x94K\x02\u031B\u031C\x05\xA0Q\x02\u031C\u031E\x05\xB0Y\x02" +
+		"\u031D\u031F\x07D\x02\x02\u031E\u031D\x03\x02\x02\x02\u031E\u031F\x03" +
+		"\x02\x02\x02\u031FY\x03\x02\x02\x02\u0320\u0322\x05\x04\x03\x02\u0321" +
 		"\u0320\x03\x02\x02\x02\u0321\u0322\x03\x02\x02\x02\u0322\u0323\x03\x02" +
-		"\x02\x02\u0323\u0325\x073\x02\x02\u0324\u0326\x07B\x02\x02\u0325\u0324" +
-		"\x03\x02\x02\x02\u0325\u0326\x03\x02\x02\x02\u0326\u0327\x03\x02\x02\x02" +
-		"\u0327\u032A\x05\xA0Q\x02\u0328\u0329\x07H\x02\x02\u0329\u032B\x05\x90" +
-		"I\x02\u032A\u0328\x03\x02\x02\x02\u032A\u032B\x03\x02\x02\x02\u032B\u032C" +
-		"\x03\x02\x02\x02\u032C\u032E\x05\xB0Y\x02\u032D\u032F\x07C\x02\x02\u032E" +
-		"\u032D\x03\x02\x02\x02\u032E\u032F\x03\x02\x02\x02\u032F[\x03\x02\x02" +
-		"\x02\u0330\u0332\x05\x04\x03\x02\u0331\u0330\x03\x02\x02\x02\u0331\u0332" +
-		"\x03\x02\x02\x02\u0332\u0334\x03\x02\x02\x02\u0333\u0335\x07\x06\x02\x02" +
-		"\u0334\u0333\x03\x02\x02\x02\u0334\u0335\x03\x02\x02\x02\u0335\u0336\x03" +
-		"\x02\x02\x02\u0336\u0337\x07\n\x02\x02\u0337\u0338\x05\x94K\x02\u0338" +
-		"\u033A\x05\xA0Q\x02\u0339\u033B\x07C\x02\x02\u033A\u0339\x03\x02\x02\x02" +
-		"\u033A\u033B\x03\x02\x02\x02\u033B]\x03\x02\x02\x02\u033C\u033E\x05\x04" +
-		"\x03\x02\u033D\u033C\x03\x02\x02\x02\u033D\u033E\x03\x02\x02\x02\u033E" +
-		"\u0340\x03\x02\x02\x02\u033F\u0341\x07\x06\x02\x02\u0340\u033F\x03\x02" +
-		"\x02\x02\u0340\u0341\x03\x02\x02\x02\u0341\u0342\x03\x02\x02\x02\u0342" +
-		"\u0343\x07\v\x02\x02\u0343\u0344\x05\x94K\x02\u0344\u0346\x05\xA0Q\x02" +
-		"\u0345\u0347\x07C\x02\x02\u0346\u0345\x03\x02\x02\x02\u0346\u0347\x03" +
-		"\x02\x02\x02\u0347_\x03\x02\x02\x02\u0348\u034A\x05\x04\x03\x02\u0349" +
-		"\u0348\x03\x02\x02\x02\u0349\u034A\x03\x02\x02\x02\u034A\u034B\x03\x02" +
-		"\x02\x02\u034B\u034C\x07\x19\x02\x02\u034C\u0350\x07;\x02\x02\u034D\u034F" +
-		"\x05b2\x02\u034E\u034D\x03\x02\x02\x02\u034F\u0352\x03\x02\x02\x02\u0350" +
-		"\u034E\x03\x02\x02\x02\u0350\u0351\x03\x02\x02\x02\u0351\u0353\x03\x02" +
-		"\x02\x02\u0352\u0350\x03\x02\x02\x02\u0353\u0355\x07<\x02\x02\u0354\u0356" +
-		"\x07C\x02\x02\u0355\u0354\x03\x02\x02\x02\u0355\u0356\x03\x02\x02\x02" +
-		"\u0356a\x03\x02\x02\x02\u0357\u035A\x05d3\x02\u0358\u035A\x05f4\x02\u0359" +
-		"\u0357\x03\x02\x02\x02\u0359\u0358\x03\x02\x02\x02\u035Ac\x03\x02\x02" +
-		"\x02\u035B\u035D\x05\x04\x03\x02\u035C\u035B\x03\x02\x02\x02\u035C\u035D" +
-		"\x03\x02\x02\x02\u035D\u035E\x03\x02\x02\x02\u035E\u035F\x05\x94K\x02" +
-		"\u035F\u0360\x07E\x02\x02\u0360\u0362\x05\x90I\x02\u0361\u0363\x07C\x02" +
-		"\x02\u0362\u0361\x03\x02\x02\x02\u0362\u0363\x03\x02\x02\x02\u0363e\x03" +
-		"\x02\x02\x02\u0364\u0366\x05\x04\x03\x02\u0365\u0364\x03\x02\x02\x02\u0365" +
-		"\u0366\x03\x02\x02\x02\u0366\u0367\x03\x02\x02\x02\u0367\u0368\x05\x94" +
-		"K\x02\u0368\u0369\x078\x02\x02\u0369\u036A\x05\x90I\x02\u036A\u036B\x07" +
-		"9\x02\x02\u036B\u036C\x07E\x02\x02\u036C\u036E\x05\x90I\x02\u036D\u036F" +
-		"\x07C\x02\x02\u036E\u036D\x03\x02\x02\x02\u036E\u036F\x03\x02\x02\x02" +
-		"\u036Fg\x03\x02\x02\x02\u0370\u0372\x05\x04\x03\x02\u0371\u0370\x03\x02" +
-		"\x02\x02\u0371\u0372\x03\x02\x02\x02\u0372\u0373\x03\x02\x02\x02\u0373" +
-		"\u0374\x07\b\x02\x02\u0374\u0375\x05\x94K\x02\u0375\u0376\x05\xA8U\x02" +
-		"\u0376\u0378\x05\xB0Y\x02\u0377\u0379\x07C\x02\x02\u0378\u0377\x03\x02" +
-		"\x02\x02\u0378\u0379\x03\x02\x02\x02\u0379i\x03\x02\x02\x02\u037A\u037C" +
-		"\x05l7\x02\u037B\u037D\x07C\x02\x02\u037C\u037B\x03\x02\x02\x02\u037C" +
-		"\u037D\x03\x02\x02\x02\u037Dk\x03\x02\x02\x02\u037E\u037F\b7\x01\x02\u037F" +
-		"\u0380\x07\x1F\x02\x02\u0380\u0393\x05l7\x1A\u0381\u0382\x07\x0F\x02\x02" +
-		"\u0382\u0393\x05l7\x15\u0383\u0393\x05n8\x02\u0384\u0393\x05p9\x02\u0385" +
-		"\u0393\x05v<\x02\u0386\u0393\x05x=\x02\u0387\u0393\x05z>\x02\u0388\u0393" +
-		"\x05|?\x02\u0389\u0393\x05~@\x02\u038A\u0393\x05\x84C\x02\u038B\u0393" +
-		"\x05\x80A\x02\u038C\u0393\x05\x82B\x02\u038D\u0393\x05\x94K\x02\u038E" +
-		"\u038F\x076\x02\x02\u038F\u0390\x05l7\x02\u0390\u0391\x077\x02\x02\u0391" +
-		"\u0393\x03\x02\x02\x02\u0392\u037E\x03\x02\x02\x02\u0392\u0381\x03\x02" +
-		"\x02\x02\u0392\u0383\x03\x02\x02\x02\u0392\u0384\x03\x02\x02\x02\u0392" +
-		"\u0385\x03\x02\x02\x02\u0392\u0386\x03\x02\x02\x02\u0392\u0387\x03\x02" +
-		"\x02\x02\u0392\u0388\x03\x02\x02\x02\u0392\u0389\x03\x02\x02\x02\u0392" +
-		"\u038A\x03\x02\x02\x02\u0392\u038B\x03\x02\x02\x02\u0392\u038C\x03\x02" +
-		"\x02\x02\u0392\u038D\x03\x02\x02\x02\u0392\u038E\x03\x02\x02\x02\u0393" +
-		"\u03D7\x03\x02\x02\x02\u0394\u0395\f\x19\x02\x02\u0395\u0396\x07_\x02" +
-		"\x02\u0396\u03D6\x05l7\x19\u0397\u0398\f\x18\x02\x02\u0398\u0399\t\x05" +
-		"\x02\x02\u0399\u03D6\x05l7\x19\u039A\u039B\f\x17\x02\x02\u039B\u039C\t" +
-		"\x06\x02\x02\u039C\u03D6\x05l7\x18\u039D\u039E\f\x16\x02\x02\u039E\u039F" +
-		"\t\x07\x02\x02\u039F\u03D6\x05l7\x17\u03A0\u03A1\f\x14\x02\x02\u03A1\u03A2" +
-		"\x07@\x02\x02\u03A2\u03D6\x05l7\x15\u03A3\u03A5\f\x13\x02\x02\u03A4\u03A6" +
-		"\x07\x1F\x02\x02\u03A5\u03A4\x03\x02\x02\x02\u03A5\u03A6\x03\x02\x02\x02" +
-		"\u03A6\u03A7\x03\x02\x02\x02\u03A7\u03A8\x07\x17\x02\x02\u03A8\u03D6\x05" +
-		"l7\x14\u03A9\u03AA\f\x11\x02\x02\u03AA\u03AB\t\b\x02\x02\u03AB\u03D6\x05" +
-		"l7\x12\u03AC\u03AD\f\x10\x02\x02\u03AD\u03AE\x07!\x02\x02\u03AE\u03D6" +
-		"\x05l7\x11\u03AF\u03B0\f\x0F\x02\x02\u03B0\u03B1\x07\"\x02\x02\u03B1\u03D6" +
-		"\x05l7\x10\u03B2\u03B3\f\x1E\x02\x02\u03B3\u03B4\x07>\x02\x02\u03B4\u03D6" +
-		"\x05\x94K\x02\u03B5\u03B7\f\x1D\x02\x02\u03B6\u03B8\x07B\x02\x02\u03B7" +
-		"\u03B6\x03\x02\x02\x02\u03B7\u03B8\x03\x02\x02\x02\u03B8\u03BA\x03\x02" +
-		"\x02\x02\u03B9\u03BB\x05\xAAV\x02\u03BA\u03B9\x03\x02\x02\x02\u03BA\u03BB" +
-		"\x03\x02\x02\x02\u03BB\u03BC\x03\x02\x02\x02\u03BC\u03C5\x076\x02\x02" +
-		"\u03BD\u03C2\x05\x9CO\x02\u03BE\u03BF\x07?\x02\x02\u03BF\u03C1\x05\x9C" +
-		"O\x02\u03C0\u03BE\x03\x02\x02\x02\u03C1\u03C4\x03\x02\x02\x02\u03C2\u03C0" +
-		"\x03\x02\x02\x02\u03C2\u03C3\x03\x02\x02\x02\u03C3\u03C6\x03\x02\x02\x02" +
-		"\u03C4\u03C2\x03\x02\x02\x02\u03C5\u03BD\x03\x02\x02\x02\u03C5\u03C6\x03" +
-		"\x02\x02\x02\u03C6\u03C7\x03\x02\x02\x02\u03C7\u03D6\x077\x02\x02\u03C8" +
-		"\u03C9\f\x1C\x02\x02\u03C9\u03CA\x078\x02\x02\u03CA\u03CB\x05l7\x02\u03CB" +
-		"\u03CC\x079\x02\x02\u03CC\u03D6\x03\x02\x02\x02\u03CD\u03CE\f\x1B\x02" +
-		"\x02\u03CE\u03D6\x07A\x02\x02\u03CF\u03D0\f\x12\x02\x02\u03D0\u03D2\x07" +
-		"\x1B\x02\x02\u03D1\u03D3\x07\x1F\x02\x02\u03D2\u03D1\x03\x02\x02\x02\u03D2" +
-		"\u03D3\x03\x02\x02\x02\u03D3\u03D4\x03\x02\x02\x02\u03D4\u03D6\x05\x90" +
-		"I\x02\u03D5\u0394\x03\x02\x02\x02\u03D5\u0397\x03\x02\x02\x02\u03D5\u039A" +
-		"\x03\x02\x02\x02\u03D5\u039D\x03\x02\x02\x02\u03D5\u03A0\x03\x02\x02\x02" +
-		"\u03D5\u03A3\x03\x02\x02\x02\u03D5\u03A9\x03\x02\x02\x02\u03D5\u03AC\x03" +
-		"\x02\x02\x02\u03D5\u03AF\x03\x02\x02\x02\u03D5\u03B2\x03\x02\x02\x02\u03D5" +
-		"\u03B5\x03\x02\x02\x02\u03D5\u03C8\x03\x02\x02\x02\u03D5\u03CD\x03\x02" +
-		"\x02\x02\u03D5\u03CF\x03\x02\x02\x02\u03D6\u03D9\x03\x02\x02\x02\u03D7" +
-		"\u03D5\x03\x02\x02\x02\u03D7\u03D8\x03\x02\x02\x02\u03D8m\x03\x02\x02" +
-		"\x02\u03D9\u03D7\x03\x02\x02\x02\u03DA\u03DB\x07\x1A\x02\x02\u03DB\u03DC" +
-		"\x05l7\x02\u03DC\u03DF\x05\xB2Z\x02\u03DD\u03DE\x07\x1E\x02\x02\u03DE" +
-		"\u03E0\x05\xB2Z\x02\u03DF\u03DD\x03\x02\x02\x02\u03DF\u03E0\x03\x02\x02" +
-		"\x02\u03E0\u03E2\x03\x02\x02\x02\u03E1\u03E3\x07C\x02\x02\u03E2\u03E1" +
-		"\x03\x02\x02\x02\u03E2\u03E3\x03\x02\x02\x02\u03E3o\x03\x02\x02\x02\u03E4" +
-		"\u03E5\x07\x1C\x02\x02\u03E5\u03E9\x05\xB0Y\x02\u03E6\u03E8\x05r:\x02" +
-		"\u03E7\u03E6\x03\x02\x02\x02\u03E8\u03EB\x03\x02\x02\x02\u03E9\u03E7\x03" +
-		"\x02\x02\x02\u03E9\u03EA\x03\x02\x02\x02\u03EA\u03EE\x03\x02\x02\x02\u03EB" +
-		"\u03E9\x03\x02\x02\x02\u03EC\u03ED\x07\x1E\x02\x02\u03ED\u03EF\x05\xB0" +
-		"Y\x02\u03EE\u03EC\x03\x02\x02\x02\u03EE\u03EF\x03\x02\x02\x02\u03EF\u03F1" +
-		"\x03\x02\x02\x02\u03F0\u03F2\x07C\x02\x02\u03F1\u03F0\x03\x02\x02\x02" +
-		"\u03F1\u03F2\x03\x02\x02\x02\u03F2q\x03\x02\x02\x02\u03F3\u03F4";
+		"\x02\x02\u0323\u0325\t\x05\x02\x02\u0324\u0326\x07C\x02\x02\u0325\u0324" +
+		"\x03\x02\x02\x02\u0325\u0326\x03\x02\x02\x02\u0326\u0329\x03\x02\x02\x02" +
+		"\u0327\u032A\x05\xA0Q\x02\u0328\u032A\x05\xA4S\x02\u0329\u0327\x03\x02" +
+		"\x02\x02\u0329\u0328\x03\x02\x02\x02\u032A\u032D\x03\x02\x02\x02\u032B" +
+		"\u032C\x07I\x02\x02\u032C\u032E\x05\x90I\x02\u032D\u032B\x03\x02\x02\x02" +
+		"\u032D\u032E\x03\x02\x02\x02\u032E\u032F\x03\x02\x02\x02\u032F\u0331\x05" +
+		"\xB0Y\x02\u0330\u0332\x07D\x02\x02\u0331\u0330\x03\x02\x02\x02\u0331\u0332" +
+		"\x03\x02\x02\x02\u0332[\x03\x02\x02\x02\u0333\u0335\x05\x04\x03\x02\u0334" +
+		"\u0333\x03\x02\x02\x02\u0334\u0335\x03\x02\x02\x02\u0335\u0337\x03\x02" +
+		"\x02\x02\u0336\u0338\x07\x06\x02\x02\u0337\u0336\x03\x02\x02\x02\u0337" +
+		"\u0338\x03\x02\x02\x02\u0338\u0339\x03\x02\x02\x02\u0339\u033A\x07\n\x02" +
+		"\x02\u033A\u033B\x05\x94K\x02\u033B\u033D\x05\xA0Q\x02\u033C\u033E\x07" +
+		"D\x02\x02\u033D\u033C\x03\x02\x02\x02\u033D\u033E\x03\x02\x02\x02\u033E" +
+		"]\x03\x02\x02\x02\u033F\u0341\x05\x04\x03\x02\u0340\u033F\x03\x02\x02" +
+		"\x02\u0340\u0341\x03\x02\x02\x02\u0341\u0343\x03\x02\x02\x02\u0342\u0344" +
+		"\x07\x06\x02\x02\u0343\u0342\x03\x02\x02\x02\u0343\u0344\x03\x02\x02\x02" +
+		"\u0344\u0345\x03\x02\x02\x02\u0345\u0346\x07\v\x02\x02\u0346\u0347\x05" +
+		"\x94K\x02\u0347\u0349\x05\xA0Q\x02\u0348\u034A\x07D\x02\x02\u0349\u0348" +
+		"\x03\x02\x02\x02\u0349\u034A\x03\x02\x02\x02\u034A_\x03\x02\x02\x02\u034B" +
+		"\u034D\x05\x04\x03\x02\u034C\u034B\x03\x02\x02\x02\u034C\u034D\x03\x02" +
+		"\x02\x02\u034D\u034E\x03\x02\x02\x02\u034E\u034F\x07\x19\x02\x02\u034F" +
+		"\u0353\x07<\x02\x02\u0350\u0352\x05b2\x02\u0351\u0350\x03\x02\x02\x02" +
+		"\u0352\u0355\x03\x02\x02\x02\u0353\u0351\x03\x02\x02\x02\u0353\u0354\x03" +
+		"\x02\x02\x02\u0354\u0356\x03\x02\x02\x02\u0355\u0353\x03\x02\x02\x02\u0356" +
+		"\u0358\x07=\x02\x02\u0357\u0359\x07D\x02\x02\u0358\u0357\x03\x02\x02\x02" +
+		"\u0358\u0359\x03\x02\x02\x02\u0359a\x03\x02\x02\x02\u035A\u035B\x07G\x02" +
+		"\x02\u035B\u035C\x05\x94K\x02\u035C\u035D\x077\x02\x02\u035D\u035E\x05" +
+		"\x86D\x02\u035E\u035F\x078\x02\x02\u035F\u0361\x03\x02\x02\x02\u0360\u035A" +
+		"\x03\x02\x02\x02\u0360\u0361\x03\x02\x02\x02\u0361\u0364\x03\x02\x02\x02" +
+		"\u0362\u0365\x05d3\x02\u0363\u0365\x05f4\x02\u0364\u0362\x03\x02\x02\x02" +
+		"\u0364\u0363\x03\x02\x02\x02\u0365c\x03\x02\x02\x02\u0366\u0368\x05\x04" +
+		"\x03\x02\u0367\u0366\x03\x02\x02\x02\u0367\u0368\x03\x02\x02\x02\u0368" +
+		"\u0369\x03\x02\x02\x02\u0369\u036A\x05\x94K\x02\u036A\u036B\x07F\x02\x02" +
+		"\u036B\u036D\x05\x90I\x02\u036C\u036E\x07D\x02\x02\u036D\u036C\x03\x02" +
+		"\x02\x02\u036D\u036E\x03\x02\x02\x02\u036Ee\x03\x02\x02\x02\u036F\u0371" +
+		"\x05\x04\x03\x02\u0370\u036F\x03\x02\x02\x02\u0370\u0371\x03\x02\x02\x02" +
+		"\u0371\u0372\x03\x02\x02\x02\u0372\u0373\x05\x94K\x02\u0373\u0374\x07" +
+		"9\x02\x02\u0374\u0375\x05\x90I\x02\u0375\u0376\x07:\x02\x02\u0376\u0377" +
+		"\x07F\x02\x02\u0377\u0379\x05\x90I\x02\u0378\u037A\x07D\x02\x02\u0379" +
+		"\u0378\x03\x02\x02\x02\u0379\u037A\x03\x02\x02\x02\u037Ag\x03\x02\x02" +
+		"\x02\u037B\u037D\x05\x04\x03\x02\u037C\u037B\x03\x02\x02\x02\u037C\u037D" +
+		"\x03\x02\x02\x02\u037D\u037E\x03\x02\x02\x02\u037E\u037F\x07\b\x02\x02" +
+		"\u037F\u0380\x05\x94K\x02\u0380\u0381\x05\xA8U\x02\u0381\u0383\x05\xB0" +
+		"Y\x02\u0382\u0384\x07D\x02\x02\u0383\u0382\x03\x02\x02\x02\u0383\u0384" +
+		"\x03\x02\x02\x02\u0384i\x03\x02\x02\x02\u0385\u0387\x05l7\x02\u0386\u0388" +
+		"\x07D\x02\x02\u0387\u0386\x03\x02\x02\x02\u0387\u0388\x03\x02\x02\x02" +
+		"\u0388k\x03\x02\x02\x02\u0389\u038A\b7\x01\x02\u038A\u038B\x07\x1F\x02" +
+		"\x02\u038B\u039E\x05l7\x1A\u038C\u038D\x07\x0F\x02\x02\u038D\u039E\x05" +
+		"l7\x15\u038E\u039E\x05n8\x02\u038F\u039E\x05p9\x02\u0390\u039E\x05v<\x02" +
+		"\u0391\u039E\x05x=\x02\u0392\u039E\x05z>\x02\u0393\u039E\x05|?\x02\u0394" +
+		"\u039E\x05~@\x02\u0395\u039E\x05\x84C\x02\u0396\u039E\x05\x80A\x02\u0397" +
+		"\u039E\x05\x82B\x02\u0398\u039E\x05\x94K\x02\u0399\u039A\x077\x02\x02" +
+		"\u039A\u039B\x05l7\x02\u039B\u039C\x078\x02\x02\u039C\u039E\x03\x02\x02" +
+		"\x02\u039D\u0389\x03\x02\x02\x02\u039D\u038C\x03\x02\x02\x02\u039D\u038E" +
+		"\x03\x02\x02\x02\u039D\u038F\x03\x02\x02\x02\u039D\u0390\x03\x02\x02\x02" +
+		"\u039D\u0391\x03\x02\x02\x02\u039D\u0392\x03\x02\x02\x02\u039D\u0393\x03" +
+		"\x02\x02\x02\u039D\u0394\x03\x02\x02\x02\u039D\u0395\x03\x02\x02\x02\u039D" +
+		"\u0396\x03\x02\x02\x02\u039D\u0397\x03\x02\x02\x02\u039D\u0398\x03\x02" +
+		"\x02\x02\u039D\u0399\x03\x02\x02\x02\u039E\u03E2\x03\x02\x02\x02\u039F" +
+		"\u03A0\f\x19\x02\x02\u03A0\u03A1\x07`\x02\x02\u03A1\u03E1\x05l7\x19\u03A2" +
+		"\u03A3\f\x18\x02\x02\u03A3\u03A4\t\x06\x02\x02\u03A4\u03E1\x05l7\x19\u03A5" +
+		"\u03A6\f\x17\x02\x02\u03A6\u03A7\t\x07\x02\x02\u03A7\u03E1\x05l7\x18\u03A8" +
+		"\u03A9\f\x16\x02\x02\u03A9\u03AA\t\b\x02\x02\u03AA\u03E1\x05l7\x17\u03AB" +
+		"\u03AC\f\x14\x02\x02\u03AC\u03AD\x07A\x02\x02\u03AD\u03E1\x05l7\x15\u03AE" +
+		"\u03B0\f\x13\x02\x02\u03AF\u03B1\x07\x1F\x02\x02\u03B0\u03AF\x03\x02\x02" +
+		"\x02\u03B0\u03B1\x03\x02\x02\x02\u03B1\u03B2\x03\x02\x02\x02\u03B2\u03B3" +
+		"\x07\x17\x02\x02\u03B3\u03E1\x05l7\x14\u03B4\u03B5\f\x11\x02\x02\u03B5" +
+		"\u03B6\t\t\x02\x02\u03B6\u03E1\x05l7\x12\u03B7\u03B8\f\x10\x02\x02\u03B8" +
+		"\u03B9\x07!\x02\x02\u03B9\u03E1\x05l7\x11\u03BA\u03BB\f\x0F\x02\x02\u03BB" +
+		"\u03BC\x07\"\x02\x02\u03BC\u03E1\x05l7\x10\u03BD\u03BE\f\x1E\x02\x02\u03BE" +
+		"\u03BF\x07?\x02\x02\u03BF\u03E1\x05\x94K\x02\u03C0\u03C2\f\x1D\x02\x02" +
+		"\u03C1\u03C3\x07C\x02\x02\u03C2\u03C1\x03\x02\x02\x02\u03C2\u03C3\x03" +
+		"\x02\x02\x02\u03C3\u03C5\x03\x02\x02\x02\u03C4\u03C6\x05\xAAV\x02\u03C5" +
+		"\u03C4\x03\x02\x02\x02\u03C5\u03C6\x03\x02\x02\x02\u03C6\u03C7\x03\x02" +
+		"\x02\x02\u03C7\u03D0\x077\x02\x02\u03C8\u03CD\x05\x9CO\x02\u03C9\u03CA" +
+		"\x07@\x02\x02\u03CA\u03CC\x05\x9CO\x02\u03CB\u03C9\x03\x02\x02\x02\u03CC" +
+		"\u03CF\x03\x02\x02\x02\u03CD\u03CB\x03\x02\x02\x02\u03CD\u03CE\x03\x02" +
+		"\x02\x02\u03CE\u03D1\x03\x02\x02\x02\u03CF\u03CD\x03\x02\x02\x02\u03D0" +
+		"\u03C8\x03\x02\x02\x02\u03D0\u03D1\x03\x02\x02\x02\u03D1\u03D2\x03\x02" +
+		"\x02\x02\u03D2\u03E1\x078\x02\x02\u03D3\u03D4\f\x1C\x02\x02\u03D4\u03D5" +
+		"\x079\x02\x02\u03D5\u03D6\x05l7\x02\u03D6\u03D7\x07:\x02\x02\u03D7\u03E1" +
+		"\x03\x02\x02\x02\u03D8\u03D9\f\x1B\x02\x02\u03D9\u03E1\x07B\x02\x02\u03DA" +
+		"\u03DB\f\x12\x02\x02\u03DB\u03DD\x07\x1B\x02\x02\u03DC\u03DE\x07\x1F\x02" +
+		"\x02\u03DD\u03DC\x03\x02\x02\x02\u03DD\u03DE\x03\x02\x02\x02\u03DE\u03DF" +
+		"\x03\x02\x02\x02\u03DF\u03E1\x05\x90I\x02\u03E0\u039F\x03\x02\x02\x02" +
+		"\u03E0\u03A2\x03\x02\x02\x02\u03E0\u03A5\x03\x02\x02\x02\u03E0\u03A8\x03" +
+		"\x02\x02\x02\u03E0\u03AB\x03\x02\x02\x02\u03E0\u03AE\x03\x02\x02\x02\u03E0" +
+		"\u03B4\x03\x02\x02\x02\u03E0\u03B7\x03\x02\x02\x02\u03E0\u03BA\x03\x02" +
+		"\x02\x02\u03E0\u03BD\x03\x02\x02\x02\u03E0\u03C0\x03\x02\x02\x02\u03E0" +
+		"\u03D3\x03\x02\x02\x02\u03E0\u03D8\x03\x02\x02\x02\u03E0\u03DA\x03\x02" +
+		"\x02\x02\u03E1\u03E4\x03\x02\x02\x02\u03E2\u03E0\x03\x02\x02\x02\u03E2" +
+		"\u03E3\x03\x02\x02\x02\u03E3m\x03\x02\x02\x02\u03E4\u03E2\x03\x02\x02" +
+		"\x02\u03E5\u03E6\x07\x1A\x02\x02\u03E6\u03E7\x05l7\x02\u03E7\u03EA\x05" +
+		"\xB2Z\x02\u03E8\u03E9\x07\x1E\x02\x02\u03E9\u03EB\x05\xB2Z\x02\u03EA\u03E8" +
+		"\x03\x02\x02\x02\u03EA\u03EB\x03\x02\x02\x02\u03EB\u03ED\x03\x02\x02\x02" +
+		"\u03EC\u03EE\x07D\x02\x02\u03ED\u03EC\x03\x02\x02\x02\u03ED\u03EE\x03" +
+		"\x02\x02\x02\u03EEo\x03\x02\x02\x02\u03EF\u03F0\x07\x1C";
 	private static readonly _serializedATNSegment2: string =
-		"\x07\x1D\x02\x02\u03F4\u03F5\x05\x90I\x02\u03F5\u03F6\x05\xB0Y\x02\u03F6" +
-		"s\x03\x02\x02\x02\u03F7\u03F8\x05l7\x02\u03F8\u03F9\x07I\x02\x02\u03F9" +
-		"\u03FA\x05l7\x02\u03FAu\x03\x02\x02\x02\u03FB\u0404\x07:\x02\x02\u03FC" +
-		"\u0401\x05t;\x02\u03FD\u03FE\x07?\x02\x02\u03FE\u0400\x05t;\x02\u03FF" +
-		"\u03FD\x03\x02\x02\x02\u0400\u0403\x03\x02\x02\x02\u0401\u03FF\x03\x02" +
-		"\x02\x02\u0401\u0402\x03\x02\x02\x02\u0402\u0405\x03\x02\x02\x02\u0403" +
-		"\u0401\x03\x02\x02\x02\u0404\u03FC\x03\x02\x02\x02\u0404\u0405\x03\x02" +
-		"\x02\x02\u0405\u0406\x03\x02\x02\x02\u0406\u0407\x07<\x02\x02\u0407w\x03" +
-		"\x02\x02\x02\u0408\u040A\x05\xA2R\x02\u0409\u040B\x07B\x02\x02\u040A\u0409" +
-		"\x03\x02\x02\x02\u040A\u040B\x03\x02\x02\x02\u040B\u040E\x03\x02\x02\x02" +
-		"\u040C\u040D\x07H\x02\x02\u040D\u040F\x05\x90I\x02\u040E\u040C\x03\x02" +
-		"\x02\x02\u040E\u040F\x03\x02\x02\x02\u040F\u0410\x03\x02\x02\x02\u0410" +
-		"\u0411\x05\xB0Y\x02\u0411y\x03\x02\x02\x02\u0412\u0414\x05\xA2R\x02\u0413" +
-		"\u0415\x07B\x02\x02\u0414\u0413\x03\x02\x02\x02\u0414\u0415\x03\x02\x02" +
-		"\x02\u0415\u0416\x03\x02\x02\x02\u0416\u0417\x05j6\x02\u0417{\x03\x02" +
-		"\x02\x02\u0418\u0419\x05\x90I\x02\u0419\u041A\x05\xACW\x02\u041A}\x03" +
-		"\x02\x02\x02\u041B\u0424\x078\x02\x02\u041C\u0421\x05l7\x02\u041D\u041E" +
-		"\x07?\x02\x02\u041E\u0420\x05l7\x02\u041F\u041D\x03\x02\x02\x02\u0420" +
-		"\u0423\x03\x02\x02\x02\u0421\u041F\x03\x02\x02\x02\u0421\u0422\x03\x02" +
-		"\x02\x02\u0422\u0425\x03\x02\x02\x02\u0423\u0421\x03\x02\x02\x02\u0424" +
-		"\u041C\x03\x02\x02\x02\u0424\u0425\x03\x02\x02\x02\u0425\u0426\x03\x02" +
-		"\x02\x02\u0426\u0427\x079\x02\x02\u0427\x7F\x03\x02\x02\x02\u0428\u0429" +
-		"\x07)\x02\x02\u0429\u042A\x05l7\x02\u042A\x81\x03\x02\x02\x02\u042B\u042C" +
-		"\x07(\x02\x02\u042C\u042D\x05l7\x02\u042D\x83\x03\x02\x02\x02\u042E\u0434" +
-		"\x05\x86D\x02\u042F\u0434\x05\x88E\x02\u0430\u0434\x05\x8AF\x02\u0431" +
-		"\u0434\x05\x8CG\x02\u0432\u0434\x05\x8EH\x02\u0433\u042E\x03\x02\x02\x02" +
-		"\u0433\u042F\x03\x02\x02\x02\u0433\u0430\x03\x02\x02\x02\u0433\u0431\x03" +
-		"\x02\x02\x02\u0433\u0432\x03\x02\x02\x02\u0434\x85\x03\x02\x02\x02\u0435" +
-		"\u0436\x07f\x02\x02\u0436\x87\x03\x02\x02\x02\u0437\u0438\x07j\x02\x02" +
-		"\u0438\x89\x03\x02\x02\x02\u0439\u043A\x07i\x02\x02\u043A\x8B\x03\x02" +
-		"\x02\x02\u043B\u043C\x07`\x02\x02\u043C\x8D\x03\x02\x02\x02\u043D\u043E" +
-		"\x07 \x02\x02\u043E\x8F\x03\x02\x02\x02\u043F\u0440\bI\x01\x02\u0440\u0441" +
-		"\x076\x02\x02\u0441\u0442\x05\x90I\x02\u0442\u0443\x077\x02\x02\u0443" +
-		"\u0469\x03\x02\x02\x02\u0444\u0445\x076\x02\x02\u0445\u0448\x05\x90I\x02" +
-		"\u0446\u0447\x07?\x02\x02\u0447\u0449\x05\x90I\x02\u0448\u0446\x03\x02" +
-		"\x02\x02\u0449\u044A\x03\x02\x02\x02\u044A\u0448\x03\x02\x02\x02\u044A" +
-		"\u044B\x03\x02\x02\x02\u044B\u044D\x03\x02\x02\x02\u044C\u044E\x07?\x02" +
-		"\x02\u044D\u044C\x03\x02\x02\x02\u044D\u044E\x03\x02\x02\x02\u044E\u044F" +
-		"\x03\x02\x02\x02\u044F\u0450\x077\x02\x02\u0450\u0469\x03\x02\x02\x02" +
-		"\u0451\u0469\x05\xAAV\x02\u0452\u0453\x078\x02\x02\u0453\u0454\x05\x90" +
-		"I\x02\u0454\u0455\x07C\x02\x02\u0455\u0456\x05\x88E\x02\u0456\u0457\x07" +
-		"9\x02\x02\u0457\u0469\x03\x02\x02\x02\u0458\u0459\x07:\x02\x02\u0459\u045A" +
-		"\x05\x90I\x02\u045A\u045B\x07I\x02\x02\u045B\u045E\x05\x90I\x02\u045C" +
-		"\u045D\x07N\x02\x02\u045D\u045F\x05l7\x02\u045E\u045C\x03\x02\x02\x02" +
-		"\u045E\u045F\x03\x02\x02\x02\u045F\u0460\x03\x02\x02\x02\u0460\u0461\x07" +
-		"<\x02\x02\u0461\u0469\x03\x02\x02\x02\u0462\u0469\x05> \x02\u0463\u0469" +
-		"\x05@!\x02\u0464\u0469\x05B\"\x02\u0465\u0469\x05D#\x02\u0466\u0469\x05" +
-		"\x92J\x02\u0467\u0469\x05\x94K\x02\u0468\u043F\x03\x02\x02\x02\u0468\u0444" +
-		"\x03\x02\x02\x02\u0468\u0451\x03\x02\x02\x02\u0468\u0452\x03\x02\x02\x02" +
-		"\u0468\u0458\x03\x02\x02\x02\u0468\u0462\x03\x02\x02\x02\u0468\u0463\x03" +
-		"\x02\x02\x02\u0468\u0464\x03\x02\x02\x02\u0468\u0465\x03\x02\x02\x02\u0468" +
-		"\u0466\x03\x02\x02\x02\u0468\u0467\x03\x02\x02\x02\u0469\u0476\x03\x02" +
-		"\x02\x02\u046A\u046B\f\x0F\x02\x02\u046B\u0475\x05\xAAV\x02\u046C\u046D" +
-		"\f\x0E\x02\x02\u046D\u046E\x07>\x02\x02\u046E\u0475\x05\x94K\x02\u046F" +
-		"\u0470\f\r\x02\x02\u0470\u0471\x07D\x02\x02\u0471\u0475\x05\x94K\x02\u0472" +
-		"\u0473\f\x05\x02\x02\u0473\u0475\x07A\x02\x02\u0474\u046A\x03\x02\x02" +
-		"\x02\u0474\u046C\x03\x02\x02\x02\u0474\u046F\x03\x02\x02\x02\u0474\u0472" +
-		"\x03\x02\x02\x02\u0475\u0478\x03\x02\x02\x02\u0476\u0474\x03\x02\x02\x02" +
-		"\u0476\u0477\x03\x02\x02\x02\u0477\x91\x03\x02\x02\x02\u0478\u0476\x03" +
-		"\x02\x02\x02\u0479\u047B\x05\x04\x03\x02\u047A\u0479\x03\x02\x02\x02\u047A" +
-		"\u047B\x03\x02\x02\x02\u047B\u047C\x03\x02\x02\x02\u047C\u047D\x07c\x02" +
-		"\x02\u047D\x93\x03\x02\x02\x02\u047E\u0484\x07a\x02\x02\u047F\u0484\x07" +
-		"b\x02\x02\u0480\u0484\x07e\x02\x02\u0481\u0484\x07d\x02\x02\u0482\u0484" +
-		"\x05\xB4[\x02\u0483\u047E\x03\x02\x02\x02\u0483\u047F\x03\x02\x02\x02" +
-		"\u0483\u0480\x03\x02\x02\x02\u0483\u0481\x03\x02\x02\x02\u0483\u0482\x03" +
-		"\x02\x02\x02\u0484\x95\x03\x02\x02\x02\u0485\u0487\x05\x04\x03\x02\u0486" +
-		"\u0485\x03\x02\x02\x02\u0486\u0487\x03\x02\x02\x02\u0487\u0489\x03\x02" +
-		"\x02\x02\u0488\u048A\x072\x02\x02\u0489\u0488\x03\x02\x02\x02\u0489\u048A" +
-		"\x03\x02\x02\x02\u048A\u048B\x03\x02\x02\x02\u048B\u048D\x05\x94K\x02" +
-		"\u048C\u048E\x07A\x02\x02\u048D\u048C\x03\x02\x02\x02\u048D\u048E\x03" +
-		"\x02\x02\x02\u048E\u0491\x03\x02\x02\x02\u048F\u0490\x07E\x02\x02\u0490" +
-		"\u0492\x05\x90I\x02\u0491\u048F\x03\x02\x02\x02\u0491\u0492\x03\x02\x02" +
-		"\x02\u0492\x97\x03\x02\x02\x02\u0493\u0496\x05\x94K\x02\u0494\u0495\x07" +
-		"E\x02\x02\u0495\u0497\x05l7\x02\u0496\u0494\x03\x02\x02\x02\u0496\u0497" +
-		"\x03\x02\x02\x02\u0497\x99\x03\x02\x02\x02\u0498\u0499\x05\x94K\x02\u0499" +
-		"\u049A\x07N\x02\x02\u049A\u049B\x05l7\x02\u049B\x9B\x03\x02\x02\x02\u049C" +
-		"\u049E\x072\x02\x02\u049D\u049C\x03\x02\x02\x02\u049D\u049E\x03\x02\x02" +
-		"\x02\u049E\u04A1\x03\x02\x02\x02\u049F\u04A2\x05l7\x02\u04A0\u04A2\x05" +
-		"\x9AN\x02\u04A1\u049F\x03\x02\x02\x02\u04A1\u04A0\x03\x02\x02\x02\u04A2" +
-		"\x9D\x03\x02\x02\x02\u04A3\u04A8\x05\x94K\x02\u04A4\u04A5\x07?\x02\x02" +
-		"\u04A5\u04A7\x05\x94K\x02\u04A6\u04A4\x03\x02\x02\x02\u04A7\u04AA\x03" +
-		"\x02\x02\x02\u04A8\u04A6\x03\x02\x02\x02\u04A8\u04A9\x03\x02\x02\x02\u04A9" +
-		"\x9F\x03\x02\x02\x02\u04AA\u04A8\x03\x02\x02\x02\u04AB\u04B4\x076\x02" +
-		"\x02\u04AC\u04B1\x05\x96L\x02\u04AD\u04AE\x07?\x02\x02\u04AE\u04B0\x05" +
-		"\x96L\x02\u04AF\u04AD\x03\x02\x02\x02\u04B0\u04B3\x03\x02\x02\x02\u04B1" +
-		"\u04AF\x03\x02\x02\x02\u04B1\u04B2\x03\x02\x02\x02\u04B2\u04B5\x03\x02" +
-		"\x02\x02\u04B3\u04B1\x03\x02\x02\x02\u04B4\u04AC\x03\x02\x02\x02\u04B4" +
-		"\u04B5\x03\x02\x02\x02\u04B5\u04B6\x03\x02\x02\x02\u04B6\u04B7\x077\x02" +
-		"\x02\u04B7\xA1\x03\x02\x02\x02\u04B8\u04C1\x07=\x02\x02\u04B9\u04BE\x05" +
-		"\x96L\x02\u04BA\u04BB\x07?\x02\x02\u04BB\u04BD\x05\x96L\x02\u04BC\u04BA" +
-		"\x03\x02\x02\x02\u04BD\u04C0\x03\x02\x02\x02\u04BE\u04BC\x03\x02\x02\x02" +
-		"\u04BE\u04BF\x03\x02\x02\x02\u04BF\u04C2\x03\x02\x02\x02\u04C0\u04BE\x03" +
-		"\x02\x02\x02\u04C1\u04B9\x03\x02\x02\x02\u04C1\u04C2\x03\x02\x02\x02\u04C2" +
-		"\u04C3\x03\x02\x02\x02\u04C3\u04C4\x07=\x02\x02\u04C4\xA3\x03\x02\x02" +
-		"\x02\u04C5\u04C6\x076\x02\x02\u04C6\u04CF\x078\x02\x02\u04C7\u04CC\x05" +
-		"\x96L\x02\u04C8\u04C9\x07?\x02\x02\u04C9\u04CB\x05\x96L\x02\u04CA\u04C8" +
-		"\x03\x02\x02\x02\u04CB\u04CE\x03\x02\x02\x02\u04CC\u04CA\x03\x02\x02\x02" +
-		"\u04CC\u04CD\x03\x02\x02\x02\u04CD\u04D0\x03\x02\x02\x02\u04CE\u04CC\x03" +
-		"\x02\x02\x02\u04CF\u04C7\x03\x02\x02\x02\u04CF\u04D0\x03\x02\x02\x02\u04D0" +
-		"\u04D1\x03\x02\x02\x02\u04D1\u04D2\x079\x02\x02\u04D2\u04D3\x077\x02\x02" +
-		"\u04D3\xA5\x03\x02\x02\x02\u04D4\u04DD\x07;\x02\x02\u04D5\u04DA\x05\x96" +
-		"L\x02\u04D6\u04D7\x07?\x02\x02\u04D7\u04D9\x05\x96L\x02\u04D8\u04D6\x03" +
-		"\x02\x02\x02\u04D9\u04DC\x03\x02\x02\x02\u04DA\u04D8\x03\x02\x02\x02\u04DA" +
-		"\u04DB\x03\x02\x02\x02\u04DB\u04DE\x03\x02\x02\x02\u04DC\u04DA\x03\x02" +
-		"\x02\x02\u04DD\u04D5\x03\x02\x02\x02\u04DD\u04DE\x03\x02\x02\x02\u04DE" +
-		"\u04E0\x03\x02\x02\x02\u04DF\u04E1\x07?\x02\x02\u04E0\u04DF\x03\x02\x02" +
-		"\x02\u04E0\u04E1\x03\x02\x02\x02\u04E1\u04E2\x03\x02\x02\x02\u04E2\u04E3" +
-		"\x07<\x02\x02\u04E3\xA7\x03\x02\x02\x02\u04E4\u04ED\x078\x02\x02\u04E5" +
-		"\u04EA\x05\x92J\x02\u04E6\u04E7\x07?\x02\x02\u04E7\u04E9\x05\x92J\x02" +
-		"\u04E8\u04E6\x03\x02\x02\x02\u04E9\u04EC\x03\x02\x02\x02\u04EA\u04E8\x03" +
-		"\x02\x02\x02\u04EA\u04EB\x03\x02\x02\x02\u04EB\u04EE\x03\x02\x02\x02\u04EC" +
-		"\u04EA\x03\x02\x02\x02\u04ED\u04E5\x03\x02\x02\x02\u04ED\u04EE\x03\x02" +
-		"\x02\x02\u04EE\u04EF\x03\x02\x02\x02\u04EF\u04F0\x079\x02\x02\u04F0\xA9" +
-		"\x03\x02\x02\x02\u04F1\u04FA\x078\x02\x02\u04F2\u04F7\x05\x90I\x02\u04F3" +
-		"\u04F4\x07?\x02\x02\u04F4\u04F6\x05\x90I\x02\u04F5\u04F3\x03\x02\x02\x02" +
-		"\u04F6\u04F9\x03\x02\x02\x02\u04F7\u04F5\x03\x02\x02\x02\u04F7\u04F8\x03" +
-		"\x02\x02\x02\u04F8\u04FB\x03\x02\x02\x02\u04F9\u04F7\x03\x02\x02\x02\u04FA" +
-		"\u04F2\x03\x02\x02\x02\u04FA\u04FB\x03\x02\x02\x02\u04FB\u04FC\x03\x02" +
-		"\x02\x02\u04FC\u04FD\x079\x02\x02\u04FD\xAB\x03\x02\x02\x02\u04FE\u0507" +
-		"\x07;\x02\x02\u04FF\u0504\x05\x98M\x02\u0500\u0501\x07?\x02\x02\u0501" +
-		"\u0503\x05\x98M\x02\u0502\u0500\x03\x02\x02\x02\u0503\u0506\x03\x02\x02" +
-		"\x02\u0504\u0502\x03\x02\x02\x02\u0504\u0505\x03\x02\x02\x02\u0505\u0508" +
-		"\x03\x02\x02\x02\u0506\u0504\x03\x02\x02\x02\u0507\u04FF\x03\x02\x02\x02" +
-		"\u0507\u0508\x03\x02\x02\x02\u0508\u050A\x03\x02\x02\x02\u0509\u050B\x07" +
-		"?\x02\x02\u050A\u0509\x03\x02\x02\x02\u050A\u050B\x03\x02\x02\x02\u050B" +
-		"\u050C\x03\x02\x02\x02\u050C\u050D\x07<\x02\x02\u050D\xAD\x03\x02\x02" +
-		"\x02\u050E\u0513\x05\x90I\x02\u050F\u0510\x07?\x02\x02\u0510\u0512\x05" +
-		"\x90I\x02\u0511\u050F\x03\x02\x02\x02\u0512\u0515\x03\x02\x02\x02\u0513" +
-		"\u0511\x03\x02\x02\x02\u0513\u0514\x03\x02\x02\x02\u0514\xAF\x03\x02\x02" +
-		"\x02\u0515\u0513\x03\x02\x02\x02\u0516\u051A\x07;\x02\x02\u0517\u0519" +
-		"\x05\x06\x04\x02\u0518\u0517\x03\x02\x02\x02\u0519\u051C\x03\x02\x02\x02" +
-		"\u051A\u0518\x03\x02\x02\x02\u051A\u051B\x03\x02\x02\x02\u051B\u051D\x03" +
-		"\x02\x02\x02\u051C\u051A\x03\x02\x02\x02\u051D\u051E\x07<\x02\x02\u051E" +
-		"\xB1\x03\x02\x02\x02\u051F\u0522\x05\xB0Y\x02\u0520\u0522\x05l7\x02\u0521" +
-		"\u051F\x03\x02\x02\x02\u0521\u0520\x03\x02\x02\x02\u0522\xB3\x03\x02\x02" +
-		"\x02\u0523\u0524\t\t\x02\x02\u0524\xB5\x03\x02\x02\x02\xD0\xB9\xD4\xDB" +
-		"\xE0\xE5\xEC\xF5\xF8\u0102\u0105\u0108\u010D\u0113\u0119\u011C\u0122\u0128" +
-		"\u012B\u0131\u0137\u0139\u013C\u013F\u0145\u014B\u014E\u0151\u0157\u015D" +
-		"\u0160\u0163\u0169\u016F\u0171\u0177\u017F\u0188\u018C\u0190\u0194\u0198" +
-		"\u01A0\u01A8\u01B0\u01B2\u01B7\u01BC\u01C1\u01C6\u01CB\u01D5\u01D8\u01F3" +
-		"\u01F6\u01F9\u01FF\u0203\u0207\u020A\u020D\u0213\u0217\u021A\u021D\u0221" +
-		"\u0224\u0228\u022B\u022E\u0233\u0237\u0239\u023C\u023F\u0244\u024A\u024D" +
-		"\u0250\u0254\u0258\u025B\u025E\u0263\u0267\u026B\u0272\u0276\u027C\u0282" +
-		"\u028A\u028D\u0290\u0293\u0298\u029D\u02A0\u02A3\u02A8\u02AB\u02B0\u02B4" +
-		"\u02B7\u02BB\u02C0\u02C3\u02C6\u02C9\u02CE\u02D3\u02D6\u02D9\u02DC\u02E1" +
-		"\u02E6\u02E9\u02EC\u02EF\u02F4\u02F9\u02FC\u02FF\u0302\u0307\u030C\u030F" +
-		"\u0312\u0315\u031E\u0321\u0325\u032A\u032E\u0331\u0334\u033A\u033D\u0340" +
-		"\u0346\u0349\u0350\u0355\u0359\u035C\u0362\u0365\u036E\u0371\u0378\u037C" +
-		"\u0392\u03A5\u03B7\u03BA\u03C2\u03C5\u03D2\u03D5\u03D7\u03DF\u03E2\u03E9" +
-		"\u03EE\u03F1\u0401\u0404\u040A\u040E\u0414\u0421\u0424\u0433\u044A\u044D" +
-		"\u045E\u0468\u0474\u0476\u047A\u0483\u0486\u0489\u048D\u0491\u0496\u049D" +
-		"\u04A1\u04A8\u04B1\u04B4\u04BE\u04C1\u04CC\u04CF\u04DA\u04DD\u04E0\u04EA" +
-		"\u04ED\u04F7\u04FA\u0504\u0507\u050A\u0513\u051A\u0521";
+		"\x02\x02\u03F0\u03F4\x05\xB0Y\x02\u03F1\u03F3\x05r:\x02\u03F2\u03F1\x03" +
+		"\x02\x02\x02\u03F3\u03F6\x03\x02\x02\x02\u03F4\u03F2\x03\x02\x02\x02\u03F4" +
+		"\u03F5\x03\x02\x02\x02\u03F5\u03F9\x03\x02\x02\x02\u03F6\u03F4\x03\x02" +
+		"\x02\x02\u03F7\u03F8\x07\x1E\x02\x02\u03F8\u03FA\x05\xB0Y\x02\u03F9\u03F7" +
+		"\x03\x02\x02\x02\u03F9\u03FA\x03\x02\x02\x02\u03FA\u03FC\x03\x02\x02\x02" +
+		"\u03FB\u03FD\x07D\x02\x02\u03FC\u03FB\x03\x02\x02\x02\u03FC\u03FD\x03" +
+		"\x02\x02\x02\u03FDq\x03\x02\x02\x02\u03FE\u03FF\x07\x1D\x02\x02\u03FF" +
+		"\u0400\x05\x90I\x02\u0400\u0401\x05\xB0Y\x02\u0401s\x03\x02\x02\x02\u0402" +
+		"\u0403\x05l7\x02\u0403\u0404\x07J\x02\x02\u0404\u0405\x05l7\x02\u0405" +
+		"u\x03\x02\x02\x02\u0406\u040F\x07;\x02\x02\u0407\u040C\x05t;\x02\u0408" +
+		"\u0409\x07@\x02\x02\u0409\u040B\x05t;\x02\u040A\u0408\x03\x02\x02\x02" +
+		"\u040B\u040E\x03\x02\x02\x02\u040C\u040A\x03\x02\x02\x02\u040C\u040D\x03" +
+		"\x02\x02\x02\u040D\u0410\x03\x02\x02\x02\u040E\u040C\x03\x02\x02\x02\u040F" +
+		"\u0407\x03\x02\x02\x02\u040F\u0410\x03\x02\x02\x02\u0410\u0411\x03\x02" +
+		"\x02\x02\u0411\u0412\x07=\x02\x02\u0412w\x03\x02\x02\x02\u0413\u0415\x05" +
+		"\xA2R\x02\u0414\u0416\x07C\x02\x02\u0415\u0414\x03\x02\x02\x02\u0415\u0416" +
+		"\x03\x02\x02\x02\u0416\u0419\x03\x02\x02\x02\u0417\u0418\x07I\x02\x02" +
+		"\u0418\u041A\x05\x90I\x02\u0419\u0417\x03\x02\x02\x02\u0419\u041A\x03" +
+		"\x02\x02\x02\u041A\u041B\x03\x02\x02\x02\u041B\u041C\x05\xB0Y\x02\u041C" +
+		"y\x03\x02\x02\x02\u041D\u041F\x05\xA2R\x02\u041E\u0420\x07C\x02\x02\u041F" +
+		"\u041E\x03\x02\x02\x02\u041F\u0420\x03\x02\x02\x02\u0420\u0421\x03\x02" +
+		"\x02\x02\u0421\u0422\x05j6\x02\u0422{\x03\x02\x02\x02\u0423\u0424\x05" +
+		"\x90I\x02\u0424\u0425\x05\xACW\x02\u0425}\x03\x02\x02\x02\u0426\u042F" +
+		"\x079\x02\x02\u0427\u042C\x05l7\x02\u0428\u0429\x07@\x02\x02\u0429\u042B" +
+		"\x05l7\x02\u042A\u0428\x03\x02\x02\x02\u042B\u042E\x03\x02\x02\x02\u042C" +
+		"\u042A\x03\x02\x02\x02\u042C\u042D\x03\x02\x02\x02\u042D\u0430\x03\x02" +
+		"\x02\x02\u042E\u042C\x03\x02\x02\x02\u042F\u0427\x03\x02\x02\x02\u042F" +
+		"\u0430\x03\x02\x02\x02\u0430\u0431\x03\x02\x02\x02\u0431\u0432\x07:\x02" +
+		"\x02\u0432\x7F\x03\x02\x02\x02\u0433\u0434\x07)\x02\x02\u0434\u0435\x05" +
+		"l7\x02\u0435\x81\x03\x02\x02\x02\u0436\u0437\x07(\x02\x02\u0437\u0438" +
+		"\x05l7\x02\u0438\x83\x03\x02\x02\x02\u0439\u043F\x05\x86D\x02\u043A\u043F" +
+		"\x05\x88E\x02\u043B\u043F\x05\x8AF\x02\u043C\u043F\x05\x8CG\x02\u043D" +
+		"\u043F\x05\x8EH\x02\u043E\u0439\x03\x02\x02\x02\u043E\u043A\x03\x02\x02" +
+		"\x02\u043E\u043B\x03\x02\x02\x02\u043E\u043C\x03\x02\x02\x02\u043E\u043D" +
+		"\x03\x02\x02\x02\u043F\x85\x03\x02\x02\x02\u0440\u0441\x07g\x02\x02\u0441" +
+		"\x87\x03\x02\x02\x02\u0442\u0443\x07k\x02\x02\u0443\x89\x03\x02\x02\x02" +
+		"\u0444\u0445\x07j\x02\x02\u0445\x8B\x03\x02\x02\x02\u0446\u0447\x07a\x02" +
+		"\x02\u0447\x8D\x03\x02\x02\x02\u0448\u0449\x07 \x02\x02\u0449\x8F\x03" +
+		"\x02\x02\x02\u044A\u044B\bI\x01\x02\u044B\u044C\x077\x02\x02\u044C\u044D" +
+		"\x05\x90I\x02\u044D\u044E\x078\x02\x02\u044E\u0474\x03\x02\x02\x02\u044F" +
+		"\u0450\x077\x02\x02\u0450\u0453\x05\x90I\x02\u0451\u0452\x07@\x02\x02" +
+		"\u0452\u0454\x05\x90I\x02\u0453\u0451\x03\x02\x02\x02\u0454\u0455\x03" +
+		"\x02\x02\x02\u0455\u0453\x03\x02\x02\x02\u0455\u0456\x03\x02\x02\x02\u0456" +
+		"\u0458\x03\x02\x02\x02\u0457\u0459\x07@\x02\x02\u0458\u0457\x03\x02\x02" +
+		"\x02\u0458\u0459\x03\x02\x02\x02\u0459\u045A\x03\x02\x02\x02\u045A\u045B" +
+		"\x078\x02\x02\u045B\u0474\x03\x02\x02\x02\u045C\u0474\x05\xAAV\x02\u045D" +
+		"\u045E\x079\x02\x02\u045E\u045F\x05\x90I\x02\u045F\u0460\x07D\x02\x02" +
+		"\u0460\u0461\x05\x88E\x02\u0461\u0462\x07:\x02\x02\u0462\u0474\x03\x02" +
+		"\x02\x02\u0463\u0464\x07;\x02\x02\u0464\u0465\x05\x90I\x02\u0465\u0466" +
+		"\x07J\x02\x02\u0466\u0469\x05\x90I\x02\u0467\u0468\x07O\x02\x02\u0468" +
+		"\u046A\x05l7\x02\u0469\u0467\x03\x02\x02\x02\u0469\u046A\x03\x02\x02\x02" +
+		"\u046A\u046B\x03\x02\x02\x02\u046B\u046C\x07=\x02\x02\u046C\u0474\x03" +
+		"\x02\x02\x02\u046D\u0474\x05> \x02\u046E\u0474\x05@!\x02\u046F\u0474\x05" +
+		"B\"\x02\u0470\u0474\x05D#\x02\u0471\u0474\x05\x92J\x02\u0472\u0474\x05" +
+		"\x94K\x02\u0473\u044A\x03\x02\x02\x02\u0473\u044F\x03\x02\x02\x02\u0473" +
+		"\u045C\x03\x02\x02\x02\u0473\u045D\x03\x02\x02\x02\u0473\u0463\x03\x02" +
+		"\x02\x02\u0473\u046D\x03\x02\x02\x02\u0473\u046E\x03\x02\x02\x02\u0473" +
+		"\u046F\x03\x02\x02\x02\u0473\u0470\x03\x02\x02\x02\u0473\u0471\x03\x02" +
+		"\x02\x02\u0473\u0472\x03\x02\x02\x02\u0474\u0481\x03\x02\x02\x02\u0475" +
+		"\u0476\f\x0F\x02\x02\u0476\u0480\x05\xAAV\x02\u0477\u0478\f\x0E\x02\x02" +
+		"\u0478\u0479\x07?\x02\x02\u0479\u0480\x05\x94K\x02\u047A\u047B\f\r\x02" +
+		"\x02\u047B\u047C\x07E\x02\x02\u047C\u0480\x05\x94K\x02\u047D\u047E\f\x05" +
+		"\x02\x02\u047E\u0480\x07B\x02\x02\u047F\u0475\x03\x02\x02\x02\u047F\u0477" +
+		"\x03\x02\x02\x02\u047F\u047A\x03\x02\x02\x02\u047F\u047D\x03\x02\x02\x02" +
+		"\u0480\u0483\x03\x02\x02\x02\u0481\u047F\x03\x02\x02\x02\u0481\u0482\x03" +
+		"\x02\x02\x02\u0482\x91\x03\x02\x02\x02\u0483\u0481\x03\x02\x02\x02\u0484" +
+		"\u0486\x05\x04\x03\x02\u0485\u0484\x03\x02\x02\x02\u0485\u0486\x03\x02" +
+		"\x02\x02\u0486\u0487\x03\x02\x02\x02\u0487\u0488\x07d\x02\x02\u0488\x93" +
+		"\x03\x02\x02\x02\u0489\u048F\x07b\x02\x02\u048A\u048F\x07c\x02\x02\u048B" +
+		"\u048F\x07f\x02\x02\u048C\u048F\x07e\x02\x02\u048D\u048F\x05\xB4[\x02" +
+		"\u048E\u0489\x03\x02\x02\x02\u048E\u048A\x03\x02\x02\x02\u048E\u048B\x03" +
+		"\x02\x02\x02\u048E\u048C\x03\x02\x02\x02\u048E\u048D\x03\x02\x02\x02\u048F" +
+		"\x95\x03\x02\x02\x02\u0490\u0492\x05\x04\x03\x02\u0491\u0490\x03\x02\x02" +
+		"\x02\u0491\u0492\x03\x02\x02\x02\u0492\u0494\x03\x02\x02\x02\u0493\u0495" +
+		"\x072\x02\x02\u0494\u0493\x03\x02\x02\x02\u0494\u0495\x03\x02\x02\x02" +
+		"\u0495\u0496\x03\x02\x02\x02\u0496\u0498\x05\x94K\x02\u0497\u0499\x07" +
+		"B\x02\x02\u0498\u0497\x03\x02\x02\x02\u0498\u0499\x03\x02\x02\x02\u0499" +
+		"\u049C\x03\x02\x02\x02\u049A\u049B\x07F\x02\x02\u049B\u049D\x05\x90I\x02" +
+		"\u049C\u049A\x03\x02\x02\x02\u049C\u049D\x03\x02\x02\x02\u049D\x97\x03" +
+		"\x02\x02\x02\u049E\u04A1\x05\x94K\x02\u049F\u04A0\x07F\x02\x02\u04A0\u04A2" +
+		"\x05l7\x02\u04A1\u049F\x03\x02\x02\x02\u04A1\u04A2\x03\x02\x02\x02\u04A2" +
+		"\x99\x03\x02\x02\x02\u04A3\u04A4\x05\x94K\x02\u04A4\u04A5\x07O\x02\x02" +
+		"\u04A5\u04A6\x05l7\x02\u04A6\x9B\x03\x02\x02\x02\u04A7\u04A9\x072\x02" +
+		"\x02\u04A8\u04A7\x03\x02\x02\x02\u04A8\u04A9\x03\x02\x02\x02\u04A9\u04AC" +
+		"\x03\x02\x02\x02\u04AA\u04AD\x05l7\x02\u04AB\u04AD\x05\x9AN\x02\u04AC" +
+		"\u04AA\x03\x02\x02\x02\u04AC\u04AB\x03\x02\x02\x02\u04AD\x9D\x03\x02\x02" +
+		"\x02\u04AE\u04B3\x05\x94K\x02\u04AF\u04B0\x07@\x02\x02\u04B0\u04B2\x05" +
+		"\x94K\x02\u04B1\u04AF\x03\x02\x02\x02\u04B2\u04B5\x03\x02\x02\x02\u04B3" +
+		"\u04B1\x03\x02\x02\x02\u04B3\u04B4\x03\x02\x02\x02\u04B4\x9F\x03\x02\x02" +
+		"\x02\u04B5\u04B3\x03\x02\x02\x02\u04B6\u04BF\x077\x02\x02\u04B7\u04BC" +
+		"\x05\x96L\x02\u04B8\u04B9\x07@\x02\x02\u04B9\u04BB\x05\x96L\x02\u04BA" +
+		"\u04B8\x03\x02\x02\x02\u04BB\u04BE\x03\x02\x02\x02\u04BC\u04BA\x03\x02" +
+		"\x02\x02\u04BC\u04BD\x03\x02\x02\x02\u04BD\u04C0\x03\x02\x02\x02\u04BE" +
+		"\u04BC\x03\x02\x02\x02\u04BF\u04B7\x03\x02\x02\x02\u04BF\u04C0\x03\x02" +
+		"\x02\x02\u04C0\u04C1\x03\x02\x02\x02\u04C1\u04C2\x078\x02\x02\u04C2\xA1" +
+		"\x03\x02\x02\x02\u04C3\u04CC\x07>\x02\x02\u04C4\u04C9\x05\x96L\x02\u04C5" +
+		"\u04C6\x07@\x02\x02\u04C6\u04C8\x05\x96L\x02\u04C7\u04C5\x03\x02\x02\x02" +
+		"\u04C8\u04CB\x03\x02\x02\x02\u04C9\u04C7\x03\x02\x02\x02\u04C9\u04CA\x03" +
+		"\x02\x02\x02\u04CA\u04CD\x03\x02\x02\x02\u04CB\u04C9\x03\x02\x02\x02\u04CC" +
+		"\u04C4\x03\x02\x02\x02\u04CC\u04CD\x03\x02\x02\x02\u04CD\u04CE\x03\x02" +
+		"\x02\x02\u04CE\u04CF\x07>\x02\x02\u04CF\xA3\x03\x02\x02\x02\u04D0\u04D1" +
+		"\x077\x02\x02\u04D1\u04DA\x079\x02\x02\u04D2\u04D7\x05\x96L\x02\u04D3" +
+		"\u04D4\x07@\x02\x02\u04D4\u04D6\x05\x96L\x02\u04D5\u04D3\x03\x02\x02\x02" +
+		"\u04D6\u04D9\x03\x02\x02\x02\u04D7\u04D5\x03\x02\x02\x02\u04D7\u04D8\x03" +
+		"\x02\x02\x02\u04D8\u04DB\x03\x02\x02\x02\u04D9\u04D7\x03\x02\x02\x02\u04DA" +
+		"\u04D2\x03\x02\x02\x02\u04DA\u04DB\x03\x02\x02\x02\u04DB\u04DC\x03\x02" +
+		"\x02\x02\u04DC\u04DD\x07:\x02\x02\u04DD\u04DE\x078\x02\x02\u04DE\xA5\x03" +
+		"\x02\x02\x02\u04DF\u04E8\x07<\x02\x02\u04E0\u04E5\x05\x96L\x02\u04E1\u04E2" +
+		"\x07@\x02\x02\u04E2\u04E4\x05\x96L\x02\u04E3\u04E1\x03\x02\x02\x02\u04E4" +
+		"\u04E7\x03\x02\x02\x02\u04E5\u04E3\x03\x02\x02\x02\u04E5\u04E6\x03\x02" +
+		"\x02\x02\u04E6\u04E9\x03\x02\x02\x02\u04E7\u04E5\x03\x02\x02\x02\u04E8" +
+		"\u04E0\x03\x02\x02\x02\u04E8\u04E9\x03\x02\x02\x02\u04E9\u04EB\x03\x02" +
+		"\x02\x02\u04EA\u04EC\x07@\x02\x02\u04EB\u04EA\x03\x02\x02\x02\u04EB\u04EC" +
+		"\x03\x02\x02\x02\u04EC\u04ED\x03\x02\x02\x02\u04ED\u04EE\x07=\x02\x02" +
+		"\u04EE\xA7\x03\x02\x02\x02\u04EF\u04F8\x079\x02\x02\u04F0\u04F5\x05\x92" +
+		"J\x02\u04F1\u04F2\x07@\x02\x02\u04F2\u04F4\x05\x92J\x02\u04F3\u04F1\x03" +
+		"\x02\x02\x02\u04F4\u04F7\x03\x02\x02\x02\u04F5\u04F3\x03\x02\x02\x02\u04F5" +
+		"\u04F6\x03\x02\x02\x02\u04F6\u04F9\x03\x02\x02\x02\u04F7\u04F5\x03\x02" +
+		"\x02\x02\u04F8\u04F0\x03\x02\x02\x02\u04F8\u04F9\x03\x02\x02\x02\u04F9" +
+		"\u04FA\x03\x02\x02\x02\u04FA\u04FB\x07:\x02\x02\u04FB\xA9\x03\x02\x02" +
+		"\x02\u04FC\u0505\x079\x02\x02\u04FD\u0502\x05\x90I\x02\u04FE\u04FF\x07" +
+		"@\x02\x02\u04FF\u0501\x05\x90I\x02\u0500\u04FE\x03\x02\x02\x02\u0501\u0504" +
+		"\x03\x02\x02\x02\u0502\u0500\x03\x02\x02\x02\u0502\u0503\x03\x02\x02\x02" +
+		"\u0503\u0506\x03\x02\x02\x02\u0504\u0502\x03\x02\x02\x02\u0505\u04FD\x03" +
+		"\x02\x02\x02\u0505\u0506\x03\x02\x02\x02\u0506\u0507\x03\x02\x02\x02\u0507" +
+		"\u0508\x07:\x02\x02\u0508\xAB\x03\x02\x02\x02\u0509\u0512\x07<\x02\x02" +
+		"\u050A\u050F\x05\x98M\x02\u050B\u050C\x07@\x02\x02\u050C\u050E\x05\x98" +
+		"M\x02\u050D\u050B\x03\x02\x02\x02\u050E\u0511\x03\x02\x02\x02\u050F\u050D" +
+		"\x03\x02\x02\x02\u050F\u0510\x03\x02\x02\x02\u0510\u0513\x03\x02\x02\x02" +
+		"\u0511\u050F\x03\x02\x02\x02\u0512\u050A\x03\x02\x02\x02\u0512\u0513\x03" +
+		"\x02\x02\x02\u0513\u0515\x03\x02\x02\x02\u0514\u0516\x07@\x02\x02\u0515" +
+		"\u0514\x03\x02\x02\x02\u0515\u0516\x03\x02\x02\x02\u0516\u0517\x03\x02" +
+		"\x02\x02\u0517\u0518\x07=\x02\x02\u0518\xAD\x03\x02\x02\x02\u0519\u051E" +
+		"\x05\x90I\x02\u051A\u051B\x07@\x02\x02\u051B\u051D\x05\x90I\x02\u051C" +
+		"\u051A\x03\x02\x02\x02\u051D\u0520\x03\x02\x02\x02\u051E\u051C\x03\x02" +
+		"\x02\x02\u051E\u051F\x03\x02\x02\x02\u051F\xAF\x03\x02\x02\x02\u0520\u051E" +
+		"\x03\x02\x02\x02\u0521\u0525\x07<\x02\x02\u0522\u0524\x05\x06\x04\x02" +
+		"\u0523\u0522\x03\x02\x02\x02\u0524\u0527\x03\x02\x02\x02\u0525\u0523\x03" +
+		"\x02\x02\x02\u0525\u0526\x03\x02\x02\x02\u0526\u0528\x03\x02\x02\x02\u0527" +
+		"\u0525\x03\x02\x02\x02\u0528\u0529\x07=\x02\x02\u0529\xB1\x03\x02\x02" +
+		"\x02\u052A\u052D\x05\xB0Y\x02\u052B\u052D\x05l7\x02\u052C\u052A\x03\x02" +
+		"\x02\x02\u052C\u052B\x03\x02\x02\x02\u052D\xB3\x03\x02\x02\x02\u052E\u052F" +
+		"\t\n\x02\x02\u052F\xB5\x03\x02\x02\x02\xD2\xB9\xD4\xDB\xE0\xE5\xEC\xF5" +
+		"\xF8\u0102\u0105\u0108\u010D\u0113\u0119\u011C\u0122\u0128\u012B\u0131" +
+		"\u0137\u0139\u013C\u013F\u0145\u014B\u014E\u0151\u0157\u015D\u0160\u0163" +
+		"\u0169\u016F\u0171\u0177\u017F\u0188\u018C\u0190\u0194\u0198\u01A0\u01A8" +
+		"\u01B0\u01B2\u01B7\u01BC\u01C1\u01C6\u01CB\u01D5\u01D8\u01F3\u01F6\u01F9" +
+		"\u01FF\u0203\u0207\u020A\u020D\u0213\u0217\u021A\u021D\u0221\u0224\u0228" +
+		"\u022B\u022E\u0233\u0237\u0239\u023C\u023F\u0244\u024A\u024D\u0250\u0254" +
+		"\u0258\u025B\u025E\u0263\u0267\u026B\u0272\u0276\u027C\u0282\u028A\u028D" +
+		"\u0290\u0293\u0298\u029D\u02A0\u02A3\u02A8\u02AB\u02B0\u02B4\u02B7\u02BB" +
+		"\u02C0\u02C3\u02C6\u02C9\u02CE\u02D3\u02D6\u02D9\u02DC\u02E1\u02E6\u02E9" +
+		"\u02EC\u02EF\u02F4\u02F9\u02FC\u02FF\u0302\u0307\u030C\u030F\u0312\u0315" +
+		"\u031E\u0321\u0325\u0329\u032D\u0331\u0334\u0337\u033D\u0340\u0343\u0349" +
+		"\u034C\u0353\u0358\u0360\u0364\u0367\u036D\u0370\u0379\u037C\u0383\u0387" +
+		"\u039D\u03B0\u03C2\u03C5\u03CD\u03D0\u03DD\u03E0\u03E2\u03EA\u03ED\u03F4" +
+		"\u03F9\u03FC\u040C\u040F\u0415\u0419\u041F\u042C\u042F\u043E\u0455\u0458" +
+		"\u0469\u0473\u047F\u0481\u0485\u048E\u0491\u0494\u0498\u049C\u04A1\u04A8" +
+		"\u04AC\u04B3\u04BC\u04BF\u04C9\u04CC\u04D7\u04DA\u04E5\u04E8\u04EB\u04F5" +
+		"\u04F8\u0502\u0505\u050F\u0512\u0515\u051E\u0525\u052C";
 	public static readonly _serializedATN: string = Utils.join(
 		[
 			CWScriptParser._serializedATNSegment0,
@@ -9962,11 +10014,16 @@ export class MigrateDefnContext extends ParserRuleContext {
 	public _doc!: DocCommentContext;
 	public _fallible!: Token;
 	public _params!: ParenParamListContext;
+	public _transparent!: TupleParamListContext;
 	public _returnTy!: TypeExprContext;
 	public _body!: BlockContext;
-	public MIGRATE(): TerminalNode { return this.getToken(CWScriptParser.MIGRATE, 0); }
+	public MIGRATE(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.MIGRATE, 0); }
+	public SUDO(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.SUDO, 0); }
 	public parenParamList(): ParenParamListContext | undefined {
 		return this.tryGetRuleContext(0, ParenParamListContext);
+	}
+	public tupleParamList(): TupleParamListContext | undefined {
+		return this.tryGetRuleContext(0, TupleParamListContext);
 	}
 	public ARROW(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.ARROW, 0); }
 	public block(): BlockContext | undefined {
@@ -10147,11 +10204,22 @@ export class StateBlockDefnContext extends ParserRuleContext {
 
 
 export class StateDefnContext extends ParserRuleContext {
+	public _keyName!: IdentContext;
+	public _keyText!: StringLitContext;
 	public stateItemDefn(): StateItemDefnContext | undefined {
 		return this.tryGetRuleContext(0, StateItemDefnContext);
 	}
 	public stateMapDefn(): StateMapDefnContext | undefined {
 		return this.tryGetRuleContext(0, StateMapDefnContext);
+	}
+	public AT(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.AT, 0); }
+	public LPAREN(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.LPAREN, 0); }
+	public RPAREN(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.RPAREN, 0); }
+	public ident(): IdentContext | undefined {
+		return this.tryGetRuleContext(0, IdentContext);
+	}
+	public stringLit(): StringLitContext | undefined {
+		return this.tryGetRuleContext(0, StringLitContext);
 	}
 	constructor(parent: ParserRuleContext | undefined, invokingState: number) {
 		super(parent, invokingState);
@@ -13242,6 +13310,7 @@ export class KeywordIdentContext extends ParserRuleContext {
 	public EMIT_KW(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.EMIT_KW, 0); }
 	public MUT(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.MUT, 0); }
 	public MIGRATE(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.MIGRATE, 0); }
+	public SUDO(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.SUDO, 0); }
 	public SEND(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.SEND, 0); }
 	public ON(): TerminalNode | undefined { return this.tryGetToken(CWScriptParser.ON, 0); }
 	constructor(parent: ParserRuleContext | undefined, invokingState: number) {

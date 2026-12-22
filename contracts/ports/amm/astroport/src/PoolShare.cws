@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Local CW20 subset for the simulator. The upstream tests use cw20-base.
+contract PoolShare {
+  struct Minter(minter: String, cap: U128?)
+  struct Holder(address: String, amount: U128)
+  struct Token(name: String, symbol: String, decimals: U8, total_supply: U128)
+  struct Balance(balance: U128)
+  enum Hook { #Receive(sender: String, amount: U128, msg: Binary) }
+  state {
+    token: Token
+    minter: Addr
+    balances[Addr]: U128
+  }
+
+  #instantiate(name: String, symbol: String, decimals: U8, initial_balances: List[Holder], mint: Minter) {
+    if not initial_balances.is_empty() { fail! "LP supply must start at zero"; }
+    let cap = mint.cap;
+    if cap? { fail! "Supply caps are unsupported"; }
+    $state.token = Token(name, symbol, decimals, 0);
+    $state.minter = Addr.validate!(mint.minter);
+  }
+
+  exec #mint(recipient: String, amount: U128) {
+    if $info.sender != $state.minter { fail! "Unauthorized"; }
+    let account = Addr.validate!(recipient);
+    let total = $state.token.total_supply;
+    $state.token.total_supply = total.checked_add!(amount);
+    $state.balances[account] += amount;
+  }
+
+  fn debit!(mut $state, account: Addr, amount: U128) {
+    let balance = $state.balances[account] ?? 0;
+    $state.balances[account] = balance.checked_sub!(amount);
+  }
+
+  query #minter() -> Minter { return Minter(String($state.minter), None); }
+
+  exec #transfer(recipient: String, amount: U128) {
+    let receiver = Addr.validate!(recipient);
+    $.debit!($info.sender, amount);
+    $state.balances[receiver] += amount;
+  }
+
+  exec #send(contract: String, amount: U128, msg: Binary) {
+    let receiver = Addr.validate!(contract);
+    $.debit!($info.sender, amount);
+    $state.balances[receiver] += amount;
+    exec! Wasm.#execute(receiver, serialize!(Hook.#Receive(String($info.sender), amount, msg)));
+  }
+
+  exec #burn(amount: U128) {
+    $.debit!($info.sender, amount);
+    $state.token.total_supply -= amount;
+  }
+
+  query #balance(address: Addr) -> Balance { return Balance($state.balances[address] ?? 0); }
+  query #token_info() -> Token { return $state.token; }
+}

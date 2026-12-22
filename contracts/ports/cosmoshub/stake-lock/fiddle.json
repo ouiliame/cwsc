@@ -1,0 +1,6 @@
+{
+  "creator": "alice",
+  "sender": "alice",
+  "args": { "instantiate/instantiate": {}, "exec/disable_tokenization": {}, "query/requested": {} },
+  "funds": {}
+}

@@ -1,0 +1,22 @@
+import { GaiaLiquid } from "../bindings/src/lib.cws"
+
+contract StakeLock extends GaiaLiquid {
+  state { controller: Addr
+          requested: Bool }
+
+  #instantiate() {
+    $state.controller = $info.sender;
+    $state.requested = false;
+  }
+
+  exec #disable_tokenization() {
+    nonpayable!($info);
+    if $info.sender != $state.controller { fail! "Controller required"; }
+    if $state.requested { fail! "Already requested"; }
+    $state.requested = true;
+    let request = encode_disable(MsgDisableTokenizeShares($env.contract.address));
+    exec! Stargate.#send(request.type_url, request.value);
+  }
+
+  query #requested() -> Bool { return $state.requested; }
+}

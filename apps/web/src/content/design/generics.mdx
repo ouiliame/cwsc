@@ -1,28 +1,31 @@
 ---
 title: Type parameters
-label: Generics
 order: 9
-description: A percent sign marks a type parameter wherever it appears. That choice reaches all the way down to the lexer.
+description: A type parameter lets one function work with values of different types. CWScript prefixes the parameter with a percent sign so you can recognize it throughout the function.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 import Code from '@/components/Code.astro'
 import { trace } from '@/content/compiler/_evidence.json'
 
-## A type that comes from the caller
+<span id="a-type-that-comes-from-the-caller" class="heading-alias" />
 
-Reading’s identity function returns the value it receives. The repeated `%T` says that the input and output share a type. A reader can recognize a type variable even when its declaration is out of view.
+## Generic function signatures
+
+Reading’s `identity` function returns whatever value you pass in. Repeating `%T` in the result tells the compiler that a call with an integer must return an integer, even though another call can use a different type.
 
 <Pair id="generic"/>
 
-The [earlier function guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/functions.mdx) used angle brackets. By [November 2023](https://github.com/ouiliame/cwsc/blob/722573db5ad55b47eda8c49eedb65bb537dd0305/grammar/CWScriptParser.g4), the grammar used brackets and a prefix. The Rust generator returns to ordinary generic syntax.
+In the generated Rust, angle brackets introduce the type parameter. In a longer function, a Rust reader seeing `T` in the body would have to look back at the declaration to tell whether it was a parameter or a specific type.
 
-## The cost in the lexer
+<span id="the-cost-in-the-lexer" class="heading-alias" />
 
-The same character spells remainder. The following lexer experiment shows the token classes and text for two character sequences. It stops before parsing a program.
+## Type prefixes and the remainder operator
 
-<Code lang="text" title="Without spaces" code={trace.remainder[0].map(([kind, text]) => kind.padEnd(14) + text).join('\n')}/>
-<Code lang="text" title="With spaces" code={trace.remainder[1].map(([kind, text]) => kind.padEnd(14) + text).join('\n')}/>
+The percent sign also means remainder in arithmetic. Before the compiler can parse an expression, its **lexer** must group characters into units called tokens. Compare the tokens it finds with and without spaces around `%`.
+
+<Code lang="text" title="Tokens without spaces around %" code={trace.remainder[0].map(([kind, text]) => kind.padEnd(14) + text).join('\n')}/>
+<Code lang="text" title="Tokens with spaces around %" code={trace.remainder[1].map(([kind, text]) => kind.padEnd(14) + text).join('\n')}/>
 
 In the first sequence, the lexer can take the percent sign and the following letter together as a single identifier. The parser never sees a remainder operator. Spaces around the operator remove the ambiguity.
 
-An ordinary identifier would avoid this particular collision. It would leave a reader or a tool to look up whether a type name came from the enclosing parameter list. The [lexer rules](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptLexer.g4) make the tradeoff explicit.
+The [lexer rules](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptLexer.g4) apply even outside a generic function. A name like `%T` is easy to recognize in isolation, but the same rule can change the meaning of an expression that has no type parameters.

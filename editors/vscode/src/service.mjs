@@ -8,6 +8,7 @@ import { packageLinker } from '../../../packages/registry/link'
 import { CWScriptProject } from '../../../packages/compiler/src/projects'
 import { outline, navigation, rustExcerpts } from './symbols.mjs'
 import { format } from './format.mjs'
+import { lintAst } from '../../../packages/lint/index'
 
 function projectFor(file) {
   for (let dir = dirname(file); ; dir = dirname(dir)) {
@@ -57,6 +58,8 @@ export function analyze({ text, file, trusted = false, buffers = [] }) {
     library: !!project,
     allowPlaceholders: project?.config.cwsc?.allowPlaceholders?.includes(owner.source),
   })
+  if (!result.diagnostics.some((d) => d.severity === 'error'))
+    result.diagnostics.push(...lintAst(target.ast))
   // The compiler uses ANTLR columns for parser and composition errors, and
   // TextView absolute source indices for validator diagnostics.
   for (const [i, issue] of result.diagnostics.entries()) {

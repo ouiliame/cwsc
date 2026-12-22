@@ -1,10 +1,14 @@
-# CWScript playground
+<a name="cwscript-playground"></a>
 
-The [web workspace](../../../package.json) owns the CodeMirror and Playwright dependencies. The root `bun install` and `bun run build` commands prepare the editor and compiler together.
+# Rust playground
+
+The playground compiles a single CWScript file in the browser so you can compare the generated Rust with the source. The [web workspace](../../../package.json) owns the CodeMirror and Playwright dependencies. The root `bun install` and `bun run build` commands prepare the editor and compiler together.
 
 The Astro build copies the compiler from `packages/compiler/dist/browser` and prepares the language examples. A compiler change needs a fresh build of both the compiler and the site. The playground reuses the site's worker, CWScript grammar and color tokens. Each example is a complete file. Contracts that import local files need the CLI.
 
-## Browser checks
+<a name="browser-checks"></a>
+
+## Browser compiler tests
 
 The browser suite needs Chromium. Playwright can install it with `bunx playwright install chromium` from this directory. Alternatively, `CHROMIUM_PATH` can point to an existing Chromium executable.
 

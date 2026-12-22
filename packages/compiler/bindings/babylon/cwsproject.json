@@ -1,0 +1,7 @@
+{
+  "name": "babylon",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Record a digest with height and epoch queries.",
+  "dependencies": {}
+}

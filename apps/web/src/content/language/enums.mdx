@@ -1,25 +1,31 @@
 ---
 title: "Enums"
-description: "An enum value holds one variant. Each variant can carry its own fields."
+description: "An enum describes a choice among named alternatives called variants. Each variant can carry the fields that apply to that choice."
 order: 15
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Variant forms
+<span id="variant-forms" class="heading-alias" />
+
+## Enum variant syntax
 
 The hash introduces a variant name. A bare variant such as `#Closed` holds no data. Parentheses with named fields and braces both declare record variants. An inner list of types in square brackets declares a positional variant.
 
 <Sample name="Access" />
 
-## Generated cases
+<span id="generated-cases" class="heading-alias" />
+
+## Generated Rust variants
 
 The constructor `Gate.#Open(deadline)` supplies one positional argument to the field `until`. The Rust enum retains the field name.
 
 <Sample rust="access" />
 
-## Variant tests
+<span id="variant-tests" class="heading-alias" />
 
-The operators `is` and `is not` test a pattern. They do not convert the value. Here the query checks the tag, so even an expired `Open` value still reports false until some code changes the tag.
+## Variant tests and field access
+
+The operators `is` and `is not` test which variant the value holds. Neither changes the value. Here `#closed` checks only the variant tag. Even after the deadline, it returns `false` until the contract replaces `#Open` with `#Closed`.
 
 <Sample rust="access.test" />
 

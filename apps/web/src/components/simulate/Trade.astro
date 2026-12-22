@@ -1,0 +1,60 @@
+---
+import {href} from '@/utils/site';
+import './style.css';
+---
+<div class="cv cv-trade" data-source={href('simulate/terraswap.json')} data-host={href('studio/')}>
+  <div id="cv-preview" aria-label="TerraSwap reserves"></div>
+  <div class="cv-trade-controls" hidden>
+    <label>Offer in uaaa<input type="range" /></label>
+    <output></output>
+    <button aria-pressed="false">Table</button>
+  </div>
+  <a class="primary" href={href('simulate/?scenario=terraswap')}>Open in CWSimulate ↗</a>
+</div>
+<style>
+  .cv-trade{border:var(--rule);padding:0 16px 16px;container-type:inline-size}
+  .cv-trade-controls,.cv-trade-controls label{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+  .cv-trade-controls{padding:14px 0;border-block:var(--rule);font:13px var(--mono);justify-content:space-between}
+  .cv-trade-controls label{flex:1 0 100%}
+  .cv-trade-controls input{flex:1 1 100px}
+  .cv-trade-controls output{color:var(--accent)}
+  .cv-trade a{margin-top:16px}
+</style>
+<script>
+  import {backend} from './backend';
+  import {figure,number,table} from '../../../../../packages/viz/figures';
+  import type {Bundle} from '../../../../../packages/viz';
+
+  const root=document.querySelector<HTMLElement>('.cv-trade')!;
+  const preview=root.querySelector<HTMLElement>('#cv-preview')!;
+  async function trade(){
+    const data:Bundle=await fetch(root.dataset.source!).then(res=>res.json());
+    const create=await backend(data,new URL(root.dataset.host!,location.href));
+    const recorder=create();
+    const input=root.querySelector('input')!;
+    const toggle=root.querySelector('button')!;
+    const {min,max,step,value}=data.scenario.parameters!.offer;
+    Object.assign(input,{min,max,step,value});
+    const link=root.querySelector('a')!;
+    const target=new URL(link.href);
+    function draw(){
+      const offer=input.valueAsNumber;
+      const run=recorder.run({offer});
+      const pos=run.frames.length-1;
+      const f=figure(data.scenario,run,pos,'amm',preview.clientWidth,'',[]);
+      preview.innerHTML=toggle.ariaPressed==='true'?table(f):f.html;
+      const last=run.frames[pos];
+      root.querySelector('output')!.textContent=last.tx.ok
+        ? number(offer)+' uaaa for '+number(last.values['Bob · ubbb'])+' ubbb'
+        : last.tx.error ?? 'Trade rejected';
+      target.searchParams.set('p.offer',String(offer));
+      link.href=target.href;
+    }
+    root.querySelector<HTMLElement>('.cv-trade-controls')!.hidden=false;
+    input.oninput=draw;
+    toggle.onclick=()=>{toggle.ariaPressed=String(toggle.ariaPressed!=='true');draw()};
+    new ResizeObserver(draw).observe(root.querySelector('label')!);
+    draw();
+  }
+  trade().catch(()=>{preview.textContent='The local chain could not load. Reload the page to try again.'});
+</script>

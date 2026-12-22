@@ -1,6 +1,6 @@
-A print order changes the counter. The customer submits a transaction, a request for the chain to apply a change. Here the message `{"print":{}}` selects the `exec #print` handler.
+An execute handler can change the count when a customer places an order. The customer submits a transaction, a request for the chain to apply that change. The message `{"print":{}}` selects the handler `exec #print`.
 
-The starter replaces the count with 1 on every order. With 10 sheets already printed, that loses the first 10.
+The starter sets the count to 1 on every order, so the first new order erases the 10 sheets already recorded.
 
 ## Task
 
@@ -10,6 +10,8 @@ Each successful `print` should add one sheet to the saved total. Two orders shou
 
 The operator `+=` adds to the value already in storage.
 
-## What Rust sees
+## Storage updates in Rust
 
-An execute handler gets `DepsMut` so it can write to storage. The compiler turns `+=` into a call to `COUNT.update` with a function, much like a JavaScript callback. That function receives the old count and returns the new one to save.
+<a name="what-rust-sees"></a>
+
+An execute handler gets `DepsMut` so it can write to storage. For `+=`, the compiler calls `COUNT.update` with a function that receives the old count and returns the new one to save.

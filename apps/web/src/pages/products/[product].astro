@@ -1,0 +1,41 @@
+---
+import Shell from '@/layouts/Shell.astro';
+import Nav from '@/components/marketing/Nav.astro';
+import Screen from '@/components/marketing/Screen.astro';
+import { products } from '@/components/marketing/products';
+import { href, github } from '@/utils/site';
+import Icon from '@/components/Icon.astro';
+import Illustration from '@/components/Illustration.astro';
+import Fiddle from '@/components/Fiddle.astro';
+import PackageDemo from '@/components/PackageDemo.astro';
+import { source } from '@/generated/site.json';
+export function getStaticPaths() {
+  return products.map(product => ({ params:{product:product.slug}, props:{product} }));
+}
+interface Props { product: typeof products[number] }
+const { product:p } = Astro.props;
+const title = p.slug === 'editors' ? 'CWScript editors' : p.slug === 'visualizer' ? 'Transaction visualizer' : p.name;
+const inline = ['cwfiddle','packages'].includes(p.slug);
+---
+<Shell title={title + ' | CWScript'} description={p.intro}>
+  <main class="wrap mk" id="main" data-pagefind-body>
+    <Nav/>
+    <div class="mk-head">
+      <div><h1 data-pagefind-meta="title">{title}</h1><p>{p.intro}</p></div>
+      <a class="primary" href={href(p.url)}>{p.action}<Icon name="arrow" size={17}/></a>
+    </div>
+    {p.slug === 'cwfiddle' && <Fiddle code={source} sample="Counter" hint="Change the increment from 1 to 3 and send #increment."/>}
+    {p.slug === 'packages' && <PackageDemo name="ownership"/>}
+    {!inline && <Screen product={p}/>}
+    <section class="mk-split">
+      <div class="mk-copy">
+        <h2>{p.topic}</h2><p>{p.detail}</p><p>{p.more}</p>
+        <a href={href(p.guide)}>{p.label} <Icon name="arrow" size={16}/></a>
+        {p.slug==='editors' && <p><a href={github+'/tree/HEAD/editors/vscode'}>VS Code extension</a> · <a href={github+'/tree/HEAD/editors/tree-sitter'}>Tree-sitter grammar</a></p>}
+      </div>
+      <Illustration path={p.plate}/>
+    </section>
+    {inline && <Screen product={p}/>}
+    <Nav/>
+  </main>
+</Shell>

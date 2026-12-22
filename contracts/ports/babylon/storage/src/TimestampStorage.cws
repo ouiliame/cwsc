@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: Apache-2.0
+// Adapted from babylonlabs-io/storage-contract@98af2c05 for cosmwasm-std 1.5.
+import { BabylonQuery, Tip, Epoch, Finalized, EpochInfo } from "../bindings/src/lib.cws"
+
+contract TimestampStorage {
+  struct StoredData(data: String, btc_height: Uint64, btc_timestamp: Uint64, saved_at_btc_epoch: Uint64)
+  struct DataResponse(finalized: Bool, latest_finalized_epoch: Uint64, data: StoredData)
+  state { stored_data[String]: StoredData }
+
+  #instantiate() {
+    CW2.set_contract_version!(mut $, "storage-contract", "0.2.0");
+  }
+
+  exec #save_data(data: String) {
+    let hash_string = Hex.encode(sha256(Hex.decode!(data)));
+    if hash_string in $state.stored_data { fail! "data is already stored in contract"; }
+    let tip = query! Chain.#query[BabylonQuery, Tip](BabylonQuery.#BtcTip());
+    let epoch = query! Chain.#query[BabylonQuery, Epoch](BabylonQuery.#Epoch());
+    let btc_height = Uint64(tip.header_info.height);
+    let btc_timestamp = Uint64(U64(tip.header_info.header.time));
+    let saved_at_btc_epoch = Uint64(epoch.epoch);
+    $state.stored_data[hash_string] = StoredData(data, btc_height, btc_timestamp, saved_at_btc_epoch);
+    emit! event(data=data, btc_height=String(btc_height), btc_timestamp=String(btc_timestamp),
+      saved_at_btc_epoch=String(saved_at_btc_epoch), hash_string=hash_string);
+  }
+
+  query #query_data(data_hash: String) -> DataResponse {
+    let record = $state.stored_data[data_hash];
+    // Upstream uses epoch zero if the host cannot supply a finalized epoch.
+    let result = query! Chain.#query[BabylonQuery, Finalized](BabylonQuery.#LatestFinalizedEpochInfo()) ?? Finalized(EpochInfo(0, 0));
+    let latest = Uint64(result.epoch_info.epoch_number);
+    return DataResponse(latest >= record.saved_at_btc_epoch, latest, record);
+  }
+}

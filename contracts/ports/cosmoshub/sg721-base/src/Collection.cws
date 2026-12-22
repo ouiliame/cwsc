@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2022 Public Awesome LLC
+// CWScript adaptation of public-awesome/launchpad at d1388140e33d36402fe30bc90f748f3eca2d3511.
+// The release adapter checks the instantiating contract and parses URLs.
+contract Collection {
+  struct Royalty { payment_address: String, share: Dec }
+  struct CollectionInfo {
+    creator: String, description: String, image: String, external_link: String?,
+    explicit_content: Bool?, start_trading_time: Timestamp?, royalty_info: Royalty?
+  }
+  struct Update {
+    creator: String?, description: String?, image: String?, external_link: String?,
+    explicit_content: Bool?, royalty_info: Royalty?
+  }
+  struct Identity { name: String, symbol: String }
+  struct Ownership { owner: Addr?, pending_owner: Addr?, pending_expiry: Expiration? }
+  struct Minter { minter: Addr? }
+  enum Action {
+    #TransferOwnership(new_owner: String, expiry: Expiration?),
+    #AcceptOwnership, #RenounceOwnership
+  }
+
+  struct Extension {}
+  struct Permission { spender: Addr, expires: Expiration }
+  struct Approval { approval: Permission }
+  struct Approvals { approvals: List[Permission] }
+  struct Operators { operators: List[Permission] }
+  struct Access { owner: Addr, approvals: List[Permission] }
+  struct Metadata { token_uri: String?, extension: Extension? }
+  struct Token { access: Access, info: Metadata }
+  struct Tokens { tokens: List[String] }
+  struct Count { count: U64 }
+  enum Receiver { #ReceiveNft(sender: Addr, token_id: String, msg: Binary) }
+
+  state {
+    identity: Identity
+    collection: CollectionInfo
+    frozen: Bool
+    last_change: Timestamp
+    ownership: Ownership
+    count: U64
+    tokens[String]: Token
+    holdings[(Addr, String)]: Bool
+    operators[(Addr, Addr)]: Expiration
+  }
+
+  event AttrInit(action: String, collection_name: String, collection_symbol: String,
+                 collection_creator: String, minter: String, image: String)
+  event AttrOwner(owner: String, pending_owner: String)
+  event AttrMint(action: String, minter: Addr, owner: String, token_id: String)
+  event AttrUri(token_uri: String)
+  event AttrTransfer(action: String, sender: Addr, recipient: String, token_id: String)
+  event AttrBurn(action: String, sender: Addr, token_id: String)
+  event AttrPermission(action: String, sender: Addr, spender: String, token_id: String)
+  event AttrOperator(action: String, sender: Addr, operator: String)
+  event UpdateCollectionInfo(sender: Addr)
+  event FreezeCollection(sender: Addr)
+  event UpdateStartTradingTime(sender: Addr)
+
+  #instantiate(name: String, symbol: String, minter: String, collection_info: CollectionInfo) {
+    nonpayable!($info);
+    let account = Addr.validate!(minter);
+    let creator = Addr.validate!(collection_info.creator);
+    if collection_info.description.len() > 512 { fail! "Description too long"; }
+    let royalty = royalty_of(collection_info);
+    if royalty? { $.validate_royalty!(royalty); }
+    CW2.set_contract_version!(mut $, "cwscript:sg721-base", "0.1.0");
+    $state.identity = Identity(name, symbol);
+    $state.ownership = Ownership(Some(account), None, None);
+    $state.collection = collection_info;
+    $state.frozen = false;
+    $state.last_change = $env.block.time;
+    $state.count = 0;
+    emit AttrInit("instantiate", name, symbol, collection_info.creator, minter, collection_info.image);
+  }
+
+  fn royalty_of(info: CollectionInfo) -> Royalty? { return info.royalty_info; }
+
+  fn validate_royalty!($, royalty: Royalty) {
+    let payment = Addr.validate!(royalty.payment_address);
+    if royalty.share > Dec.one() { fail! "InvalidRoyalties: Share cannot be greater than 100%"; }
+  }
+
+  exec #update_collection_info(collection_info: Update) {
+    let current = $state.collection;
+    if $state.frozen { fail! "CollectionInfoFrozen"; }
+    if current.creator != String($info.sender) { fail! "Unauthorized"; }
+    let creator = collection_info.creator ?? current.creator;
+    let account = Addr.validate!(creator);
+    let description = collection_info.description ?? current.description;
+    if description.len() > 512 { fail! "Description too long"; }
+    let image = collection_info.image ?? current.image;
+    let link = current.external_link;
+    let replacement = collection_info.external_link;
+    if replacement? { link = Some(replacement); }
+    let royalty = current.royalty_info;
+    let requested = collection_info.royalty_info;
+    if requested? {
+      if $state.last_change.plus_seconds(86400) > $env.block.time {
+        fail! "InvalidRoyalties: Royalties can only be updated once per day";
+      }
+      $.validate_royalty!(requested);
+      let previous = royalty;
+      if previous? {
+        if requested.share > previous.share {
+          if requested.share - previous.share > Dec.percent(2) {
+            fail! "InvalidRoyalties: Share increase cannot be greater than 2%";
+          }
+          if requested.share > Dec.percent(10) {
+            fail! "InvalidRoyalties: Share cannot be greater than 10%";
+          }
+        }
+      }
+      royalty = Some(requested);
+      $state.last_change = $env.block.time;
+    }
+    $state.collection = CollectionInfo(creator, description, image, link,
+      collection_info.explicit_content, current.start_trading_time, royalty);
+    emit UpdateCollectionInfo($info.sender);
+  }
+
+  exec #freeze_collection_info() {
+    if $state.collection.creator != String($info.sender) { fail! "Unauthorized"; }
+    $state.frozen = true;
+    emit FreezeCollection($info.sender);
+  }
+
+  exec #update_start_trading_time([start_time: Timestamp?]) {
+    if $state.ownership.owner != Some($info.sender) { fail! "Unauthorized"; }
+    $state.collection.start_trading_time = start_time;
+    emit UpdateStartTradingTime($info.sender);
+  }
+
+  exec #update_ownership([action: Action]) {
+    let current = $state.ownership;
+    if action is Action.#AcceptOwnership {
+      if current.pending_owner != Some($info.sender) { fail! "No matching offer"; }
+      let until = current.pending_expiry ?? Expiration.#Never();
+      if until.is_expired($env.block) { fail! "Offer expired"; }
+      $state.ownership = Ownership(Some($info.sender), None, None);
+      emit AttrOwner(String($info.sender), "none");
+    } else {
+      if current.owner != Some($info.sender) { fail! "Owner required"; }
+      if action is Action.#TransferOwnership {
+        let { new_owner, expiry } = action;
+        let account = Addr.validate!(new_owner);
+        $state.ownership = Ownership(current.owner, Some(account), expiry);
+        emit AttrOwner(String($info.sender), String(account));
+      } else {
+        $state.ownership = Ownership(None, None, None);
+        emit AttrOwner("none", "none");
+      }
+    }
+  }
+
+  exec #mint(token_id: String, owner: String, token_uri: String?, extension: Extension?) {
+    if $state.ownership.owner != Some($info.sender) { fail! "Unauthorized"; }
+    if $state.tokens[token_id]? { fail! "token_id already claimed"; }
+    let account = Addr.validate!(owner);
+    $state.tokens[token_id] = Token(Access(account, []), Metadata(token_uri, extension));
+    $state.holdings[[account, token_id]] = true;
+    $state.count += 1;
+    emit AttrMint("mint", $info.sender, owner, token_id);
+    if token_uri? { emit AttrUri(token_uri); }
+  }
+
+  // A token approval permits a transfer or burn, but cannot grant further approvals.
+  fn token_owner(token: Token) -> Addr { return token.access.owner; }
+
+  fn authorized!($, token_id: String, sending: Bool) -> Token {
+    let token = $state.tokens[token_id];
+    let owner = token_owner(token);
+    if owner == $info.sender { return token; }
+    if sending {
+      for grant in token.access.approvals {
+        if grant.spender == $info.sender and not grant.expires.is_expired($env.block) { return token; }
+      }
+    }
+    if $state.operators[[owner, $info.sender]]? {
+      let expires = $state.operators[[owner, $info.sender]];
+      if not expires.is_expired($env.block) { return token; }
+    }
+    fail! "Unauthorized";
+  }
+
+  fn transfer!(mut $, token_id: String, recipient: String) {
+    let token = $.authorized!(token_id, true);
+    let account = Addr.validate!(recipient);
+    $state.holdings[[token.access.owner, token_id]].remove();
+    $state.holdings[[account, token_id]] = true;
+    $state.tokens[token_id] = Token(Access(account, []), token.info);
+  }
+
+  exec #transfer_nft(recipient: String, token_id: String) {
+    $.transfer!(token_id, recipient);
+    emit AttrTransfer("transfer_nft", $info.sender, recipient, token_id);
+  }
+  exec #send_nft(contract: String, token_id: String, msg: Binary) {
+    $.transfer!(token_id, contract);
+    let hook = Receiver.#ReceiveNft($info.sender, token_id, msg);
+    exec! Wasm.#execute(Addr.validate!(contract), serialize!(hook));
+    emit AttrTransfer("send_nft", $info.sender, contract, token_id);
+  }
+  exec #burn(token_id: String) {
+    let token = $.authorized!(token_id, true);
+    $state.holdings[[token.access.owner, token_id]].remove();
+    $state.tokens[token_id].remove();
+    $state.count -= 1;
+    emit AttrBurn("burn", $info.sender, token_id);
+  }
+  fn permission!(mut $, token_id: String, spender: String, add: Bool, expires: Expiration) {
+    let token = $.authorized!(token_id, false);
+    let account = Addr.validate!(spender);
+    let grants: List[Permission] = [];
+    for grant in token.access.approvals {
+      if grant.spender != account { grants.push(grant); }
+    }
+    if add {
+      if expires.is_expired($env.block) { fail! "Cannot set approval that is already expired"; }
+      grants.push(Permission(account, expires));
+    }
+    $state.tokens[token_id] = Token(Access(token.access.owner, grants), token.info);
+  }
+  exec #approve(spender: String, token_id: String, expires: Expiration?) {
+    $.permission!(token_id, spender, true, expires ?? Expiration.#Never());
+    emit AttrPermission("approve", $info.sender, spender, token_id);
+  }
+  exec #revoke(spender: String, token_id: String) {
+    $.permission!(token_id, spender, false, Expiration.#Never());
+    emit AttrPermission("revoke", $info.sender, spender, token_id);
+  }
+  exec #approve_all(operator: String, expires: Expiration?) {
+    let account = Addr.validate!(operator);
+    let until = expires ?? Expiration.#Never();
+    if until.is_expired($env.block) { fail! "Cannot set approval that is already expired"; }
+    $state.operators[[$info.sender, account]] = until;
+    emit AttrOperator("approve_all", $info.sender, operator);
+  }
+  exec #revoke_all(operator: String) {
+    let account = Addr.validate!(operator);
+    $state.operators[[$info.sender, account]].remove();
+    emit AttrOperator("revoke_all", $info.sender, operator);
+  }
+  exec #extension(msg: Extension) { fail! "Unsupported extension"; }
+
+  query #collection_info() -> CollectionInfo { return $state.collection; }
+  query #contract_info() -> Identity { return $state.identity; }
+  query #ownership() -> Ownership { return $state.ownership; }
+  query #minter() -> Minter { return Minter($state.ownership.owner); }
+  query #num_tokens() -> Count { return Count($state.count); }
+  query #nft_info(token_id: String) -> Metadata { return $state.tokens[token_id].info; }
+
+  fn visible!($, token: Token, include_expired: Bool?) -> Access {
+    let all = include_expired ?? false;
+    let grants: List[Permission] = [];
+    for grant in token.access.approvals {
+      if all or not grant.expires.is_expired($env.block) { grants.push(grant); }
+    }
+    return Access(token.access.owner, grants);
+  }
+
+  query #owner_of(token_id: String, include_expired: Bool?) -> Access {
+    let token = $state.tokens[token_id];
+    return $.visible!(token, include_expired);
+  }
+  query #all_nft_info(token_id: String, include_expired: Bool?) -> Token {
+    let token = $state.tokens[token_id];
+    return Token($.visible!(token, include_expired), token.info);
+  }
+  query #approvals(token_id: String, include_expired: Bool?) -> Approvals {
+    let token = $state.tokens[token_id];
+    let access = $.visible!(token, include_expired);
+    return Approvals(access.approvals);
+  }
+  query #approval(token_id: String, spender: String, include_expired: Bool?) -> Approval {
+    let token = $state.tokens[token_id];
+    let access = $.visible!(token, include_expired);
+    if String(access.owner) == spender { return Approval(Permission(access.owner, Expiration.#Never())); }
+    for grant in access.approvals {
+      if String(grant.spender) == spender { return Approval(grant); }
+    }
+    fail! "Approval not found";
+  }
+
+  fn size(limit: U32?) -> U32 {
+    let count: U32 = limit ?? 10;
+    if count > 100 { return 100; }
+    return count;
+  }
+
+  query #tokens(owner: String, start_after: String?, limit: U32?) -> Tokens {
+    let account = Addr.validate!(owner);
+    return Tokens($state.holdings.prefix(account).keys(start_after, size(limit)));
+  }
+  query #all_tokens(start_after: String?, limit: U32?) -> Tokens {
+    return Tokens($state.tokens.keys(start_after, size(limit)));
+  }
+  query #all_operators(owner: String, include_expired: Bool?, start_after: String?, limit: U32?) -> Operators {
+    let account = Addr.validate!(owner);
+    let after: Addr? = None;
+    if start_after? { after = Some(Addr.validate!(start_after)); }
+    let all = include_expired ?? false;
+    let grants: List[Permission] = [];
+    let count = size(limit);
+    for spender in $state.operators.prefix(account).keys(after) {
+      if grants.len() >= count { return Operators(grants); }
+      let expires = $state.operators[[account, spender]];
+      if all or not expires.is_expired($env.block) { grants.push(Permission(spender, expires)); }
+    }
+    return Operators(grants);
+  }
+}

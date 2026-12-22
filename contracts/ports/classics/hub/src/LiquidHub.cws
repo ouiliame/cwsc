@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Modified 2026-12-22 from Eris staking hub 1.8.0. See LICENSE.
+// The contract holds the simulated delegation as native coins.
+contract LiquidHub {
+  enum Token { #Mint(recipient: String, amount: U128), #Burn(amount: U128) }
+  struct QueueUnbond { receiver: String? }
+  struct Hook { queue_unbond: QueueUnbond }
+  struct Totals { total_ustake: U128, total_uluna: U128, exchange_rate: Dec, unbonding: U128 }
+  struct Claim { amount: U128, ready: Expiration }
+  state {
+    token: Addr
+    denom: String
+    delay: Duration
+    supply: U128
+    bonded: U128
+    unbonding: U128
+    claims[Addr]: Claim
+  }
+
+  #instantiate(stake_token: String, denom: String, delay: Duration) {
+    nonpayable!($info);
+    $state.token = Addr.validate!(stake_token);
+    $state.denom = denom;
+    $state.delay = delay;
+    $state.supply = 0;
+    $state.bonded = 0;
+    $state.unbonding = 0;
+  }
+
+  exec #bond(receiver: String?) {
+    let payment = must_pay!($info, $state.denom);
+    let account = Addr.validate!(receiver ?? String($info.sender));
+    let shares = payment;
+    if $state.bonded > 0 {
+      shares = $state.supply.multiply_ratio!(payment, $state.bonded);
+    }
+    if shares == 0 { fail! "Deposit buys no shares"; }
+    $state.supply = $state.supply.checked_add!(shares);
+    $state.bonded = $state.bonded.checked_add!(payment);
+    exec! Wasm.#execute($state.token, serialize!(Token.#Mint(String(account), shares)));
+  }
+
+  exec #donate() {
+    let payment = must_pay!($info, $state.denom);
+    if $state.supply == 0 { fail! "No shareholders"; }
+    $state.bonded = $state.bonded.checked_add!(payment);
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    nonpayable!($info);
+    if $info.sender != $state.token { fail! "Unexpected receipt token"; }
+    if amount == 0 or amount > $state.supply { fail! "Invalid share count"; }
+    let hook = deserialize![Hook](msg);
+    let receiver = hook.queue_unbond.receiver;
+    let owner = Addr.validate!(receiver ?? sender);
+    if $state.claims[owner]? { fail! "One pending claim per recipient"; }
+    let payout = $state.bonded.multiply_ratio!(amount, $state.supply);
+    let deadline = $state.delay.after($env.block);
+    $state.claims[owner] = Claim(payout, deadline);
+    $state.supply -= amount;
+    $state.bonded -= payout;
+    $state.unbonding = $state.unbonding.checked_add!(payout);
+    exec! Wasm.#execute($state.token, serialize!(Token.#Burn(amount)));
+  }
+
+  exec #withdraw_unbonded(receiver: String?) {
+    nonpayable!($info);
+    let owner = Addr.validate!(receiver ?? String($info.sender));
+    let claim = $state.claims[$info.sender];
+    if not claim.ready.is_expired($env.block) { fail! "Still unbonding"; }
+    $state.claims[$info.sender].remove();
+    $state.unbonding -= claim.amount;
+    exec! Bank.#send(owner, [Coin(claim.amount, $state.denom)]);
+  }
+
+  query #state() -> Totals {
+    let rate = Dec.one();
+    if $state.supply > 0 { rate = Dec.ratio!($state.bonded, $state.supply); }
+    return Totals($state.supply, $state.bonded, rate, $state.unbonding);
+  }
+}

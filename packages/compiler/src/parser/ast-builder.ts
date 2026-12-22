@@ -725,7 +725,11 @@ export class AstBuilderVisitor
       : Ast.List.empty<Ast.Param>().$(ctx);
     const returnTy = ctx._returnTy ? this.typeExpr(ctx._returnTy) : null;
     const body = this.blockOrEmpty(ctx._body, ctx);
-    return new Ast.MigrateDefn(doc, fallible, params, returnTy, body).$(ctx);
+    const migration = new Ast.MigrateDefn(doc, fallible, ctx._transparent ?
+      this.visitTupleParamList(ctx._transparent) : params, returnTy, body).$(ctx);
+    migration.host = ctx.SUDO() ? 'sudo' : 'migrate';
+    migration.transparent = !!ctx._transparent;
+    return migration;
   }
 
   visitErrorDefn(ctx: P.ErrorDefnContext): Ast.ErrorDefn {
@@ -763,13 +767,29 @@ export class AstBuilderVisitor
     ctx: P.StateDefnContext
   ): Ast.StateItemDefn | Ast.StateMapDefn {
     let defn = ctx.stateItemDefn() ?? ctx.stateMapDefn();
-    return this.visit(defn!) as Ast.StateItemDefn | Ast.StateMapDefn;
+    const slot = this.visit(defn!) as Ast.StateItemDefn | Ast.StateMapDefn;
+    if (ctx._keyName && ctx._keyText) {
+      slot.keyAnnotation = ctx._keyName.text;
+      slot.storageKey = ctx._keyText.text.slice(1,-1);
+    }
+    return slot;
   }
 
-  visitStateItemDefn(ctx: P.StateItemDefnContext): Ast.StateItemDefn {
+  visitStateItemDefn(ctx: P.StateItemDefnContext): Ast.StateItemDefn | Ast.StateMapDefn {
     const doc = ctx._doc ? this.visitDocComment(ctx._doc) : null;
     const name = this.identOrPlaceholder(ctx._name, ctx);
     const ty = this.typeExprOrPlaceholder(ctx._ty, ctx);
+    if (ty instanceof Ast.ParamzdTypeExpr && ty.ty instanceof Ast.IdentTypeExpr) {
+      const kind = ty.ty.ident.value;
+      const args = ty.typeArgs.toArray();
+      if (kind === 'SnapshotItem' && args.length === 1 || kind === 'SnapshotMap' && args.length === 2) {
+        const slot = kind === 'SnapshotItem'
+          ? new Ast.StateItemDefn(doc, name, args[0])
+          : new Ast.StateMapDefn(doc, name, args[0], args[1]);
+        slot.snapshot = true;
+        return slot.$(ctx);
+      }
+    }
     return new Ast.StateItemDefn(doc, name, ty).$(ctx);
   }
 

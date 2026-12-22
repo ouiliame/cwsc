@@ -1,29 +1,31 @@
 # Learn CosmWasm through CWScript
 
-A print shop keeps a counter on a simulated blockchain. By the end of the course, one contract takes an order, a second exchanges ink for prints, and you can follow the purchase through the Rust that CWScript generates.
+[CWScript Academy](https://cwscript.com/academy/) teaches you to write and test smart contracts, programs that respond to messages on a blockchain. You’ll edit a print shop’s sheet counter in the browser and use the simulated chain to check each change. Later, when a second contract exchanges ink for prints, you’ll trace a purchase through the Rust that CWScript generates.
 
-The course assumes you know functions and JSON. All funds and addresses belong to the simulation. You can do the exercises without a wallet or experience with blockchains.
+The course assumes you know functions and JSON. Because all funds and addresses belong to the simulation, you can do the exercises without a wallet or prior experience with blockchains.
 
 **The target is `cosmwasm-std 1.5`.** The [official migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) describe what changed in 2.0. For example, `SubMsg` and `Reply` gained a `payload` field. Rust lost the direct comparison between `Addr` and `&str`. Tests that validate addresses need Bech32 inputs in 2.x. The short addresses here use the 1.5 test API.
 
 William Chen designed CWScript. The [project credits](../../apps/web/src/content/credits/index.mdx) trace the contributions to the language and tools. CWScript is an independent project and is not affiliated with CosmWasm.
 
-## Course map
+<a name="course-map"></a>
 
-Each chapter has five lessons. Each exercise supplies its own starting program, so you can try a later lesson without copying code from an earlier one. The [first counter](lessons/01-first-run.mdx) introduces storage. The [failed purchase](lessons/25-atomic.mdx) shows how one error can reverse changes across two contracts. The [receipt exercise](lessons/30-event.mdx) traces a discrepancy between the bank balance and the event a customer sees.
+## Academy chapters
+
+Each exercise supplies a complete starting program. You can go straight from the [first counter](lessons/01-first-run.mdx) to a [failed purchase](lessons/25-atomic.mdx) to see how an error reverses changes across two contracts. In the [receipt exercise](lessons/30-event.mdx), the transaction succeeds but the receipt disagrees with the bank balance.
 
 | Lessons | Chapter | Exercise data | Checks |
 | --- | --- | --- | --- |
-| 1 to 5 | A print counter | [Counter](counter.ts) | [JSON](checks/counter.json) |
-| 6 to 10 | Customers and permissions | [Owner](owner.ts) | [JSON](checks/owner.json) |
+| 1 to 5 | Counter state and messages | [Counter](counter.ts) | [JSON](checks/counter.json) |
+| 6 to 10 | Sender addresses and permissions | [Owner](owner.ts) | [JSON](checks/owner.json) |
 | 11 to 15 | Deposits and refunds | [Ink](ink.ts) | [JSON](checks/ink.json) |
-| 16 to 20 | The desk and the press | [Messages](messages.ts) | [JSON](checks/messages.json) |
-| 21 to 25 | A swap between two contracts | [Swap](swap.ts) | [JSON](checks/swap.json) |
-| 26 to 30 | The generated Rust | [Rust](rust.ts) | [JSON](checks/rust.json) |
+| 16 to 20 | Cross-contract calls and replies | [Messages](messages.ts) | [JSON](checks/messages.json) |
+| 21 to 25 | Atomic swaps | [Swap](swap.ts) | [JSON](checks/swap.json) |
+| 26 to 30 | Generated Rust | [Rust](rust.ts) | [JSON](checks/rust.json) |
 
 ## Lesson data
 
-[`index.ts`](index.ts) exports `course`, `chapters` and the ordered `lessons` array. Each lesson has a stable `id` and a `title`. The `mdx` path is relative to this directory. Its introduction precedes the headings `Task`, `Hint` and `What Rust sees`. The compiler excerpts in chapter 6 come from the starters.
+[`index.ts`](index.ts) exports `course`, `chapters` and the ordered `lessons` array. Each lesson has a stable `id`, a `title` and an `mdx` path relative to this directory. After the introduction, the lesson file needs a `Task` section followed by a `Hint` section. The final heading names the Rust operation or type described beside the editor. The compiler excerpts in chapter 6 come from the starters.
 
 `starter` and `solution` are complete, editable CWScript sources. [The data helper](data.ts) derives the starter from a single edit to the solution. It rejects an ambiguous edit. `companions` maps names to complete sources for the other contracts in the exercise. Each source compiles separately.
 
@@ -84,12 +86,16 @@ An expected error counts as a passing step. The following checks often inspect b
 }
 ```
 
-## Replay the exercises
+<a name="replay-the-exercises"></a>
+
+## Run the lesson tests
 
 From the repository root, `bun run --cwd packages/academy test` runs [each JSON sequence](lessons.test.ts) twice with the [interpreter](../engine/index.ts). The solution must satisfy every check. The starter must fail at least one assertion.
 
-## Verification scope
+<a name="verification-scope"></a>
 
-The authoring checks compiled the sources with `cwsc` and ran the same JSON sequences on the generated Rust entry points with `cw-multi-test 0.20.1` and `cosmwasm-std 1.5.11`. The replay above exercises the interpreter directly. Neither run executes a Wasm module on a live chain.
+## Interpreter and Rust test coverage
+
+The command above tests the interpreter. A separate check during course development compiled the sources with `cwsc` and ran the same JSON sequences on the generated Rust entry points with `cw-multi-test 0.20.1` and `cosmwasm-std 1.5.11`. Both checks ran locally.
 
 The shop uses fixed prices and a small set of teaching contracts. It omits production concerns such as inventory replenishment and access to sale proceeds. The [TerraSwap example](../../docs/terraswap.md) covers pricing from reserves.

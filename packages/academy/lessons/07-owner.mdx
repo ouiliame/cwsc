@@ -1,6 +1,6 @@
-Bob can reset Alice’s counter. The contract records an owner, but its reset handler never reads that value. Every address can call a public execute handler.
+Recording an owner only restricts access if the handler checks that address. Anyone can call `#reset`, and the starter lets Bob reset Alice’s counter because it never reads the saved owner.
 
-A contract can refuse a call with `fail!`. Our `error OwnerOnly()` declaration names the reason. When a check expects that error, a rejection counts as a pass.
+The handler can refuse a request with `fail!` and the declared error `OwnerOnly()`. When a check expects that error, the rejection counts as a pass.
 
 ## Task
 
@@ -10,6 +10,8 @@ Only the saved owner may reset the count. Bob’s attempt on Alice’s counter m
 
 The check belongs before the assignment to `count`. A guard has the form `if condition { fail! OwnerOnly(); }`. The condition should compare `$info.sender` with `$state.owner` using `!=`.
 
-## What Rust sees
+## Rust address comparisons
+
+<a name="what-rust-sees"></a>
 
 Both addresses have type `Addr`. Rust can compare them directly. The rejection returns `Err(ContractError::OwnerOnly {})` from the handler.

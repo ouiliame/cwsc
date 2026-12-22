@@ -1,0 +1,15 @@
+---
+title: CWScript editor support
+description: The VS Code extension checks a CWScript file while you edit it. Other editors can use the Tree-sitter grammar to keep track of the code as it changes.
+---
+<span id="visual-studio-code" class="heading-alias" />
+
+## CWScript extension for Visual Studio Code
+
+The [extension](https://github.com/ouiliame/cwsc/tree/HEAD/editors/vscode) uses the same compiler as the browser. In [Counter](/examples/counter/), hovering over `#increment` shows the Rust that updates storage. A diagnostic points back to the CWScript source.
+
+<span id="tree-sitter" class="heading-alias" />
+
+## Tree-sitter grammar
+
+[Tree-sitter for CWScript](https://github.com/ouiliame/cwsc/tree/HEAD/editors/tree-sitter) parses the changed part of a file as you type. Editors can use that syntax tree to highlight a declaration or find a handler. The compiler still checks whether a query can use a particular context variable.

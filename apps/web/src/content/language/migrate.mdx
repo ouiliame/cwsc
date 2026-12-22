@@ -1,24 +1,30 @@
 ---
-title: "Migration"
-description: "A migration changes the code associated with an existing instance. The new handler sees the old storage."
+title: "Migration handlers"
+description: "A migration upgrades a contract instance while keeping its address and storage. The new code can read the previous version’s records and convert them before accepting new calls."
 order: 9
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Upgrade input
+<span id="upgrade-input" class="heading-alias" />
+
+## Migration message parameters
 
 The form `migrate(parameters)` defines a separate message and handler. In this example a new instance starts at revision 1. An upgrade with `{"previous":1}` succeeds only when the stored revision is still 1.
 
 <Sample name="Revision" />
 
-## Generated entry point
+<span id="generated-entry-point" class="heading-alias" />
 
-The fields of `MigrateMsg` come from the parameters. An empty `migrate()` takes an empty JSON object. The context has mutable dependencies and an environment. There is no sender argument.
+## Generated migrate entry point
+
+The parameters become fields in `MigrateMsg`, so send `{}` to `migrate()`. The handler can write to storage and inspect the environment, but it receives no sender argument.
 
 <Sample rust="revision" />
 
-## Existing state
+<span id="existing-state" class="heading-alias" />
+
+## Storage layout changes
 
 The revision check here guards against applying the same input twice. It does not convert an older data layout. If an earlier version omitted `revision`, the initial read would fail.
 
-A change to a [storage key](/language/state/) or a field type needs explicit conversion code. The compiler does not infer a migration from two versions of a contract. A contract migration is also separate from a change to the [CosmWasm library version](/status/).
+If the code changes a [storage key](/language/state/) or field type, provide a way to read the old value and convert it. The compiler cannot infer that conversion from two versions of a contract. Upgrading one instance leaves the [CosmWasm library target](/status/) unchanged.

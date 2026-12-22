@@ -9,7 +9,7 @@ import { Code as Highlight } from 'astro:components';
 import { grammar, themes } from '@cwscript/grammar';
 import type { LanguageRegistration, ThemeRegistration } from 'shiki';
 const labels = ['State', 'Instantiate', 'Increment', 'Count'];
-if (fullRust) labels.push('All');
+if (fullRust) labels.push('Full Rust file');
 const names = ['state', '#instantiate', 'exec #increment', 'query #count'];
 const lines = source.split('\n');
 const ranges = names.map(name => {

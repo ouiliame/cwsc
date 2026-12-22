@@ -1,0 +1,39 @@
+contract Delegations {
+  struct Entry { id: U64, item: Addr, expiration: U64? }
+  state {
+    next[Addr]: U64
+    active: SnapshotMap[Addr, List[Entry]]
+  }
+  #instantiate() {}
+
+  fn live!(entries: List[Entry], height: U64) -> List[Entry] {
+    let active: List[Entry] = [];
+    for entry in entries {
+      let expiry = entry.expiration;
+      if expiry? {
+        if expiry > height { active.push(entry); }
+      } else { active.push(entry); }
+    }
+    return active;
+  }
+  exec #add(account: String, expiration: U64?) {
+    let id: U64 = $state.next[$info.sender] ?? 0;
+    let entries = live!($state.active[$info.sender] ?? [], $env.block.height);
+    entries.push(Entry(id, Addr.validate!(account), expiration));
+    $state.active[$info.sender] = entries;
+    $state.next[$info.sender] = id.checked_add!(1);
+  }
+  exec #remove(id: U64) {
+    let entries = live!($state.active[$info.sender] ?? [], $env.block.height);
+    let remaining: List[Entry] = [];
+    for entry in entries {
+      if entry.id != id { remaining.push(entry); }
+    }
+    if entries.len() == remaining.len() { fail! "No active delegation"; }
+    $state.active[$info.sender] = remaining;
+  }
+  query #active(account: Addr, height: U64) -> List[Entry] {
+    let entries: List[Entry] = $state.active[account].at_height(height) ?? [];
+    return live!(entries, height);
+  }
+}

@@ -423,7 +423,10 @@ export class SyntaxValidatorVisitor extends Ast.AstValidatorVisitor {
     const name = node.ident.value;
     if (!name.startsWith('$')) return [];
     const fail = (message: string) => [this.makeError(node, message)];
-    if (['$data', '$events', '$error'].includes(name)) {
+    if (name === '$id') {
+      if (!node.ancestors.some(a => a instanceof Ast.ReplyDefn || a instanceof Ast.InlineReply))
+        return fail('$id is only available in a reply handler.');
+    } else if (['$data', '$events', '$error'].includes(name)) {
       const reply = node.ancestors.find(
         (a) => a instanceof Ast.ReplyDefn || a instanceof Ast.InlineReply
       );

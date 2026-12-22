@@ -1,6 +1,6 @@
-Two contracts share the work. The desk takes orders and the press sets prices. The desk checks the press address with `Addr.validate!` before storing it.
+A smart query lets one contract read another contract’s answer during a call. The order desk uses a smart query to ask the press for a price. It validates the press address with `Addr.validate!` before saving it.
 
-The `Request` enum lists the messages the desk can send. For an estimate of 4 units, `Request.#Quote(ink)` builds `{"quote":{"ink":"4"}}`.
+The `Request` enum describes the messages the desk can send. For 4 units of ink, `Request.#Quote(ink)` should produce `{"quote":{"ink":"4"}}`.
 
 The `[U128]` in `Wasm.#smart[U128]` tells the desk how to decode the answer.
 
@@ -12,6 +12,8 @@ A customer asks the desk for an estimate on 4 units of ink. One desk should repo
 
 `U128(1)` makes a fixed value of one unit. The `#estimate` parameter contains the customer’s actual offer.
 
-## What Rust sees
+## Smart queries in Rust
+
+<a name="what-rust-sees"></a>
 
 `query_wasm_smart::<Uint128>` returns the other contract’s answer during the call. This lets the desk use the quote immediately.

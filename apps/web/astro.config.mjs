@@ -9,6 +9,7 @@ export default defineConfig({
   site,
   base,
   output: 'static',
+  publicDir: './.cache/site-public',
   // Pages link to directories. Dynamic files such as /studio/runtime.js
   // must also resolve without a trailing slash on the dev server.
   trailingSlash: 'ignore',

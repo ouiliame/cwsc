@@ -8,17 +8,21 @@ import Sample from '../../../samples/reference/Sample.astro'
 
 CosmWasm runs WebAssembly programs on a blockchain. One uploaded program can have many instances, each with its own address and storage.
 
-CWScript turns a `.cws` file into a Rust crate for [cosmwasm-std 1.5](/status/). Rust builds the WebAssembly module.
+CWScript translates a `.cws` file into a crate, a unit of Rust code that builds together. Rust then builds the WebAssembly module using the older [cosmwasm-std 1.5 library](/status/).
 
-## One definition
+<span id="one-definition" class="heading-alias" />
 
-The keyword `contract` takes a name and a block. Each handler declares both a message and its implementation. The hash introduces the message name. The dollar sign identifies values supplied by the execution context.
+## Contract declarations
+
+After `contract`, give the contract a name and enclose its declarations in braces. Each handler pairs a message name marked with `#` with the code that runs when that message arrives. A `$` marks a value from the [execution context](/language/context/), such as the instance’s storage.
 
 <Sample name="Tally" />
 
-## A call from a client
+<span id="a-call-from-a-client" class="heading-alias" />
 
-<ApiTable caption="One increment, from creation to query"
+## JSON requests and entry points
+
+<ApiTable caption="Counter messages and state changes"
   columns={["JSON input", "Handler", "Effect"]}
   rows={[
     ["{}", "Instantiate", "A new instance starts at 0."],
@@ -26,11 +30,13 @@ The keyword `contract` takes a name and a block. Each handler declares both a me
     ["{\"count\":{}}", "Query", "The client receives the JSON number 1."]
   ]} />
 
-A client supplies an address and selects an entry point. [Instantiate](/language/instantiate/) creates the instance. [Execute](/language/execute/) and [query](/language/query/) use separate message types. A [helper function](/language/functions/) inside the block adds no public operation.
+[Instantiate](/language/instantiate/) creates the instance and gives it an address. A client then uses that address and chooses an entry point, the function CosmWasm calls for an [execute request](/language/execute/) or [query](/language/query/). Clients cannot call a [helper function](/language/functions/) directly.
 
-## Generated messages
+<span id="generated-messages" class="heading-alias" />
 
-Creation takes one record. Each execute handler adds a case to an enum. The dispatch code uses that same case to select the handler.
+## Generated message types
+
+The compiler puts creation parameters in one record. For execute messages, it generates an enum with one variant per handler. Rust matches the incoming variant to select the handler to run.
 
 <Sample rust="tally" />
 
@@ -42,7 +48,9 @@ The query loads the updated count and returns it as JSON.
 
 A parameter rename can change the JSON a client must send. A [state field](/language/state/) rename can change where the contract looks for existing data.
 
-## Source files
+<span id="source-files" class="heading-alias" />
+
+## Contract source files
 
 Each file with a contract produces one crate. A file can also hold shared types or [imports](/language/imports/). The [inheritance rules](/language/inheritance/) explain which contract the compiler selects when a file defines several.
 

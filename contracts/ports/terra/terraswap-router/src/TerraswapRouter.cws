@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2020 Terraform Labs, PTE.
+// Adapted from Terraform Labs and DELIGHT LABS, terraswap/terraswap@0765e914.
+// See README.md for the source revision, storage format and differences.
+contract TerraswapRouter {
+  enum AssetInfo { #NativeToken(denom: String), #Token(contract_addr: String) }
+  struct Asset(info: AssetInfo, amount: U128)
+  struct Hop(offer_asset_info: AssetInfo, ask_asset_info: AssetInfo)
+  struct SwapOperation(terra_swap: Hop)
+  struct Route(operations: List[SwapOperation], minimum_receive: U128?, to: String?, deadline: U64?)
+  struct Hook(execute_swap_operations: Route)
+  struct Config(terraswap_factory: Addr)
+  struct Quote(amount: U128)
+
+  enum FactoryQuery { #Pair(asset_infos: [AssetInfo; 2]) }
+  struct PairInfo(asset_infos: [AssetInfo; 2], contract_addr: String, liquidity_token: String, asset_decimals: [U8; 2])
+  enum PairQuery { #Simulation(offer_asset: Asset), #ReverseSimulation(ask_asset: Asset) }
+  struct Simulation(return_amount: U128, spread_amount: U128, commission_amount: U128)
+  struct ReverseSimulation(offer_amount: U128, spread_amount: U128, commission_amount: U128)
+  enum PairMsg { #Swap(offer_asset: Asset, belief_price: Dec?, max_spread: Dec?, to: String?, deadline: U64?) }
+
+  enum Callback {
+    #ExecuteSwapOperation(operation: SwapOperation, to: String?, deadline: U64?),
+    #AssertMinimumReceive(asset_info: AssetInfo, prev_balance: U128, minimum_receive: U128, receiver: String)
+  }
+  state {
+    @key("validated_config") config: Config
+  }
+
+  #instantiate(terraswap_factory: String) {
+    CW2.set_contract_version!(mut $, "crates.io:terraswap-router", "0.2.0");
+    $state.config = Config(Addr.validate!(terraswap_factory));
+  }
+
+  migrate() {
+    let old = CW2.get_contract_version!();
+    if old.contract != "crates.io:terraswap-router" { fail! "invalid contract"; }
+    if old.version != "0.1.0" {
+      let version = old.version;
+      fail! "invalid contract version. target 0.1.0, but source is {version}";
+    }
+    // Stop before changing the version if the stored address is incompatible.
+    let factory = String($state.config.terraswap_factory);
+    Addr.validate!(factory);
+    CW2.set_contract_version!(mut $, old.contract, "0.2.0");
+  }
+
+  query #config() -> Config { return $state.config; }
+
+  fn pair!($, hop: Hop) -> String {
+    let request = FactoryQuery.#Pair([hop.offer_asset_info, hop.ask_asset_info]);
+    let pair = query! Wasm.#smart[PairInfo]($state.config.terraswap_factory, request);
+    return pair.contract_addr;
+  }
+
+  fn balance!($, info: AssetInfo, account: Addr) -> U128 {
+    if info is AssetInfo.#NativeToken {
+      let coin = query! Bank.#balance(account, info.denom);
+      return coin.amount;
+    }
+    let token = Addr.validate!(info.contract_addr);
+    return query! Cw20(token).#balance(account);
+  }
+
+  fn key(info: AssetInfo) -> String {
+    if info is AssetInfo.#NativeToken { return info.denom; }
+    return info.contract_addr;
+  }
+
+  // Several inputs may converge on one output. Spending a previous output
+  // removes it from the set, and each new output appears at most once.
+  fn validate!(operations: List[SwapOperation]) {
+    if operations.is_empty() { fail! "must provide operations"; }
+    let outputs: List[String] = [];
+    for operation in operations {
+      let offered = key(operation.terra_swap.offer_asset_info);
+      let asked = key(operation.terra_swap.ask_asset_info);
+      let kept: List[String] = [];
+      for name in outputs {
+        if name != offered and name != asked { kept.push(name); }
+      }
+      kept.push(asked);
+      outputs = kept;
+    }
+    if outputs.len() != 1 { fail! "invalid operations; multiple output token"; }
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    let account = Addr.validate!(sender);
+    let hook = deserialize![Hook](msg);
+    let messages = $.plan!(account, hook.execute_swap_operations);
+    for message in messages { exec! Wasm.#execute($env.contract.address, message); }
+  }
+
+  exec #execute_swap_operations(operations: List[SwapOperation], minimum_receive?: U128, to?: String, deadline?: U64) {
+    let sender = $info.sender;
+    let messages = $.plan!(sender, Route(operations, minimum_receive, to, deadline));
+    for message in messages { exec! Wasm.#execute($env.contract.address, message); }
+  }
+
+  fn plan!($, sender: Addr, route: Route) -> List[Binary] {
+    let messages: List[Binary] = [];
+    let receiver = Addr.validate!(route.to ?? String(sender));
+    let operations = route.operations;
+    validate!(operations);
+    let index: U32 = 0;
+    for operation in operations {
+      index += 1;
+      let destination: String? = None;
+      if index == operations.len() { destination = Some(String(receiver)); }
+      messages.push(serialize!(Callback.#ExecuteSwapOperation(operation, destination, route.deadline)));
+    }
+    let minimum = route.minimum_receive;
+    if minimum? {
+      let target = operations[index - 1].terra_swap.ask_asset_info;
+      let before = $.balance!(target, receiver);
+      messages.push(serialize!(Callback.#AssertMinimumReceive(target, before, minimum, String(receiver))));
+    }
+    return messages;
+  }
+
+  // Each self-call runs after the previous pair has delivered its output.
+  exec #execute_swap_operation(operation: SwapOperation, to?: String, deadline?: U64) {
+    if to? { Addr.validate!(to); }
+    if $info.sender != $env.contract.address { fail! "unauthorized"; }
+    let hop = operation.terra_swap;
+    let pair = $.pair!(hop);
+    let info = hop.offer_asset_info;
+    let amount = $.balance!(info, $env.contract.address);
+    let swap = serialize!(PairMsg.#Swap(Asset(info, amount), None, None, to, deadline));
+    if info is AssetInfo.#NativeToken {
+      exec! Wasm.#execute(pair, swap, [Coin(amount, info.denom)]);
+    } else {
+      exec! Cw20(info.contract_addr).#send(pair, amount, swap);
+    }
+  }
+
+  exec #assert_minimum_receive(asset_info: AssetInfo, prev_balance: U128, minimum_receive: U128, receiver: String) {
+    let account = Addr.validate!(receiver);
+    let current = $.balance!(asset_info, account);
+    let received = current.checked_sub!(prev_balance);
+    if received < minimum_receive {
+      fail! "assertion failed; minimum receive amount: {minimum_receive}, swap amount: {received}";
+    }
+  }
+
+  query #simulate_swap_operations(offer_amount: U128, operations: List[SwapOperation]) -> Quote {
+    if operations.is_empty() { fail! "must provide operations"; }
+    let amount = offer_amount;
+    for operation in operations {
+      let hop = operation.terra_swap;
+      let pair = $.pair!(hop);
+      let request = PairQuery.#Simulation(Asset(hop.offer_asset_info, amount));
+      let quote = query! Wasm.#smart[Simulation](pair, request);
+      amount = quote.return_amount;
+    }
+    return Quote(amount);
+  }
+
+  query #reverse_simulate_swap_operations(ask_amount: U128, operations: List[SwapOperation]) -> Quote {
+    if operations.is_empty() { fail! "must provide operations"; }
+    let amount = ask_amount;
+    let index = operations.len();
+    for step in operations {
+      index -= 1;
+      let hop = operations[index].terra_swap;
+      let pair = $.pair!(hop);
+      let request = PairQuery.#ReverseSimulation(Asset(hop.ask_asset_info, amount));
+      let quote = query! Wasm.#smart[ReverseSimulation](pair, request);
+      amount = quote.offer_amount;
+    }
+    return Quote(amount);
+  }
+}

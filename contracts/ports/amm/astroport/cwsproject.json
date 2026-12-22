@@ -1,0 +1,6 @@
+{
+  "name": "astroport",
+  "version": "0.1.0",
+  "description": "Astroport factory, XYK and stable pairs, swap router and staking rewards",
+  "license": "GPL-3.0-only"
+}

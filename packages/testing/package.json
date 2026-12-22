@@ -1,0 +1,18 @@
+{
+  "name": "@cwscript/testing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {
+    "test": "bun test ./tests --timeout 30000 && bun ../compiler/src/cli.ts test examples --coverage --profile",
+    "test:rust": "bun tests/native.ts && bun ../compiler/src/cli.ts test examples --rust",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "oxlint ."
+  },
+  "devDependencies": {
+    "@cwscript/engine": "workspace:*",
+    "@types/bun": "1.5.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,24 @@
+---
+title: CosmWasm chain compatibility
+order: 3
+description: CWScript generates Rust for cosmwasm-std 1.5. To use a contract on a particular chain, you need a WebAssembly file the chain accepts and permission to upload it.
+---
+import Profiles from '@/components/Profiles.astro'
+
+<Profiles summary />
+
+On December 22, 2026, all eight examples passed offline checks for those configurations after a build tool replaced unsupported memory instructions. The [chain table](/chains/) identifies the files tested. The survey involved no live deployments.
+
+<span id="choosing-a-chain" class="heading-alias" />
+
+## Contract upload permissions
+
+A chain can accept the instructions in a program and still restrict who can upload it. For instance, the sampled Osmosis network limited uploads to a list of addresses. Chihuahua allowed public uploads.
+
+## Chain-specific bindings
+
+A binding translates a contract operation into the message a chain service expects. Counter only needs ordinary storage, but the [Injective order example](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/ports/injective/atomic-order) needs the exchange to process a trade. Its local tests use a simulated exchange.
+
+The repository includes an [Osmosis example](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/bindings/osmosis/src/lib.cws) that forwards an encoded swap request and a [Neutron example](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/bindings/neutron/src/lib.cws) that registers a query on another chain. The offline checks above cover ordinary contracts and cannot establish whether these services will handle a request.
+
+The [browser simulation](/start/cwscript/#run-counter-in-the-browser) lets you change a contract and inspect its effects without a network account. For a specific Wasm file, the [deployment guide](/build/deploy/) describes the checks to make before uploading it.

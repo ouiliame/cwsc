@@ -1,0 +1,226 @@
+// Copyright 2022 DAO DAO. BSD-3-Clause, see LICENSE. Modified CWScript port.
+// https://github.com/DA0-DA0/dao-contracts/tree/92c44e593e6a0677a437e028514ce207efbd4d66/contracts/dao-dao-core
+contract DaoCore {
+  struct Config {
+    name: String, description: String, image_url: String?,
+    automatically_add_cw20s: Bool, automatically_add_cw721s: Bool, dao_uri: String?
+  }
+  enum Admin { #Address(addr: String), #CoreModule {} }
+  struct Module {
+    code_id: U64, msg: Binary, admin: Admin?, funds: List[Coin]?, label: String, salt: Binary?
+  }
+  struct InitialItem { key: String, value: String }
+  struct ItemResponse { item: String? }
+  struct Nomination { nomination: Addr? }
+  struct Uri { dao_uri: String? }
+  struct Info { info: ContractVersion }
+  struct ProposalModule { address: Addr, prefix: String, status: String }
+  struct Count { active_proposal_module_count: U32, total_proposal_module_count: U32 }
+  enum PauseInfo { #Paused(expiration: Expiration), #Unpaused {} }
+  struct Dump {
+    admin: Addr, config: Config, pause_info: PauseInfo, version: ContractVersion,
+    proposal_modules: List[ProposalModule], voting_module: Addr,
+    active_proposal_module_count: U32, total_proposal_module_count: U32,
+    initial_actions: List[CosmosMsg]
+  }
+  enum Voting {
+    #VotingPowerAtHeight(address: String, height: U64?),
+    #TotalPowerAtHeight(height: U64?)
+  }
+  struct Power { power: U128, height: U64 }
+
+  state {
+    config: Config
+    admin: Addr
+    nominated: Nomination
+    voting_module: Addr
+    modules[Addr]: ProposalModule
+    items[String]: String
+    initial_actions: List[CosmosMsg]
+    pause_info: PauseInfo
+  }
+
+  // A module's migration admin is independent of the DAO's internal admin.
+  fn migration_admin(setting: Admin?, core: Addr) -> String? {
+    if setting? {
+      if setting is Admin.#Address {
+        let { addr } = setting;
+        return Some(addr);
+      }
+      return Some(String(core));
+    }
+    return None;
+  }
+
+  #instantiate(
+    admin: String?, name: String, description: String, image_url: String?,
+    automatically_add_cw20s: Bool, automatically_add_cw721s: Bool,
+    voting_module_instantiate_info: Module, proposal_modules_instantiate_info: List[Module],
+    initial_items: List[InitialItem]?, initial_actions: List[CosmosMsg]?, dao_uri: String?
+  ) {
+    if automatically_add_cw20s or automatically_add_cw721s { fail! "Token tracking unavailable"; }
+    if proposal_modules_instantiate_info.len() != 1 { fail! "Expected one proposal module"; }
+    CW2.set_contract_version!(mut $, "cwscript:dao-core", "0.1.0");
+    let core = $env.contract.address;
+    $state.config = Config(name, description, image_url, false, false, dao_uri);
+    $state.admin = Addr.validate!(admin ?? String(core));
+    $state.nominated = Nomination(None);
+    $state.pause_info = PauseInfo.#Unpaused();
+    if initial_items? {
+      for item in initial_items {
+        if $state.items[item.key]? { fail! "Duplicate initial item"; }
+        $state.items[item.key] = item.value;
+      }
+    }
+
+    let voting = voting_module_instantiate_info;
+    let proposal = proposal_modules_instantiate_info[0];
+    if voting.salt != None or proposal.salt != None { fail! "Module salts unavailable"; }
+    let voting_admin: String? = migration_admin(voting.admin, core);
+    let proposal_admin: String? = migration_admin(proposal.admin, core);
+    @reply.success(voting_ready)
+    exec! Wasm.#instantiate(code_id=voting.code_id, msg=voting.msg, admin=voting_admin,
+      funds=voting.funds ?? [], label=voting.label);
+    @reply.success(proposal_ready)
+    exec! Wasm.#instantiate(code_id=proposal.code_id, msg=proposal.msg, admin=proposal_admin,
+      funds=proposal.funds ?? [], label=proposal.label);
+    $state.initial_actions = initial_actions ?? [];
+    for message in $state.initial_actions { exec! message; }
+    emit event(action="instantiate", sender=$info.sender);
+  }
+
+  reply.success voting_ready() {
+    if $state.voting_module? { fail! "Voting module already set"; }
+    let response = Wasm.#instantiate.parse_response!($data);
+    $state.voting_module = Addr.validate!(response.contract_address);
+    emit event(voting_module=$state.voting_module);
+  }
+
+  reply.success proposal_ready() {
+    let response = Wasm.#instantiate.parse_response!($data);
+    let addr = Addr.validate!(response.contract_address);
+    $state.modules[addr] = ProposalModule(addr, "A", "enabled");
+    emit event(prop_module=addr);
+  }
+
+  fn current_pause!($, info: PauseInfo) -> PauseInfo {
+    if info is PauseInfo.#Paused {
+      let { expiration } = info;
+      if expiration.is_expired($env.block) { return PauseInfo.#Unpaused(); }
+    }
+    return info;
+  }
+
+  exec #execute_proposal_hook(msgs: List[CosmosMsg]) {
+    if not $state.modules[$info.sender]? { fail! "Unknown proposal module"; }
+    let pause = $.current_pause!($state.pause_info);
+    if pause is PauseInfo.#Paused {
+      if $info.sender != $state.admin { fail! "DAO paused"; }
+    }
+    for message in msgs { exec! message; }
+    emit event(action="execute_proposal_hook");
+  }
+
+  exec #execute_admin_msgs(msgs: List[CosmosMsg]) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    for message in msgs { exec! message; }
+    emit event(action="execute_admin_msgs");
+  }
+
+  exec #pause(duration: Duration) {
+    if $info.sender != $env.contract.address { fail! "DAO required"; }
+    $state.pause_info = PauseInfo.#Paused(duration.after($env.block));
+  }
+
+  exec #unpause() {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    $state.pause_info = PauseInfo.#Unpaused();
+  }
+
+  exec #nominate_admin(admin: String?) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    if $state.nominated.nomination != None { fail! "Pending nomination"; }
+    if admin? { $state.nominated = Nomination(Some(Addr.validate!(admin))); }
+    else { $state.admin = $env.contract.address; }
+  }
+
+  exec #withdraw_admin_nomination() {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    if $state.nominated.nomination == None { fail! "No nomination"; }
+    $state.nominated = Nomination(None);
+  }
+
+  exec #accept_admin_nomination() {
+    if $state.nominated.nomination != Some($info.sender) { fail! "Nominee required"; }
+    let pause = $.current_pause!($state.pause_info);
+    if pause is PauseInfo.#Paused {
+      if $info.sender != $state.admin and $info.sender != $env.contract.address { fail! "DAO paused"; }
+    }
+    $state.admin = $info.sender;
+    $state.nominated = Nomination(None);
+  }
+
+  exec #set_item(key: String, value: String) {
+    if $info.sender != $env.contract.address { fail! "DAO required"; }
+    $state.items[key] = value;
+    emit event(action="execute_set_item", key=key);
+  }
+
+  exec #remove_item(key: String) {
+    if $info.sender != $env.contract.address { fail! "DAO required"; }
+    if not $state.items[key]? { fail! "Missing key"; }
+    $state.items[key].remove();
+    emit event(action="execute_remove_item", key=key);
+  }
+
+  exec #update_config(config: Config) {
+    if $info.sender != $env.contract.address { fail! "DAO required"; }
+    if config.automatically_add_cw20s or config.automatically_add_cw721s { fail! "Token tracking unavailable"; }
+    $state.config = config;
+  }
+
+  query #dump_state() -> Dump {
+    let modules = $state.modules.values();
+    let count: U32 = modules.len();
+    return Dump($state.admin, $state.config, $.current_pause!($state.pause_info), CW2.get_contract_version!(),
+      modules, $state.voting_module, count, count, $state.initial_actions);
+  }
+  query #config() -> Config { return $state.config; }
+  // Serde splits the capitals in DaoURI. The response field is dao_uri.
+  query #dao_u_r_i() -> Uri { return Uri($state.config.dao_uri); }
+  query #admin() -> Addr { return $state.admin; }
+  query #admin_nomination() -> Nomination { return $state.nominated; }
+  query #info() -> Info { return Info(CW2.get_contract_version!()); }
+  query #pause_info() -> PauseInfo { return $.current_pause!($state.pause_info); }
+  query #initial_actions() -> List[CosmosMsg] { return $state.initial_actions; }
+  query #get_item(key: String) -> ItemResponse {
+    if $state.items[key]? { return ItemResponse(Some($state.items[key])); }
+    return ItemResponse(None);
+  }
+  query #list_items(start_after: String?, limit: U32?) {
+    return $state.items.range(start_after, limit ?? 4294967295, true);
+  }
+  query #voting_module() -> Addr { return $state.voting_module; }
+  query #proposal_modules(start_after: String?, limit: U32?) -> List[ProposalModule] {
+    let after: Addr? = None;
+    if start_after? { after = Some(Addr.validate!(start_after)); }
+    return $state.modules.values(after, limit ?? 1);
+  }
+  query #active_proposal_modules(start_after: String?, limit: U32?) -> List[ProposalModule] {
+    let after: Addr? = None;
+    if start_after? { after = Some(Addr.validate!(start_after)); }
+    return $state.modules.values(after, limit ?? 1);
+  }
+  query #proposal_module_count() -> Count {
+    let count: U32 = $state.modules.keys().len();
+    return Count(count, count);
+  }
+
+  query #voting_power_at_height(address: String, height: U64?) -> Power {
+    let request = Voting.#VotingPowerAtHeight(address, height);
+    return query! Wasm.#smart[Power]($state.voting_module, request);
+  }
+  query #total_power_at_height(height: U64?) -> Power {
+    return query! Wasm.#smart[Power]($state.voting_module, Voting.#TotalPowerAtHeight(height));
+  }
+}

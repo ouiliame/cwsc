@@ -1,0 +1,6 @@
+{
+  "name": "terraswap-router",
+  "version": "0.2.0",
+  "description": "TerraSwap routing and quotes for native and CW20 assets",
+  "license": "Apache-2.0"
+}

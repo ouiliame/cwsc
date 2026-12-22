@@ -1,0 +1,5 @@
+{
+  "name": "stakedrop",
+  "version": "0.1.0",
+  "description": "Request a distribution of tokens to stakers over a range of blocks"
+}

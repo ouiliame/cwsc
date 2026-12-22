@@ -1,21 +1,25 @@
 ---
 title: "Addresses"
-description: "An address inside a client message begins as input supplied by the caller. The chain API can check it before a contract saves it."
+description: "An address identifies an account or contract on a chain. When a caller supplies an address as text, validate it with the chain before saving it."
 order: 12
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Validation
+<span id="validation" class="heading-alias" />
 
-The creator supplies a string. The fallible call `Addr.validate!` asks the host to validate it. The owner query returns the saved address.
+## Address validation
+
+The creator passes the proposed owner as a string. `Addr.validate!` asks the chain to check the address, so the initializer saves it only if validation succeeds. The owner query reads the saved address back.
 
 <Sample name="Addresses" />
 
-## Generated Rust
+<span id="generated-rust" class="heading-alias" />
+
+## Validation errors in Rust
 
 <Sample rust="addresses" />
 
-The first Rust `?` propagates a validation failure. The final one propagates a storage failure. An invalid input cannot reach the save operation through this path.
+The first `?` in the generated Rust returns early if validation fails. Only a valid address reaches the save operation, where the final `?` passes any storage failure back to the caller.
 
 ## Address sources
 
@@ -23,6 +27,8 @@ The first Rust `?` propagates a validation failure. The final one propagates a s
 - `$env.contract.address` is this instance’s own address.
 - `Addr` and `Address` in a message both map to the same Rust type. Deserializing that field does not invoke validation.
 
+## Address conversion functions
+
 `Addr.unchecked` skips the host check. `Addr.canonicalize!` converts a readable string to the chain’s byte representation. `Addr.humanize!` expects a canonical address for the reverse operation. The generator can fall back to unchecked text when it cannot infer that type.
 
-An address that passes validation can still belong to a different account than the owner. Authorization needs a separate comparison. The [1.5 address implementation](https://github.com/CosmWasm/cosmwasm/blob/v1.5.11/packages/std/src/addresses.rs) explains the validation boundary.
+A valid address can belong to any account. To restrict an operation to the owner, compare the sender with the saved owner separately. See the [1.5 address implementation](https://github.com/CosmWasm/cosmwasm/blob/v1.5.11/packages/std/src/addresses.rs) for the validation rules.

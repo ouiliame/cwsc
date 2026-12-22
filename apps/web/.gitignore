@@ -5,3 +5,6 @@ dist/
 public/fonts/berkeleymono-*
 public/generated/
 src/generated/
+
+# This collection contains the Build and deploy guides.
+!src/content/build/

@@ -1,8 +1,8 @@
-Bob pays 2 units of ink and asks for at least 5 prints. The press sends 6. His balance is correct, but the sale receipt reports 5.
+An event records details of a transaction that an application can display as a receipt. The contract has to supply those details separately from the bank transfer.
 
-A contract can attach an event to its response. An application can use it as a receipt.
+Bob pays 2 units of ink and asks for at least 5 prints. His balance goes up by 6, but his receipt reports only 5.
 
-The line `event Sale(...)` names the fields. The call `emit Sale(...)` supplies values in the same order. The starter builds this event before queuing the swap.
+The declaration `event Sale(...)` names the fields and `emit Sale(...)` supplies their values in order. The starter builds the event before queuing the swap.
 
 ```rust
 Event::new("sale")
@@ -19,6 +19,8 @@ The `wasm-sale` event should report 6 prints for Bob and 3 for Eve. Between thos
 
 This fixed-rate press pays exactly its quote on success. The last argument to `emit Sale` should describe that quantity.
 
-## What Rust sees
+## Event attributes in Rust
+
+<a name="what-rust-sees"></a>
 
 `add_event` records text attributes. The chain prefixes the event type with `wasm-`. The bank transfer and the event are separate parts of the transaction, so the checks verify both.

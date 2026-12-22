@@ -2,7 +2,9 @@
 
 `cwsc check` reports the file, line and column of a problem. Line and column numbers start at 1. The [diagnostic tests](../packages/compiler/tests/diagnostics.test.ts) pair each mistake below with a corrected program and check both versions with the compiler and the interpreter.
 
-## Declarations
+<a name="declarations"></a>
+
+## Declaration errors
 
 | Problem | Correction |
 | --- | --- |
@@ -16,7 +18,9 @@
 | A contract handler has no body. | A contract needs a block such as `exec #reset() {}`. An interface can declare the signature alone. |
 | A parameter list runs into the body. | The closing `)` comes before `{`, as in `exec #set(n: U32) {}`. |
 
-## Values and queries
+<a name="values-and-queries"></a>
+
+## Query and expression errors
 
 | Problem | Correction |
 | --- | --- |
@@ -32,7 +36,9 @@
 | The handler reads `$sender`. | `$info.sender` holds the sender in `#instantiate` and `exec`. |
 | An execute handler reads `$data`. | The response arrives later in a `reply.success` handler. |
 
-## Incomplete output
+<a name="incomplete-output"></a>
+
+## Incomplete Rust output
 
 The compiler withholds the crate when it detects a translation it cannot finish. For example, a call to an external Wasm contract needs its address and an encoded request. A call to a chain module such as Exchange needs bindings for that chain.
 

@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2024 Injective Labs Inc.
+// Spot subset of InjectiveLabs/cw-injective@54c7f4f1, adapted for CWScript.
+export enum ExchangeQuery { #SpotMarket(market_id: String) }
+export struct InjectiveQuery(route: String, query_data: ExchangeQuery)
+export struct Market {
+  ticker: String, base_denom: String, quote_denom: String,
+  maker_fee_rate: SignedDecimal256, taker_fee_rate: SignedDecimal256,
+  relayer_fee_share_rate: SignedDecimal256, market_id: String, status: U8?,
+  min_price_tick_size: SignedDecimal256, min_quantity_tick_size: SignedDecimal256,
+  min_notional: SignedDecimal256
+}
+export struct MarketResponse(market: Market?)
+export struct OrderInfo {
+  subaccount_id: String, fee_recipient: Addr?, price: SignedDecimal256,
+  quantity: SignedDecimal256, cid: String?
+}
+export struct SpotOrder(market_id: String, order_info: OrderInfo, order_type: U8, trigger_price: SignedDecimal256?)
+export enum ExchangeMsg { #CreateSpotMarketOrder(sender: Addr, order: SpotOrder) }
+export struct InjectiveMsg(route: String, msg_data: ExchangeMsg)

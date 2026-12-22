@@ -26,9 +26,13 @@ The factory instantiates a pair as a submessage. The pair instantiates its own l
 
 A CW20-style asset uses `{"token":{"contract_addr":"..."}}`. The factory queries its decimal count. Native denominations default to 6 decimal places unless the factory owner supplies a value. All amounts and belief prices use base units.
 
-## A trade
+<a name="a-trade"></a>
+
+## Liquidity deposits
 
 The first provider deposits 100,000 uaaa and 400,000 ubbb. The pair mints 200,000 shares, the integer square root of the product. Later deposits mint the smaller of the two proportional share amounts. The provider can set a tolerance for the difference. The pool keeps any excess within tolerance.
+
+## Swap pricing and commission
 
 For a swap of 10,000 uaaa, the caller attaches those coins to the transaction and sends this message.
 
@@ -49,13 +53,19 @@ For a swap of 10,000 uaaa, the caller attaches those coins to the transaction an
 
 The pair checks the gross output against the spot quote or the caller's belief price. The default spread limit and deposit tolerance are both 0.5%. The example implements forward and reverse quotes. The tests check the quoted amounts against transfers and verify that failed transactions restore reserves and balances.
 
-## Token transfers and withdrawal
+<a name="token-transfers-and-withdrawal"></a>
+
+## Token transfers
 
 A token deposit uses an allowance and a transfer from the provider. A token swap uses the token's `send` operation with a binary JSON swap request. The pair derives the offered token from the caller. Only the pair can call its internal `#exchange` handler.
 
+## Liquidity withdrawals
+
 A provider withdraws by sending shares to the pair through the liquidity token. The hook contains the base64 encoding of `{"withdraw_liquidity":{}}`. The pair checks the caller, burns the shares and pays out each asset in proportion to the supply. Integer division leaves any remainder in the pool until the final withdrawal.
 
-## Scope
+<a name="scope"></a>
+
+## Token and pool limitations
 
 This is a teaching example. The token implements the operations the pool needs and a few additional transfers. It omits features of a full CW20 implementation such as expiring allowances and account enumeration. Its initializer accepts a minter and starts with zero supply.
 

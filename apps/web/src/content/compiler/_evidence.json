@@ -110,6 +110,7 @@
     },
     "variant": {
       "fnName": "reset",
+      "isTuple": false,
       "msgName": "Reset",
       "params": [
         {
@@ -121,11 +122,15 @@
     "storage": [
       {
         "$type": "item",
+        "snapshot": false,
+        "namespace": "count",
         "name": "count",
         "ty": "Item<u32>"
       },
       {
         "$type": "item",
+        "snapshot": false,
+        "namespace": "owner",
         "name": "owner",
         "ty": "Item<Addr>"
       }
@@ -193,7 +198,7 @@
   },
   "manifest": {
     "line": 9,
-    "code": "[dependencies.cosmwasm-std]\nfeatures = [ \"cosmwasm_1_3\" ]\nversion = \"~1.5.0\""
+    "code": "[dependencies.cosmwasm-std]\nfeatures = [ ]\nversion = \"~1.5.0\""
   },
   "pairs": {
     "reset": {

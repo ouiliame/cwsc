@@ -1,0 +1,7 @@
+{
+  "name": "coreum-ft",
+  "version": "0.1.0",
+  "package": true,
+  "description": "TX fungible token messages for cosmwasm-std 1.5.",
+  "dependencies": {}
+}

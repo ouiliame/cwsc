@@ -1,0 +1,27 @@
+contract Babylon {
+  enum BabylonQuery { #BtcTip {}, #Epoch {}, #LatestFinalizedEpochInfo {} }
+  struct Header { version: Int, prev_blockhash: String, merkle_root: String, time: U32, bits: U32, nonce: U32 }
+  struct HeaderInfo { header: Header, height: U64 }
+  struct Tip { header_info: HeaderInfo }
+  struct Epoch { epoch: U64 }
+  struct EpochInfo { epoch_number: U64, last_block_height: U64 }
+  struct Finalized { epoch_info: EpochInfo }
+  struct StoredData { data: String, btc_height: Uint64, btc_timestamp: Uint64, saved_at_btc_epoch: Uint64 }
+  struct DataResponse { finalized: Bool, latest_finalized_epoch: Uint64, data: StoredData }
+  state { records[String]: StoredData }
+  #instantiate() {}
+  exec #save_data(data: String) {
+    let key = Hex.encode(sha256(Hex.decode!(data)));
+    if $state.records[key]? { fail! "Duplicate digest"; }
+    let tip = query! Chain.#query[BabylonQuery, Tip](BabylonQuery.#BtcTip());
+    let epoch = query! Chain.#query[BabylonQuery, Epoch](BabylonQuery.#Epoch());
+    let stamp = Uint64(U64(tip.header_info.header.time));
+    $state.records[key] = StoredData(data, Uint64(tip.header_info.height), stamp, Uint64(epoch.epoch));
+  }
+  query #query_data(data_hash: String) -> DataResponse {
+    let data = $state.records[data_hash];
+    let info = query! Chain.#query[BabylonQuery, Finalized](BabylonQuery.#LatestFinalizedEpochInfo()) ?? Finalized(EpochInfo(0,0));
+    let epoch = Uint64(info.epoch_info.epoch_number);
+    return DataResponse(epoch >= data.saved_at_btc_epoch, epoch, data);
+  }
+}

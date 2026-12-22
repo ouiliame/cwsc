@@ -1,14 +1,15 @@
 ---
 title: "Optional values"
-description: "A question mark after a type allows a value to be absent. A question mark after a variable tests whether it holds a value."
-label: "Optional values"
+description: "An optional value lets a handler distinguish a missing argument from a supplied value such as zero. Put a question mark after the type to allow absence and after a variable to test for presence."
 order: 13
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Presence and defaults
+<span id="presence-and-defaults" class="heading-alias" />
 
-The input `{"limit":0}` sets `explicit` to true and stores zero. Both `{}` and `{"limit":null}` set `explicit` to false and store 10.
+## Presence tests and defaults
+
+In `limit ?? 10`, the default applies only when the argument is absent. Sending `{"limit":0}` sets `explicit` to true and stores zero. Both `{}` and `{"limit":null}` set `explicit` to false and store 10.
 
 <Sample name="Limit" />
 
@@ -16,15 +17,21 @@ The parameter becomes `Option<u32>`. The compiler uses a presence check for `lim
 
 <Sample rust="limit" />
 
-## Two places for a question mark
+<span id="two-places-for-a-question-mark" class="heading-alias" />
+
+## Optional parameters and nested options
 
 A parameter marked `limit?: U32` also becomes optional. Combining the two forms, `limit?: U32?`, can produce a nested option. Ordinary JSON deserialization still treats a missing field and a null field alike. An [enum](/language/enums/) can distinguish an explicit clear operation from an unchanged value.
 
-For [map entries](/language/maps/), a presence test asks whether the key exists. A question mark applied directly to a call can propagate failure. It does not reliably yield a Boolean.
+## Map membership tests
 
-## Fallible alternatives
+For [map entries](/language/maps/), a presence test asks whether the key exists. A key that stores zero still passes the test.
 
-This query returns the first nonzero argument, or 1 if both checks fail.
+<span id="fallible-alternatives" class="heading-alias" />
+
+## Fallbacks for failed calls
+
+Use `??` after a fallible call to supply a fallback. A single `?` directly after a call can propagate failure, so it is unreliable as a Boolean test. The query below returns the first nonzero argument, or 1 if both checks fail.
 
 <Sample name="Defaults" />
 

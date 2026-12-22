@@ -1,0 +1,37 @@
+{
+  "id": "anchor-bid",
+  "title": "Anchor liquidation bids",
+  "description": "A bidder sets aside 600,000 uusd to buy collateral at a 5% discount. Raise the oracle price to 16 to see the sale fail and the tokens return to custody. Accounts stand in for the market and reserve.",
+  "sources": [
+    "../../examples/terraswap/src/TerraswapToken.cws",
+    "src/AnchorOracle.cws",
+    "src/AnchorLiquidation.cws"
+  ],
+  "actors": {
+    "owner": [],
+    "custody": [],
+    "feeder": [],
+    "bidder": [{"denom":"uusd","amount":"600000"}]
+  },
+  "parameters": {
+    "price": {"label":"Price in uusd per collateral unit","min":6,"max":16,"step":1,"value":8}
+  },
+  "steps": [
+    {"label":"Create the collateral token","sender":"owner","code":1,"msg":{"name":"Collateral","symbol":"BOND","decimals":6,"minter":"owner"}},
+    {"label":"Create the price oracle","sender":"owner","code":2,"msg":{"owner":"owner","base_asset":"uusd"}},
+    {"label":"Set a 1% bid fee","sender":"owner","code":3,"msg":{"owner":"owner","oracle_contract":"contract1","stable_denom":"uusd","safe_ratio":"0.8","bid_fee":"0.01","max_premium_rate":"0.05","liquidation_threshold":"100000","price_timeframe":90}},
+    {"label":"Authorize the price feeder","sender":"owner","address":"contract1","msg":{"register_feeder":{"asset":"contract0","feeder":"feeder"}}},
+    {"label":"Place 42,090 units in custody","sender":"owner","address":"contract0","msg":{"mint":{"recipient":"custody","amount":"42090"}}},
+    {"label":"Submit a bid at a 5% discount","sender":"bidder","address":"contract2","msg":{"submit_bid":{"collateral_token":"contract0","premium_rate":"0.05"}},"funds":[{"denom":"uusd","amount":"600000"}]},
+    {"label":"Publish the collateral price","sender":"feeder","address":"contract1","msg":{"feed_price":{"prices":[["contract0","$price:string"]]}}},
+    {"label":"Sell the collateral to the bidder","sender":"custody","address":"contract0","msg":{"send":{"contract":"contract2","amount":"42090","msg":"eyJleGVjdXRlX2JpZCI6eyJsaXF1aWRhdG9yIjoiYmlkZGVyIiwiZmVlX2FkZHJlc3MiOiJyZXNlcnZlIiwicmVwYXlfYWRkcmVzcyI6Im1hcmtldCJ9fQ=="}}}
+  ],
+  "metrics": {
+    "Market payment (uusd)":{"address":"market","denom":"uusd"},
+    "Fee (uusd)":{"address":"reserve","denom":"uusd"},
+    "Remaining bid (uusd)":{"address":"contract2","query":{"bid":{"bidder":"bidder","collateral_token":"contract0"}},"path":"amount"},
+    "Units in custody":{"address":"contract0","query":{"balance":{"address":"custody"}},"path":"balance"},
+    "Bidder’s units":{"address":"contract0","query":{"balance":{"address":"bidder"}},"path":"balance"}
+  },
+  "view":"flow"
+}

@@ -1,0 +1,15 @@
+import { Classic } from "../../../../../packages/compiler/bindings/terra-classic/src/lib.cws";
+
+// The inherited #deduct query gives the amount to send for one coin.
+// This query previews the deduction for each denomination in an account.
+contract TaxPreview extends Classic {
+  query #deductions(account: Addr) -> List[Coin] {
+    let funds = query! Bank.#all_balances(account);
+    let amounts: List[Coin] = [];
+    for coin in funds {
+      let sent = query! $.#deduct(coin);
+      amounts.push(Coin(coin.amount.checked_sub!(sent.amount), coin.denom));
+    }
+    return amounts;
+  }
+}

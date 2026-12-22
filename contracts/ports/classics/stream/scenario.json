@@ -1,0 +1,27 @@
+{
+  "id": "linear-stream",
+  "title": "Streaming payments",
+  "description": "The sender funds a week of payments up front. Anyone can release the amount earned so far, but only the named recipient gets the coins.",
+  "sources": ["src/Stream.cws"],
+  "actors": {
+    "sender": [{"denom":"uwork","amount":"100000000"}],
+    "receiver": [],
+    "observer": []
+  },
+  "parameters": {
+    "amount": {"label":"First withdrawal in uwork","min":10000000,"max":100000000,"step":5000000,"value":100000000}
+  },
+  "steps": [
+    {"label":"Fund a seven-day payment","sender":"sender","code":1,"msg":{"recipient":"receiver","title":"Survey","total":"100000000","denom":{"native":"uwork"},"schedule":"saturating_linear","vesting_duration_seconds":604800,"unbonding_duration_seconds":0},"funds":[{"denom":"uwork","amount":"100000000"}]},
+    {"label":"Request a payment after one day","sender":"receiver","address":"contract0","msg":{"distribute":{"amount":"$amount:string"}},"seconds":86400},
+    {"label":"Release the balance after two days","sender":"observer","address":"contract0","msg":{"distribute":{}},"seconds":86400},
+    {"label":"Try a second withdrawal at the same time","sender":"observer","address":"contract0","msg":{"distribute":{}},"seconds":0},
+    {"label":"Release the remaining coins","sender":"observer","address":"contract0","msg":{"distribute":{}},"seconds":432000}
+  ],
+  "metrics": {
+    "Earned": {"address":"contract0","query":{"vested":{}}},
+    "Available": {"address":"contract0","query":{"distributable":{}}},
+    "Paid": {"address":"receiver","denom":"uwork"}
+  },
+  "view": "chart"
+}

@@ -1,0 +1,77 @@
+// Copyright 2022 DAO DAO. BSD-3-Clause, see LICENSE. Modified CWScript port.
+// https://github.com/DA0-DA0/dao-contracts/tree/92c44e593e6a0677a437e028514ce207efbd4d66/contracts/voting/dao-voting-cw4
+contract GroupVoting {
+  struct Member { addr: String, weight: U64 }
+  struct Members { members: List[Member] }
+  struct Init { admin: String, members: List[Member] }
+  enum Group {
+    #Existing(address: String),
+    #New(cw4_group_code_id: U64, cw4_group_salt: Binary?, initial_members: List[Member])
+  }
+  enum Request {
+    #Member(addr: String, at_height: U64?),
+    #TotalWeight(at_height: U64?),
+    #ListMembers(start_after: String?, limit: U32?)
+  }
+  struct Weight { weight: U64? }
+  struct Total { weight: U64 }
+  struct Power { power: U128, height: U64 }
+  struct Info { info: ContractVersion }
+
+  state { dao: Addr group_contract: Addr }
+
+  #instantiate(group_contract: Group) {
+    CW2.set_contract_version!(mut $, "cwscript:group-voting", "0.1.0");
+    $state.dao = $info.sender;
+    if group_contract is Group.#Existing {
+      let { address } = group_contract;
+      let group = Addr.validate!(address);
+      let page = query! Wasm.#smart[Members](group, Request.#ListMembers(None, Some(1)));
+      if page.members.is_empty() { fail! "No members"; }
+      $state.group_contract = group;
+    } else {
+      if group_contract is Group.#New {
+        let { cw4_group_code_id, cw4_group_salt, initial_members } = group_contract;
+        // Instantiate2 would require the cosmwasm_1_2 host capability even for unsalted groups.
+        if cw4_group_salt != None { fail! "Group salts unavailable"; }
+        if initial_members.is_empty() { fail! "No members"; }
+        let total: U64 = 0;
+        for member in initial_members {
+          total = total.checked_add!(member.weight);
+        }
+        if total == 0 { fail! "Zero total weight"; }
+        // Both group implementations validate addresses and reject duplicate members.
+        let init = serialize!(Init(String($info.sender), initial_members));
+        let admin = String($info.sender);
+        let label = String($env.contract.address);
+        @reply.success(created)
+        exec! Wasm.#instantiate(code_id=cw4_group_code_id, msg=init, admin=admin, label=label);
+      }
+    }
+    emit event(action="instantiate");
+  }
+
+  reply.success created() {
+    if $state.group_contract? { fail! "Group already set"; }
+    let response = Wasm.#instantiate.parse_response!($data);
+    $state.group_contract = Addr.validate!(response.contract_address);
+    emit event(group_contract=$state.group_contract);
+  }
+
+  query #dao() -> Addr { return $state.dao; }
+  query #group_contract() -> Addr { return $state.group_contract; }
+  query #info() -> Info { return Info(CW2.get_contract_version!()); }
+
+  // CW4 treats a missing height as the latest value, even within the block.
+  query #voting_power_at_height(address: String, height: U64?) -> Power {
+    let request = Request.#Member(String(Addr.validate!(address)), height);
+    let member = query! Wasm.#smart[Weight]($state.group_contract, request);
+    let weight = member.weight ?? 0;
+    return Power(U128(weight), height ?? $env.block.height);
+  }
+
+  query #total_power_at_height(height: U64?) -> Power {
+    let response = query! Wasm.#smart[Total]($state.group_contract, Request.#TotalWeight(height));
+    return Power(U128(response.weight), height ?? $env.block.height);
+  }
+}

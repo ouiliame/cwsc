@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// CWScript adaptation, 2026-12-22. Astroport, astroport-fi/astroport-core
+// e5193b3903f01324424395022126d4e66258f887. See README.md for differences.
+import { AssetInfo, PairType, PairInfo } from "./market.cws"
+
+contract AstroFactory {
+  struct PairConfig {
+    code_id: U64, pair_type: PairType, total_fee_bps: U16, maker_fee_bps: U16,
+    is_disabled: Bool, is_generator_disabled: Bool, permissioned: Bool
+  }
+  struct Config {
+    owner: Addr, pair_configs: List[PairConfig], token_code_id: U64, fee_address: String?,
+    generator_address: String?, whitelist_code_id: U64, coin_registry_address: String
+  }
+  struct Fees(fee_address: String?, total_fee_bps: U16, maker_fee_bps: U16)
+  struct PairInit(asset_infos: [AssetInfo; 2], token_code_id: U64, factory_addr: String, init_params: Binary?)
+  enum PairQuery { #Pair {} }
+
+  state {
+    config: Config
+    pairs[String]: PairInfo
+  }
+
+  error Unauthorized()
+  error DuplicatePair()
+  error InvalidAssets()
+  error InvalidFees()
+
+  fn check!(config: PairConfig) {
+    if config.total_fee_bps > 10000 or config.maker_fee_bps > 10000 { fail! InvalidFees(); }
+  }
+
+  #instantiate(pair_configs: List[PairConfig], token_code_id: U64, fee_address?: String,
+               generator_address?: String, owner: String, whitelist_code_id: U64, coin_registry_address: String) {
+    let account = Addr.validate!(owner);
+    Addr.validate!(coin_registry_address);
+    if fee_address? { Addr.validate!(fee_address); }
+    if generator_address? { Addr.validate!(generator_address); }
+    let seen: List[PairType] = [];
+    for config in pair_configs {
+      check!(config);
+      for previous in seen {
+        if previous == config.pair_type { fail! "Duplicate pair type"; }
+      }
+      seen.push(config.pair_type);
+    }
+    $state.config = Config(account, pair_configs, token_code_id, fee_address,
+                           generator_address, whitelist_code_id, coin_registry_address);
+  }
+
+  exec #update_config(token_code_id?: U64, fee_address?: String, generator_address?: String,
+                      whitelist_code_id?: U64, coin_registry_address?: String) {
+    if $info.sender != $state.config.owner { fail! Unauthorized(); }
+    if token_code_id? { $state.config.token_code_id = token_code_id; }
+    if fee_address? {
+      Addr.validate!(fee_address);
+      $state.config.fee_address = Some(fee_address);
+    }
+    if generator_address? {
+      Addr.validate!(generator_address);
+      $state.config.generator_address = Some(generator_address);
+    }
+    if whitelist_code_id? { $state.config.whitelist_code_id = whitelist_code_id; }
+    if coin_registry_address? {
+      Addr.validate!(coin_registry_address);
+      $state.config.coin_registry_address = coin_registry_address;
+    }
+  }
+
+  exec #update_pair_config(config: PairConfig) {
+    if $info.sender != $state.config.owner { fail! Unauthorized(); }
+    check!(config);
+    let kept: List[PairConfig] = [];
+    for previous in $state.config.pair_configs {
+      if previous.pair_type != config.pair_type { kept.push(previous); }
+    }
+    kept.push(config);
+    $state.config.pair_configs = kept;
+  }
+
+  fn settings!($state, pair_type: PairType) -> PairConfig {
+    for config in $state.config.pair_configs {
+      if config.pair_type == pair_type { return config; }
+    }
+    fail! "Unknown pair type";
+  }
+
+  // Serializing the whole tuple preserves the asset tags and denom boundaries.
+  fn key!(left: AssetInfo, right: AssetInfo) -> String {
+    let data = serialize!([left, right]);
+    return data.to_base64();
+  }
+
+  exec #create_pair(pair_type: PairType, asset_infos: [AssetInfo; 2], init_params?: Binary) {
+    nonpayable!($info);
+    if asset_infos[0] == asset_infos[1] { fail! InvalidAssets(); }
+    for info in asset_infos {
+      if info is AssetInfo.#NativeToken {
+        let denom = info.denom;
+        if not Bank.valid_denom(denom) { fail! InvalidAssets(); }
+      } else { Addr.validate!(info.contract_addr); }
+    }
+    let key = key!(asset_infos[0], asset_infos[1]);
+    if key in $state.pairs { fail! DuplicatePair(); }
+    let params = $.settings!(pair_type);
+    let config = $state.config;
+    if params.permissioned and $info.sender != config.owner { fail! Unauthorized(); }
+    if params.is_disabled { fail! "Pair type disabled"; }
+    let init = PairInit(asset_infos, config.token_code_id, String($env.contract.address), init_params);
+    @reply.success(register)
+    exec! Wasm.#instantiate(admin=String(config.owner), code_id=params.code_id,
+                            msg=serialize!(init), label="Astroport pair");
+  }
+
+  reply.success register() {
+    let response = Wasm.#instantiate.parse_response!($data);
+    let pair = query! Wasm.#smart[PairInfo](response.contract_address, PairQuery.#Pair());
+    let left = pair.asset_infos[0];
+    let right = pair.asset_infos[1];
+    let forward = key!(left, right);
+    if forward in $state.pairs { fail! DuplicatePair(); }
+    $state.pairs[forward] = pair;
+    $state.pairs[key!(right, left)] = pair;
+    emit event(action="register", pair_contract_addr=pair.contract_addr);
+  }
+
+  query #pair(asset_infos: [AssetInfo; 2]) -> PairInfo {
+    let key = key!(asset_infos[0], asset_infos[1]);
+    return $state.pairs[key];
+  }
+
+  query #blacklisted_pair_types() -> List[PairType] {
+    let disabled: List[PairType] = [];
+    for settings in $state.config.pair_configs {
+      if settings.is_disabled or settings.is_generator_disabled { disabled.push(settings.pair_type); }
+    }
+    return disabled;
+  }
+
+  query #config() -> Config { return $state.config; }
+
+  query #fee_info(pair_type: PairType) -> Fees {
+    let params = $.settings!(pair_type);
+    return Fees($state.config.fee_address, params.total_fee_bps, params.maker_fee_bps);
+  }
+}

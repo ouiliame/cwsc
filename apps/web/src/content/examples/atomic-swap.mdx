@@ -1,5 +1,5 @@
 ---
-title: AtomicSwap
+title: AtomicSwap deposit refunds
 order: 5
 description: The repository's AtomicSwap contract holds one deposit. Its owner can send the funds back to the depositor.
 ---
@@ -8,7 +8,9 @@ import Contract from '../../../samples/learn/Contract.astro'
 
 [AtomicSwap.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/atomic-swap/src/AtomicSwap.cws) demonstrates the deposit and refund side of an exchange. The [two-party swap](/learn/atomic-swap/) in the tutorial adds a second asset and a buyer.
 
-## One pending deposit
+<span id="one-pending-deposit" class="heading-alias" />
+
+## Pending deposit limit
 
 The creator supplies `{"allowed_denom":"uatom"}` and becomes the owner. Alice sends `{"deposit":{}}` with 37 uatom attached. The handler checks that exactly one coin arrived, that the denomination matches and that the amount is positive.
 
@@ -21,17 +23,19 @@ A single state entry called `cache` holds both the sender and the coin. The `{"c
 
 The next deposit encounters `DepositPending`. The contract has one slot for the entire instance, so a new sender would need to wait too.
 
-## Authority and destination
+<span id="authority-and-destination" class="heading-alias" />
+
+## Refund authorization and recipient
 
 <Contract file="examples/AtomicSwap" focus="exec #withdraw" />
 
-The owner decides **when** to refund. The saved address determines **who** receives it. The withdrawal message has no recipient field. Alice cannot release the funds herself unless she also owns the contract.
+Only the owner can authorize the refund. Because the withdrawal message has no recipient field, the bank always pays the address saved with the deposit. Alice cannot release the funds herself unless she also owns the contract.
 
 The handler removes the record before it adds the bank message to the response. After a successful refund the next withdrawal sees an empty slot and returns `NoDeposit`.
 
-## A refund in the simulator
+<span id="a-refund-in-the-simulator" class="heading-alias" />
 
-<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs refund" />
+## Simulated refund and bank balance
 
 Alice starts with 100 uatom. The runner checks her balance at 63 after the deposit and again at 100 after the owner calls `{"withdraw":{}}`.
 

@@ -24,7 +24,7 @@ const owned = `contract Counter {
 export default [
   lesson(
     '06-sender',
-    'The address that created the counter',
+    'Save the sender as owner',
     `contract Counter {
   state { owner: Addr }
 
@@ -38,7 +38,7 @@ export default [
 
   lesson(
     '07-owner',
-    'The missing owner check',
+    'Restrict resets to the owner',
     owned,
     '    if $info.sender != $state.owner { fail! OwnerOnly(); }\n',
     ''
@@ -46,7 +46,7 @@ export default [
 
   lesson(
     '08-zero',
-    'An empty print run',
+    'Reject decrements when the count is zero',
     `contract Counter {
   state { count: U32 }
   error EmptyRun()
@@ -70,7 +70,7 @@ export default [
 
   lesson(
     '09-rollback',
-    'A rejected batch',
+    'Roll back a storage update',
     `contract Counter {
   state { count: U32 }
   error RunFull()
@@ -91,7 +91,7 @@ export default [
 
   lesson(
     '10-map',
-    'One count per customer',
+    'Store counts by sender address',
     `contract Counter {
   state { copies[Addr]: U32 }
 

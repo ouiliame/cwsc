@@ -1,31 +1,34 @@
 ---
 title: Execution context
-label: Context
 order: 3
-description: The handler kind determines which values CosmWasm supplies. CWScript reserves names beginning with $ for those values and for storage.
+description: An address can identify the sender of a message or just be a value someone typed into it. CWScript uses a dollar sign to distinguish values the chain supplies from ordinary message fields.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 
-## The sender and the owner
+<span id="the-sender-and-the-owner" class="heading-alias" />
 
-A client can supply an initial owner. If it leaves the field out, the new counter belongs to the sender. Both values have the same address type but come from different places.
+## Message fields and sender identity
+
+When you create a counter, you can name an owner in the message. If you omit that field, the contract needs another way to decide who will be allowed to reset it.
 
 <Pair id="context"/>
 
-`owner` comes from the message. `$info.sender` comes from CosmWasm’s `MessageInfo`. Putting another address in the message cannot change who sent it. The `$` makes the distinction visible where the value is used.
+`owner` comes from the message. CosmWasm supplies `$info.sender` separately in `MessageInfo`, so the initializer can use the sender as the default owner. Naming someone else as owner changes who can reset the counter without changing who created it.
 
 The difference matters when accepting user input. Deserializing a caller’s string as `Addr` leaves it unchecked. The [owner example](/learn/owner/) explains when to validate it.
 
-The generated creation handler uses the same context type as execute. Rust makes its lifetime explicit. The message parameters stay outside that context.
+<span id="why-a-query-has-no-sender" class="heading-alias" />
 
-## Why a query has no sender
+## Read-only query context
 
-A query receives read-only dependencies and an environment. It can find the current block height or the address of the instance. It cannot identify a caller through `$info`. A query that asks about a particular address needs the address as an argument.
+CosmWasm tells a query the current block height and the address of the instance. It gives the query read access to storage but supplies no `$info`. To look up a particular account’s balance, a client can include that address in the query.
 
-The [earlier context guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/context-vars.mdx) described that split. The [static checks](/compiler/analysis/) now reject a direct reference to sender information in a query.
+The [compiler rejects](/compiler/analysis/) a direct reference to `$info.sender` in a query. A message field called `sender` would still be an ordinary input that any caller could set.
 
-## Dependencies a signature can hide
+<span id="dependencies-a-signature-can-hide" class="heading-alias" />
 
-A Rust function taking a number can work with a number alone. A CWScript handler with one numeric argument can also read persistent state. Its signature by itself says little about what a test has to supply.
+## Handler dependencies in Rust
 
-The explicit context types in the Rust tab show what the handler can reach. To learn what it actually reads, a reviewer still has to inspect the body and its helpers. The [state example](/design/state/) shows why even a short body can do more work than it appears to.
+Testing a handler often takes more than supplying the arguments in its declaration. Even if the only argument is a number, the handler can compare it with a value in storage or check who sent it.
+
+The Rust tab shows the additional context a test has to provide. The initializer and execute handlers share a context type that includes sender information. To see which values a handler actually uses, follow the [storage reads](/design/state/) in its body and its helpers.

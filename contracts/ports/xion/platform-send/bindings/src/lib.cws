@@ -1,0 +1,18 @@
+// burnt-labs/xion a67c69b6714c3444313b3f89b18c8150e762eef6, proto/xion/v1/tx.proto
+contract XionPlatform {
+  struct MsgSend { from_address: Addr, to_address: Addr, amount: List[Coin] }
+  struct Request { type_url: String, value: Binary }
+
+  fn encode_send(message: MsgSend) -> Request {
+    let fields: List[Binary] = [
+      Proto.text(1, String(message.from_address)),
+      Proto.text(2, String(message.to_address))
+    ];
+    for coin in message.amount {
+      let denom = Proto.text(1, coin.denom);
+      let amount = Proto.text(2, String(coin.amount));
+      fields.push(Proto.bytes(3, Proto.join([denom, amount])));
+    }
+    return Request("/xion.v1.MsgSend", Proto.join(fields));
+  }
+}

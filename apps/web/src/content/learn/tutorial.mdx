@@ -1,55 +1,54 @@
 ---
-title: "1. A counter contract"
-label: "1. Counter"
+title: "Create a counter contract"
+label: "1. Counter contract"
 order: 4
-description: Alice creates a counter at 7. Bob increments it once. A separate query returns 8.
+description: A counter lets several callers add to one shared total. You’ll create a counter with a starting value and check that the contract remembers the new count after a different account changes it.
 ---
 import Code from '../../../samples/learn/Block.astro'
 import Tabs from '@/components/Tabs.astro'
 import Contract from '../../../samples/learn/Contract.astro'
 import { rust } from '@/generated/site.json'
 
-The first contract introduces storage. An [owner check](/learn/owner/) restricts who can reset it. The same check lets a seller cancel an [offer](/learn/escrow/) before a buyer accepts an [atomic swap](/learn/atomic-swap/).
+A contract keeps values between calls in **storage**. The editor below has already created a counter for Alice with 7 in storage. With **Sender** set to `bob`, select `#increment` and then `#count`. The result should be `8`.
 
-## The source file
+<span id="the-source-file" class="heading-alias" />
+
+## Counter source file
 
 <Contract file="Counter" />
 
-This small [Counter.cws](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/src/samples/Counter.cws) has one state field. Each instance owns a separate 32-bit unsigned integer. The [installer's counter](/learn/project-layout/) adds an owner and uses a different initialization message.
+In [Counter.cws](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/src/samples/Counter.cws), `count: U32` reserves a field for a nonnegative 32-bit integer. Each copy of the contract, called an **instance**, keeps its own value.
 
-## The first call
+<span id="the-first-call" class="heading-alias" />
 
-The host calls `#instantiate` once for each new instance. Alice supplies `{"start":7}`. The question mark in `U32?` marks an [optional field](/language/optionals/). When a caller sends `{}`, the expression `start ?? 0` supplies zero.
+## Initialize the count
+
+The chain calls `#instantiate` once to initialize each instance. Alice supplies `{"start":7}`, but the `?` in `U32?` makes `start` [optional](/language/optionals/). If a caller sends `{}`, the expression `start ?? 0` supplies zero.
 
 <Tabs name="Initial state in generated Rust" labels={['Storage', 'Initializer']}>
   <Code slot="panel0" code={rust[0].code} line={rust[0].line} lang="rust" title="src/lib.rs" />
   <Code slot="panel1" code={rust[1].code} line={rust[1].line} lang="rust" title="src/lib.rs" />
 </Tabs>
 
-The storage declaration gives `COUNT` a key. The initializer writes the value under that key. Declaring a field alone never writes the initial value.
+In the generated Rust, the storage declaration assigns a key to `COUNT`. The first value appears under that key only when the initializer writes it.
 
-## Increment and query
+<span id="increment-and-query" class="heading-alias" />
 
-Bob sends `{"increment":{}}`. The generated handler passes a function to `COUNT.update`. That function receives 7, adds 1 and returns the value to save.
+## Increment and query the count
+
+When Bob selects `#increment`, the editor sends `{"increment":{}}`. The generated handler calls `COUNT.update` with a function that takes the stored 7 and returns 8 for the contract to save.
 
 <Tabs name="Generated handlers" labels={['Increment', 'Count query']}>
   <Code slot="panel0" code={rust[2].code} line={rust[2].line} lang="rust" title="src/lib.rs" />
   <Code slot="panel1" code={rust[3].code} line={rust[3].line} lang="rust" title="src/lib.rs" />
 </Tabs>
 
-With `{"count":{}}` the client selects a read-only entry point. The query loads the same key and encodes the result as the JSON number `8`. The client can repeat that [query](/language/query/) without incrementing again.
+Selecting `#count` sends `{"count":{}}` to the contract’s read-only query handler. It reads the same key and returns the JSON number `8`. Repeating the [query](/language/query/) leaves the count unchanged.
 
-## A local run
+<span id="a-second-instance" class="heading-alias" />
 
-With the [compiler and Wasm target installed](/learn/install/), the following commands generate the Rust crate and check its types.
+## Create another contract instance
 
-<Code lang="bash" title="Repository root" code={`bun run cwsc build apps/web/samples/learn/Counter.cws
-cargo check --manifest-path apps/web/samples/learn/build/counter/Cargo.toml`} />
+Choose **Inputs**, select `#instantiate` and replace the arguments with `{}`. The new instance starts at zero. Its count is independent of the 8 saved by the first instance.
 
-The [tutorial runner](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/learn/run.mjs) builds the source again, calls `cargo wasm` inside the crate and loads the resulting module into a fresh [local simulator](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/learn/simulator.mjs).
-
-<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs counter" />
-
-The last line reads `count = 8`. The runner also creates a second instance with `{}` and checks that its count is still zero.
-
-The simulator implements the storage and bank operations these lessons need. It executes the compiled Wasm in Bun without metering gas or checking a particular chain's instruction restrictions. The [next lesson](/learn/owner/) gives Alice a privilege Bob lacks.
+The [next lesson](/learn/owner/) adds a reset that only Alice can perform. The [local tests](/learn/install/#run-the-example-tests) run compiled WebAssembly separately from this browser exercise.

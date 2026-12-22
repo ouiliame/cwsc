@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2020 Terraform Labs, PTE.
+// Copyright (c) 2023 William Chen
+// Adapted from Terraform Labs and DELIGHT LABS, terraswap/terraswap
+// 0765e9144ebf20da97387a20c9f87d754dc17a34 and the CWScript TerraSwap example.
+
+export enum AssetInfo { #NativeToken(denom: String), #Token(contract_addr: String) }
+export struct Asset(info: AssetInfo, amount: U128)
+export struct PairInit(asset_infos: [AssetInfo; 2], token_code_id: U64, asset_decimals: [U8; 2])
+export struct PairInfo(asset_infos: [AssetInfo; 2], contract_addr: String, liquidity_token: String, asset_decimals: [U8; 2])
+export struct Minter(minter: String, cap: U128?)
+export struct Holder(address: String, amount: U128)
+export struct TokenInit(name: String, symbol: String, decimals: U8, initial_balances: List[Holder], mint: Minter)

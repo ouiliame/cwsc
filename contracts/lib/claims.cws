@@ -1,0 +1,26 @@
+contract Claims {
+  struct Claim { amount: U128, release_at: Expiration }
+  state { claims[Addr]: List[Claim] }
+  #instantiate() {}
+  exec #lock(duration: Duration) {
+    let amount = must_pay!($info, "utest");
+    let claims: List[Claim] = $state.claims[$info.sender] ?? [];
+    if claims.len() >= 100 { fail! "Too many claims"; }
+    claims.push(Claim(amount, duration.after($env.block)));
+    $state.claims[$info.sender] = claims;
+  }
+  exec #claim() {
+    nonpayable!($info);
+    let pending: List[Claim] = [];
+    let amount: U128 = 0;
+    for claim in $state.claims[$info.sender] {
+      if claim.release_at.is_expired($env.block) {
+        amount = amount.checked_add!(claim.amount);
+      } else { pending.push(claim); }
+    }
+    if amount == 0 { fail! "No mature claims"; }
+    $state.claims[$info.sender] = pending;
+    exec! Bank.#send($info.sender, [Coin(amount, "utest")]);
+  }
+  query #claims(address: Addr) -> List[Claim] { return $state.claims[address] ?? []; }
+}

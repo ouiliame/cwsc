@@ -1,0 +1,88 @@
+---
+import { Code as Highlight } from 'astro:components';
+import { grammar, themes } from '@cwscript/grammar';
+import type { LanguageRegistration, ThemeRegistration } from 'shiki';
+import { href, asset } from '@/utils/site';
+import { scenario, variant } from './fiddle/scenarios.mjs';
+import { session } from './fiddle/runtime.mjs';
+import Icon from './Icon.astro';
+import Copy from './Copy.astro';
+import './fiddle/style.css';
+interface Props {
+  code: string;
+  sample: string;
+  title?: string;
+  demo?: unknown;
+  suggest?: string;
+  hint?: string;
+  focusLine?: number;
+}
+const { sample, code, title = sample.split('/').pop() + '.cws', demo, suggest, hint, focusLine } = Astro.props;
+const { source, note } = variant(sample, code.trim());
+const config = scenario(sample, demo);
+const { initial } = session(source, config);
+if (!initial.ok) throw Error(sample + ' failed setup: ' + initial.result);
+type Handler = { name: string; kind: string; label: string; id: string; args: unknown };
+const handlers: Handler[] = initial.handlers;
+config.args = Object.fromEntries(handlers.map(h => [h.id, h.args]));
+const selected = handlers.find(h => h.name === (suggest ?? config.suggest))
+  ?? handlers.find(h => h.kind !== 'instantiate') ?? handlers[0];
+const action = hint ?? (selected.kind === 'instantiate' ? 'Change the sender or input and create another instance.'
+  : selected.kind === 'query' ? 'Read the result of ' + selected.label + ' without changing storage.'
+  : 'Send ' + selected.label + ' as ' + config.sender + '.');
+const link = href('studio/#code=');
+const stateLines = Math.min(5, Math.max(2, initial.state.split('\n').length));
+const lines = Math.max(6, Math.min(15, source.split('\n').length));
+---
+{note && <p class="fiddle-note">{note}</p>}
+<section class="fiddle" data-config={JSON.stringify(config)} data-sample={sample} data-suggest={selected.id}
+  data-focus={focusLine} aria-label={'Run ' + title} style={'--rows:' + lines + ';--state-lines:' + stateLines}>
+  <div class="fd-head">
+    <span><img src={asset('cube')} alt="" width="20" height="20"/>{title}</span>
+    <a href={link+encodeURIComponent(source)} data-base={link}>Open in CWFiddle <Icon name="external" size={14}/></a>
+    <Copy text={source}/>
+  </div>
+  <div class="fd-body">
+    <div class="fd-editor">
+      <Highlight lang={grammar as LanguageRegistration} code={source}
+        themes={themes as Record<string, ThemeRegistration>} defaultColor="dark" />
+      <textarea aria-label={'Edit ' + title} wrap="off" autocomplete="off" autocapitalize="off"
+        spellcheck="false" data-source>{source}</textarea>
+    </div>
+    <div class="fd-panel" data-pagefind-ignore>
+      <div class="fd-line">
+        <label>Sender <select aria-label="Sender">
+          {['alice','bob','admin'].map(name => <option selected={config.sender === name}>{name}</option>)}
+        </select></label>
+        <button class="fd-restart" title="Restore the original source and state">Restart</button>
+      </div>
+      <div class="fd-buttons" role="group" aria-label="Contract handlers">
+        {handlers.map(h => <button data-id={h.id} title={h.kind + ' ' + JSON.stringify(h.args)}
+          class:list={{ recommended: h === selected }}>{h.label}</button>)}
+      </div>
+      <div class="fd-output" aria-live="polite" aria-atomic="true">
+        <span>State</span><samp tabindex="0" data-state>{initial.state}</samp>
+        <span>Result</span><samp tabindex="0" data-result>{initial.result}</samp>
+      </div>
+      <div class="fd-log"><span>Trace</span><samp tabindex="0" data-trace>{initial.trace}</samp></div>
+    </div>
+  </div>
+  <div class="fd-foot" data-pagefind-ignore>
+    <span>{action}</span>
+    <button data-inputs aria-haspopup="dialog">Inputs <Icon name="code" size={16}/></button>
+  </div>
+  <dialog class="fd-dialog" aria-label="Message inputs">
+    <form>
+      <strong>Message inputs</strong>
+      <label>Handler<select name="handler"></select></label>
+      <label>Arguments (JSON)<textarea name="args" rows="4" spellcheck="false"></textarea></label>
+      <label>Attached funds (JSON)<textarea name="funds" rows="2" spellcheck="false"></textarea></label>
+      <small>Queries ignore the sender. Editing the source starts a new simulation.</small>
+      <span role="alert"></span>
+      <div><button type="button">Cancel</button><button type="submit">Run</button></div>
+    </form>
+  </dialog>
+</section>
+<script>
+  import './fiddle/main';
+</script>

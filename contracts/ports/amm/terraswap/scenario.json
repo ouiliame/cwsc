@@ -1,0 +1,92 @@
+{
+  "id": "terraswap-route",
+  "title": "TerraSwap multi-hop swaps",
+  "description": "A router exchanges uaaa for uccc through two constant product pools. The minimum applies only to the new coins Bob receives.",
+  "sources": [
+    "src/RouteFactory.cws",
+    "src/RoutePair.cws",
+    "src/RouteToken.cws",
+    "../../terra/terraswap-router/src/TerraswapRouter.cws"
+  ],
+  "actors": {
+    "alice": [
+      {
+        "denom": "uaaa",
+        "amount": "1000001"
+      },
+      {
+        "denom": "ubbb",
+        "amount": "2000001"
+      },
+      {
+        "denom": "uccc",
+        "amount": "1000001"
+      }
+    ],
+    "bob": [
+      {
+        "denom": "uccc",
+        "amount": "10000"
+      }
+    ],
+    "carol": [
+      {
+        "denom": "uaaa",
+        "amount": "100000"
+      }
+    ]
+  },
+  "parameters": {
+    "offer": {
+      "label": "Offer (uaaa)",
+      "min": 1000,
+      "max": 100000,
+      "step": 1000,
+      "value": 1000
+    },
+    "minimum": {
+      "label": "Minimum payout (uccc)",
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "value": 992
+    }
+  },
+  "steps": [
+    {"label":"Create factory","sender":"alice","code":1,"msg":{"pair_code_id":2,"token_code_id":3}},
+    {"label":"Register uaaa","sender":"alice","address":"contract0","msg":{"add_native_token_decimals":{"denom":"uaaa","decimals":6}},"funds":[{"denom":"uaaa","amount":"1"}]},
+    {"label":"Register ubbb","sender":"alice","address":"contract0","msg":{"add_native_token_decimals":{"denom":"ubbb","decimals":6}},"funds":[{"denom":"ubbb","amount":"1"}]},
+    {"label":"Register uccc","sender":"alice","address":"contract0","msg":{"add_native_token_decimals":{"denom":"uccc","decimals":6}},"funds":[{"denom":"uccc","amount":"1"}]},
+    {"label":"Fund uaaa/ubbb","sender":"alice","address":"contract0","msg":{"create_pair":{"assets":[{"info":{"native_token":{"denom":"uaaa"}},"amount":"1000000"},{"info":{"native_token":{"denom":"ubbb"}},"amount":"1000000"}]}},"funds":[{"denom":"uaaa","amount":"1000000"},{"denom":"ubbb","amount":"1000000"}]},
+    {"label":"Fund ubbb/uccc","sender":"alice","address":"contract0","msg":{"create_pair":{"assets":[{"info":{"native_token":{"denom":"ubbb"}},"amount":"1000000"},{"info":{"native_token":{"denom":"uccc"}},"amount":"1000000"}]}},"funds":[{"denom":"ubbb","amount":"1000000"},{"denom":"uccc","amount":"1000000"}]},
+    {"label":"Create router","sender":"alice","code":4,"msg":{"terraswap_factory":"contract0"}},
+    {"label":"Swap uaaa for uccc","sender":"carol","address":"contract5","msg":{"execute_swap_operations":{"operations":[{"terra_swap":{"offer_asset_info":{"native_token":{"denom":"uaaa"}},"ask_asset_info":{"native_token":{"denom":"ubbb"}}}},{"terra_swap":{"offer_asset_info":{"native_token":{"denom":"ubbb"}},"ask_asset_info":{"native_token":{"denom":"uccc"}}}}],"minimum_receive":"$minimum:string","to":"bob"}},"funds":[{"denom":"uaaa","amount":"$offer:string"}]}
+  ],
+  "metrics": {
+    "First pool (uaaa)": {
+      "address": "contract1",
+      "denom": "uaaa"
+    },
+    "First pool (ubbb)": {
+      "address": "contract1",
+      "denom": "ubbb"
+    },
+    "Second pool (ubbb)": {
+      "address": "contract3",
+      "denom": "ubbb"
+    },
+    "Second pool (uccc)": {
+      "address": "contract3",
+      "denom": "uccc"
+    },
+    "Bob (uccc)": {
+      "address": "bob",
+      "denom": "uccc"
+    }
+  },
+  "view": "amm",
+  "amm": {
+    "x": "First pool (uaaa)",
+    "y": "First pool (ubbb)"
+  }
+}

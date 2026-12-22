@@ -1,0 +1,22 @@
+// CWFiddle mock for the single-denomination SDK fixture.
+contract MockNeutron {
+  struct Keys { keys: List[Binary] }
+  struct Balances { coins: List[Coin] }
+  struct RemoteBalance { balances: Balances, last_submitted_local_height: U64 }
+
+  #instantiate() {}
+  query #bank_keys(addr: String, denoms: List[String]) -> Keys {
+    if addr != "osmo1yz54ncxj9csp7un3xled03q6thrrhy9cztkfzs" { fail! "Unknown mock account"; }
+    if denoms.len() != 1 or denoms[0] != "uosmo" { fail! "Mock expects uosmo"; }
+    return Keys([Hex.decode!("021420a959e0d22e201f727137f2d7c41a5dc63b90b8756f736d6f")]);
+  }
+  exec #register(data: Binary) {
+    if Proto.read_text!(1, data) != "kv" { fail! "Mock expects a key-value query"; }
+    if Proto.read_text!(6, data) != String($info.sender) { fail! "Unexpected sender"; }
+    $res.data = Some(Proto.uint64(1, 1));
+  }
+  query #read(query_id: U64, keys: List[Binary]) -> RemoteBalance {
+    if query_id != 1 { fail! "Unknown mock query"; }
+    return RemoteBalance(Balances([Coin(8278104, "uosmo")]), 987);
+  }
+}

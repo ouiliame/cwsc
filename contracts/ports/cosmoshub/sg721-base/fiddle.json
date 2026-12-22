@@ -1,0 +1,38 @@
+{
+  "creator": "factory",
+  "sender": "bob",
+  "funds": {},
+  "args": {
+    "instantiate/instantiate": {
+      "name": "Prints", "symbol": "INK", "minter": "admin",
+      "collection_info": {
+        "creator": "alice", "description": "Print series", "image": "ipfs://prints",
+        "external_link": null, "explicit_content": false, "start_trading_time": null,
+        "royalty_info": { "payment_address": "alice", "share": "0.05" }
+      }
+    },
+    "exec/mint": { "token_id": "2", "owner": "alice", "token_uri": "ipfs://two", "extension": null },
+    "exec/approve": { "token_id": "1", "spender": "bob" },
+    "exec/transfer_nft": { "token_id": "1", "recipient": "admin" },
+    "exec/revoke": { "token_id": "1", "spender": "bob" },
+    "exec/approve_all": { "operator": "bob" },
+    "exec/revoke_all": { "operator": "bob" },
+    "exec/burn": { "token_id": "1" },
+    "exec/update_collection_info": { "collection_info": { "description": "Second edition" } },
+    "exec/update_ownership": { "transfer_ownership": { "new_owner": "alice", "expiry": null } },
+    "exec/update_start_trading_time": "1800000000000000000",
+    "exec/send_nft": { "contract": "missing", "token_id": "1", "msg": "e30=" },
+    "exec/extension": { "msg": {} },
+    "query/approval": { "token_id": "1", "spender": "bob" },
+    "query/approvals": { "token_id": "1" },
+    "query/owner_of": { "token_id": "1" },
+    "query/nft_info": { "token_id": "1" },
+    "query/all_nft_info": { "token_id": "1" },
+    "query/tokens": { "owner": "alice" },
+    "query/all_operators": { "owner": "alice" }
+  },
+  "setup": [
+    { "name": "mint", "sender": "admin", "args": { "token_id": "1", "owner": "alice", "token_uri": "ipfs://one", "extension": null } },
+    { "name": "approve", "sender": "alice", "args": { "token_id": "1", "spender": "bob" } }
+  ]
+}

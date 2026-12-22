@@ -1,15 +1,16 @@
 ---
 title: "Bindings and assignment"
-description: "A let statement introduces local names. Assignment changes a local value or writes through a storage path."
-label: "Bindings"
+description: "Use let to name a value for the duration of a call. To keep a change for the next call, assign the new value to a field in storage."
 order: 22
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## Local names
+<span id="local-names" class="heading-alias" />
 
-A binding consists of `let`, a name or pattern, an optional type after `:` and an initializer after `=`. A field pattern selects members by name. The keyword `as` chooses a different local name.
+## Local bindings
+
+Write `let` followed by a name or pattern, an optional type after `:` and an initial value after `=`. A field pattern picks out members of a record. Use `as` to give a field a different local name.
 
 <Sample name="Bounds" />
 
@@ -17,10 +18,12 @@ The two local names hold copies. A change to `min` would leave the input record 
 
 <Sample rust="bounds" />
 
-## Patterns
+<span id="patterns" class="heading-alias" />
+
+## Destructuring patterns
 
 <ApiTable caption="Local binding patterns"
-  columns={["Pattern", "What it selects"]}
+  columns={["Pattern", "Bound value"]}
   rows={[
     ["name", "The whole value"],
     ["[first, second]", "Two elements in order"],

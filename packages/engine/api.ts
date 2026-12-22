@@ -1,4 +1,10 @@
 export type Coin = { denom: string; amount: string };
+// Pure local responses. Hooks must not perform external side effects.
+export type Bindings = {
+  customQuery?: (request: unknown) => unknown;
+  customMessage?: (sender: string, message: unknown) => boolean;
+  stargate?: (sender: string, typeUrl: string, value: string) => boolean;
+};
 export type Block = { chainId: string; height: number; time: number };
 export type Span = {
   line: number;
@@ -19,6 +25,7 @@ export type Message = {
   funds: Coin[];
   replyOn: 'never' | 'success' | 'error' | 'always';
   id: number;
+  salt?: string;
   codeId?: number;
   admin?: string | null;
   label?: string;
@@ -70,7 +77,7 @@ export type Contract = {
   state: Record<string, any>;
 };
 export type Handler = {
-  kind: 'instantiate' | 'exec' | 'query' | 'reply' | 'migrate';
+  kind: 'instantiate' | 'exec' | 'query' | 'reply' | 'migrate' | 'sudo';
   name: string;
   params: { name: string; type: string; optional: boolean }[];
   span: Span;

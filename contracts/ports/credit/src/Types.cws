@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Adapted from Mars 216e0a83, packages/types. See NOTICE.
+struct RedBankSettings(deposit_enabled: Bool, borrow_enabled: Bool)
+enum HlsAsset { #Coin(denom: String), #Vault(addr: String) }
+struct HlsParams(max_loan_to_value: Dec, liquidation_threshold: Dec, correlations: List[HlsAsset])
+struct CmSettings(whitelisted: Bool, hls: HlsParams?)
+struct LiquidationBonus(starting_lb: Dec, slope: Dec, min_lb: Dec, max_lb: Dec)
+struct AssetParams {
+  denom: String,
+  credit_manager: CmSettings,
+  red_bank: RedBankSettings,
+  max_loan_to_value: Dec,
+  liquidation_threshold: Dec,
+  liquidation_bonus: LiquidationBonus,
+  protocol_liquidation_fee: Dec,
+  deposit_cap: U128
+}
+enum ParamsQuery { #AssetParams(denom: String), #TargetHealthFactor {} }
+struct FixedPrice(price: Dec)
+struct PriceSource(fixed: FixedPrice)
+enum OracleQuery { #Price(denom: String, kind: String?) }
+struct PriceResponse(denom: String, price: Dec)
+struct UserDebt(denom: String, amount_scaled: U128, amount: U128, uncollateralized: Bool)
+struct UserCollateral(denom: String, amount_scaled: U128, amount: U128, enabled: Bool)

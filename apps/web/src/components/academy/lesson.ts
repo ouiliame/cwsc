@@ -13,10 +13,10 @@ const processor = createMarkdownProcessor({ shikiConfig: { themes, defaultColor:
 export async function readLesson(lesson: Lesson) {
   const mdx = readFileSync('../../packages/academy/' + lesson.mdx, 'utf8');
   const parts = mdx.split(/^## (.+)$/m);
-  if (parts.length !== 7 || parts[1] !== 'Task' || parts[3] !== 'Hint' || parts[5] !== 'What Rust sees') {
+  if (parts.length !== 7 || parts[1] !== 'Task' || parts[3] !== 'Hint' || !parts[5].trim()) {
     throw Error('Unexpected section order in ' + lesson.mdx);
   }
   const md = await processor;
   const [intro, task, hint, rust] = await Promise.all([0, 2, 4, 6].map(async i => (await md.render(parts[i].trim())).code));
-  return { intro, task, hint, rust };
+  return { intro, task, hint, rust, rustTitle: parts[5] };
 }

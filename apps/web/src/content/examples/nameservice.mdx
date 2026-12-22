@@ -1,14 +1,15 @@
 ---
-title: Name service
+title: Name service contract
 order: 6
-description: A string selects an ownership record. Registration writes that record directly, even when the name already belongs to someone else.
+description: A name service lets a caller look up an address by name. This example lets anyone replace the owner of a registered name, even though only the owner can transfer it.
 ---
 import Callout from '@/components/Callout.astro'
 import Contract from '../../../samples/learn/Contract.astro'
 import Trace from '../../../samples/learn/Trace.astro'
-import Code from '../../../samples/learn/Block.astro'
 
-## Registration
+<span id="registration" class="heading-alias" />
+
+## Name registration and lookup
 
 [Nameservice.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/nameservice/src/Nameservice.cws) stores two prices in its configuration and one `NameRecord` per name. A record contains just the owner's address.
 
@@ -16,11 +17,13 @@ import Code from '../../../samples/learn/Block.astro'
 
 When Alice sends `{"register":{"name":"iris"}}`, the assignment replaces whatever the map previously held at `iris`. A later query, `{"resolve":{"name":"iris"}}`, reads that entry and returns `{"owner":"alice"}`.
 
-<Callout title="The registration rule is incomplete" kind="warning">
+<Callout title="Missing price and ownership checks" kind="warning">
   The handler checks only that the funds list is nonempty. It never compares the payment to the saved price or checks for an existing record. The contract declares <code>NameTaken</code> but never raises it.
 </Callout>
 
-## Two registrations for iris
+<span id="two-registrations-for-iris" class="heading-alias" />
+
+## Duplicate name registration
 
 In the local test the purchase price is 37 uatom and the transfer price is 12 uosmo. The following calls use the same contract instance.
 
@@ -31,11 +34,11 @@ In the local test the purchase price is 37 uatom and the transfer price is 12 uo
   ['Bob transfers to Alice', 'None', 'Alice owns the name again.'],
 ]} />
 
-<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs nameservice" />
-
 The runner checks the owner after each successful write. It prints `After a second registration: bob` before the transfer.
 
-## Two ways to change the owner
+<span id="two-ways-to-change-the-owner" class="heading-alias" />
+
+## Ownership transfer permissions
 
 The transfer handler does check the sender against the saved owner, although it ignores the transfer price. That guard cannot protect a name when another public handler can overwrite the same key.
 

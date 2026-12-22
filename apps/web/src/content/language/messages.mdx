@@ -1,17 +1,21 @@
 ---
 title: "Wasm messages"
-description: "A Wasm message names the destination contract and encodes the operation the destination expects."
+description: "Use a Wasm message to call another contract by address. The sender has to encode the request in the format the receiving contract expects."
 order: 31
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A client for Tally
+<span id="a-client-for-tally" class="heading-alias" />
 
-The client needs the address of an existing [Tally](/language/contracts/) instance. The two enums reproduce the remote message shapes. Empty record variants preserve the inner `{}` in `{"increment":{}}` and `{"count":{}}`.
+## Remote message types
+
+`Remote` saves the address of a [Tally](/language/contracts/) instance. Its two enums describe the messages Tally accepts. Empty record variants preserve the inner `{}` in `{"increment":{}}` and `{"count":{}}`.
 
 <Sample name="Remote" />
 
-## Encode a write
+<span id="encode-a-write" class="heading-alias" />
+
+## Execute message serialization
 
 `serialize!` produces JSON bytes. `Wasm.#execute` takes an address and that binary message, with an optional third argument for funds. This call sends none.
 
@@ -19,15 +23,19 @@ The client needs the address of an existing [Tally](/language/contracts/) instan
 
 The reverse operation, `deserialize![T]`, decodes a binary input as the named type. A decoding error propagates through the fallible form.
 
-## Decode a read
+<span id="decode-a-read" class="heading-alias" />
 
-The type argument of `Wasm.#smart[U32]` tells the querier how to decode the result. The query takes a structured request and handles its serialization.
+## Smart query decoding
+
+A smart query asks another contract to run one of its query handlers. `Wasm.#smart[U32]` encodes the request for you and uses the type argument `U32` to decode the answer.
 
 <Sample rust="remote.read" />
 
 The compiler cannot inspect the deployed target. An incompatible request or response can still fail when the host processes it.
 
-## A message to the same instance
+<span id="a-message-to-the-same-instance" class="heading-alias" />
+
+## Self-calls with delegate_exec!
 
 `delegate_exec!` serializes a local execute variant and addresses it to the current contract. This initializer schedules a second invocation. The receiving handler checks that the immediate sender is the instance itself.
 

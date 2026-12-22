@@ -1,0 +1,81 @@
+// Copyright 2021 Giancarlos Salas. Modified from cw-dsp-nft-market. See LICENSE and NOTICE.
+contract Escrow {
+  struct Sale { list_price: Coin }
+  struct Offer { id: String, token_id: String, contract: Addr, seller: Addr, list_price: Coin }
+  struct Offers { offers: List[Offer] }
+  struct Count { count: U64 }
+  struct Fee { fee: Dec }
+  enum Nft { #TransferNft(recipient: String, token_id: String) }
+
+  state {
+    admin: Addr
+    fee: Dec
+    count: U64
+    offers[String]: Offer
+  }
+
+  #instantiate(fee: Dec) {
+    nonpayable!($info);
+    if fee >= Dec.one() { fail! "Fee must be below one"; }
+    $state.admin = $info.sender;
+    $state.fee = fee;
+    $state.count = 0;
+  }
+
+  exec #receive_nft(sender: String, token_id: String, msg: Binary) {
+    nonpayable!($info);
+    let sale = deserialize![Sale](msg);
+    if sale.list_price.amount == 0 { fail! "Empty price"; }
+    let seller = Addr.validate!(sender);
+    $state.count = $state.count.checked_add!(1);
+    let id = String($state.count);
+    $state.offers[id] = Offer(id, token_id, $info.sender, seller, sale.list_price);
+    emit event(action="sell_nft", offering_id=id, seller=seller, nft_contract=$info.sender);
+  }
+
+  exec #withdraw_nft(offering_id: String) {
+    nonpayable!($info);
+    if not $state.offers[offering_id]? { fail! "Listing unavailable"; }
+    let offer = $state.offers[offering_id];
+    if offer.seller != $info.sender { fail! "Seller required"; }
+    $state.offers[offering_id].remove();
+    let transfer = Nft.#TransferNft(String(offer.seller), offer.token_id);
+    exec! Wasm.#execute(offer.contract, serialize!(transfer));
+  }
+
+  exec #buy(offering_id: String) {
+    if not $state.offers[offering_id]? { fail! "Listing unavailable"; }
+    let offer = $state.offers[offering_id];
+    if offer.seller == $info.sender { fail! "Seller cannot buy"; }
+    let paid = must_pay!($info, offer.list_price.denom);
+    if paid < offer.list_price.amount { fail! "Below list price"; }
+    let rate = Dec.one() - $state.fee;
+    let net = paid * rate;
+    if net == 0 { fail! "No seller proceeds"; }
+    $state.offers[offering_id].remove();
+    exec! Bank.#send(offer.seller, [Coin(net, offer.list_price.denom)]);
+    let transfer = Nft.#TransferNft(String($info.sender), offer.token_id);
+    exec! Wasm.#execute(offer.contract, serialize!(transfer));
+  }
+
+  exec #change_fee(fee: Dec) {
+    nonpayable!($info);
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    if fee >= Dec.one() { fail! "Fee must be below one"; }
+    $state.fee = fee;
+  }
+
+  exec #withdraw_fees(amount: U128, denom: String) {
+    nonpayable!($info);
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    exec! Bank.#send($state.admin, [Coin(amount, denom)]);
+  }
+
+  query #get_count() -> Count { return Count($state.count); }
+  query #get_fee() -> Fee { return Fee($state.fee); }
+  query #all_offers(start_after: String?, limit: U32?) -> Offers {
+    let size: U32 = limit ?? 10;
+    if size > 30 { size = 30; }
+    return Offers($state.offers.values(start_after, size));
+  }
+}

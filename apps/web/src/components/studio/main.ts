@@ -271,13 +271,13 @@ async function rewind(position: number) {
 
 function sessionMenu() {
   showDialog(
-    'Session',
+    'CWFiddle session',
     `
     <p>The active session stays in this tab. A browser save also opens in new tabs on this device.</p>
     ${button('save', 'Save in browser')}${button('load', 'Restore browser save')}
     ${button('export', 'Export JSON')}${button('import', 'Import JSON')}
     <p>Import and restore replace this tab’s session. The JSON includes all files and chains.</p>
-    <h3>Keyboard</h3><p>Left and right step through the trace outside the editor. F8 jumps to a diagnostic in the editor. Ctrl + Enter checks the source.</p>`
+    <h3>Keyboard shortcuts</h3><p>Left and right step through the trace outside the editor. F8 jumps to a diagnostic in the editor. Ctrl + Enter checks the source.</p>`
   );
 }
 function normalize(value: any): any {
@@ -298,7 +298,7 @@ async function submit(compare = false) {
     const [a, b] = await ask<unknown[]>({ type: 'compare', draft: draft(), call });
     const same = JSON.stringify(normalize(a)) === JSON.stringify(normalize(b));
     showDialog(
-      'Compare both',
+      'Interpreter and Wasm results',
       `
       <p>Each engine replayed a copy of this chain and ran the same message. The current block stays unchanged.</p>
       <b class="${same ? 'ok' : 'st-error'}">${same ? 'Results match' : 'Results differ'}</b>
@@ -386,7 +386,7 @@ async function perform(act: string, value: string) {
     }
     case 'new-file':
       return showDialog(
-        'New file',
+        'New CWScript file',
         '<form id="new-file"><label>File name<input required name="filename" maxlength="60" value="Contract' +
           (session.files.length + 1) +
           '.cws" pattern="[a-zA-Z][a-zA-Z0-9_]*(\\.cws)?"></label><button class="st-go">Create file</button></form>'

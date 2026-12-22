@@ -1,34 +1,39 @@
 ---
-title: Rust generation
-label: Rust generation
+title: Rust code generation
 order: 4
-description: The generator uses the reset declaration twice. Its signature determines a message variant and its statements determine the code that runs after dispatch.
+description: The Rust generator needs a list of every message a contract can receive. It builds that list from the handler declarations and uses the same declarations to generate the functions that process the messages.
 ---
 import Code from '@/components/Code.astro'
 import Tabs from '@/components/Tabs.astro'
 import Pair from '@/content/compiler/_Pair.astro'
 import { trace } from '@/content/compiler/_evidence.json'
 
-## The declaration index
+<span id="the-declaration-index" class="heading-alias" />
 
-[`indexContractNodes`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/contract-to-cg.ts) groups declarations by kind. This projection keeps the names in four of Counter’s lists, in source order.
+## Contract declaration index
+
+To build the message list without scanning the whole contract each time, [`indexContractNodes`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/contract-to-cg.ts) groups declarations by kind. These four lists keep the names in source order.
 
 <Code lang="json" title="Counter · selected index entries" code={JSON.stringify(trace.index, null, 2)}/>
 
-That distinction between lists matters. The state field `count` and the query `#count` can share a spelling without competing for a slot. The initializer has its own slot outside these lists.
+The state field `count` and the query `#count` have separate entries, so the generator can look up the storage key without finding the query. The initializer has a place of its own outside these lists.
 
-## The generation model
+<span id="the-generation-model" class="heading-alias" />
 
-[`contractAstToCg`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/contract-to-cg.ts) converts the index into a model of Rust modules. At this point, the optional type from the parser has become a Rust type name. The generator has also chosen the storage handles.
+## Rust module model
+
+[`contractAstToCg`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/contract-to-cg.ts) uses the index to describe each Rust module before writing it out. Compare `count` in the two tabs. The caller can omit it from a reset request, but the contract stores an ordinary unsigned integer.
 
 <Tabs name="Rust module model" labels={['Reset variant', 'Storage']}>
   <Code slot="panel0" lang="json" title="msgMod.execMsg.variants · reset" code={JSON.stringify(trace.variant, null, 2)}/>
   <Code slot="panel1" lang="json" title="stateMod.stateFields" code={JSON.stringify(trace.storage, null, 2)}/>
 </Tabs>
 
-The generator strips the hash sign. It keeps the function name `reset` and gives the enum case the Rust spelling `Reset`. Both retain the same parameter list.
+In **Reset variant**, the generator keeps `reset` as the function name and capitalizes it as `Reset` for the message case. The same parameter list supplies the fields of that case and the arguments the implementation will receive.
 
-## Message and dispatch
+<span id="message-and-dispatch" class="heading-alias" />
+
+## Execute message dispatch
 
 The [message builder](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/cg.ts) prints a variant for each execute handler. Counter has three. Only one takes a parameter.
 
@@ -38,15 +43,19 @@ The exported `execute` function builds an execution context and matches on the d
 
 <Pair id="reset" view="rust" item={1}/>
 
-## The block visitor
+<span id="the-block-visitor" class="heading-alias" />
+
+## Handler body translation
 
 The [block visitor](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) translates the conditional and assignment. The implementation model already contains this Rust text before the surrounding function exists.
 
 <Code lang="rust" title="execImplFns · reset body" code={trace.body}/>
 
-The comparison now reads the address from persistent storage. The early return constructs a variant of the generated contract error. On the remaining path the number gets its default before the save.
+`OWNER.load` retrieves the address to compare with the sender. If the two differ, the function returns `Unauthorized` before it can touch the count. Only on the authorized path does `unwrap_or(0)` supply the missing number for `COUNT.save`.
 
-## The crate writer and formatter
+<span id="the-crate-writer-and-formatter" class="heading-alias" />
+
+## Rust crate assembly and formatting
 
 [`CgContractCrate.build`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/cg.ts) assembles the modules. The implementation builder adds the function signature and a response accumulator around the block. The [formatter](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/rust/format.ts) runs rustfmt as WebAssembly with the Rust 2021 edition.
 
@@ -55,8 +64,10 @@ The comparison now reads the address from persistent storage. The early return c
   <Pair slot="panel1" id="reset" view="rust" item={2}/>
 </Tabs>
 
-The raw excerpt retains the renderer’s indentation. The trace formats the entire file, then checks it against [`compileFile`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/compiler.ts). The browser and CLI use that same function. Its successful result has these file keys.
+The trace formats the whole file and compares it with the output of [`compileFile`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/compiler.ts), the function shared by the browser and CLI. On success, that function returns a map keyed by the following file paths.
 
-<Code lang="json" title="Object.keys(files).sort()" code={JSON.stringify(trace.files, null, 2)}/>
+<Code lang="json" title="Generated file paths" code={JSON.stringify(trace.files, null, 2)}/>
+
+## Output files after a failed build
 
 The CLI checks all sources in a project before it writes those files. If a source fails, an earlier crate can still exist on disk. The [test runner](/compiler/tests/) uses the manifest paths printed by the successful build it just ran.

@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// CWScript adaptation, 2026-12-22. Astroport, astroport-fi/astroport-core
+// e5193b3903f01324424395022126d4e66258f887. See README.md for differences.
+import { AstroXyk } from "./AstroXyk.cws"
+
+export contract AstroStable extends AstroXyk {
+  struct StableParams(amp: U64, owner: String?)
+
+  fn kind() -> PairType { return PairType.#Stable(); }
+
+  fn amplification!(params: Binary?) -> U64 {
+    if params? {
+      let init = deserialize![StableParams](params);
+      if init.amp == 0 or init.amp > 1000000 { fail! "Invalid amplification"; }
+      let owner = init.owner;
+      if owner? { fail! "Pool ownership changes are unsupported"; }
+      return init.amp;
+    }
+    fail! "Stable pools require init_params";
+  }
+
+  // A six-decimal coin contributes 10^12 atomics per base unit to Decimal256.
+  fn unit() -> U256 { return U256(1000000000000); }
+  fn scale() -> U256 { return U256(1000000000000000000); }
+  fn fixed(amount: U128) -> U256 { return U256(amount) * unit(); }
+  fn floor!(amount: U256) -> U128 { return U128!(amount / unit()); }
+
+  fn product!(a: U256, b: U256) -> U256 { return a.multiply_ratio!(b, scale()); }
+  fn ratio!(a: U256, b: U256) -> U256 { return a.multiply_ratio!(scale(), b); }
+
+  fn cube!(d: U256) -> U256 {
+    let squared = product!(d, d);
+    return product!(squared, d);
+  }
+
+  fn close(a: U256, b: U256) -> Bool { return a.max(b) - a.min(b) <= unit(); }
+
+  // Keep the same rounding points as math.rs. Two loops of eight bound each
+  // Newton solve at 64 iterations. The tolerance is one base unit.
+  fn invariant!(x: U128, y: U128, amp: U64) -> U256 {
+    let sum = fixed(x) + fixed(y);
+    if sum == 0 { return U256(0); }
+    let leverage = U256(amp) * U256(2);
+    let denominator = product!(fixed(x) * U256(2), fixed(y) * U256(2));
+    let d = sum;
+    let steps: List[U8] = [1,2,3,4,5,6,7,8];
+    for group in steps {
+      for step in steps {
+        let p = ratio!(cube!(d), denominator);
+        let top = product!(leverage * sum + p.checked_mul!(U256(2)), d);
+        let bottom = (leverage - U256(1)) * d + p.checked_mul!(U256(3));
+        let next = ratio!(top, bottom);
+        if close(next, d) { return next; }
+        d = next;
+      }
+    }
+    fail! "Invariant did not converge";
+  }
+
+  // Hold D fixed while solving for the reserve opposite the new balance.
+  fn solve!(x: U128, y: U128, amp: U64, balance: U256) -> U128 {
+    let d = invariant!(x, y, amp);
+    let leverage = U256(amp) * U256(2);
+    let c = ratio!(cube!(d), balance * U256(4) * leverage);
+    let b = balance + d / leverage;
+    let reserve = d;
+    let steps: List[U8] = [1,2,3,4,5,6,7,8];
+    for group in steps {
+      for step in steps {
+        let top = product!(reserve, reserve).checked_add!(c);
+        let bottom = (reserve * U256(2) + b).checked_sub!(d);
+        let next = ratio!(top, bottom);
+        if close(next, reserve) { return floor!(next); }
+        reserve = next;
+      }
+    }
+    fail! "Reserve did not converge";
+  }
+
+  fn shares!(x: U128, y: U128, a: U128, b: U128, supply: U128, tolerance: Dec?, amp: U64) -> U128 {
+    let after = invariant!(x.checked_add!(a), y.checked_add!(b), amp);
+    if supply == 0 { return floor!(after); }
+    let before = invariant!(x, y, amp);
+    return U128!(U256(supply).multiply_ratio!(after.checked_sub!(before), before));
+  }
+
+  fn compute_swap!(x: U128, y: U128, amount: U128, fee: Dec, amp: U64) -> Quote {
+    if x == 0 or y == 0 or amount == 0 { fail! InvalidAmount(); }
+    let remaining = solve!(x, y, amp, fixed(x) + fixed(amount));
+    let gross = y.checked_sub!(remaining);
+    let commission = gross * fee;
+    return Quote(gross - commission, amount.saturating_sub(gross), commission);
+  }
+
+  fn reverse!(x: U128, y: U128, amount: U128, fee: Dec, amp: U64) -> Reverse {
+    let inverse = ratio!(scale(), scale() - U256(fee.atomics()));
+    let gross = product!(fixed(amount), inverse);
+    let next = solve!(x, y, amp, fixed(y).checked_sub!(gross));
+    let offer = next.checked_sub!(x);
+    let rounded = floor!(gross);
+    return Reverse(offer, offer.saturating_sub(rounded), rounded * fee);
+  }
+
+  query #query_compute_d() -> U128 {
+    let infos = $state.pair.asset_infos;
+    return floor!(invariant!($.balance!(infos[0]), $.balance!(infos[1]), $state.amp));
+  }
+}

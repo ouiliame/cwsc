@@ -1,0 +1,25 @@
+contract Osmosis {
+  struct SwapAmountInRoute { pool_id: U64, token_out_denom: String }
+  state { operator: Addr }
+  #instantiate() { $state.operator = $info.sender; }
+
+  exec #swap(routes: List[SwapAmountInRoute], token_in: Coin, minimum: U128) {
+    if $info.sender != $state.operator { fail! "Only the operator can send a swap"; }
+    if routes.is_empty() { fail! "Empty route"; }
+    if minimum == 0 or token_in.amount == 0 { fail! "Expected positive amounts"; }
+    let fields: List[Binary] = [];
+    fields.push(Proto.text(1, String($env.contract.address)));
+    for route in routes {
+      let pool = Proto.uint64(1, route.pool_id);
+      let denom = Proto.text(2, route.token_out_denom);
+      fields.push(Proto.bytes(2, Proto.join([pool, denom])));
+    }
+    let name = Proto.text(1, token_in.denom);
+    let amount = Proto.text(2, String(token_in.amount));
+    fields.push(Proto.bytes(3, Proto.join([name, amount])));
+    fields.push(Proto.text(4, String(minimum)));
+    exec! Stargate.#send("/osmosis.poolmanager.v1beta1.MsgSwapExactAmountIn", Proto.join(fields));
+  }
+  query #output(data: Binary) -> String { return Proto.read_text!(1, data); }
+  query #operator() -> Addr { return $state.operator; }
+}

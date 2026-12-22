@@ -1,24 +1,30 @@
 ---
 title: "Unit types"
-description: "A unit declaration introduces a type with one value and no fields."
+description: "A unit type has one value and no fields. Use it as a marker when the presence of an item is all that matters."
 order: 17
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A marker in storage
+<span id="a-marker-in-storage" class="heading-alias" />
+
+## Unit values in storage
 
 The declaration `unit Ready` creates a type and a value with the same name. The initializer writes that value without a constructor call.
 
 <Sample name="Markers" />
 
-## Generated type
+<span id="generated-type" class="heading-alias" />
+
+## Rust unit structs
 
 <Sample rust="markers" />
 
 The Rust marker has its own identity. A [unit variant](/language/enums/) belongs to an enum, which can have other possible values.
 
-## Absence
+<span id="absence" class="heading-alias" />
 
-A marker has no field in which to record a time or a reason. A [struct](/language/structs/) can hold those details. Whether the storage item has ever been written is a separate question. A read of an unwritten item can still fail.
+## Unit values and missing items
+
+A stored marker can tell you that something is ready. To record when it became ready or who approved it, use a [struct](/language/structs/). Reading a marker before the initializer saves it can still fail.
 
 The `None` literal in an [optional](/language/optionals/) represents an absent value. It cannot stand in for the marker.

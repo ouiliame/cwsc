@@ -1,0 +1,55 @@
+{
+  "id": "mars-credit",
+  "title": "Mars Red Bank liquidation",
+  "description": "Alice borrows against 1,000 uosmo. Adjust the price after six months to see when Bob can repay part of her debt in exchange for collateral.",
+  "sources": ["src/Params.cws", "src/Oracle.cws", "src/RedBank.cws", "src/CreditManager.cws"],
+  "actors": {
+    "owner": [],
+    "lender": [{"denom":"uusdc","amount":"12000"}],
+    "alice": [{"denom":"uosmo","amount":"1000"}],
+    "bob": [{"denom":"uusdc","amount":"7000"}],
+    "collector": []
+  },
+  "parameters": {
+    "price": {"label":"Revised price in uusdc per uosmo","min":6,"max":11,"step":1,"value":7},
+    "payment": {"label":"Bob’s payment in uusdc","min":500,"max":7000,"step":500,"value":6500}
+  },
+  "steps": [
+    {"label":"Set target health to 1.2","sender":"owner","code":1,"msg":{"owner":"owner","target_health_factor":"1.2"}},
+    {"label":"Quote prices in uusdc","sender":"owner","code":2,"msg":{"owner":"owner","base_denom":"uusdc"}},
+    {"label":"Connect Red Bank to the oracle and lending parameters","sender":"owner","code":3,"msg":{"owner":"owner","params":"contract0","oracle":"contract1","rewards_collector":"collector"}},
+    {"label":"Set the collateral price to 10","sender":"owner","address":"contract1","msg":{"set_price_source":{"denom":"uosmo","price_source":{"fixed":{"price":"10"}}}}},
+    {"label":"Set a 70% borrowing limit and an 80% liquidation threshold","sender":"owner","address":"contract0","msg":{"update_asset_params":{"add_or_update":{"params":{
+      "denom":"uosmo","red_bank":{"deposit_enabled":true,"borrow_enabled":false},"credit_manager":{"whitelisted":true},
+      "max_loan_to_value":"0.7","liquidation_threshold":"0.8","protocol_liquidation_fee":"0.02",
+      "liquidation_bonus":{"starting_lb":"0.01","slope":"2","min_lb":"0.02","max_lb":"0.1"},"deposit_cap":"10000"
+    }}}}},
+    {"label":"Enable uusdc borrowing","sender":"owner","address":"contract0","msg":{"update_asset_params":{"add_or_update":{"params":{
+      "denom":"uusdc","red_bank":{"deposit_enabled":true,"borrow_enabled":true},"credit_manager":{"whitelisted":true},
+      "max_loan_to_value":"0.9","liquidation_threshold":"0.95","protocol_liquidation_fee":"0.02",
+      "liquidation_bonus":{"starting_lb":"0.01","slope":"2","min_lb":"0.02","max_lb":"0.1"},"deposit_cap":"50000"
+    }}}}},
+    {"label":"Open the uosmo market","sender":"owner","address":"contract2","msg":{"init_asset":{"denom":"uosmo","params":{"reserve_factor":"0.2","interest_rate_model":{"optimal_utilization_rate":"0.8","base":"0","slope_1":"0.07","slope_2":"0.45"}}}}},
+    {"label":"Open the uusdc market","sender":"owner","address":"contract2","msg":{"init_asset":{"denom":"uusdc","params":{"reserve_factor":"0.2","interest_rate_model":{"optimal_utilization_rate":"0.8","base":"0","slope_1":"0.07","slope_2":"0.45"}}}}},
+    {"label":"Supply 12,000 uusdc","sender":"lender","address":"contract2","msg":{"deposit":{}},"funds":[{"denom":"uusdc","amount":"12000"}]},
+    {"label":"Instantiate Alice’s credit manager","sender":"alice","code":4,"msg":{"red_bank":"contract2","params":"contract0"}},
+    {"label":"Open Alice’s account","sender":"alice","address":"contract3","msg":{"create_credit_account":"default"}},
+    {"label":"Deposit and lend 1,000 uosmo","sender":"alice","address":"contract3","msg":{"update_credit_account":{"account_id":"1","actions":[{"deposit":{"denom":"uosmo","amount":"1000"}},{"lend":{"denom":"uosmo","amount":"account_balance"}}]}},"funds":[{"denom":"uosmo","amount":"1000"}]},
+    {"label":"Borrow 6,000 uusdc and send it to Alice","sender":"alice","address":"contract3","msg":{"update_credit_account":{"account_id":"1","actions":[{"borrow":{"denom":"uusdc","amount":"6000"}},{"withdraw":{"denom":"uusdc","amount":"account_balance"}}]}}},
+    {"label":"Attempt to borrow another 1,100 uusdc above the limit","sender":"alice","address":"contract3","seconds":0,"msg":{"update_credit_account":{"account_id":"1","actions":[{"borrow":{"denom":"uusdc","amount":"1100"}}]}}},
+    {"label":"Update the price after half a year of interest","sender":"owner","address":"contract1","seconds":15768000,"msg":{"set_price_source":{"denom":"uosmo","price_source":{"fixed":{"price":"$price:string"}}}}},
+    {"label":"Submit Bob’s liquidation payment","sender":"bob","address":"contract2","seconds":0,"msg":{"liquidate":{"user":"contract3","collateral_denom":"uosmo"}},"funds":[{"denom":"uusdc","amount":"$payment:string"}]},
+    {"label":"Withdraw Bob’s collateral shares","sender":"bob","address":"contract2","seconds":0,"msg":{"withdraw":{"denom":"uosmo"}}}
+  ],
+  "metrics": {
+    "Alice’s health factor": {"address":"contract2","query":{"user_position":{"user":"contract3"}},"path":"health_status.borrowing.liq_threshold_hf"},
+    "Debt in uusdc": {"address":"contract2","query":{"user_debt":{"user":"contract3","denom":"uusdc"}},"path":"amount"},
+    "Collateral in uosmo": {"address":"contract2","query":{"user_collateral":{"user":"contract3","denom":"uosmo"}},"path":"amount"},
+    "Bob’s uusdc": {"address":"bob","denom":"uusdc"},
+    "Bob’s uosmo": {"address":"bob","denom":"uosmo"},
+    "Protocol fee in uosmo": {"address":"contract2","query":{"user_collateral":{"user":"collector","denom":"uosmo"}},"path":"amount"}
+  },
+  "lending":{"accounts":{"Alice":"Alice’s health factor"},"line":1},
+  "view":"lending",
+  "focus":16
+}

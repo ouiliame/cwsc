@@ -1,0 +1,28 @@
+// A teaching model. The owner records positions and sets the price.
+// These entries do not move funds or execute liquidations.
+contract Loans {
+  state {
+    owner: Addr
+    price: U64
+    collateral[Addr]: U64
+    debt[Addr]: U64
+  }
+  #instantiate(price: U64) {
+    $state.owner = $info.sender;
+    $state.price = price;
+  }
+  exec #record(account: Addr, units: U64, debt: U64) {
+    if $info.sender != $state.owner { fail! "Owner only"; }
+    if debt == 0 { fail! "Missing debt"; }
+    $state.collateral[account] = units;
+    $state.debt[account] = debt;
+  }
+  exec #reprice(price: U64) {
+    if $info.sender != $state.owner { fail! "Owner only"; }
+    $state.price = price;
+  }
+  query #health(account: Addr) -> U64 {
+    // Percentage of debt covered by 80% of the collateral value.
+    return $state.collateral[account] * $state.price * 80 / $state.debt[account];
+  }
+}

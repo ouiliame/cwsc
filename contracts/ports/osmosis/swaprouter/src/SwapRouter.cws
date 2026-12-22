@@ -1,0 +1,133 @@
+// Copyright 2021 Osmosis Foundation Ltd. Apache-2.0.
+// CWScript port of osmosis-labs/osmosis at 6972bfd827607b0bb3a54b8295a7e5edf0592a72.
+// See README.md for the query adapter and storage changes.
+contract SwapRouter {
+  struct Hop { pool_id: Uint64, token_out_denom: String }
+  struct Route { pool_route: List[Hop] }
+  struct Owner { owner: Addr }
+  struct Pending { sender: Addr, denom: String }
+  struct SwapResponse { original_sender: Addr, token_out_denom: String, amount: U128 }
+
+  enum Slippage {
+    #Twap(window_seconds: U64?, slippage_percentage: Dec),
+    #MinOutputAmount([U128])
+  }
+
+  struct PoolQuery { path: String, data: Binary }
+  struct Pool { liquidity: List[Coin] }
+  struct Price { arithmetic_twap: Dec }
+
+  state {
+    config: Owner
+    routing_table[[String, String]]: List[Hop]
+    pending: Pending
+  }
+
+  #instantiate(owner: String) {
+    CW2.set_contract_version!(mut $, "cwscript:swaprouter", "0.1.0");
+    $state.config = Owner(Addr.validate!(owner));
+    emit event(method="instantiate");
+  }
+
+  exec #transfer_ownership(new_owner: String) {
+    if $info.sender != $state.config.owner { fail! "Unauthorized"; }
+    $state.config = Owner(Addr.validate!(new_owner));
+    emit event(action="transfer_ownership");
+  }
+
+  query #get_owner() -> Owner { return $state.config; }
+
+  query #get_route(input_denom: String, output_denom: String) -> Route {
+    return Route($state.routing_table[[input_denom, output_denom]]);
+  }
+
+  exec #set_route(input_denom: String, output_denom: String, pool_route: List[Hop]) {
+    if $info.sender != $state.config.owner { fail! "Unauthorized"; }
+    let current = String(input_denom);
+    for hop in pool_route {
+      let request = PoolQuery("/osmosis.poolmanager.v1beta1.Query/TotalPoolLiquidity",
+                              Proto.uint64(1, hop.pool_id.u64()));
+      let pool = query! Chain.#query[PoolQuery, Pool](request);
+      let has_input = false;
+      let has_output = false;
+      for coin in pool.liquidity {
+        if coin.denom == current { has_input = true; }
+        if coin.denom == hop.token_out_denom { has_output = true; }
+      }
+      if not has_input { fail! "denom {current} is not in pool id {hop.pool_id}"; }
+      if not has_output { fail! "denom {hop.token_out_denom} is not in pool id {hop.pool_id}"; }
+      current = hop.token_out_denom;
+    }
+    if current != output_denom { fail! "last denom doesn't match"; }
+    $state.routing_table[[input_denom, output_denom]] = pool_route;
+    emit event(action="set_route");
+  }
+
+  exec #swap(input_coin: Coin, output_denom: String, slippage: Slippage, route: List[Hop]?) {
+    let funded = false;
+    for payment in $info.funds {
+      if payment.denom == input_coin.denom and payment.amount >= input_coin.amount { funded = true; }
+    }
+    if not funded { fail! "Insufficient Funds"; }
+    let hops: List[Hop] = route ?? $state.routing_table[[input_coin.denom, output_denom]];
+    if hops.is_empty() { fail! "Empty route"; }
+
+    let minimum: U128 = 0;
+    if slippage is Slippage.#MinOutputAmount {
+      minimum = slippage[0];
+    }
+    if slippage is Slippage.#Twap {
+      let { window_seconds, slippage_percentage } = slippage;
+      let now = $env.block.time.seconds();
+      let start = now.checked_sub!(window_seconds ?? 3600);
+      let price = Dec.one();
+      let sell = String(input_coin.denom);
+      for hop in hops {
+        let data = Proto.join([
+          Proto.uint64(1, hop.pool_id.u64()),
+          Proto.text(2, sell),
+          Proto.text(3, hop.token_out_denom),
+          Proto.bytes(4, Proto.uint64(1, start)),
+          Proto.bytes(5, Proto.uint64(1, now))
+        ]);
+        let request = PoolQuery("/osmosis.twap.v1beta1.Query/ArithmeticTwap", data);
+        let quote = query! Chain.#query[PoolQuery, Price](request);
+        price = price.checked_mul!(quote.arithmetic_twap);
+        sell = hop.token_out_denom;
+      }
+      let fraction = slippage_percentage.checked_div!(Dec(100));
+      let limit = price.checked_sub!(price.checked_mul!(fraction));
+      minimum = input_coin.amount.multiply_ratio!(limit.atomics(), Dec.one().atomics());
+    }
+
+    let fields: List[Binary] = [];
+    fields.push(Proto.text(1, String($env.contract.address)));
+    let last = String(input_coin.denom);
+    for hop in hops {
+      let id = Proto.uint64(1, hop.pool_id.u64());
+      let denom = Proto.text(2, hop.token_out_denom);
+      fields.push(Proto.bytes(2, Proto.join([id, denom])));
+      last = hop.token_out_denom;
+    }
+    let name = Proto.text(1, input_coin.denom);
+    let amount = Proto.text(2, String(input_coin.amount));
+    fields.push(Proto.bytes(3, Proto.join([name, amount])));
+    fields.push(Proto.text(4, String(minimum)));
+
+    $state.pending = Pending($info.sender, last);
+    emit event(action="trade_with_slippage_limit");
+    @reply.success(settle)
+    exec! Stargate.#send("/osmosis.poolmanager.v1beta1.MsgSwapExactAmountIn", Proto.join(fields));
+  }
+
+  reply.success settle() {
+    let pending = $state.pending;
+    $state.pending.remove!();
+    let text = Proto.read_text!(1, $data);
+    let amount = deserialize![U128](serialize!(text));
+    exec! Bank.#send(pending.sender, [Coin(amount, pending.denom)]);
+    let response = SwapResponse(pending.sender, pending.denom, amount);
+    $res.data = Some(serialize!(response));
+    emit event(token_out_amount=String(amount));
+  }
+}

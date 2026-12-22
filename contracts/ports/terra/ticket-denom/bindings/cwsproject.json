@@ -1,0 +1,6 @@
+{
+  "name": "terra-token-factory",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Terra token factory requests for creation and full denomination lookup."
+}

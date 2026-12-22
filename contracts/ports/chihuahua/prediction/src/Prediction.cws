@@ -1,0 +1,382 @@
+// SPDX-License-Identifier: Apache-2.0
+// CWScript adaptation of ChihuahuaChain/predict at fe07b4372e88bcaba180e3c8f58e7ff06014c774.
+// This version uses the CosmWasm 1.5 bank and a separate storage layout.
+contract Prediction {
+  enum Position { #Bull, #Bear }
+  enum CancelReason { #OneSided, #Tie }
+  enum RoundStatus { #Open, #Locked, #Settled(winner: Position), #Cancelled(reason: CancelReason) }
+  enum PriceSource { #Operator }
+  struct Config {
+    denom: String, market: String, interval_seconds: U64, buffer_seconds: U64,
+    min_bet: U128, fee_bps: U16, max_price_age_seconds: U64,
+    admin: Addr, operator: Addr, treasury: Addr, price_source: PriceSource
+  }
+  struct Status {
+    current_epoch: U64, paused: Bool, genesis_start_once: Bool, genesis_lock_once: Bool,
+    treasury_accrued: U128, block_time: U64
+  }
+  struct Round {
+    epoch: U64, start_ts: U64, lock_ts: U64, close_ts: U64,
+    lock_price: Dec?, close_price: Dec?, total_amount: U128,
+    bull_amount: U128, bear_amount: U128, reward_base: U128,
+    reward_amount: U128, fee_amount: U128, status: RoundStatus
+  }
+  struct Bet { position: Position, amount: U128, claimed: Bool }
+  struct UserStats { rounds_played: U64, rounds_won: U64, total_bet: U128, total_payout: U128 }
+  struct UserBetInfo {
+    epoch: U64, bet: Bet, round: Round, claimable: Bool, refundable: Bool, payout: U128
+  }
+  struct Pending { epochs: List[U64], total: U128 }
+  struct Entry { address: String, stats: UserStats }
+  struct Payment { win: Bool, refund: Bool, amount: U128 }
+
+  state {
+    config: Config
+    current: U64
+    paused: Bool
+    started: Bool
+    locked: Bool
+    accrued: U128
+    pending: Addr
+    rounds[U64]: Round
+    bets[(Addr, U64)]: Bet
+    stats[Addr]: UserStats
+  }
+
+  error Unauthorized()
+  error Paused()
+  error NotPaused()
+  error WrongEpoch(epoch: U64)
+  error RoundNotBettable(epoch: U64)
+  error BetTooSmall(min: String)
+  error AlreadyBet(epoch: U64)
+  error GenesisStartDone()
+  error GenesisStartNotDone()
+  error GenesisLockDone()
+  error GenesisLockNotDone()
+  error LockWindow(epoch: U64, from: U64, to: U64)
+  error CloseWindow(epoch: U64, from: U64, to: U64)
+  error BadRoundState(epoch: U64)
+  error InvalidPrice()
+  error StalePrice(publish_time: U64, block_time: U64)
+  error NoBet(epoch: U64)
+  error AlreadyClaimed(epoch: U64)
+  error NotClaimable(epoch: U64)
+  error NothingToClaim()
+  error InvalidConfig(reason: String)
+  error NoPendingAdmin()
+
+  event Start(epoch: U64, lock_ts: U64)
+  event Lock(epoch: U64, price: Dec)
+  event Close(epoch: U64, price: Dec, fee: U128)
+  event Stake(epoch: U64, sender: Addr, amount: U128)
+  event Claim(sender: Addr, amount: U128)
+
+  fn validate!(config: Config) {
+    if config.denom.is_empty() { fail! InvalidConfig("denom is empty"); }
+    if config.interval_seconds == 0 { fail! InvalidConfig("interval must be positive"); }
+    if config.buffer_seconds >= config.interval_seconds { fail! InvalidConfig("buffer must be shorter than interval"); }
+    if config.min_bet == 0 { fail! InvalidConfig("min bet must be positive"); }
+    if config.fee_bps > 1000 { fail! InvalidConfig("fee too high"); }
+    if config.max_price_age_seconds == 0 { fail! InvalidConfig("max price age must be positive"); }
+  }
+
+  #instantiate(denom: String, market: String, interval_seconds: U64, buffer_seconds: U64,
+               min_bet: U128, fee_bps: U16, max_price_age_seconds: U64,
+               admin: String?, operator: String, treasury: String) {
+    let owner = Addr.validate!(admin ?? String($info.sender));
+    let config = Config(denom, market, interval_seconds, buffer_seconds, min_bet, fee_bps,
+      max_price_age_seconds, owner, Addr.validate!(operator), Addr.validate!(treasury), PriceSource.#Operator);
+    validate!(config);
+    CW2.set_contract_version!(mut $, "cwscript:huahua-prediction", "0.1.0");
+    $state.config = config;
+    $state.current = 0;
+    $state.paused = false;
+    $state.started = false;
+    $state.locked = false;
+    $state.accrued = 0;
+  }
+
+  fn operator!($) {
+    if $info.sender != $state.config.operator { fail! Unauthorized(); }
+    if $state.paused { fail! Paused(); }
+  }
+  fn check_price!(price: Dec, publish_time: U64, now: U64, max_age: U64) {
+    if price == Dec.zero() { fail! InvalidPrice(); }
+    let age: U64 = 0;
+    if now > publish_time { age = now - publish_time; }
+    else { age = publish_time - now; }
+    if age > max_age { fail! StalePrice(publish_time, now); }
+  }
+  fn start!(mut $, now: U64) -> U64 {
+    let interval = $state.config.interval_seconds;
+    let epoch = $state.current.checked_add!(1);
+    let lock = now.checked_add!(interval);
+    $state.current = epoch;
+    $state.rounds[epoch] = Round(epoch, now, lock, lock.checked_add!(interval),
+      None, None, 0, 0, 0, 0, 0, 0, RoundStatus.#Open);
+    return lock;
+  }
+  fn lock_round!(mut $, epoch: U64, price: Dec, publish_time: U64, now: U64) {
+    let config = $state.config;
+    check_price!(price, publish_time, now, config.max_price_age_seconds);
+    let round = $state.rounds[epoch];
+    if round.status is not RoundStatus.#Open { fail! BadRoundState(epoch); }
+    let end = round.lock_ts.checked_add!(config.buffer_seconds);
+    if now < round.lock_ts or now > end { fail! LockWindow(epoch, round.lock_ts, end); }
+    // Locking late moves the close time by the same delay.
+    $state.rounds[epoch].close_ts = now.checked_add!(config.interval_seconds);
+    $state.rounds[epoch].lock_price = Some(price);
+    $state.rounds[epoch].status = RoundStatus.#Locked;
+  }
+
+  exec #genesis_start_round() {
+    $.operator!();
+    if $state.started { fail! GenesisStartDone(); }
+    let lock = $.start!($env.block.time.seconds());
+    $state.started = true;
+    emit Start($state.current, lock);
+  }
+  exec #genesis_lock_round(price: Dec, publish_time: U64) {
+    $.operator!();
+    if not $state.started { fail! GenesisStartNotDone(); }
+    if $state.locked { fail! GenesisLockDone(); }
+    let now = $env.block.time.seconds();
+    let epoch = $state.current;
+    $.lock_round!(epoch, price, publish_time, now);
+    let lock = $.start!(now);
+    $state.locked = true;
+    emit Lock(epoch, price);
+    emit Start($state.current, lock);
+  }
+
+  exec #execute_round(price: Dec, publish_time: U64) {
+    $.operator!();
+    if not $state.started { fail! GenesisStartNotDone(); }
+    if not $state.locked { fail! GenesisLockNotDone(); }
+    let now = $env.block.time.seconds();
+    let current = $state.current;
+    $.lock_round!(current, price, publish_time, now);
+    let epoch = current.checked_sub!(1);
+    let round = $state.rounds[epoch];
+    let config = $state.config;
+    if round.status is not RoundStatus.#Locked { fail! BadRoundState(epoch); }
+    let end = round.close_ts.checked_add!(config.buffer_seconds);
+    if now < round.close_ts or now > end { fail! CloseWindow(epoch, round.close_ts, end); }
+    let initial = round.lock_price ?? Dec.zero();
+    if initial == Dec.zero() { fail! BadRoundState(epoch); }
+    $state.rounds[epoch].close_price = Some(price);
+    let fee: U128 = 0;
+    if round.bull_amount == 0 or round.bear_amount == 0 {
+      $state.rounds[epoch].status = RoundStatus.#Cancelled(CancelReason.#OneSided);
+    } else if price == initial {
+      $state.rounds[epoch].status = RoundStatus.#Cancelled(CancelReason.#Tie);
+    } else {
+      let winner = Position.#Bear;
+      let base = round.bear_amount;
+      if price > initial { winner = Position.#Bull; base = round.bull_amount; }
+      fee = round.total_amount.multiply_ratio!(U128(config.fee_bps), U128(10000));
+      $state.rounds[epoch].reward_base = base;
+      $state.rounds[epoch].fee_amount = fee;
+      $state.rounds[epoch].reward_amount = round.total_amount.checked_sub!(fee);
+      $state.rounds[epoch].status = RoundStatus.#Settled(winner);
+      $state.accrued = $state.accrued.checked_add!(fee);
+    }
+    let lock = $.start!(now);
+    emit Lock(current, price);
+    emit Close(epoch, price, fee);
+    emit Start($state.current, lock);
+  }
+
+  fn place!(mut $, epoch: U64, position: Position) -> U128 {
+    if $state.paused { fail! Paused(); }
+    if epoch != $state.current { fail! WrongEpoch(epoch); }
+    let config = $state.config;
+    let amount = must_pay!($info, config.denom);
+    if amount < config.min_bet { fail! BetTooSmall(String(config.min_bet)); }
+    if not $state.rounds[epoch]? { fail! RoundNotBettable(epoch); }
+    let round = $state.rounds[epoch];
+    let now = $env.block.time.seconds();
+    if round.status is not RoundStatus.#Open { fail! RoundNotBettable(epoch); }
+    if now < round.start_ts or now >= round.lock_ts { fail! RoundNotBettable(epoch); }
+    let sender = $info.sender;
+    if $state.bets[[sender, epoch]]? { fail! AlreadyBet(epoch); }
+    $state.rounds[epoch].total_amount = round.total_amount.checked_add!(amount);
+    if position is Position.#Bull {
+      $state.rounds[epoch].bull_amount = round.bull_amount.checked_add!(amount);
+    } else { $state.rounds[epoch].bear_amount = round.bear_amount.checked_add!(amount); }
+    $state.bets[[sender, epoch]] = Bet(position, amount, false);
+    let stats = $state.stats[sender] ?? UserStats(0, 0, 0, 0);
+    $state.stats[sender] = UserStats(stats.rounds_played.checked_add!(1), stats.rounds_won,
+      stats.total_bet.checked_add!(amount), stats.total_payout);
+    return amount;
+  }
+
+  exec #bet_bull(epoch: U64) {
+    let amount = $.place!(epoch, Position.#Bull);
+    emit Stake(epoch, $info.sender, amount);
+  }
+  exec #bet_bear(epoch: U64) {
+    let amount = $.place!(epoch, Position.#Bear);
+    emit Stake(epoch, $info.sender, amount);
+  }
+
+  // Keep a settled payout visible in history even after a successful claim.
+  fn payment!(round: Round, bet: Bet, now: U64, buffer: U64) -> Payment {
+    let status = round.status;
+    if status is RoundStatus.#Settled {
+      let { winner } = status;
+      let { position } = bet;
+      if winner == position {
+        let amount = bet.amount.multiply_ratio!(round.reward_amount, round.reward_base);
+        return Payment(not bet.claimed, false, amount);
+      }
+    } else if status is RoundStatus.#Cancelled {
+      return Payment(false, not bet.claimed, bet.amount);
+    } else if not bet.claimed and now > round.close_ts.checked_add!(buffer) {
+      return Payment(false, true, bet.amount);
+    } else { return Payment(false, false, 0); }
+    return Payment(false, false, 0);
+  }
+
+  exec #claim(epochs: List[U64]) {
+    let sender = $info.sender;
+    let config = $state.config;
+    let total: U128 = 0;
+    let stats = $state.stats[sender] ?? UserStats(0, 0, 0, 0);
+    for epoch in epochs {
+      if not $state.bets[[sender, epoch]]? { fail! NoBet(epoch); }
+      let bet = $state.bets[[sender, epoch]];
+      if bet.claimed { fail! AlreadyClaimed(epoch); }
+      let round = $state.rounds[epoch];
+      let due = payment!(round, bet, $env.block.time.seconds(), config.buffer_seconds);
+      if due.refund {
+        stats = UserStats(stats.rounds_played.checked_sub!(1), stats.rounds_won,
+          stats.total_bet.checked_sub!(bet.amount), stats.total_payout);
+      } else if due.win {
+        stats = UserStats(stats.rounds_played, stats.rounds_won.checked_add!(1),
+          stats.total_bet, stats.total_payout.checked_add!(due.amount));
+      } else { fail! NotClaimable(epoch); }
+      $state.bets[[sender, epoch]].claimed = true;
+      total = total.checked_add!(due.amount);
+    }
+    $state.stats[sender] = stats;
+    if total > 0 { exec! Bank.#send(sender, [Coin(total, config.denom)]); }
+    emit Claim(sender, total);
+  }
+
+  fn require_admin!($) {
+    if $info.sender != $state.config.admin { fail! Unauthorized(); }
+  }
+  fn can_pause!($) {
+    let config = $state.config;
+    if $info.sender != config.admin and $info.sender != config.operator { fail! Unauthorized(); }
+  }
+  exec #pause() {
+    $.can_pause!();
+    if $state.paused { fail! Paused(); }
+    $state.paused = true;
+  }
+  exec #unpause() {
+    $.can_pause!();
+    if not $state.paused { fail! NotPaused(); }
+    $state.paused = false;
+    $state.started = false;
+    $state.locked = false;
+  }
+  exec #update_config(interval_seconds: U64?, buffer_seconds: U64?, min_bet: U128?,
+                      fee_bps: U16?, max_price_age_seconds: U64?, treasury: String?) {
+    $.require_admin!();
+    if not $state.paused { fail! NotPaused(); }
+    let old = $state.config;
+    let payout = Addr.validate!(treasury ?? String(old.treasury));
+    let config = Config(old.denom, old.market, interval_seconds ?? old.interval_seconds,
+      buffer_seconds ?? old.buffer_seconds, min_bet ?? old.min_bet, fee_bps ?? old.fee_bps,
+      max_price_age_seconds ?? old.max_price_age_seconds, old.admin, old.operator, payout, old.price_source);
+    validate!(config);
+    $state.config = config;
+  }
+  exec #set_operator(operator: String) {
+    $.require_admin!();
+    $state.config.operator = Addr.validate!(operator);
+  }
+  exec #propose_admin(admin: String) {
+    $.require_admin!();
+    $state.pending = Addr.validate!(admin);
+  }
+  exec #accept_admin() {
+    if not $state.pending? { fail! NoPendingAdmin(); }
+    if $state.pending != $info.sender { fail! Unauthorized(); }
+    $state.config.admin = $info.sender;
+    $state.pending.remove();
+  }
+  exec #claim_treasury() {
+    $.require_admin!();
+    let amount = $state.accrued;
+    if amount == 0 { fail! NothingToClaim(); }
+    $state.accrued = 0;
+    exec! Bank.#send($state.config.treasury, [Coin(amount, $state.config.denom)]);
+  }
+
+  fn page(limit: U32?) -> U32 {
+    let n: U32 = limit ?? 20;
+    if n > 100 { return 100; }
+    return n;
+  }
+  query #config() -> Config { return $state.config; }
+  query #status() -> Status {
+    return Status($state.current, $state.paused, $state.started, $state.locked,
+      $state.accrued, $env.block.time.seconds());
+  }
+  query #round(epoch: U64) -> Round? {
+    if $state.rounds[epoch]? { return Some($state.rounds[epoch]); }
+    return None;
+  }
+  query #rounds(before: U64?, limit: U32?) -> List[Round] {
+    return $state.rounds.values(before, page(limit), true);
+  }
+  query #user_stats(address: String) -> UserStats {
+    return $state.stats[Addr.validate!(address)] ?? UserStats(0, 0, 0, 0);
+  }
+  query #user_bets(address: String, before: U64?, limit: U32?) -> List[UserBetInfo] {
+    let account = Addr.validate!(address);
+    let result: List[UserBetInfo] = [];
+    let buffer = $state.config.buffer_seconds;
+    for epoch in $state.bets.prefix(account).keys(before, page(limit), true) {
+      let bet = $state.bets[[account, epoch]];
+      let round = $state.rounds[epoch];
+      let due = payment!(round, bet, $env.block.time.seconds(), buffer);
+      result.push(UserBetInfo(epoch, bet, round, due.win, due.refund, due.amount));
+    }
+    return result;
+  }
+  query #pending_claims(address: String, limit: U32?) -> Pending {
+    let account = Addr.validate!(address);
+    let count: U32 = limit ?? 500;
+    if count > 500 { count = 500; }
+    let ids: List[U64] = [];
+    let total: U128 = 0;
+    let buffer = $state.config.buffer_seconds;
+    for epoch in $state.bets.prefix(account).keys(None, count, true) {
+      let bet = $state.bets[[account, epoch]];
+      let round = $state.rounds[epoch];
+      let due = payment!(round, bet, $env.block.time.seconds(), buffer);
+      if due.win or due.refund {
+        ids.insert(0, epoch);
+        total = total.checked_add!(due.amount);
+      }
+    }
+    return Pending(ids, total);
+  }
+  query #leaderboard(start_after: String?, limit: U32?) -> List[Entry] {
+    let after: Addr? = None;
+    if start_after? { after = Some(Addr.validate!(start_after)); }
+    let result: List[Entry] = [];
+    for account in $state.stats.keys(after, page(limit)) {
+      result.push(Entry(String(account), $state.stats[account]));
+    }
+    return result;
+  }
+
+  migrate() { CW2.set_contract_version!(mut $, "cwscript:huahua-prediction", "0.1.0"); }
+}

@@ -1,0 +1,23 @@
+import { TerraMsg, TokenMsg, TerraQuery, TokenQuery, FullDenomResponse } from "../bindings/src/lib.cws"
+
+contract TicketDenom {
+  state { organizer: Addr registered: Bool }
+
+  #instantiate() {
+    $state.organizer = $info.sender;
+    $state.registered = false;
+  }
+
+  exec #register() {
+    if $info.sender != $state.organizer { fail! "Only the organizer can register tickets"; }
+    if $state.registered { fail! "Tickets already registered"; }
+    $state.registered = true;
+    exec! Chain.#send[TerraMsg](TerraMsg(TokenMsg.#CreateDenom("ticket")));
+  }
+
+  // The name can be derived even before registration succeeds.
+  query #denomination() -> FullDenomResponse {
+    let request = TokenQuery.#FullDenom(String($env.contract.address), "ticket");
+    return query! Chain.#query[TerraQuery, FullDenomResponse](TerraQuery(request));
+  }
+}

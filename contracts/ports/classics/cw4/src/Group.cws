@@ -1,0 +1,69 @@
+// Modified from cw4-group 1.1.2. Apache-2.0, see LICENSE and NOTICE.
+import { MemberGroup } from "../../../dao-dao/src/MemberGroup.cws";
+
+export contract Group extends MemberGroup {
+  struct Diff { key: String, old: U64?, new: U64? }
+  struct Hooks { hooks: List[Addr] }
+  enum Callback { #MemberChangedHook(diffs: List[Diff]) }
+  state { subscribers: List[Addr] }
+
+  exec #add_hook(addr: String) {
+    if $state.admin.admin != Some($info.sender) { fail! "Admin required"; }
+    let account = Addr.validate!(addr);
+    let list: List[Addr] = $state.subscribers ?? [];
+    for hook in list {
+      if hook == account { fail! "Duplicate hook"; }
+    }
+    list.push(account);
+    $state.subscribers = list;
+  }
+
+  exec #remove_hook(addr: String) {
+    if $state.admin.admin != Some($info.sender) { fail! "Admin required"; }
+    let account = Addr.validate!(addr);
+    let remaining: List[Addr] = [];
+    let found = false;
+    for hook in $state.subscribers {
+      if hook == account { found = true; } else { remaining.push(hook); }
+    }
+    if not found { fail! "Unknown hook"; }
+    $state.subscribers = remaining;
+  }
+
+  query #hooks() -> Hooks {
+    let list: List[Addr] = $state.subscribers ?? [];
+    return Hooks(list);
+  }
+
+  exec #update_members(add: List[Member], remove: List[String]) {
+    if $state.admin.admin != Some($info.sender) { fail! "Admin required"; }
+    let total = $state.total;
+    let diffs: List[Diff] = [];
+    for member in $.sorted!(add) {
+      let account = Addr.validate!(member.addr);
+      let previous: U64? = None;
+      if $state.members[account]? {
+        let weight = $state.members[account];
+        previous = Some(weight);
+        total = total.checked_sub!(weight);
+      }
+      total = total.checked_add!(member.weight);
+      diffs.push(Diff(member.addr, previous, Some(member.weight)));
+      $state.members[account] = member.weight;
+    }
+    for address in remove {
+      let account = Addr.validate!(address);
+      if $state.members[account]? {
+        let weight = $state.members[account];
+        diffs.push(Diff(address, Some(weight), None));
+        total = total.checked_sub!(weight);
+        $state.members[account].remove();
+      }
+    }
+    $state.total = total;
+    let list: List[Addr] = $state.subscribers ?? [];
+    for hook in list {
+      exec! Wasm.#execute(hook, serialize!(Callback.#MemberChangedHook(diffs)));
+    }
+  }
+}

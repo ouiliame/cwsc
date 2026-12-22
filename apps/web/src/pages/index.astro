@@ -1,57 +1,99 @@
 ---
 import Shell from '@/layouts/Shell.astro';
 import Illustration from '@/components/Illustration.astro';
-import { fullRust, source } from '@/generated/site.json';
-import { asset, href } from '@/utils/site';
+import { source } from '@/generated/site.json';
+import { asset, href, migration } from '@/utils/site';
 import Icon from '@/components/Icon.astro';
-import Target from '@/components/Target.astro';
-import Copy from '@/components/Copy.astro';
-import Counter from '@/components/Counter.astro';
+import Fiddle from '@/components/Fiddle.astro';
+import Code from '@/components/Code.astro';
+import { products, productPath } from '@/components/marketing/products';
+import { artifacts, chains, date } from '@/content/chains/_checks.json';
+import owner from '../../samples/examples/Counter.cws?raw';
 import '@/styles/home.css';
-const description = 'CWScript is a language for writing smart contracts that compile to Rust for CosmWasm.';
-const install = 'bun install && bun run build';
-const links = [
-  ['Language', 'What $state means and how a handler becomes a message.', 'language/contracts/'],
-  ['Examples', 'The Counter contract and other projects you can compile.', 'examples/'],
-  ['Design', 'Why handlers and enum variants share the # prefix.', 'design/'],
-  ['Inception', 'The history of the TypeScript compiler.', 'inception/'],
-  ['Compiler', 'The path from a .cws file to a Rust crate.', 'compiler/'],
-];
+
+const description = 'CWScript is a language for writing CosmWasm smart contracts. Run a contract in your browser and compare its message handlers with the Rust the compiler generates.';
+const matched = chains.filter(p => p.scope === 'matched' && p.passes === artifacts.length);
+const reset = owner.match(/  exec #reset[\s\S]*?\n  }/)![0].replace(/^  /gm,'');
+const survey = new Date(date).toLocaleDateString('en-US',{timeZone:'UTC',dateStyle:'long'});
 ---
-<Shell title="CWScript | A language for CosmWasm smart contracts" description={description}>
+<Shell title="CWScript | CosmWasm smart contract language" description={description}>
   <main id="main" class="home wrap" data-pagefind-body>
     <section class="hero">
       <div>
-        <h1 data-pagefind-meta="title"><img src={asset('mark')} width="80" height="80" alt=""/>CWScript</h1>
-        <p>A language for writing smart contracts that compile to Rust for CosmWasm.</p>
+        <h1 data-pagefind-meta="title"><img src={asset('mark')} width="72" height="72" alt=""/>CWScript</h1>
+        <p>A programming language for CosmWasm smart contracts.</p>
+        <div class="hero-text">A smart contract decides who can change a shared record on a blockchain. In CWScript, you define each request alongside the rules for accepting it, and the compiler turns both into Rust.</div>
+        <a class="home-target" href={href('status/')}><img src={asset('cosmwasm')} width="22" height="22" alt=""/>Targets cosmwasm-std 1.5</a>
         <div class="actions">
-          <a class="primary" href={href('learn/overview/')}>Read the docs <Icon name="arrow" size={17}/></a>
-          <div class="install">
-            <a href={href('learn/install/')} title="Install from the cwsc repository" aria-label="Installation instructions">cwsc $</a>
-            <code>{install}</code><Copy text={install} label="Copy install command"/>
-          </div>
+          <a class="primary" href={href('tour/')}>Take the tour <Icon name="arrow" size={17}/></a>
+          <a href={href('#counter')}>Run a contract ↓</a>
         </div>
       </div>
-      <div class="print">
-        <Illustration path="home" fallback="hero"/>
+      <Illustration path="home" number="01" fallback="hero"/>
+    </section>
+    <section class="home-demo" id="counter">
+      <div class="demo-heading">
+        <h2>Run the Counter contract</h2><span class="rule"></span><span>Local simulation</span>
+      </div>
+      <p>CosmWasm runs the contract whenever someone sends it a message. In this simulation the count starts at 7. Anyone can add one, and the next person to ask for the count will see 8.</p>
+      <Fiddle code={source} sample="Counter" hint="Send #increment once, then use #count to read the new value of 8."/>
+      <div class="counter-notes">
+        <a href={href('learn/tutorial/')}>Counter tutorial <Icon name="arrow" size={15}/></a>
+        <a href={href('start/cosmwasm/')}>Introduction to CosmWasm <Icon name="arrow" size={15}/></a>
       </div>
     </section>
-    <div class="demo-heading">
-      <h2>Counter</h2><span class="rule"></span><Target/>
-    </div>
-    <Counter/>
-    <div class="counter-notes">
-      {fullRust ? <details>
-        <summary>{source.split('\n').length} lines of CWScript produce {fullRust.split('\n').length} lines of Rust. <Icon name="down" size={14}/></summary>
-        <p>The site compiles Counter.cws at build time and counts every line in the source and generated <code>src/lib.rs</code>, including blank lines. The Rust file includes the runtime context and message types.</p>
-      </details> : <p>Each tab shows the Rust that <code>cwsc</code> generates for one part of the contract.</p>}
-      <a href={href('learn/tutorial/')}>Counter tutorial <Icon name="arrow" size={15}/></a>
-    </div>
-    <section class="directory" aria-label="Documentation">
-      <h2>Documentation</h2>
+    <section class="chapter">
       <div>
-        {links.map(([label, text, path]) => <a href={href(path)}><strong>{label}</strong><span>{text}</span><Icon name="arrow"/></a>)}
+        <h2>Message handlers</h2>
+        <p>A handler is the part of a contract that runs when a particular message arrives. To let only the owner reset the count, you can add a handler that checks who sent the request.</p>
+        <p>In this version of Counter, the chain supplies the sender’s address in <code>$info.sender</code>. If it differs from the owner’s saved address, <code>#reset</code> stops at <code>Unauthorized</code>. Only the owner reaches the line that saves a new count, which defaults to zero.</p>
+        <nav><a href={href('rust/')}>CWScript and Rust <Icon name="arrow" size={15}/></a><a href={href('solidity/')}>CWScript and Solidity <Icon name="arrow" size={15}/></a></nav>
+      </div>
+      <div class="reset-demo">
+        <Code code={reset} title="Counter.cws" open={false}/>
+        <a href={href('learn/owner/')}>Run the owner check <Icon name="arrow" size={15}/></a>
       </div>
     </section>
+    <section class="chapter">
+      <div>
+        <h2>Contract examples</h2>
+        <p>A <a href={href('examples/nameservice/')}>name registry</a> remembers which address owns a name. A <a href={href('examples/cw20/')}>token contract</a> keeps a balance for each account and updates two balances on a transfer.</p>
+        <p>In the <a href={href('examples/terraswap-pair/')}>TerraSwap example</a>, several contracts work together. One holds the assets that traders exchange, while a separate token contract tracks each depositor’s share.</p>
+        <nav><a href={href('examples/')}>Runnable examples <Icon name="arrow" size={15}/></a><a href={href('ports/')}>Contract ports <Icon name="arrow" size={15}/></a></nav>
+      </div>
+      <Illustration path="examples" number="02"/>
+    </section>
+    <section class="chapter" id="tools">
+      <div>
+        <h2><img src={asset('cube')} alt="" width="32" height="32"/>CWScript developer tools</h2>
+        <p>The browser editor and the command line use the same compiler. You can try a contract here without installing Rust or connecting a wallet.</p>
+        <div class="tool-index">{products.map(p => <a href={href(productPath(p.slug))}>
+          <span>{p.name}</span><span>{p.summary}</span><Icon name="arrow" size={14}/>
+        </a>)}</div>
+      </div>
+      <Illustration path="playground" number="03"/>
+    </section>
+    <section class="chapter">
+      <div>
+        <h2>CosmWasm chain compatibility</h2>
+        <p>To run a contract on a network such as Osmosis or Neutron, you build the generated Rust into a WebAssembly file. Each network decides which files it accepts and who can upload them.</p>
+        <p>CWScript targets the older <code>cosmwasm-std</code> 1.5 library. The generated code uses numeric IDs to match outgoing requests with replies. <a href={migration}>CosmWasm 2.0</a> also lets a contract attach data for its own reply handler.</p>
+        <p>On {survey}, {artifacts.length} example files passed offline checks for {matched.length} network configurations after a build tool replaced unsupported memory instructions. These checks involved no network deployments.</p>
+        <nav><a href={href('chains/')}>Chain checks <Icon name="arrow" size={15}/></a><a href={href('status/')}>Compiler limits <Icon name="arrow" size={15}/></a></nav>
+      </div>
+      <Illustration path="status" number="04"/>
+    </section>
+    <section class="chapter">
+      <div>
+        <h2>Getting started with CWScript</h2>
+        <p>The <a href={href('tour/')}>illustrated tour</a> begins with a stored count. By the tenth example, one contract asks another to update that count. Each example runs in this tab.</p>
+        <p>For a first project of your own, the <a href={href('build/projects/')}>project guide</a> explains how source files fit together. The <a href={href('design/')}>design notes</a> explain why the language treats a message differently from a function call.</p>
+        <nav><a href={href('start/cwscript/')}>Read the docs <Icon name="arrow" size={15}/></a><a href={href('language/contracts/')}>Language reference <Icon name="arrow" size={15}/></a></nav>
+      </div>
+      <Illustration path="compiler" number="05"/>
+    </section>
+    <nav class="home-links" aria-label="About CWScript">
+      <a href={href('inception/')}>Language history</a><a href={href('credits/')}>Contributors</a><a href={href('press/')}>Press and brand</a>
+    </nav>
   </main>
 </Shell>

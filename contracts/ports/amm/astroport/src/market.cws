@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// CWScript adaptation, 2026-12-22. Astroport, astroport-fi/astroport-core
+// e5193b3903f01324424395022126d4e66258f887. See README.md for differences.
+
+export enum AssetInfo { #NativeToken(denom: String), #Token(contract_addr: String) }
+export enum PairType { #Xyk {}, #Stable {}, #Custom([String]) }
+export struct PairInfo(asset_infos: [AssetInfo; 2], contract_addr: String, liquidity_token: String, pair_type: PairType)

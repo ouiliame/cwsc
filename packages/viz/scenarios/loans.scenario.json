@@ -1,0 +1,23 @@
+{
+  "id":"loans",
+  "title":"Lending book",
+  "description":"This model counts 80% of the collateral value toward each loan. Health measures how much of the debt that covers. Below 100% the loan qualifies for liquidation. The model records no sales.",
+  "sources":["Loans.cws"],
+  "actors":{"owner":[],"alice":[],"bob":[],"carol":[]},
+  "parameters":{"price":{"label":"Price per unit","min":2,"max":20,"step":1,"value":8}},
+  "steps":[
+    {"label":"Set the price to 12","sender":"owner","code":1,"msg":{"price":12}},
+    {"label":"Record Alice’s loan","sender":"owner","address":"contract0","msg":{"record":{"account":"alice","units":24,"debt":100}}},
+    {"label":"Record Bob’s loan","sender":"owner","address":"contract0","msg":{"record":{"account":"bob","units":18,"debt":100}}},
+    {"label":"Record Carol’s loan","sender":"owner","address":"contract0","msg":{"record":{"account":"carol","units":12,"debt":100}}},
+    {"label":"Update the collateral price","sender":"owner","address":"contract0","msg":{"reprice":{"price":"$price"}}}
+  ],
+  "metrics":{
+    "Alice · %":{"address":"contract0","query":{"health":{"account":"alice"}}},
+    "Bob · %":{"address":"contract0","query":{"health":{"account":"bob"}}},
+    "Carol · %":{"address":"contract0","query":{"health":{"account":"carol"}}},
+    "Price":{"address":"contract0","state":"price"}
+  },
+  "lending":{"accounts":{"alice":"Alice · %","bob":"Bob · %","carol":"Carol · %"},"line":100},
+  "view":"lending"
+}

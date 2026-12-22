@@ -955,8 +955,10 @@ export class ReplyDefn extends AstNode<'ReplyDefn'> {
   }
 }
 
-/** Migration handler: `migrate() { ... }` */
+/** Host-only entry points both receive mutable storage and no sender. */
 export class MigrateDefn extends AstNode<'MigrateDefn'> {
+  public host: 'migrate' | 'sudo' = 'migrate';
+  public transparent = false;
   public $kind: 'MigrateDefn' = 'MigrateDefn';
 
   constructor(
@@ -1006,6 +1008,10 @@ export class StateBlockDefn extends AstNode<'StateBlockDefn'> {
 }
 
 export class StateItemDefn extends AstNode<'StateItemDefn'> {
+  public snapshot = false;
+  public keyAnnotation?: string;
+  public storageKey?: string;
+  get namespace() { return this.storageKey ?? this.name.value; }
   public $kind: 'StateItemDefn' = 'StateItemDefn';
   constructor(
     public doc: DocComment | null,
@@ -1017,6 +1023,10 @@ export class StateItemDefn extends AstNode<'StateItemDefn'> {
 }
 
 export class StateMapDefn extends AstNode<'StateMapDefn'> {
+  public snapshot = false;
+  public keyAnnotation?: string;
+  public storageKey?: string;
+  get namespace() { return this.storageKey ?? this.name.value; }
   public $kind: 'StateMapDefn' = 'StateMapDefn';
   constructor(
     public doc: DocComment | null,

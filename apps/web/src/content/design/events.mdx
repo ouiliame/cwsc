@@ -1,28 +1,32 @@
 ---
 title: Named events
-label: Named events
 order: 13
-description: An event has fields in CWScript. The CosmWasm response carries an event name and a sequence of text attributes.
+description: An event lets a contract include details of a call in the transaction result. Clients can use those details to reconstruct a history that the contract never stores.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 
+<span id="a-reading-in-the-transaction-record" class="heading-alias" />
 
-## A reading in the transaction record
+## Event attributes in transaction results
 
 Gauge declares `Measured` with a station ID followed by the number of units. The declaration gives the generator enough information to label each argument when the handler emits a reading.
 
 <Pair id="measured"/>
 
-The two calls to `add_attribute` use the declared names. The generator converts both values to text, even though [the incoming JSON](/design/types/) encoded them differently. A native test observed a `wasm-measured` event with `station` equal to `"7"` and `units` equal to `"42"`. The host supplies the prefix.
+The two calls to `add_attribute` use the declared names. The generator converts both values to text, even though [the incoming JSON](/design/types/) encoded them differently. In a native test the event had `station` equal to `"7"` and `units` equal to `"42"`. The test host added the prefix `wasm-`, so clients saw the name `wasm-measured`.
 
-## An event or a query
+<span id="an-event-or-a-query" class="heading-alias" />
 
-The event describes one call. The `latest` query reads the last saved number. If two stations report in succession, the query can only recover the later reading. A consumer that kept both transaction events could recover both readings and their station IDs.
+## Event history and state queries
 
-That difference is why the handler saves a value and emits an event. The host can include the event in a transaction result without making it part of the contract’s storage.
+If station 7 reports 42 units and another station then reports 50, the `latest` query returns only 50. The contract saves just the number, so even the identity of the second station is missing from that answer.
 
-## A second public vocabulary
+A client that kept both transaction results can still tell which station reported 42. It can read the station ID and number of units together in the first event.
 
-The short positional call depends on declaration order. An event consumer depends on the resulting attribute names and text encodings. Changing a field name can break an indexer without changing the contract’s execute messages at all.
+<span id="a-second-public-vocabulary" class="heading-alias" />
 
-Relay’s [anonymous event](/design/calls/#the-next-sender) takes a shorter path. The generated handler adds a single attribute directly to the response. A consumer looking for a separate named event would miss it.
+## Event field compatibility
+
+The call to `emit` supplies values in declaration order. An indexer, a program that collects events for later searches, looks up the attributes by name. Renaming `station` could break that lookup even if every execute message still worked.
+
+Relay’s [anonymous event](/design/calls/#sender-of-a-self-call) takes a shorter path. The generated handler adds a single attribute directly to the response. A consumer looking for a separate named event would miss it.

@@ -1,12 +1,13 @@
 ---
-title: "Errors and failure"
-description: "A contract can report an error with a name and fields. A fail! expression ends the current call with that error."
-label: "Errors"
+title: "Contract errors"
+description: "A contract error tells the caller why a request failed. Declare a named error with any fields you need, then use fail! to end the call with that error."
 order: 27
 ---
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A named error
+<span id="a-named-error" class="heading-alias" />
+
+## Named error declarations
 
 The form `error Name(fields)` uses typed parameters. An error without fields has empty parentheses. The example rejects an initial value below 5 and records the required minimum in the error.
 
@@ -20,10 +21,14 @@ A named error becomes a variant of `ContractError`. The compiler also generates 
 
 <Sample rust="threshold.fail" />
 
-The Rust value carries `minimum`. The generated display text here contains only the variant name. A client receiving error text cannot count on receiving every field.
+Although the Rust value carries `minimum`, the generated text includes only the variant name. A client that receives just the text cannot recover the required minimum from it.
 
-## Text and propagation
+<span id="text-and-propagation" class="heading-alias" />
+
+## Error messages and propagation
 
 A [string](/language/strings/) after `fail!` becomes a contract error that displays the supplied text. A [fallible helper](/language/functions/) can pass that error to its caller. A [try block](/language/try/) can handle a selected local error.
+
+## Errors in outgoing messages
 
 The result of an outgoing execute message arrives after the current handler returns. A local catch cannot handle a later failure in another contract. That case needs a [submessage](/language/submessages/) with an error reply.

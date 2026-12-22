@@ -1,0 +1,19 @@
+contract Classic {
+  enum Route { #Treasury }
+  enum Treasury { #TaxRate {}, #TaxCap(denom: String) }
+  struct TerraQueryWrapper { route: Route, query_data: Treasury }
+  struct TaxRate { rate: Dec }
+  struct TaxCap { cap: U128 }
+  #instantiate() {}
+  query #deduct(coin: Coin) -> Coin {
+    let rates = TerraQueryWrapper(Route.#Treasury, Treasury.#TaxRate());
+    let caps = TerraQueryWrapper(Route.#Treasury, Treasury.#TaxCap(coin.denom));
+    let rate = query! Chain.#query[TerraQueryWrapper, TaxRate](rates);
+    let cap = query! Chain.#query[TerraQueryWrapper, TaxCap](caps);
+    let scale = Dec.one().atomics();
+    let denominator = scale.checked_add!(rate.rate.atomics());
+    let deduction = coin.amount.multiply_ratio!(scale, denominator);
+    if deduction > cap.cap { deduction = cap.cap; }
+    return Coin(coin.amount.checked_sub!(deduction), coin.denom);
+  }
+}

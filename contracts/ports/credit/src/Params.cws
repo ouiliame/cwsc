@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Adapted from Mars 216e0a83, contracts/params and packages/types/src/params. See NOTICE.
+import { AssetParams, LiquidationBonus, HlsParams } from "./Types.cws"
+
+contract MarsParams {
+  struct Update(add_or_update: SetAsset)
+  struct SetAsset(params: AssetParams)
+  state {
+    owner: Addr
+    target: Dec
+    assets[String]: AssetParams
+  }
+
+  fn validate_strategy!(strategy: HlsParams?) {
+    if strategy? { fail! "High leverage strategies are unavailable"; }
+  }
+
+  fn validate_bonus!(bonus: LiquidationBonus) {
+    if bonus.starting_lb > Dec.percent(10) or bonus.slope < Dec.one() or bonus.slope > Dec.percent(500) {
+      fail! "Invalid initial bonus or slope";
+    }
+    if bonus.min_lb > Dec.percent(10) or bonus.max_lb < Dec.percent(5) or bonus.max_lb > Dec.percent(30) or bonus.min_lb > bonus.max_lb {
+      fail! "Invalid bonus limits";
+    }
+  }
+
+  fn validate_target!(target: Dec) {
+    if target < Dec.one() or target > Dec.percent(200) { fail! "Target health factor outside [1, 2]"; }
+  }
+
+  #instantiate(owner: String, target_health_factor: Dec) {
+    nonpayable!($info);
+    validate_target!(target_health_factor);
+    $state.owner = Addr.validate!(owner);
+    $state.target = target_health_factor;
+  }
+
+  exec #update_target_health_factor([target: Dec]) {
+    nonpayable!($info);
+    if $info.sender != $state.owner { fail! "Unauthorized"; }
+    validate_target!(target);
+    $state.target = target;
+  }
+
+  exec #update_asset_params([update: Update]) {
+    nonpayable!($info);
+    if $info.sender != $state.owner { fail! "Unauthorized"; }
+    let params = update.add_or_update.params;
+    validate_strategy!(params.credit_manager.hls);
+    if not Bank.valid_denom(params.denom) { fail! "Invalid denom"; }
+    if params.liquidation_threshold > Dec.one() or params.max_loan_to_value >= params.liquidation_threshold {
+      fail! "Invalid loan or liquidation threshold";
+    }
+    validate_bonus!(params.liquidation_bonus);
+    if params.protocol_liquidation_fee >= Dec.one() { fail! "Invalid protocol fee"; }
+    $state.assets[params.denom] = params;
+    emit event(action="update_asset_params", denom=params.denom);
+  }
+
+  query #asset_params(denom: String) -> AssetParams { return $state.assets[denom]; }
+  query #target_health_factor() -> Dec { return $state.target; }
+}

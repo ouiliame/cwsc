@@ -1,0 +1,34 @@
+---
+import { products } from './products';
+import editor from '../../../../../editors/vscode/screenshot.png?url';
+const images = import.meta.glob<string>('../../../../../packages/brand/campaign/{loops,screenshots}/*.webp', { import:'default',query:'?url',eager:true });
+interface Props { product: typeof products[number]; compact?: boolean }
+const { product, compact } = Astro.props;
+const find = (dir:string) => images['../../../../../packages/brand/campaign/' + dir + '/' + product.slug + '.webp'];
+const src = product.slug === 'editors' ? editor : find('screenshots');
+const recording = find('loops');
+if (!src) throw Error('Missing screenshot for ' + product.name);
+---
+<figure>
+  {!compact && <div class="transport">
+    <span>{product.topic}</span>
+    {recording && <button hidden data-loop={recording} data-poster={src} aria-pressed="false">Play recording</button>}
+    <a href={src} download>{product.name} screenshot ↓</a>
+  </div>}
+  <a class:list={['screen', { preview: !compact && product.slug !== 'editors' }]} href={src} aria-label={'Full size ' + product.name + ' screenshot'}>
+    <img src={src} alt={product.caption} loading="lazy" width={product.slug==='editors'?1200:1440} height={product.slug==='editors'?798:900}/>
+  </a>
+  <figcaption class="screen-note">{product.caption}</figcaption>
+</figure>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-loop]')) {
+    const image = button.closest('figure')!.querySelector('img')!;
+    button.hidden = false;
+    button.onclick = () => {
+      const play = button.ariaPressed !== 'true';
+      image.src = play ? button.dataset.loop! : button.dataset.poster!;
+      button.ariaPressed = String(play);
+      button.textContent = play ? 'Stop recording' : 'Play recording';
+    };
+  }
+</script>

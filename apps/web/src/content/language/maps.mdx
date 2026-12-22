@@ -1,23 +1,26 @@
 ---
 title: "Storage maps"
 description: "A storage map gives each key its own entry. A missing entry can mean something different from a stored zero."
-label: "Maps"
 order: 4
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## One entry per address
+<span id="one-entry-per-address" class="heading-alias" />
 
-The brackets in `visits[Addr]: U32` hold the key type. An indexed expression supplies a key of that type. Here the writer uses the immediate sender, while a reader supplies a string for validation.
+## Address keys
+
+In `visits[Addr]: U32`, the key is an address and the stored value is a count. The check-in handler uses the sender’s address as its key. A query takes an address as text and validates it before looking up the count.
 
 <Sample name="Visits" />
 
 <Sample rust="visits" />
 
-## First write
+<span id="first-write" class="heading-alias" />
 
-A compound update receives an optional old value. For this number, `unwrap_or_default` yields zero on the first visit. The first increment therefore stores 1.
+## Map assignments and updates
+
+The first time an address checks in, the map has no previous count for it. The generated update uses `unwrap_or_default` to start at zero, so the first increment stores 1.
 
 <Sample rust="visits.update" />
 
@@ -25,7 +28,7 @@ A direct assignment replaces one entry without reading it. Compound updates need
 
 ## Missing keys
 
-<ApiTable caption="A missing key and an existing zero"
+<ApiTable caption="Missing map keys and stored zeros"
   columns={["Access", "Missing entry", "Stored zero"]}
   rows={[
     ["$state.visits[key]", "Load error", "0"],
@@ -37,7 +40,9 @@ A direct assignment replaces one entry without reading it. Compound updates need
 
 The question mark after `may_load` in Rust propagates storage and decoding errors. Only a missing key gets the fallback here. If the stored value itself is optional, the fallback path also flattens an absent inner value.
 
-## Membership and removal
+<span id="membership-and-removal" class="heading-alias" />
+
+## Map membership and removal
 
 The query `#seen` asks whether a key exists. The `in` operator checks the storage key without decoding the count. Its inverse is `not in`.
 

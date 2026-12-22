@@ -1,0 +1,3 @@
+// MANTRA-Chain/mantrachain@43387ac1, x/tokenfactory/types/before_send.go
+export struct Transfer(from: String, to: String, amount: Coin)
+export enum BankHook { #BlockBeforeSend([Transfer]), #TrackBeforeSend([Transfer]) }

@@ -3,7 +3,7 @@ import { EditorView, EditorState, StateEffect, sourceState, position, locate, se
 import { display } from './receipts';
 import { changedLine, generated } from './rust';
 import type { Lesson } from '@cwscript/academy';
-import type { Report } from './checks.worker';
+import type { Report } from './checks';
 
 const root = $('#main');
 const { starter, solution, checks, companions }: Lesson = JSON.parse(root.dataset.exercise!);
@@ -143,6 +143,11 @@ function check(manual = true) {
     root.dataset.state = passed ? 'passed' : 'mismatch';
   }
 
+  // A returning student's saved draft always runs against the real worker.
+  if (!manual && source() === starter) {
+    finish(JSON.parse($('#starter-report').textContent!));
+    return;
+  }
   timeout = window.setTimeout(() => finish({ error: 'The run timed out. Your code is still in the editor.' }), 12000);
   try {
     worker = new Worker(root.dataset.worker!, { type: 'module' });

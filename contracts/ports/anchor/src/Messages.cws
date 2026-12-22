@@ -1,0 +1,40 @@
+// Modified from Anchor Protocol e8853fa, packages/moneymarket. See NOTICE and LICENSE.
+export enum ModelQuery {
+  #BorrowRate(market_balance: U128, total_liabilities: Dec, total_reserves: Dec)
+}
+export struct BorrowRate(rate: Dec)
+
+export enum OracleQuery { #Price(base: String, quote: String) }
+export struct Price(rate: Dec, last_updated_base: U64, last_updated_quote: U64)
+
+export enum CustodyMsg {
+  #LockCollateral(borrower: Addr, amount: U128),
+  #UnlockCollateral(borrower: Addr, amount: U128),
+  #LiquidateCollateral(liquidator: Addr, borrower: Addr, amount: U128),
+  #DistributeRewards {}
+}
+export enum BidHook { #ExecuteBid(liquidator: Addr, fee_address: Addr, repay_address: Addr) }
+
+// The two strings in a collateral row are a token address and a decimal integer.
+export enum LiquidationQuery {
+  #LiquidationAmount(borrow_amount: U128, borrow_limit: U128, collaterals: List[[String; 2]], collateral_prices: List[Dec])
+}
+export struct LiquidationAmount(collaterals: List[[String; 2]])
+
+export enum OverseerQuery {
+  #BorrowLimit(borrower: Addr, block_time: U64),
+  #Config {}
+}
+export struct BorrowLimit(borrower: Addr, borrow_limit: U128)
+export struct Rates(target_deposit_rate: Dec, threshold_deposit_rate: Dec)
+
+export enum MarketQuery {
+  #EpochState(block_height: U64, distributed_interest: U128),
+  #BorrowerInfo(borrower: Addr, block_height: U64)
+}
+export struct EpochState(exchange_rate: Dec, aterra_supply: U128)
+export struct BorrowerInfo(borrower: Addr, interest_index: Dec, loan_amount: U128)
+export enum MarketMsg {
+  #RepayStableFromLiquidation(borrower: Addr, prev_balance: U128),
+  #ExecuteEpochOperations(deposit_rate: Dec, target_deposit_rate: Dec, threshold_deposit_rate: Dec, distributed_interest: U128)
+}

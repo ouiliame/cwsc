@@ -1,39 +1,50 @@
 ---
-title: Two meanings of else
-label: Recovery
+title: Else branches in try statements and expressions
+label: Try and else
 order: 12
-description: In the current compiler, else runs after success in a try statement. In a try expression it supplies a value after failure.
+description: A try statement lets a handler respond to particular errors. A try expression supplies a value to the surrounding code. In this compiler, moving a call from one form to the other reverses which outcome selects else.
 ---
+import ApiTable from '@/components/ApiTable.astro'
 import Pair from '@/content/compiler/_Pair.astro'
 
-## Statement form
+<span id="statement-form" class="heading-alias" />
 
-The [helper from Recovery](/design/errors/) rejects 0 with `Bad` and 1 with `Other`. The statement below handles only `Bad`. Its `else` writes 9 after a successful check.
+## Success branch in a try statement
+
+The [helper from Recovery](/design/errors/) rejects 0 with `Bad` and 1 with `Other`. The statement below catches `Bad` and saves 8. Its `else` branch saves 9 when the check succeeds.
 
 <Pair id="statement"/>
 
 The generated match sends an unmatched error back to the caller. That differs from the [earlier guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/errors.mdx), which described `else` as the place for remaining errors.
 
-## Value form
+<span id="value-form" class="heading-alias" />
 
-Here the check supplies the value of a local variable. Success keeps the helper’s return value. Either error selects 9.
+## Fallback value in a try expression
+
+Here the result of the check initializes a local variable. If the check succeeds, the variable gets the number the helper returned. Either error selects the fallback value 9.
 
 <Pair id="expression"/>
 
-In the Rust tab, the branch that returns 9 now matches an error. A single spelling is doing two different jobs.
+Compare the two Rust tabs. The statement saves 9 in the `Ok` branch, while the expression returns 9 in the `Err` branch.
 
-## The same inputs in both handlers
+<span id="the-same-inputs-in-both-handlers" class="heading-alias" />
+
+## Handler results by input
 
 These results come from native calls to the generated entry points. A number is the value read back from storage after success. An error is the result of the execute call.
 
-| Input | Strict call | Statement | Expression |
-| --- | --- | --- | --- |
-| 0 | `Bad` | 8 | 9 |
-| 1 | `Other` | `Other` | 9 |
-| 7 | 7 | 9 | 7 |
+<ApiTable caption="Stored values and errors by handler"
+  columns={["Input", "#strict", "Try statement", "Try expression"]}
+  rows={[
+    ["0", "Bad", "8", "9"],
+    ["1", "Other", "Other", "9"],
+    ["7", "7", "9", "7"],
+  ]} />
 
-The last row catches a particularly easy mistake. Moving the call into a local binding changes what happens on the successful path, even when no error occurs.
+With input 7 the helper succeeds in every column. The statement discards the returned 7 and runs `else`, saving 9. The expression keeps 7, so a test that exercises only failures would miss a change to successful calls.
 
-## Limits of the translation
+<span id="limits-of-the-translation" class="heading-alias" />
+
+## Error propagation in longer try blocks
 
 These examples each have one fallible call inside the `try` body. The [block visitor](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) has separate paths for statements and expressions. A longer body can take a different path. Where the precise error matters, the strict form preserves it for the caller.

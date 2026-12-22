@@ -1,0 +1,21 @@
+import { FungibleToken } from "../bindings/src/lib.cws";
+
+// Retire a caller's attached units of a burnable TX token.
+contract RetireUnits extends FungibleToken {
+  state {
+    denom: String
+    retired[Addr]: U128
+  }
+
+  #instantiate(denom: String) { $state.denom = denom; }
+
+  exec #retire() {
+    let units = must_pay!($info, $state.denom);
+    let previous = $state.retired[$info.sender] ?? 0;
+    $state.retired[$info.sender] = previous.checked_add!(units);
+    let data = burn($env.contract.address, Coin(units, $state.denom));
+    exec! Stargate.#send("/coreum.asset.ft.v1.MsgBurn", data);
+  }
+
+  query #retired(address: Addr) -> U128 { return $state.retired[address] ?? 0; }
+}

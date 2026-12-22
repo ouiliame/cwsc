@@ -2,7 +2,6 @@
 import Shell from '@/layouts/Shell.astro';
 import { asset, href } from '@/utils/site';
 import { grammar } from '@cwscript/grammar';
-import cube from '../../../../../packages/brand/original/terran-one.png?url';
 import { tools } from './config';
 import './studio.css';
 
@@ -16,10 +15,10 @@ const description = page === 'studio'
   <main id="main" class="studio" data-page={page} data-grammar={JSON.stringify(grammar.patterns)}
     data-compiler={asset('bundle')} data-source={asset('source')} data-pagefind-body>
     <div class="st-head">
-      <h1><img src={cube} alt="Terran One" width="32" height="32"/>{tools[page]}</h1>
+      <h1><img src={asset('cube')} alt="Terran One" width="32" height="32"/>{tools[page]}</h1>
       <nav aria-label="Workspace">
-        <a href={href('studio/')} id="visual" aria-current={page === 'studio' && 'page'}>{page === 'studio' ? 'Visualizer' : tools.studio}</a>
-        <a href={href('studio/')} id="pipeline-link">Pipeline</a>
+        <a href={href('studio/')} id="visual" aria-current={page === 'studio' && 'page'}>{page === 'studio' ? 'Trace' : tools.studio}</a>
+        <a href={href('studio/')} id="pipeline-link">Compiler</a>
         <a href={href('explorer/')} aria-current={page === 'explorer' && 'page'}>{tools.explorer}</a>
       </nav>
       <div class="st-actions">
@@ -53,8 +52,8 @@ const description = page === 'studio'
     </div>
     <div class="st-foot">
       <div><img src={asset('cosmwasm')} alt="" width="18" height="18"/>Target <a href={href('status/')}>cosmwasm-std 1.5</a></div>
-      <details><summary>What changed in 2.x?</summary>
-        <p>CosmWasm 2.0 added <code>payload</code> to <code>SubMsg</code> and <code>Reply</code>. Tests that validate addresses now need Bech32 addresses. This workspace uses the older 1.5 API.</p>
+      <details><summary>CosmWasm 2.x API changes</summary>
+        <p>This workspace uses the older 1.5 API. In CosmWasm 2.0, a contract can attach a <code>payload</code> to a submessage and retrieve it in the reply. Tests that validate addresses in 2.0 need Bech32 addresses.</p>
         <a href="https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200">Official migration notes ↗</a>
       </details>
       <a href={href('studio/NOTICE.txt')}>Simulator licenses</a>

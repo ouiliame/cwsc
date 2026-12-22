@@ -1,6 +1,6 @@
-Bob now buys through the desk. His 3 `uink` travel with the call to `Desk.#buy`. The desk then sends a separate message to `Press.#swap`.
+Funds belong to the message that carries them. When Bob sends 3 `uink` to `Desk.#buy`, the desk has to include that payment in its own call to `Press.#swap`.
 
-The press checks the funds attached to that second message. The starter sends an empty list, so the press returns `BadPayment`. The desk has no error handler, so the chain cancels the whole purchase and Bob keeps his ink.
+The starter sends an empty list, so the press returns `BadPayment`. Because the desk has no error handler, the chain cancels the whole purchase and Bob keeps his ink.
 
 ## Task
 
@@ -10,6 +10,8 @@ The press should receive all 3 units of ink and Bob should receive 6 prints. The
 
 The third argument of `Wasm.#execute` supplies the outgoing funds. The incoming list is available in `$info.funds`.
 
-## What Rust sees
+## WasmMsg funds in Rust
+
+<a name="what-rust-sees"></a>
 
 `WasmMsg::Execute` has separate `msg` and `funds` fields. The buyer’s address goes in the encoded message. The payment goes in `funds`.

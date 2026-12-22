@@ -9,12 +9,12 @@ import rust from './rust';
 export type { Chapter, Checks, Coin, Json, Lesson, Step } from './data';
 
 export const chapters: Chapter[] = [
-  { title: 'A print counter', lessons: counter },
-  { title: 'Customers and permissions', lessons: owner },
+  { title: 'Counter state and messages', lessons: counter },
+  { title: 'Sender addresses and permissions', lessons: owner },
   { title: 'Deposits and refunds', lessons: ink },
-  { title: 'The desk and the press', lessons: messages },
-  { title: 'A swap between two contracts', lessons: swap },
-  { title: 'The generated Rust', lessons: rust },
+  { title: 'Cross-contract calls and replies', lessons: messages },
+  { title: 'Atomic swaps', lessons: swap },
+  { title: 'Generated Rust', lessons: rust },
 ];
 
 export const course = {

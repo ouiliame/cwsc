@@ -1,0 +1,21 @@
+{
+  "name": "@cwscript/client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {
+    "test": "bun test --timeout 60000 ./tests",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "oxlint ."
+  },
+  "devDependencies": {
+    "cwsc": "workspace:*",
+    "@cwscript/engine": "workspace:*",
+    "@types/bun": "1.5.0",
+    "typescript": "5.9.3",
+    "ajv": "8.20.0",
+    "@iarna/toml": "^2.2.5",
+    "@cwscript/registry": "workspace:*"
+  }
+}

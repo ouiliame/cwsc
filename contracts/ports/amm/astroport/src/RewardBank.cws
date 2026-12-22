@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Test double for the vesting contract. Only the designated contract
+// can request payment from the coins supplied at instantiation.
+contract RewardBank {
+  state { distributor: Addr; denom: String }
+
+  #instantiate(distributor: String, denom: String) {
+    $state.distributor = Addr.validate!(distributor);
+    $state.denom = denom;
+  }
+
+  exec #claim(recipient: String, amount: U128) {
+    if $info.sender != $state.distributor { fail! "Unauthorized"; }
+    let user = Addr.validate!(recipient);
+    exec! Bank.#send(user, [Coin(amount, $state.denom)]);
+  }
+
+  query #balance() -> U128 {
+    let balance = query! Bank.#balance($env.contract.address, $state.denom);
+    return balance.amount;
+  }
+}

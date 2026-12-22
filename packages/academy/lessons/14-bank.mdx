@@ -1,6 +1,6 @@
-The shop now records credit by customer. Alice deposits 6 units of ink and Bob deposits 3. The contract holds all 9 at one address.
+To refund a customer, the shop has to send coins from its bank balance to the customer’s address. Alice deposits 6 units of ink and Bob deposits 3, so the bank holds all 9 at the shop’s address.
 
-A refund requires a bank transfer. `exec! Bank.#send` adds a message to the handler’s response. The chain processes it after the handler returns. The first argument names the recipient. The second is a list. Here `Coin(amount, "uink")` builds its only entry.
+The handler adds a transfer to its response with `exec! Bank.#send`. The first argument names the recipient and the second lists the coins to send, here just `Coin(amount, "uink")`. The chain processes the transfer after the handler returns.
 
 ## Task
 
@@ -10,6 +10,8 @@ Alice’s refund should return 6 units to Alice, leaving 3 at the shop for Bob. 
 
 The code saves the sender in `customer` to find the correct credit. That address should receive the payment too.
 
-## What Rust sees
+## BankMsg recipients in Rust
+
+<a name="what-rust-sees"></a>
 
 The handler returns a `Response` containing a `BankMsg::Send`. Its `to_address` field is a string, and `amount` is a list of coins.

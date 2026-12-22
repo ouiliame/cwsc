@@ -1,0 +1,271 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// CWScript adaptation, 2026-12-22. Astroport, astroport-fi/astroport-core
+// e5193b3903f01324424395022126d4e66258f887. See README.md for differences.
+
+contract AstroXyk {
+  enum AssetInfo { #NativeToken(denom: String), #Token(contract_addr: String) }
+  enum PairType { #Xyk {}, #Stable {} }
+  struct PairInfo(asset_infos: [AssetInfo; 2], contract_addr: String, liquidity_token: String, pair_type: PairType)
+  struct Asset(info: AssetInfo, amount: U128)
+  struct Pool(assets: [Asset; 2], total_share: U128)
+  struct Quote(return_amount: U128, spread_amount: U128, commission_amount: U128)
+  struct Reverse(offer_amount: U128, spread_amount: U128, commission_amount: U128)
+  struct Fees(fee_address: String?, total_fee_bps: U16, maker_fee_bps: U16)
+  enum FactoryQuery { #FeeInfo(pair_type: PairType) }
+  struct Minter(minter: String, cap: U128?)
+  struct Holder(address: String, amount: U128)
+  struct TokenInit(name: String, symbol: String, decimals: U8, initial_balances: List[Holder], mint: Minter)
+  enum Hook {
+    #Swap(ask_asset_info: AssetInfo?, belief_price: Dec?, max_spread: Dec?, to: String?),
+    #WithdrawLiquidity(assets: List[Asset]?)
+  }
+
+  state {
+    pair: PairInfo
+    factory: Addr
+    amp: U64
+  }
+  error Unauthorized()
+  error WrongAsset()
+  error FundsMismatch()
+  error InvalidAmount()
+  error MaxSpreadAssertion()
+  error AllowedSpreadAssertion()
+
+  fn kind() -> PairType { return PairType.#Xyk(); }
+
+  fn amplification!(params: Binary?) -> U64 {
+    if params? { fail! "XYK tracking parameters are unsupported"; }
+    return 0;
+  }
+
+  #instantiate(asset_infos: [AssetInfo; 2], token_code_id: U64, factory_addr: String, init_params?: Binary) {
+    if asset_infos[0] == asset_infos[1] { fail! WrongAsset(); }
+    $state.factory = Addr.validate!(factory_addr);
+    $state.amp = amplification!(init_params);
+    let address = String($env.contract.address);
+    $state.pair = PairInfo(asset_infos, address, "", kind());
+    let empty: List[Holder] = [];
+    let init = TokenInit("Pool liquidity shares", "uLP", 6, empty, Minter(address, None));
+    @reply.success(register_token)
+    exec! Wasm.#instantiate(code_id=token_code_id, msg=serialize!(init), label="Astroport LP");
+  }
+
+  reply.success register_token() {
+    let response = Wasm.#instantiate.parse_response!($data);
+    $state.pair.liquidity_token = response.contract_address;
+  }
+
+  fn index!(infos: [AssetInfo; 2], info: AssetInfo) -> U32 {
+    if infos[0] == info { return 0; }
+    if infos[1] == info { return 1; }
+    fail! WrongAsset();
+  }
+
+  fn balance!($, info: AssetInfo) -> U128 {
+    if info is AssetInfo.#NativeToken {
+      let coin = query! Bank.#balance($env.contract.address, info.denom);
+      return coin.amount;
+    }
+    return query! Cw20(info.contract_addr).#balance($env.contract.address);
+  }
+
+  fn fees!($) -> Fees {
+    let request = FactoryQuery.#FeeInfo(kind());
+    return query! Wasm.#smart[Fees]($state.factory, request);
+  }
+
+  fn rate(bps: U16) -> Dec { return Dec.ratio(U128(bps), U128(10000)); }
+
+  fn shares!(x: U128, y: U128, a: U128, b: U128, supply: U128, tolerance: Dec?, amp: U64) -> U128 {
+    if supply == 0 { return U128!(a.full_mul(b).isqrt()); }
+    let limit = tolerance ?? Dec.permille(5);
+    if limit > Dec.percent(50) { fail! AllowedSpreadAssertion(); }
+    let keep = Dec.one() - limit;
+    if Dec.ratio!(a, b) * keep > Dec.ratio!(x, y) or Dec.ratio!(b, a) * keep > Dec.ratio!(y, x) {
+      fail! "Max slippage assertion";
+    }
+    let left = a.multiply_ratio!(supply, x);
+    let right = b.multiply_ratio!(supply, y);
+    return left.min(right);
+  }
+
+  exec #provide_liquidity(assets: [Asset; 2], slippage_tolerance?: Dec, auto_stake?: Bool, receiver?: String) {
+    if auto_stake ?? false { fail! "Auto-staking is disabled"; }
+    let pair = $state.pair;
+    let i = index!(pair.asset_infos, assets[0].info);
+    let j = index!(pair.asset_infos, assets[1].info);
+    if i == j { fail! WrongAsset(); }
+    let reserves = [$.balance!(pair.asset_infos[0]), $.balance!(pair.asset_infos[1])];
+    let count: U32 = 0;
+    for asset in assets {
+      if asset.amount == 0 { fail! InvalidAmount(); }
+      if asset.info is AssetInfo.#NativeToken {
+        let matched = false;
+        for coin in $info.funds {
+          if coin.denom == asset.info.denom and coin.amount == asset.amount { matched = true; }
+        }
+        if not matched { fail! FundsMismatch(); }
+        count += 1;
+        // The bank has already credited the incoming coins. CW20 transfers run later.
+        let k = index!(pair.asset_infos, asset.info);
+        reserves[k] = reserves[k].checked_sub!(asset.amount);
+      } else {
+        exec! Cw20(asset.info.contract_addr).#transfer_from($info.sender, $env.contract.address, asset.amount);
+      }
+    }
+    if count != $info.funds.len() { fail! FundsMismatch(); }
+    let token = query! Cw20(pair.liquidity_token).#token_info();
+    let supply = token.total_supply;
+    let share = shares!(reserves[0], reserves[1], assets[i].amount, assets[j].amount,
+                        supply, slippage_tolerance, $state.amp);
+    if supply == 0 {
+      let locked = U128(1000);
+      share = share.checked_sub!(locked);
+      exec! Cw20(pair.liquidity_token).#mint($env.contract.address, locked);
+    }
+    if share == 0 { fail! InvalidAmount(); }
+    let recipient = Addr.validate!(receiver ?? String($info.sender));
+    exec! Cw20(pair.liquidity_token).#mint(recipient, share);
+    emit event(action="provide_liquidity", receiver=recipient, share=share);
+  }
+
+  fn compute_swap!(x: U128, y: U128, amount: U128, fee: Dec, amp: U64) -> Quote {
+    if x == 0 or y == 0 or amount == 0 { fail! InvalidAmount(); }
+    let gross = amount.multiply_ratio!(y, x.checked_add!(amount));
+    let spot = amount * Dec.ratio!(y, x);
+    let commission = gross * fee;
+    return Quote(gross - commission, spot.saturating_sub(gross), commission);
+  }
+
+  fn reverse!(x: U128, y: U128, amount: U128, fee: Dec, amp: U64) -> Reverse {
+    let keep = Dec.one() - fee;
+    let gross = amount * Dec.ratio!(Dec.one().atomics(), keep.atomics());
+    let offer = x.multiply_ratio!(gross, y.checked_sub!(gross));
+    let spot = offer * Dec.ratio!(y, x);
+    return Reverse(offer, spot.saturating_sub(gross), gross * fee);
+  }
+
+  fn assert_max_spread!(belief_price: Dec?, max_spread: Dec?, offer: U128, gross: U128, spread: U128) {
+    let limit = max_spread ?? Dec.permille(5);
+    if limit > Dec.percent(50) { fail! AllowedSpreadAssertion(); }
+    if belief_price? {
+      let expected = offer * Dec.ratio!(Dec.one().atomics(), belief_price.atomics());
+      if gross < expected and Dec.ratio!(expected - gross, expected) > limit { fail! MaxSpreadAssertion(); }
+    } else {
+      if Dec.ratio!(spread, gross.checked_add!(spread)) > limit { fail! MaxSpreadAssertion(); }
+    }
+  }
+
+  exec #swap(offer_asset: Asset, ask_asset_info?: AssetInfo, belief_price?: Dec, max_spread?: Dec, to?: String) {
+    if offer_asset.info is not AssetInfo.#NativeToken { fail! Unauthorized(); }
+    let paid = must_pay!($info, offer_asset.info.denom);
+    if paid != offer_asset.amount { fail! FundsMismatch(); }
+    delegate_exec! #exchange($info.sender, offer_asset, ask_asset_info, belief_price, max_spread, to);
+  }
+
+  exec #exchange(sender: Addr, offer: Asset, ask_asset_info?: AssetInfo, belief_price?: Dec, max_spread?: Dec, to?: String) {
+    if $info.sender != $env.contract.address { fail! Unauthorized(); }
+    let infos = $state.pair.asset_infos;
+    let i = index!(infos, offer.info);
+    let ask = infos[1 - i];
+    if ask_asset_info? { if ask_asset_info != ask { fail! WrongAsset(); } }
+    let received = $.balance!(offer.info);
+    let x = received.checked_sub!(offer.amount);
+    let y = $.balance!(ask);
+    let fees = $.fees!();
+    let quote = compute_swap!(x, y, offer.amount, rate(fees.total_fee_bps), $state.amp);
+    let amount = quote.return_amount;
+    let commission = quote.commission_amount;
+    assert_max_spread!(belief_price, max_spread, offer.amount, amount + commission, quote.spread_amount);
+    let recipient = Addr.validate!(to ?? String(sender));
+    if amount > 0 {
+      if ask is AssetInfo.#NativeToken {
+        exec! Bank.#send(recipient, [Coin(amount, ask.denom)]);
+      } else { exec! Cw20(ask.contract_addr).#transfer(recipient, amount); }
+    }
+    let maker = fees.fee_address;
+    let cut = commission * rate(fees.maker_fee_bps);
+    if maker? {
+      if cut > 0 {
+        if ask is AssetInfo.#NativeToken {
+          exec! Bank.#send(maker, [Coin(cut, ask.denom)]);
+        } else { exec! Cw20(ask.contract_addr).#transfer(maker, cut); }
+      }
+    }
+    emit event(action="swap", sender=sender, receiver=recipient, offer_amount=offer.amount,
+                     return_amount=amount, spread_amount=quote.spread_amount, commission_amount=commission);
+  }
+
+  fn redemption!($, amount: U128) -> [Asset; 2] {
+    let pair = $state.pair;
+    let token = query! Cw20(pair.liquidity_token).#token_info();
+    let ratio = Dec.zero();
+    if token.total_supply > 0 { ratio = Dec.ratio!(amount, token.total_supply); }
+    let left = pair.asset_infos[0];
+    let right = pair.asset_infos[1];
+    return [Asset(left, $.balance!(left) * ratio), Asset(right, $.balance!(right) * ratio)];
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    nonpayable!($info);
+    let account = Addr.validate!(sender);
+    let hook = deserialize![Hook](msg);
+    if hook is Hook.#Swap {
+      let { ask_asset_info, belief_price, max_spread, to } = hook;
+      let offer = Asset(AssetInfo.#Token(String($info.sender)), amount);
+      delegate_exec! #exchange(account, offer, ask_asset_info, belief_price, max_spread, to);
+      return None;
+    }
+    if String($info.sender) != $state.pair.liquidity_token { fail! Unauthorized(); }
+    let requested = hook.assets;
+    if requested? {
+      if not requested.is_empty() { fail! "Only proportional withdrawals are supported"; }
+    }
+    let refunds = $.redemption!(amount);
+    for refund in refunds {
+      if refund.amount > 0 {
+        if refund.info is AssetInfo.#NativeToken {
+          exec! Bank.#send(account, [Coin(refund.amount, refund.info.denom)]);
+        } else { exec! Cw20(refund.info.contract_addr).#transfer(account, refund.amount); }
+      }
+    }
+    exec! Cw20($info.sender).#burn(amount);
+    emit event(action="withdraw_liquidity", sender=sender, amount=amount);
+  }
+
+  query #pair() -> PairInfo { return $state.pair; }
+  query #share(amount: U128) -> [Asset; 2] { return $.redemption!(amount); }
+
+  query #pool() -> Pool {
+    let pair = $state.pair;
+    let token = query! Cw20(pair.liquidity_token).#token_info();
+    let left = pair.asset_infos[0];
+    let right = pair.asset_infos[1];
+    return Pool([Asset(left, $.balance!(left)), Asset(right, $.balance!(right))], token.total_supply);
+  }
+
+  query #simulation(offer_asset: Asset, ask_asset_info?: AssetInfo) -> Quote {
+    let infos = $state.pair.asset_infos;
+    let i = index!(infos, offer_asset.info);
+    let ask = infos[1 - i];
+    if ask_asset_info? { if ask_asset_info != ask { fail! WrongAsset(); } }
+    let fees = $.fees!();
+    let x = $.balance!(offer_asset.info);
+    let y = $.balance!(ask);
+    if x == 0 or y == 0 or offer_asset.amount == 0 { return Quote(0, 0, 0); }
+    return compute_swap!(x, y, offer_asset.amount, rate(fees.total_fee_bps), $state.amp);
+  }
+
+  query #reverse_simulation(ask_asset: Asset, offer_asset_info?: AssetInfo) -> Reverse {
+    let infos = $state.pair.asset_infos;
+    let i = index!(infos, ask_asset.info);
+    let offer = infos[1 - i];
+    if offer_asset_info? { if offer_asset_info != offer { fail! WrongAsset(); } }
+    let fees = $.fees!();
+    let x = $.balance!(offer);
+    let y = $.balance!(ask_asset.info);
+    if x == 0 or y == 0 or ask_asset.amount == 0 { return Reverse(0, 0, 0); }
+    return reverse!(x, y, ask_asset.amount, rate(fees.total_fee_bps), $state.amp);
+  }
+}

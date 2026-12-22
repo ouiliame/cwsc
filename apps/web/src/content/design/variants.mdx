@@ -1,31 +1,36 @@
 ---
 title: Enum variants
-label: Variants
 order: 7
-description: The # prefix marks one choice among alternatives. A data value can select a variant, just as an incoming message selects a handler.
+description: "An enum represents a choice between named cases called variants. The # prefix marks the chosen variant, just as it marks the handler an incoming message selects."
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 import Code from '@/components/Code.astro'
 
-## A location or no reading
+<span id="a-location-or-no-reading" class="heading-alias" />
 
-A survey instrument might have no reading yet. If it does, a point belongs with the reading. Two unrelated fields for validity and position would permit a contradictory record. The `Fix` enum keeps the point inside the case that needs it.
+## Enum variants with and without fields
+
+Until a survey instrument has a reading, there is no point to report. Storing a separate validity flag and position would let a caller supply coordinates for a missing reading. The `Fix` enum permits a point only in the `#Located` variant.
 
 <Pair id="variant"/>
 
 The initializer stores the case without a point. Later, the `record` handler constructs `Fix.#Located(p)`. The generated Rust supplies the field name `point` even though the constructor used a positional argument.
 
-## A data type and a message type
+<span id="a-data-type-and-a-message-type" class="heading-alias" />
+
+## Enum constructors and message handlers
 
 In `Fix.#Located` the author names the enclosing type. In `exec #record` the enclosing message type is implicit. The compiler groups the execute handlers into one enum. This is the parallel described in the [design notes](https://github.com/ouiliame/cwsc/blob/HEAD/docs/design.md).
 
-The dot already serves for access to fields such as `$info.sender`. The extra character makes the choice of a variant visible at the point of use. It also gives the lexer another category of identifier and makes a bare handler name a [diagnostic](/compiler/analysis/).
+A dot alone can mean field access, as in `$info.sender`. The hash sign tells the reader that `#Located` selects a variant. The lexer also recognizes it as a separate kind of name, which lets the compiler report a [missing hash sign](/compiler/analysis/) in a handler declaration.
 
-## The cost of a public variant
+<span id="the-cost-of-a-public-variant" class="heading-alias" />
+
+## JSON compatibility of new variants
 
 Here are the values returned by the `latest` query before and after `record` in a native test.
 
-<Code lang="json" title="After initialization" code={'"missing"'}/>
-<Code lang="json" title="After record" code={'{"located":{"point":{"x":3,"y":8}}}'}/>
+<Code lang="json" title="Initial query result" code={'"missing"'}/>
+<Code lang="json" title="Query result after record" code={'{"located":{"point":{"x":3,"y":8}}}'}/>
 
-A client that can decode every case today may reject a new one tomorrow. Adding a case to a public result type calls for the same compatibility review as adding a new response format.
+A client that accepts just the string `"missing"` and an object with a `located` field can decode both results. Adding a third variant can break that client even if both existing variants stay exactly the same.

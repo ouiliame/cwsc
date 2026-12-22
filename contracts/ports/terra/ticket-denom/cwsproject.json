@@ -1,0 +1,5 @@
+{
+  "name": "ticket-denom",
+  "version": "0.1.0",
+  "description": "Register a ticket denomination with Terra's token factory."
+}

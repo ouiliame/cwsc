@@ -1,20 +1,24 @@
 ---
-title: Checks and composition
-label: Checks and composition
+title: Static checks and contract composition
+label: Static checks and composition
 order: 3
-description: A parser can recognize a declaration even when the name is illegal or the handler uses data it cannot receive. Later passes check those rules against the tree.
+description: Static checks catch mistakes without running the contract. A handler can be valid according to the grammar and still use a value CosmWasm will never supply.
 ---
 import Issue from '@/content/compiler/_Issue.astro'
 import Code from '@/components/Code.astro'
 import { trace } from '@/content/compiler/_evidence.json'
 
-## Recovery in the parser
+<span id="recovery-in-the-parser" class="heading-alias" />
 
-ANTLR can recover from a missing token and build a plausible tree. For a contract, that could mean translating a different operation than the author intended. The [parser wrapper](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/parser/CWScriptParser.ts) collects errors from both lexer and parser. If either reported an error, the wrapper returns an empty source tree with the diagnostics.
+## Parser error recovery
 
-Counter parses cleanly. The [trace script](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/src/content/compiler/_trace.mjs) makes two independent edits in memory to exercise the next two checks. Neither edit changes the example on disk.
+ANTLR can fill in a missing token to keep parsing after an error. That helps it find more mistakes, but generating a contract from that tree could give the inserted token a meaning the author never intended. If the lexer or parser reports an error, the [parser wrapper](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/parser/CWScriptParser.ts) returns the diagnostics with an empty source tree.
 
-## The syntax validator
+Counter parses cleanly. To show which errors still get through the parser, the [trace script](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/src/content/compiler/_trace.mjs) checks two copies of the contract with one change apiece.
+
+<span id="the-syntax-validator" class="heading-alias" />
+
+## Handler name validation
 
 The first edit removes the hash sign from the reset declaration. The parser accepts an ordinary identifier here. That gives the [syntax validator](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/parser/syntax-validator.ts) a chance to report the specific rule for execute names.
 
@@ -24,20 +28,24 @@ The public diagnostic counts lines and columns from 1. The name begins at offset
 
 ## Static analysis
 
-The second edit replaces the owner query’s stored value with a reference to the sender. This expression is legal in the reset handler. The enclosing query changes which names are available.
+The second edit makes the owner query return `$info.sender`. The reset handler uses that expression to check who sent the transaction. A query has no sender information, so the very same expression is invalid inside the query.
 
 <Issue id="sender"/>
 
 The [analysis visitor](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/semantics/static-analysis-visitor.ts) checks direct uses of `$info` in queries and writes to state there. It also checks duplicate declarations and some type mismatches. Cargo still has to type-check the Rust.
 
-Both edited inputs return an empty file object. The unchanged file reaches generation with this diagnostic list.
+For both edits the compiler returns diagnostics without generating any files. With the original Counter, the list of diagnostics is empty and generation can proceed.
 
 <Code lang="json" title="Counter.cws · diagnostics" code={JSON.stringify(trace.diagnostics)}/>
 
-## Imports and composition
+<span id="imports-and-composition" class="heading-alias" />
 
-The [CLI](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/cli.ts) records a file before following its relative imports. A repeated edge can then reuse the parsed file. Each imported path is relative to the file that contains it. The browser receives only one source string.
+## Import resolution
 
-Counter has no imports and contains one contract. The [composition pass](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/semantics/composition.ts) selects it directly. When there are several contracts it uses an explicit export or the unique local leaf. It merges inherited members and checks interface requirements before the generator indexes the result.
+The [command-line compiler](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/cli.ts) resolves each relative import from the file that contains it. It records each file before following that file’s imports. If two contracts import the same definition, the compiler can reuse the file it parsed the first time. The browser playground receives only one source file.
+
+## Contract composition
+
+Before generating Rust the [composition pass](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/semantics/composition.ts) has to choose the contract to build. Counter is the only contract in its file. For a file with several contracts, use an explicit export or leave just one local contract that no other local contract extends. The compiler then combines the inherited declarations and checks that the result satisfies each required interface.
 
 The [Stride example](/design/interfaces/) shows how an error in an inherited declaration points back to the parent. Counter has no parent, so the generator sees the reset body exactly where we found it in the [syntax tree](/compiler/syntax/).

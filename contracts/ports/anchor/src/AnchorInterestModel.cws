@@ -1,0 +1,28 @@
+// Modified from Anchor Protocol e8853fa, contracts/interest_model. See NOTICE and LICENSE.
+import { BorrowRate } from "./Messages.cws"
+
+contract AnchorInterestModel {
+  struct ModelConfig(owner: Addr, base_rate: Dec, interest_multiplier: Dec)
+  state { model: ModelConfig }
+
+  #instantiate(owner: Addr, base_rate: Dec, interest_multiplier: Dec) {
+    nonpayable!($info);
+    $state.model = ModelConfig(owner, base_rate, interest_multiplier);
+  }
+
+  exec #update_config(owner: Addr?, base_rate: Dec?, interest_multiplier: Dec?) {
+    nonpayable!($info);
+    let old = $state.model;
+    if $info.sender != old.owner { fail! "Unauthorized"; }
+    $state.model = ModelConfig(owner ?? old.owner, base_rate ?? old.base_rate, interest_multiplier ?? old.interest_multiplier);
+  }
+
+  query #config() -> ModelConfig { return $state.model; }
+
+  query #borrow_rate(market_balance: U128, total_liabilities: Dec, total_reserves: Dec) -> BorrowRate {
+    let assets = Dec(market_balance) + total_liabilities - total_reserves;
+    let utilization = Dec.zero();
+    if assets > Dec.zero() { utilization = total_liabilities / assets; }
+    return BorrowRate(utilization * $state.model.interest_multiplier + $state.model.base_rate);
+  }
+}

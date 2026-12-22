@@ -51,7 +51,7 @@ const refund = `contract Ink {
 export default [
   lesson(
     '11-funds',
-    'The coins attached to a call',
+    'Check the number of attached coins',
     `contract Ink {
   state { deposits: U32 }
   error OneCoin()
@@ -72,7 +72,7 @@ export default [
 
   lesson(
     '12-denom',
-    'The wrong denomination',
+    'Validate the payment denomination',
     deposit,
     '    if paid.denom != "uink" { fail! WrongDenom(); }\n',
     ''
@@ -80,7 +80,7 @@ export default [
 
   lesson(
     '13-amount',
-    'Large amounts in JSON',
+    'Add U128 coin amounts',
     deposit,
     '+= paid.amount',
     '+= U128(1)'
@@ -88,7 +88,7 @@ export default [
 
   lesson(
     '14-bank',
-    'A refund to the depositor',
+    'Refund a deposit by bank transfer',
     refund,
     'Bank.#send(customer,',
     'Bank.#send($env.contract.address,'
@@ -96,7 +96,7 @@ export default [
 
   lesson(
     '15-replay',
-    'A second refund request',
+    'Prevent duplicate refunds',
     refund,
     '    $state.credit[customer] = U128(0);\n',
     ''

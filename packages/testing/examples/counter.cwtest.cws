@@ -1,0 +1,28 @@
+import { Counter } from "../../../contracts/examples/counter/src/Counter.cws";
+
+contract CounterTests extends Counter {
+  state { recovered: Bool }
+
+  exec #test_round_trip() {
+    exec! $.#increment();
+    exec! $.#decrement();
+    exec! $.#check_zero();
+  }
+
+  exec #check_zero() {
+    if $state.count != 0 { fail! "Expected a zero count"; }
+  }
+
+  exec #test_decrement_at_zero() {
+    @reply.error(recover)
+    exec! $.#decrement();
+    exec! $.#check_recovery();
+  }
+
+  reply.error recover() { $state.recovered = true; }
+
+  exec #check_recovery() {
+    if not ($state.recovered ?? false) { fail! "Expected an error reply"; }
+    exec! $.#check_zero();
+  }
+}

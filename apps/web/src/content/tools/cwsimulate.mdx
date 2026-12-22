@@ -1,0 +1,43 @@
+---
+title: CWSimulate
+description: CWSimulate runs contracts on a simulated blockchain in your browser. You can repeat a trade with a different price limit and check each account’s balance after the trade succeeds or fails.
+---
+import Trade from '@/components/simulate/Trade.astro';
+
+Each example in the [scenario gallery](/simulate/) runs a sequence of transactions. The simulator records a separate block for each transaction so that you can inspect the result and the balances and storage at that point.
+
+## TerraSwap pool reserves
+
+A TerraSwap pool holds two kinds of coins that traders can exchange. In this example the pool starts with 100,000 units of `uaaa` and 400,000 units of `ubbb`. When Bob offers `uaaa`, the pool sends him `ubbb`. The more he buys in one trade, the less he gets per unit of `uaaa`.
+
+<Trade />
+
+At block 4, Bob limits the difference between the price before the trade and the average price he pays to 0.1%. The contract rejects his order, so his balances stay the same. At block 5 he allows a larger difference. [Compare the transfers](/simulate/?scenario=terraswap&view=flow) with the [rejected transaction](/simulate/?scenario=terraswap&view=messages&block=4).
+
+## Compare simulation branches
+
+In [Counter](/simulate/?scenario=counter), select **Branch & compare**. The original run stays on the left, or above the branch on a phone. Set **Reset value** to zero and select block 6.
+
+The original counter drops from 8 to 7. The second counter already holds zero, so the contract rejects the subtraction. **Table** shows the count at each block. **Copy link** preserves both sets of inputs and the selected block. Queries you type stay in this tab.
+
+## Numeric queries
+
+In the [CW20 example](/simulate/?scenario=cw20&view=chart), open **Chart a query**. Leave the address at `contract0` and enter `{"token_info":{}}` as the query. Enter `total_supply` as the field path and select **Plot**.
+
+Alice’s transfer to Bob changes who owns the tokens, so the total supply stays at 100. Issuing 20 new tokens raises the supply to 120 and burning 10 leaves 110.
+
+## Run a compiled contract
+
+In [CWFiddle](/studio/), select Counter and **Release Wasm**. The simulator loads a WebAssembly module built from the example. An edited source file needs the interpreter, which can also show the individual statements that ran.
+
+A transaction can change several contracts at once. The [TerraSwap pair](/examples/terraswap-pair/) asks a separate token contract to issue shares. A failed token transfer can undo the entire deposit. [Explorer](/explorer/) shows the blocks and storage from the chain in this tab.
+
+<span id="scope" class="heading-alias" />
+
+## Local simulation limits
+
+The gallery runs compiled WebAssembly for Counter, AtomicSwap, CW20 and the single-pool TerraSwap example. The lending and voting examples use the CWScript interpreter. A run in the gallery has its own history, separate from CWFiddle.
+
+The [host implementation](https://github.com/ouiliame/cwsc/tree/HEAD/packages/cwsimulate) supplies local accounts and a bank. It cannot establish the gas cost or upload rules of a public chain. The [chain profiles](/chains/) describe separate checks on compiled files.
+
+The [project credits](/credits/) distinguish the simulator and its predecessors.

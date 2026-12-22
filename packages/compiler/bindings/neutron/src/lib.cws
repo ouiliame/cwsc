@@ -1,0 +1,37 @@
+contract Neutron {
+  enum NeutronMsg {
+    #CreateDenom(subdenom: String),
+    #RemoveInterchainQuery(query_id: U64),
+    #RegisterInterchainQuery(query_type: String, keys: List[StorageKey], transactions_filter: String, connection_id: String, update_period: U64)
+  }
+  struct StorageKey { path: String, key: Binary }
+  enum NeutronQuery {
+    #FullDenom(creator_addr: String, subdenom: String)
+  }
+  struct FullDenomResponse { denom: String }
+  enum NeutronCallback { #KvQueryResult(query_id: U64) }
+  state { operator: Addr last_query: U64 }
+  sudo([callback: NeutronCallback]) {
+    if callback is NeutronCallback.#KvQueryResult {
+      let { query_id } = callback;
+      $state.last_query = query_id;
+    }
+  }
+  query #last_query() -> U64 { return $state.last_query; }
+  #instantiate() { $state.operator = $info.sender; }
+  exec #create(subdenom: String) {
+    if $info.sender != $state.operator { fail! "Only the operator can create a denomination"; }
+    exec! Chain.#send[NeutronMsg](NeutronMsg.#CreateDenom(subdenom));
+  }
+  exec #register(keys: List[StorageKey], connection: String, period: U64) {
+    if $info.sender != $state.operator { fail! "Only the operator can register a query"; }
+    exec! Chain.#send[NeutronMsg](NeutronMsg.#RegisterInterchainQuery("kv", keys, "", connection, period));
+  }
+  exec #remove(query_id: U64) {
+    if $info.sender != $state.operator { fail! "Only the operator can remove a query"; }
+    exec! Chain.#send[NeutronMsg](NeutronMsg.#RemoveInterchainQuery(query_id));
+  }
+  query #denom(creator: String, subdenom: String) -> FullDenomResponse {
+    return query! Chain.#query[NeutronQuery, FullDenomResponse](NeutronQuery.#FullDenom(creator, subdenom));
+  }
+}

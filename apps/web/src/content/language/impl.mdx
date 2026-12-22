@@ -7,13 +7,19 @@ order: 20
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A receiver
+<span id="a-receiver" class="heading-alias" />
 
-The type name after `impl` needs brackets, even when the parameter list is empty. A method with `self` first can refer to the receiver’s fields. The example adds two offsets and computes the squared length of the result, 25.
+## Method receivers
+
+The **receiver** is the value on which you call a method. Put `self` first in the parameter list to access its fields. In `impl Offset[]`, the brackets are required even though `Offset` has no type parameters.
+
+The `#distance` query adds two offsets to get the coordinates (3, 4). It then calls `squared` on that result, so the query returns 9 + 16, or 25.
 
 <Sample name="Vectors" />
 
-## Generated methods
+<span id="generated-methods" class="heading-alias" />
+
+## Generated Rust methods
 
 An ordinary receiver method here borrows the value. The operator method instead supplies the implementation of Rust’s addition trait.
 

@@ -1,0 +1,62 @@
+// Copyright 2022 DAO DAO. Modified from cw-vesting 2.7.1. BSD-3-Clause.
+contract Stream {
+  enum Denom { #Native([String]) }
+  enum Schedule { #SaturatingLinear }
+  state {
+    recipient: Addr
+    denom: String
+    start: U64
+    duration: U64
+    total: U128
+    paid: U128
+  }
+
+  #instantiate(owner: String?, recipient: String, title: String, description: String?,
+    total: U128, denom: Denom, schedule: Schedule, start_time: Timestamp?,
+    vesting_duration_seconds: U64, unbonding_duration_seconds: U64) {
+    if owner? { fail! "Only irrevocable streams are supported"; }
+    if denom is Denom.#Native {
+      let unit = denom[0];
+      if not Bank.valid_denom(unit) { fail! "Invalid denomination"; }
+      let paid = must_pay!($info, unit);
+      if paid != total { fail! "Fund the entire stream"; }
+      $state.denom = unit;
+    }
+    let start = start_time ?? $env.block.time;
+    let end = start.seconds().checked_add!(vesting_duration_seconds);
+    if vesting_duration_seconds == 0 or end <= $env.block.time.seconds() { fail! "Invalid duration"; }
+    $state.start = start.seconds();
+    $state.duration = vesting_duration_seconds;
+    $state.recipient = Addr.validate!(recipient);
+    $state.total = total;
+    $state.paid = 0;
+  }
+
+  // Rounding applies to the accrued total, independent of the withdrawal frequency.
+  fn accrued!($state, now: U64) -> U128 {
+    if now <= $state.start { return U128(0); }
+    let elapsed = now - $state.start;
+    if elapsed >= $state.duration { return $state.total; }
+    return $state.total.multiply_ratio!(U128(elapsed), U128($state.duration));
+  }
+
+  exec #distribute(amount: U128?) {
+    nonpayable!($info);
+    let claimable = $.accrued!($env.block.time.seconds()) - $state.paid;
+    let payout = amount ?? claimable;
+    if payout == 0 or payout > claimable { fail! "Invalid withdrawal"; }
+    $state.paid += payout;
+    exec! Bank.#send($state.recipient, [Coin(payout, $state.denom)]);
+  }
+
+  query #vested(t: Timestamp?) -> U128 {
+    let time = t ?? $env.block.time;
+    return $.accrued!(time.seconds());
+  }
+  query #distributable(t: Timestamp?) -> U128 {
+    let time = t ?? $env.block.time;
+    let vested = $.accrued!(time.seconds());
+    return vested.saturating_sub($state.paid);
+  }
+  query #total_to_vest() -> U128 { return $state.total; }
+}

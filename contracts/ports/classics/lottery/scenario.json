@@ -1,0 +1,28 @@
+{
+  "id": "lottery-tickets",
+  "title": "LoTerra ticket registration",
+  "description": "Each ticket costs 1,000,000 ust. A buyer can register combinations for another player. A referee chooses a sold ticket in this local exercise, so the draw provides no randomness.",
+  "sources": ["src/TicketBook.cws"],
+  "actors": {
+    "referee": [],
+    "addr0000": [{"denom":"ust","amount":"9000000"}],
+    "addr0001": []
+  },
+  "steps": [
+    {"label":"Set the registration deadline","sender":"referee","code":1,"msg":{"denom_stable":"ust","block_time_play":1700000020}},
+    {"label":"Register three combinations","sender":"addr0000","address":"contract0","msg":{"register":{"combination":["1e3fab","abcdef","123456"]}},"funds":[{"denom":"ust","amount":"3000000"}]},
+    {"label":"Try an uppercase letter","sender":"addr0000","address":"contract0","msg":{"register":{"combination":["1E3fab"]}},"funds":[{"denom":"ust","amount":"1000000"}]},
+    {"label":"Add two combinations","sender":"addr0000","address":"contract0","msg":{"register":{"combination":["affe3b","098765"]}},"funds":[{"denom":"ust","amount":"2000000"}]},
+    {"label":"Buy two tickets for another player","sender":"addr0000","address":"contract0","msg":{"register":{"address":"addr0001","combination":["aaaaaa","bbbbbb"]}},"funds":[{"denom":"ust","amount":"2000000"}]},
+    {"label":"Try to enter after closing","sender":"addr0000","address":"contract0","msg":{"register":{"combination":["1e3fae"]}},"funds":[{"denom":"ust","amount":"1000000"}]},
+    {"label":"Select the winning ticket","sender":"referee","address":"contract0","msg":{"draw":{"code":"aaaaaa"}}},
+    {"label":"Collect the prize","sender":"addr0001","address":"contract0","msg":{"collect":{}}},
+    {"label":"Try to collect twice","sender":"addr0001","address":"contract0","msg":{"collect":{}}}
+  ],
+  "metrics": {
+    "Tickets": {"address":"contract0","query":{"count_ticket":{"lottery_id":1}}},
+    "Players": {"address":"contract0","query":{"count_player":{"lottery_id":1}}}
+  },
+  "view": "flow",
+  "focus": 8
+}

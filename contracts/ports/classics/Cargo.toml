@@ -1,0 +1,28 @@
+[package]
+name = "classics-comparison"
+version = "0.1.0"
+publish = false
+edition = "2021"
+
+[dev-dependencies]
+cosmwasm-std = "~1.5.0"
+cw-multi-test = "=0.20.1"
+cw20-base = { version = "=1.1.2", features = ["library"] }
+cw4-group = { version = "=1.1.2", features = ["library"] }
+cw3-fixed-multisig = { version = "=1.1.2", features = ["library"] }
+cw20-stake = { git = "https://github.com/DA0-DA0/dao-contracts", rev = "92c44e593e6a0677a437e028514ce207efbd4d66", features = ["library"] }
+cw-vesting = { git = "https://github.com/DA0-DA0/dao-contracts", rev = "92c44e593e6a0677a437e028514ce207efbd4d66", features = ["library"] }
+cw-dsp-nft-market = { git = "https://github.com/disperze/cw-contracts", rev = "4e714808835a7dc8af4c5868c3fcf93a69dbf893" }
+icns-resolver = { git = "https://github.com/icns-xyz/icns", rev = "a8ff699de102e79b3c37f41a932c722d37cab36b", features = ["library"] }
+serde_json = "1"
+multisig = { path = "cw3/build/multisig", features = ["library"] }
+group = { path = "cw4/build/group", features = ["library"] }
+weight-log = { path = "cw4/build/weight-log", features = ["library"] }
+stake-pool = { path = "cw20-stake/build/stake-pool", features = ["library"] }
+stream = { path = "stream/build/stream", features = ["library"] }
+escrow = { path = "market/build/escrow", features = ["library"] }
+certificate = { path = "market/build/certificate", features = ["library"] }
+synthetic-mint = { path = "mirror/build/synthetic-mint", features = ["library"] }
+ticket-book = { path = "lottery/build/ticket-book", features = ["library"] }
+resolver = { path = "names/build/resolver", features = ["library"] }
+directory = { path = "names/build/directory", features = ["library"] }

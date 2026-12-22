@@ -86,6 +86,19 @@
         "sharp": "0.34.5",
       },
     },
+    "packages/client": {
+      "name": "@cwscript/client",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@cwscript/engine": "workspace:*",
+        "@cwscript/registry": "workspace:*",
+        "@iarna/toml": "^2.2.5",
+        "@types/bun": "1.5.0",
+        "ajv": "8.20.0",
+        "cwsc": "workspace:*",
+        "typescript": "5.9.3",
+      },
+    },
     "packages/compiler": {
       "name": "cwsc",
       "version": "1.0.0",
@@ -122,11 +135,35 @@
         "typescript": "5.9.3",
       },
     },
+    "packages/doc": {
+      "name": "@cwscript/doc",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@cwscript/registry": "workspace:*",
+        "@types/bun": "1.5.0",
+        "antlr4ts": "^0.5.0-alpha.4",
+        "cwsc": "workspace:*",
+        "typescript": "5.9.3",
+      },
+    },
     "packages/engine": {
       "name": "@cwscript/engine",
       "version": "0.1.0",
+      "dependencies": {
+        "@noble/hashes": "2.5.1",
+      },
       "devDependencies": {
         "@types/bun": "1.5.0",
+        "cwsc": "workspace:*",
+        "typescript": "5.9.3",
+      },
+    },
+    "packages/fmt": {
+      "name": "@cwscript/fmt",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/bun": "1.5.0",
+        "antlr4ts": "^0.5.0-alpha.4",
         "cwsc": "workspace:*",
         "typescript": "5.9.3",
       },
@@ -141,12 +178,42 @@
         "shiki": "4.8.0",
       },
     },
+    "packages/lint": {
+      "name": "@cwscript/lint",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/bun": "1.5.0",
+        "cwsc": "workspace:*",
+        "typescript": "5.9.3",
+      },
+    },
     "packages/registry": {
       "name": "@cwscript/registry",
       "version": "0.1.0",
       "dependencies": {
         "@iarna/toml": "^2.2.5",
         "zod": "^3.22.4",
+      },
+      "devDependencies": {
+        "@types/bun": "1.5.0",
+        "typescript": "5.9.3",
+      },
+    },
+    "packages/testing": {
+      "name": "@cwscript/testing",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@cwscript/engine": "workspace:*",
+        "@types/bun": "1.5.0",
+        "typescript": "5.9.3",
+      },
+    },
+    "packages/viz": {
+      "name": "@cwscript/viz",
+      "version": "0.1.0",
+      "dependencies": {
+        "@cwscript/cwsimulate": "workspace:*",
+        "@cwscript/engine": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "1.5.0",
@@ -288,13 +355,25 @@
 
     "@cwscript/brand": ["@cwscript/brand@workspace:packages/brand"],
 
+    "@cwscript/client": ["@cwscript/client@workspace:packages/client"],
+
     "@cwscript/cwsimulate": ["@cwscript/cwsimulate@workspace:packages/cwsimulate"],
+
+    "@cwscript/doc": ["@cwscript/doc@workspace:packages/doc"],
 
     "@cwscript/engine": ["@cwscript/engine@workspace:packages/engine"],
 
+    "@cwscript/fmt": ["@cwscript/fmt@workspace:packages/fmt"],
+
     "@cwscript/grammar": ["@cwscript/grammar@workspace:packages/grammar"],
 
+    "@cwscript/lint": ["@cwscript/lint@workspace:packages/lint"],
+
     "@cwscript/registry": ["@cwscript/registry@workspace:packages/registry"],
+
+    "@cwscript/testing": ["@cwscript/testing@workspace:packages/testing"],
+
+    "@cwscript/viz": ["@cwscript/viz@workspace:packages/viz"],
 
     "@cwscript/web": ["@cwscript/web@workspace:apps/web"],
 

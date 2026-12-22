@@ -1,0 +1,6 @@
+{
+  "name": "xion-platform",
+  "version": "0.1.0",
+  "package": true,
+  "description": "XION platform transfers for CosmWasm 1.5"
+}

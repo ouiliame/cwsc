@@ -1,0 +1,91 @@
+// Copyright 2020 0xantman. Modified from LoTerra 2.0.0. Apache-2.0.
+contract TicketBook {
+  struct Entries { combination: List[String] }
+  state {
+    denom: String
+    close_time: U64
+    entries[Addr]: List[String]
+    players: U128
+    tickets: U128
+    winning: String
+    prizes[String]: U128
+    counts[String]: U128
+    claimed[Addr]: Bool
+    referee: Addr
+  }
+
+  #instantiate(denom_stable: String, block_time_play: U64) {
+    nonpayable!($info);
+    if block_time_play <= $env.block.time.seconds() { fail! "Draw time must be in the future"; }
+    $state.denom = denom_stable;
+    $state.close_time = block_time_play;
+    $state.referee = $info.sender;
+    $state.players = 0;
+    $state.tickets = 0;
+  }
+
+  fn validate!(code: String) {
+    if code.len() != 6 { fail! "Expected six hexadecimal digits"; }
+    if Hex.encode(Hex.decode!(code)) != code { fail! "Use lowercase hexadecimal"; }
+  }
+
+  exec #register(address: String?, combination: List[String]) {
+    if $env.block.time.seconds() > $state.close_time { fail! "Registration closed"; }
+    let player = Addr.validate!(address ?? String($info.sender));
+    let paid = must_pay!($info, $state.denom);
+    let count = U128(0);
+    for code in combination {
+      validate!(code);
+      count += 1;
+    }
+    if count * U128(1000000) != paid { fail! "Expected 1000000 per ticket"; }
+    if not $state.entries[player]? { $state.players += 1; }
+    let tickets: List[String] = $state.entries[player] ?? [];
+    for code in combination {
+      tickets.push(code);
+      $state.counts[code] += 1;
+    }
+    $state.entries[player] = tickets;
+    $state.tickets = $state.tickets.checked_add!(count);
+    emit event(action="register", buyer=$info.sender, amount_ticket_purchased=count);
+  }
+
+  // A local referee selects a sold combination, so this draw is predictable.
+  exec #draw(code: String) {
+    nonpayable!($info);
+    if $info.sender != $state.referee { fail! "Referee required"; }
+    if $env.block.time.seconds() <= $state.close_time { fail! "Registration open"; }
+    if $state.winning? { fail! "Already drawn"; }
+    let winners: U128 = $state.counts[code] ?? 0;
+    if winners == 0 { fail! "Choose a sold ticket"; }
+    $state.winning = code;
+    $state.prizes[code] = $state.tickets.multiply_ratio!(U128(1000000), winners);
+  }
+
+  exec #collect(address: String?) {
+    nonpayable!($info);
+    let player = Addr.validate!(address ?? String($info.sender));
+    if $state.claimed[player]? { fail! "Already paid"; }
+    let code = $state.winning;
+    let amount = U128(0);
+    for ticket in $state.entries[player] {
+      if ticket == code { amount = amount.checked_add!($state.prizes[code]); }
+    }
+    if amount == 0 { fail! "No winning tickets"; }
+    $state.claimed[player] = true;
+    exec! Bank.#send(player, [Coin(amount, $state.denom)]);
+  }
+
+  query #combination(lottery_id: U64, address: String) -> Entries {
+    if lottery_id != 1 { fail! "Unknown draw"; }
+    return Entries($state.entries[Addr.validate!(address)]);
+  }
+  query #count_player(lottery_id: U64) -> U128 {
+    if lottery_id != 1 { return U128(0); }
+    return $state.players;
+  }
+  query #count_ticket(lottery_id: U64) -> U128 {
+    if lottery_id != 1 { return U128(0); }
+    return $state.tickets;
+  }
+}

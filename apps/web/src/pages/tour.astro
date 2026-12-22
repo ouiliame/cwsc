@@ -1,0 +1,104 @@
+---
+import Shell from '@/layouts/Shell.astro';
+import Nav from '@/components/marketing/Nav.astro';
+import Fiddle from '@/components/Fiddle.astro';
+import Icon from '@/components/Icon.astro';
+import { href } from '@/utils/site';
+import { plates } from '@/generated/site.json';
+import { readFileSync } from 'node:fs';
+
+const description = 'Run ten small CWScript contracts in your browser, from storing a count to asking a second contract for a result.';
+const steps = [
+  ['Tally','increment','Shared state','state',
+    'A contract uses storage to remember values between calls. Tally starts with a count of zero. Each time someone sends #increment, the code for that message, called a handler, adds one to the saved count.',
+    'Send #increment twice. State should show 2.'],
+  ['Reading','above','Read-only queries','query',
+    'A query reads a value without changing it. Here #above returns true only if the stored reading of 7 exceeds the limit you supply.',
+    'Run #above with the preset limit of 5. It returns true. Change the limit to 7 in Inputs to see why equality returns false.'],
+  ['Limit','instantiate','Optional parameters','types',
+    'The initializer runs when the chain creates a contract. Here the question mark makes the limit optional. The contract records whether the caller supplied a value, so it can tell a missing limit from zero.',
+    'Run #instantiate with {}. Then use Inputs with {"limit":0}. The limit changes from 10 to 0.'],
+  ['Notebook','set_note','Message arguments','messages',
+    'A message can carry values called arguments. The #set_note handler takes a string in the text argument and saves it in place of the previous note.',
+    'Send #set_note. In Inputs, change “First note” to “Second note” and run it again.'],
+  ['Votes','yes','Loops and lists','examples',
+    'A loop lets the contract count a whole list of votes in one query. For each true vote it adds one to a temporary total, so it can return the count without saving the ballots.',
+    'Run #yes with [true, false, true] in the votes field. The result is 2.'],
+  ['Visits','check_in','Storage maps','versions',
+    'A storage map keeps a separate value for each key. By using the sender’s address as the key, the contract can count visits separately for each person.',
+    'Use #check_in as alice, then as bob. Each address should have one visit.'],
+  ['Attendance','arrive','Contract events','inception',
+    'An event gives an application a record of something that happened. The check-in handler publishes the visitor and seat number without keeping a seating plan in storage.',
+    'Send #arrive. Trace shows the wasm-checked_in event for seat 7.'],
+  ['examples/Counter','reset','Owner permissions','tests',
+    'Alice created this counter with a count of 7. The reset handler compares the sender with the stored owner before it accepts a change.',
+    'Send #reset as bob. After Unauthorized, switch to alice and reset again. The count becomes 0.'],
+  ['Envelope','record','Contract self-calls','errors',
+    'A contract can reserve a handler for its own use by checking the sender’s address. Envelope sends itself #record when it starts, so the handler accepts the first note and rejects attempts by others to replace it.',
+    'Send #record as alice. The contract rejects the call and keeps “First note”.'],
+  ['Remote','increment','Cross-contract messages','playground',
+    'To use another contract, a handler needs its address. Remote saves the address of Tally so it can ask Tally to increment the count and later query it for the new value.',
+    'Read #value, send #increment and read #value again. The answer changes from 0 to 1.'],
+] as const;
+const id = (sample:string) => sample.split('/').pop()!.toLowerCase();
+const num = (i:number) => String(i+1).padStart(2,'0');
+---
+<Shell title="CWScript tour | Runnable contracts" description={description}>
+  <main id="main" class="wrap mk" data-pagefind-body>
+    <Nav/>
+    <div class="mk-head">
+      <div><h1 data-pagefind-meta="title">CWScript tour</h1>
+        <p>A smart contract is a program that runs on a blockchain. CWScript lets you write the rules for each message the program accepts. These ten examples run on separate simulated chains in your browser.</p>
+      </div>
+    </div>
+    <nav class="contents" aria-label="Tour steps">
+      {steps.map(([sample,,title],i) => <a href={href('tour/#'+id(sample))}><span>{num(i)}</span>{title}</a>)}
+    </nav>
+    {steps.map(([sample,suggest,title,art,body,hint],i) => {
+      const code = readFileSync('samples/'+(sample.includes('/')?'':'reference/src/')+sample+'.cws','utf8');
+      const plate = plates[art];
+      const next = steps[i+1];
+      return <section class="step" id={id(sample)}>
+        <div class="mk-copy">
+          <div class="eyebrow">Step {num(i)} / {steps.length}</div>
+          <h2><a href={href('tour/#'+id(sample))}>{title}</a></h2>
+          <p>{body}</p>
+          <img loading="lazy" src={href(plate.small)} width={plate.width} height={plate.height} alt={plate.alt}/>
+        </div>
+        <div class="lab">
+          <Fiddle code={code} sample={sample} suggest={suggest} hint={hint} focusLine={sample==='examples/Counter'?24:undefined}/>
+          <a class="advance" href={next ? href('tour/#'+id(next[0])) : href('academy/')}>
+            {next ? num(i+1)+' '+next[2] : 'Start the first Academy exercise'} <Icon name="arrow" size={16}/>
+          </a>
+        </div>
+      </section>
+    })}
+    <Nav/>
+  </main>
+</Shell>
+<style>
+  .contents { display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:4px 18px; padding-bottom:28px; font-size:13px }
+  .contents a { padding:6px 0 }
+  .contents span { color:var(--accent); margin-right:10px }
+  .step { display:grid; grid-template-columns: minmax(240px,1fr) minmax(0,2.4fr); gap:4%; border-top:var(--rule); padding:44px 0 }
+  .step .eyebrow { color:var(--accent); margin-bottom:10px }
+  .step h2 { font-size:clamp(23px,2vw,29px) }
+  .step h2 a { text-decoration:none }
+  .step img { width:100%; height:auto; margin-top:24px }
+  .step .lab :global(.fiddle) { margin:0 0 14px }
+  .advance { display:flex; align-items:center; justify-content:flex-end; gap:10px; font:14px var(--mono); color:var(--accent) }
+  @media(max-width:1000px) {
+    .step { grid-template-columns:100%; gap:20px; padding:28px 0 }
+    .mk-copy { display:grid; grid-template-columns:1fr 30%; gap:0 20px; align-items:center }
+    .mk-copy img { grid-area:1/2/4/3; margin:0 }
+    .step p { margin-bottom:0 }
+  }
+  @media(max-width:620px) {
+    .contents { grid-template-columns:1fr 1fr; gap:2px 10px; font-size:12px }
+    .contents a { display:flex; line-height:1.35 }
+    .mk-copy { grid-template-columns:1fr 26%; gap:0 10px }
+    .step p { grid-area:3/1/4/3 }
+    .mk-copy img { grid-row:1/3 }
+    .advance { font-size:12px }
+  }
+</style>

@@ -1,0 +1,10 @@
+// gaia.liquid.v1beta1.MsgDisableTokenizeShares has one string field, the signer.
+contract GaiaLiquid {
+  struct MsgDisableTokenizeShares { delegator_address: Addr }
+  struct GaiaRequest { type_url: String, value: Binary }
+
+  fn encode_disable(request: MsgDisableTokenizeShares) -> GaiaRequest {
+    let data = Proto.text(1, String(request.delegator_address));
+    return GaiaRequest("/gaia.liquid.v1beta1.MsgDisableTokenizeShares", data);
+  }
+}

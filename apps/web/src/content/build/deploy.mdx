@@ -1,0 +1,22 @@
+---
+title: Deploy a contract to a testnet
+order: 6
+description: On a testnet you can verify that a network accepts your compiled contract and runs it at a new address. The browser simulation leaves no record on that network.
+---
+<span id="before-uploading" class="heading-alias" />
+
+## Check upload permissions and Wasm compatibility
+
+Confirm the test network’s chain ID and current upload permissions with the network operator. Two networks running the same version of CosmWasm can have different rules. The [survey](/chains/) records the network and date for each observation.
+
+Build a release and check the finished WebAssembly (Wasm) file against the network’s configuration. The [local instructions](/learn/install/#build-and-check-release-wasm) use Osmosis as an example. Keep the checksum with the file so you can identify the exact build you tested. If you rebuild, check the new file again.
+
+<span id="from-code-to-an-address" class="heading-alias" />
+
+## Upload and instantiate the contract
+
+1. Use the network’s client to upload the checked Wasm file. A successful transaction records a code ID. If the network restricts uploads, stop until an authorized account has stored that exact code.
+2. Instantiate the code ID with the contract’s creation message. For the [owner-controlled counter](/examples/counter/), `{"count":7}` makes the sender the owner. Keep the new contract address from the receipt.
+3. Send `{"increment":{}}` to that address. After the transaction succeeds, query `{"count":{}}` at the same address. With no other writes, the expected result is `8`.
+
+Save the chain ID, file digest and transaction identifiers with the query result and block height. These records connect an observed result to a particular build. The [local explorer](/explorer/) shows the equivalent records for the simulation only.

@@ -1,0 +1,88 @@
+// Modified from Anchor Protocol e8853fa, contracts/custody_base. See NOTICE and LICENSE.
+import { BidHook } from "./Messages.cws"
+
+contract AnchorCustody {
+  struct AssetInfo(name: String, symbol: String, decimals: U8)
+  struct Settings(owner: Addr, collateral_token: Addr, overseer_contract: Addr, market_contract: Addr, reward_contract: Addr, liquidation_contract: Addr, stable_denom: String, basset_info: AssetInfo)
+  struct Borrower(borrower: Addr, balance: U128, spendable: U128)
+  enum DepositHook { #DepositCollateral {} }
+  state {
+    settings: Settings
+    balance[Addr]: U128
+    spendable[Addr]: U128
+  }
+
+  #instantiate(owner: Addr, collateral_token: Addr, overseer_contract: Addr, market_contract: Addr,
+               reward_contract: Addr, liquidation_contract: Addr, stable_denom: String, basset_info: AssetInfo) {
+    nonpayable!($info);
+    $state.settings = Settings(owner, collateral_token, overseer_contract, market_contract,
+                               reward_contract, liquidation_contract, stable_denom, basset_info);
+  }
+
+  exec #update_config(owner: Addr?, liquidation_contract: Addr?) {
+    nonpayable!($info);
+    let old = $state.settings;
+    if $info.sender != old.owner { fail! "Unauthorized"; }
+    $state.settings.owner = owner ?? old.owner;
+    $state.settings.liquidation_contract = liquidation_contract ?? old.liquidation_contract;
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    nonpayable!($info);
+    if $info.sender != $state.settings.collateral_token { fail! "Unauthorized"; }
+    let hook = deserialize![DepositHook](msg);
+    if hook is not DepositHook.#DepositCollateral { fail! "Missing deposit hook"; }
+    let borrower = Addr.validate!(sender);
+    $state.balance[borrower] += amount;
+    $state.spendable[borrower] += amount;
+    emit event(action="deposit_collateral", borrower=borrower, amount=amount);
+  }
+
+  exec #withdraw_collateral(amount: U128?) {
+    nonpayable!($info);
+    let borrower = $info.sender;
+    let available = $state.spendable[borrower] ?? 0;
+    let take = amount ?? available;
+    if take == 0 or take > available { fail! "Invalid withdrawal"; }
+    $state.balance[borrower] -= take;
+    $state.spendable[borrower] -= take;
+    exec! Cw20($state.settings.collateral_token).#transfer(borrower, take);
+  }
+
+  exec #lock_collateral(borrower: Addr, amount: U128) {
+    nonpayable!($info);
+    if $info.sender != $state.settings.overseer_contract { fail! "Unauthorized"; }
+    let available = $state.spendable[borrower] ?? 0;
+    if amount > available { fail! "Lock exceeds spendable balance"; }
+    $state.spendable[borrower] = available - amount;
+  }
+
+  fn check_locked!($state, caller: Addr, borrower: Addr, amount: U128) {
+    if caller != $state.settings.overseer_contract { fail! "Unauthorized"; }
+    let locked = $state.balance[borrower] - $state.spendable[borrower];
+    if amount > locked { fail! "Amount exceeds locked collateral"; }
+  }
+
+  exec #unlock_collateral(borrower: Addr, amount: U128) {
+    nonpayable!($info);
+    $.check_locked!($info.sender, borrower, amount);
+    $state.spendable[borrower] += amount;
+  }
+
+  exec #liquidate_collateral(liquidator: Addr, borrower: Addr, amount: U128) {
+    nonpayable!($info);
+    $.check_locked!($info.sender, borrower, amount);
+    $state.balance[borrower] -= amount;
+    let config = $state.settings;
+    let hook = BidHook.#ExecuteBid(liquidator, config.overseer_contract, config.market_contract);
+    exec! Cw20(config.collateral_token).#send(config.liquidation_contract, amount, serialize!(hook));
+  }
+
+  // The base custody contract has no staking rewards to distribute.
+  exec #distribute_rewards() { nonpayable!($info); }
+
+  query #config() -> Settings { return $state.settings; }
+  query #borrower(address: Addr) -> Borrower {
+    return Borrower(address, $state.balance[address] ?? 0, $state.spendable[address] ?? 0);
+  }
+}

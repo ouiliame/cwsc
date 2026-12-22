@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2020 Terraform Labs, PTE.
+// Copyright (c) 2023 William Chen
+// Adapted from Terraform Labs and DELIGHT LABS, terraswap/terraswap
+// 0765e9144ebf20da97387a20c9f87d754dc17a34 and the CWScript TerraSwap example.
+import { AssetInfo, Asset, PairInfo, TokenInit, Holder, Minter } from "./market.cws"
+
+contract RoutePair {
+  struct Pool(assets: [Asset; 2], total_share: U128)
+  struct Simulation(return_amount: U128, spread_amount: U128, commission_amount: U128)
+  struct Reverse(offer_amount: U128, spread_amount: U128, commission_amount: U128)
+  enum Hook {
+    #WithdrawLiquidity(min_assets: [Asset; 2]?, deadline: U64?),
+    #Swap(offer_asset: Asset?, belief_price: Dec?, max_spread: Dec?, to: String?, deadline: U64?)
+  }
+  state { pair: PairInfo }
+
+  error Unauthorized()
+  error ExpiredDeadline()
+  error AssetMismatch()
+  error FundsMismatch()
+  error InvalidZeroAmount()
+  error MaxSpreadAssertion()
+  error MinAmountAssertion()
+
+  #instantiate(asset_infos: [AssetInfo; 2], token_code_id: U64, asset_decimals: [U8; 2]) {
+    if asset_infos[0] == asset_infos[1] { fail! AssetMismatch(); }
+    if asset_decimals[0] > 18 or asset_decimals[1] > 18 { fail! "Unsupported precision"; }
+    let address = String($env.contract.address);
+    $state.pair = PairInfo(asset_infos, address, "", asset_decimals);
+    let empty: List[Holder] = [];
+    let init = TokenInit("terraswap liquidity token", "uLP", 6, empty, Minter(address, None));
+    @reply.success(register)
+    exec! Wasm.#instantiate(code_id=token_code_id, msg=serialize!(init), label="lp");
+  }
+
+  reply.success register() {
+    let response = Wasm.#instantiate.parse_response!($data);
+    $state.pair.liquidity_token = response.contract_address;
+  }
+
+  fn assert_deadline!(now: U64, deadline: U64?) {
+    if deadline? { if now >= deadline { fail! ExpiredDeadline(); } }
+  }
+
+  fn index!(infos: [AssetInfo; 2], info: AssetInfo) -> U32 {
+    if infos[0] == info { return 0; }
+    if infos[1] == info { return 1; }
+    fail! AssetMismatch();
+  }
+
+  fn balance!($, info: AssetInfo) -> U128 {
+    if info is AssetInfo.#NativeToken {
+      let coin = query! Bank.#balance($env.contract.address, info.denom);
+      return coin.amount;
+    }
+    return query! Cw20(info.contract_addr).#balance($env.contract.address);
+  }
+
+  fn round_up!(x: U128, numerator: U128, denominator: U128) -> U128 {
+    let floored = x.multiply_ratio!(numerator, denominator);
+    if floored.full_mul(denominator) < x.full_mul(numerator) {
+      return floored.checked_add!(U128(1));
+    }
+    return floored;
+  }
+
+  exec #provide_liquidity(assets: [Asset; 2], receiver?: String, deadline?: U64, slippage_tolerance?: Dec) {
+    assert_deadline!($env.block.time.seconds(), deadline);
+    let pair = $state.pair;
+    let i = index!(pair.asset_infos, assets[0].info);
+    let j = index!(pair.asset_infos, assets[1].info);
+    if i == j { fail! AssetMismatch(); }
+    let reserves = [$.balance!(pair.asset_infos[0]), $.balance!(pair.asset_infos[1])];
+    let count: U32 = 0;
+    for asset in assets {
+      if asset.amount == 0 { fail! InvalidZeroAmount(); }
+      if asset.info is AssetInfo.#NativeToken {
+        let matched = false;
+        for coin in $info.funds {
+          if coin.denom == asset.info.denom and coin.amount == asset.amount { matched = true; }
+        }
+        if not matched { fail! FundsMismatch(); }
+        count += 1;
+        let k = index!(pair.asset_infos, asset.info);
+        reserves[k] = reserves[k].checked_sub!(asset.amount);
+      }
+    }
+    if count != $info.funds.len() { fail! FundsMismatch(); }
+    let token = query! Cw20(pair.liquidity_token).#token_info();
+    let supply = token.total_supply;
+    let left = assets[i].amount;
+    let right = assets[j].amount;
+    let share = U128(0);
+    if supply == 0 {
+      let locked = U128(1000);
+      let total = U128!(left.full_mul(right).isqrt());
+      share = total.checked_sub!(locked);
+      exec! Cw20(pair.liquidity_token).#mint($env.contract.address, locked);
+    } else {
+      let a = left.multiply_ratio!(supply, reserves[0]);
+      let b = right.multiply_ratio!(supply, reserves[1]);
+      share = a.min(b);
+    }
+    if share == 0 { fail! InvalidZeroAmount(); }
+    for asset in assets {
+      let needed = asset.amount;
+      if supply > 0 {
+        let k = index!(pair.asset_infos, asset.info);
+        needed = round_up!(reserves[k], share, supply);
+      }
+      let refund = asset.amount.checked_sub!(needed);
+      if slippage_tolerance? {
+        if refund > asset.amount * slippage_tolerance { fail! "Max slippage assertion"; }
+      }
+      if asset.info is AssetInfo.#NativeToken {
+        if refund > 0 { exec! Bank.#send($info.sender, [Coin(refund, asset.info.denom)]); }
+      } else {
+        exec! Cw20(asset.info.contract_addr).#transfer_from($info.sender, $env.contract.address, needed);
+      }
+    }
+    let account = Addr.validate!(receiver ?? String($info.sender));
+    exec! Cw20(pair.liquidity_token).#mint(account, share);
+    emit event(action="provide_liquidity", receiver=account, share=share);
+  }
+
+  fn compute_swap!(x: U128, y: U128, amount: U128) -> Simulation {
+    let gross = amount.multiply_ratio!(y, x.checked_add!(amount));
+    let spot = amount * Dec.ratio!(y, x);
+    let rate = Dec.permille(3);
+    let fee = gross * rate;
+    // The 0.2.0 pair tests the truncated reciprocal. Even 3 / 0.003
+    // rounds down to 999 in that check, so a gross 1000 costs 4.
+    let inverse = Dec.ratio!(Dec.one().atomics(), rate.atomics());
+    if fee * inverse != gross { fee = fee.checked_add!(U128(1)); }
+    return Simulation(gross.checked_sub!(fee), spot.checked_sub!(gross), fee);
+  }
+
+  fn scale!(amount: U128, places: U8, precision: U8) -> U128 {
+    let result = amount;
+    let steps: List[U8] = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
+    for i in steps {
+      if i > places and i <= precision { result = result.checked_mul!(U128(10)); }
+    }
+    return result;
+  }
+
+  fn assert_max_spread!(belief_price: Dec?, max_spread: Dec?, offer: U128, paid: U128,
+                        spread: U128, from_places: U8, to_places: U8) {
+    if max_spread? {
+      let given = scale!(offer, from_places, to_places);
+      let received = scale!(paid, to_places, from_places);
+      let difference = scale!(spread, to_places, from_places);
+      if belief_price? {
+        let expected = given * Dec.ratio!(Dec.one().atomics(), belief_price.atomics());
+        if received < expected and Dec.ratio!(expected - received, expected) > max_spread {
+          fail! MaxSpreadAssertion();
+        }
+      } else {
+        if Dec.ratio!(difference, received.checked_add!(difference)) > max_spread { fail! MaxSpreadAssertion(); }
+      }
+    }
+  }
+
+  exec #swap(offer_asset: Asset, belief_price?: Dec, max_spread?: Dec, to?: String, deadline?: U64) {
+    if offer_asset.info is not AssetInfo.#NativeToken { fail! Unauthorized(); }
+    let paid = must_pay!($info, offer_asset.info.denom);
+    if paid != offer_asset.amount { fail! FundsMismatch(); }
+    delegate_exec! #exchange($info.sender, offer_asset, belief_price, max_spread, to, deadline);
+  }
+
+  exec #exchange(sender: Addr, offer: Asset, belief_price?: Dec, max_spread?: Dec, to?: String, deadline?: U64) {
+    if $info.sender != $env.contract.address { fail! Unauthorized(); }
+    assert_deadline!($env.block.time.seconds(), deadline);
+    let pair = $state.pair;
+    let i = index!(pair.asset_infos, offer.info);
+    let j = 1 - i;
+    let ask = pair.asset_infos[j];
+    let received = $.balance!(offer.info);
+    let x = received.checked_sub!(offer.amount);
+    let quote = compute_swap!(x, $.balance!(ask), offer.amount);
+    let amount = quote.return_amount;
+    assert_max_spread!(belief_price, max_spread, offer.amount, amount, quote.spread_amount,
+                       pair.asset_decimals[i], pair.asset_decimals[j]);
+    let recipient = Addr.validate!(to ?? String(sender));
+    if amount > 0 {
+      if ask is AssetInfo.#NativeToken {
+        exec! Bank.#send(recipient, [Coin(amount, ask.denom)]);
+      } else { exec! Cw20(ask.contract_addr).#transfer(recipient, amount); }
+    }
+    emit event(action="swap", sender=sender, receiver=recipient, offer_amount=offer.amount,
+               return_amount=amount, spread_amount=quote.spread_amount, commission_amount=quote.commission_amount);
+  }
+
+  fn assert_minimum_assets!(refunds: [Asset; 2], minimum: [Asset; 2]?) {
+    if minimum? {
+      for requested in minimum {
+        let found = false;
+        for refund in refunds {
+          if refund.info == requested.info and refund.amount >= requested.amount { found = true; }
+        }
+        if not found { fail! MinAmountAssertion(); }
+      }
+    }
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    nonpayable!($info);
+    let account = Addr.validate!(sender);
+    let hook = deserialize![Hook](msg);
+    if hook is Hook.#Swap {
+      // The router includes offer_asset in its hook. Only the token contract
+      // that called receive can identify the asset and attest to its amount.
+      let { belief_price, max_spread, to, deadline } = hook;
+      let offer = Asset(AssetInfo.#Token(String($info.sender)), amount);
+      delegate_exec! #exchange(account, offer, belief_price, max_spread, to, deadline);
+      return None;
+    }
+    let pair = $state.pair;
+    if String($info.sender) != pair.liquidity_token { fail! Unauthorized(); }
+    assert_deadline!($env.block.time.seconds(), hook.deadline);
+    let token = query! Cw20(pair.liquidity_token).#token_info();
+    let ratio = Dec.ratio!(amount, token.total_supply);
+    let left = pair.asset_infos[0];
+    let right = pair.asset_infos[1];
+    let refunds = [Asset(left, $.balance!(left) * ratio), Asset(right, $.balance!(right) * ratio)];
+    assert_minimum_assets!(refunds, hook.min_assets);
+    for refund in refunds {
+      if refund.amount > 0 {
+        if refund.info is AssetInfo.#NativeToken {
+          exec! Bank.#send(account, [Coin(refund.amount, refund.info.denom)]);
+        } else { exec! Cw20(refund.info.contract_addr).#transfer(account, refund.amount); }
+      }
+    }
+    exec! Cw20(pair.liquidity_token).#burn(amount);
+    emit event(action="withdraw_liquidity", sender=sender, withdrawn_share=amount);
+  }
+
+  query #pair() -> PairInfo { return $state.pair; }
+
+  query #pool() -> Pool {
+    let pair = $state.pair;
+    let token = query! Cw20(pair.liquidity_token).#token_info();
+    let left = pair.asset_infos[0];
+    let right = pair.asset_infos[1];
+    return Pool([Asset(left, $.balance!(left)), Asset(right, $.balance!(right))], token.total_supply);
+  }
+
+  query #simulation(offer_asset: Asset) -> Simulation {
+    let infos = $state.pair.asset_infos;
+    let i = index!(infos, offer_asset.info);
+    return compute_swap!($.balance!(offer_asset.info), $.balance!(infos[1 - i]), offer_asset.amount);
+  }
+
+  query #reverse_simulation(ask_asset: Asset) -> Reverse {
+    let infos = $state.pair.asset_infos;
+    let i = index!(infos, ask_asset.info);
+    let x = $.balance!(infos[1 - i]);
+    let y = $.balance!(ask_asset.info);
+    let keep = Dec.permille(997);
+    let gross = ask_asset.amount * Dec.ratio!(Dec.one().atomics(), keep.atomics());
+    if gross * keep != ask_asset.amount { gross = gross.checked_add!(U128(1)); }
+    let offer = round_up!(x, gross, y.checked_sub!(gross));
+    let spot = offer * Dec.ratio!(y, x);
+    return Reverse(offer, spot.saturating_sub(gross), gross - ask_asset.amount);
+  }
+}

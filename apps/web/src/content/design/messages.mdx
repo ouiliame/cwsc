@@ -1,34 +1,39 @@
 ---
 title: Messages and handlers
-label: Messages
 order: 2
-description: A handler declares what a caller may send and what the contract will do with it. The two share a name.
+description: A handler defines a public message and the code that runs when it arrives. Adding a parameter in one place updates both, but a rename can break clients that still send the old message.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 
-## One request in Rust
+<span id="one-request-in-rust" class="heading-alias" />
 
-A client sends `{"reset":{"count":42}}`. In a conventional Rust contract the outer key selects a case of an enum. The fields inside that case specify the arguments. A match in the execute entry point decides what to do with them.
+## Execute message dispatch in Rust
 
-These are the corresponding pieces of Counter’s generated Rust.
+A client sends `{"reset":{"count":42}}`. The outer key tells the contract which operation to run and the inner object supplies its arguments. Rust can represent the choice of operations with an **enum**, a type whose values belong to one of several named cases.
+
+In Counter’s generated Rust, look for `Reset` first in the enum and then in the `match` that selects a function to run.
 
 <Pair id="reset" view="rust" item={0}/>
 <Pair id="reset" view="rust" item={1}/>
 
-The case holds data. The match arm sends it to a function. The sender comes in separately, inside `ctx`. Rust lets an author keep the enum in a package shared with clients and give the function a completely different name.
+The `Reset` case carries `count` into `exec_reset_impl`. The contract also needs to check who sent the request, but that address comes separately from CosmWasm in `ctx`.
 
-## One declaration in CWScript
+<span id="one-declaration-in-cwscript" class="heading-alias" />
 
-Chen’s [2021 specification](https://github.com/Terran-One/.CWScript-old/blob/ee9e601464512408fcaccae5c79b27d87531ba9a/spec.md) describes deriving message variants from handlers. Here the same parameter list produces the field above and the argument of the implementation below.
+## CWScript handler declarations
+
+CWScript derives the `Reset` case and the function from the same declaration, a design described in William Chen’s [2021 specification](https://github.com/Terran-One/.CWScript-old/blob/ee9e601464512408fcaccae5c79b27d87531ba9a/spec.md). Compare the single `count` parameter here with its two uses in Rust.
 
 <Pair id="reset" item={2}/>
 
-There is no separate list to update when an author adds a parameter. An editor can also find the public operations by looking for handler definitions. A private helper written with `fn` adds no message.
+A private helper written with `fn` adds no new message. This lets you change the internal name of a function while keeping the public handler that clients already use.
 
-## The cost of a rename
+<span id="the-cost-of-a-rename" class="heading-alias" />
 
-A source rename from `reset` to `clear` would change the JSON key. Existing clients would keep sending the old message. The compiler can update both sides of the Rust match perfectly and still break those clients.
+## Handler names and JSON compatibility
 
-When the external name needs to stay stable, the public handler can keep its original name and call a private helper. A regression test that sends the original JSON protects a property that recompiling client and contract together can miss.
+If you rename `#reset` to `#clear`, the generated Rust still compiles. The compiler changes both the enum case and the matching branch, so they agree with each other. A client sending the original JSON will now get an error before the owner check ever runs.
+
+A regression test that sends the original JSON will catch that change. Rebuilding the client from the new definitions before testing could hide it.
 
 The [compiler guide](/compiler/generation/) shows the data structure shared by the message and its dispatcher.

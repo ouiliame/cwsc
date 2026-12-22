@@ -1,0 +1,31 @@
+// Local CWFiddle fixture. Pool 2 exchanges uosmo for uion at 1/2.
+// Pool 3 exchanges uion for uatom at 1. The router starts with 80 uatom.
+contract MockPools {
+  struct Pool { liquidity: List[Coin] }
+  struct Price { arithmetic_twap: Dec }
+  #instantiate() {}
+
+  query #pool(data: Binary) -> Pool {
+    let id = Proto.read_uint64!(1, data);
+    if id == 2 { return Pool([Coin(200, "uosmo"), Coin(100, "uion")]); }
+    if id == 3 { return Pool([Coin(100, "uion"), Coin(100, "uatom")]); }
+    fail! "Unknown mock pool";
+  }
+
+  query #quote(data: Binary) -> Price {
+    let id = Proto.read_uint64!(1, data);
+    if id == 2 { return Price(Dec.percent(50)); }
+    if id == 3 { return Price(Dec.one()); }
+    fail! "Unknown mock pool";
+  }
+
+  exec #swap(data: Binary) {
+    if must_pay!($info, "uosmo") != 40 { fail! "Mock expects 40 uosmo"; }
+    if Proto.read_text!(1, data) != String($info.sender) { fail! "Wrong mock sender"; }
+    let minimum = Proto.read_text!(4, data);
+    let limit = deserialize![U128](serialize!(minimum));
+    if limit > 20 { fail! "Mock output below minimum"; }
+    // The Wasm execute envelope places the two ASCII digits in protobuf field 1.
+    $res.data = Some(serialize!(U64(20)));
+  }
+}

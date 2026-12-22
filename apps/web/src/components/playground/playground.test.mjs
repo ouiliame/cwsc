@@ -31,6 +31,9 @@ test('built CWScript playground', async t => {
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(url);
     await page.waitForSelector('[data-status=success]');
+    assert.equal(page.workers().length, 0);
+    await page.click('#compile');
+    await page.waitForSelector('[data-status=success]');
     assert.equal(page.workers().length, 1);
     return page;
   }

@@ -2,7 +2,7 @@ import { $, coins, esc } from '../studio/ui';
 import { trace, steppedCode } from '../studio/trace';
 import type { Receipt as Call, Snapshot } from '../studio/types';
 import type { Step } from '@cwscript/academy';
-import type { Receipt } from './checks.worker';
+import type { Receipt } from './checks';
 
 const value = (v: unknown) => v == null ? 'unset' : esc(JSON.stringify(v));
 const pair = (label: string, content: string) =>

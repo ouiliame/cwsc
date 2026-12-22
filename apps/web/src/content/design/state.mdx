@@ -1,31 +1,36 @@
 ---
 title: Persistent state
-label: Storage
 order: 4
-description: A state field gives the compiler both a storage key and a Rust type. Reading it can involve a call to the host.
+description: A state field looks like an ordinary variable, but it names a value the contract keeps between calls. Each reference can make a separate request to read that value from storage.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 
-## Names become keys
+<span id="names-become-keys" class="heading-alias" />
+
+## State fields and storage keys
 
 Each instance of Counter has its own storage. Inside one instance, the compiler gives the number and its owner separate keys. The Rust tab shows the two handles supplied by `cw-storage-plus`.
 
 <Pair id="state"/>
 
-An `Item` is a way to reach a value. Declaring the handle does not put anything in storage. Counter’s initializer saves both values so that the first query has something to read.
+An `Item` tells the storage library which key to use and how to interpret the bytes it finds there. Declaring it leaves the key empty. Counter’s initializer writes both values so the first query can read them.
 
-A Rust author can call a constant `TOTAL` and keep the key `"count"`. In this translation the source name supplies both spellings. A field rename can leave an upgraded instance looking under a new key while all its existing data sits under the old one. Changing the type under an existing key can also make old values unreadable.
+A Rust author can call a constant `TOTAL` and keep the key `"count"`. By default CWScript derives both spellings from the field name. Use [`@key`](/language/state/#storage-layout) to keep the storage key when renaming a field. A field rename can leave an upgraded instance looking under a new key while all its existing data sits under the old one. Changing the type under an existing key can also make old values unreadable.
 
-## The price of a guard
+<span id="the-price-of-a-guard" class="heading-alias" />
 
-A decrement at zero must fail. Otherwise the count drops by one.
+## Storage reads in guarded updates
+
+Counter rejects a request to decrement zero. The handler checks the count before subtracting one, so the number of reads depends on the value it finds.
 
 <Pair id="decrement"/>
 
-On the zero path, `load` reads the value and the function returns an error. On the positive path, `update` [loads the item again](https://github.com/CosmWasm/cw-storage-plus/blob/v1.2.0/src/item.rs), runs the closure and saves the result. Two source references account for two reads.
+At zero the first `load` is the only read, because the handler immediately returns an error. For a positive count, the storage library’s `update` method [loads the item again](https://github.com/CosmWasm/cw-storage-plus/blob/v1.2.0/src/item.rs) before subtracting one and saving the result.
 
 A Rust author could put the zero check inside a single fallible update. The CWScript compiler translates these statements independently. Combining reads would require knowing that nothing between the two accesses could change the value.
 
-## One item or many keys
+<span id="one-item-or-many-keys" class="heading-alias" />
+
+## Storage items and maps
 
 An entire collection can live inside one item. Every change then rewrites the collection. A storage map lets a contract address one entry at a time, at the price of deciding how a [missing key](/design/optionals/) should behave.

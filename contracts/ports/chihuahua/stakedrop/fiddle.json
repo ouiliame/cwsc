@@ -1,0 +1,9 @@
+{
+  "creator": "alice",
+  "sender": "alice",
+  "args": {
+    "instantiate/instantiate": { "denom": "factory/contract0/ink" },
+    "exec/schedule": { "amount": "800", "start_block": 13000, "end_block": 13080 }
+  },
+  "funds": {}
+}

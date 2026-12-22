@@ -1,0 +1,18 @@
+---
+title: Use the ownership package
+label: Use a package
+order: 4
+description: A package supplies code that several contracts can share. The ownership package lets a contract hand control to another account in two steps.
+---
+import PackageDemo from '@/components/PackageDemo.astro'
+
+In this [example](/packages/ownership/), a contract inherits the package’s ownership rules. The editor combines the parent contract and its child in one file so you can try the transfer in your browser.
+
+<PackageDemo name="ownership"/>
+
+1. As `alice`, send `#propose` to name Bob as the next owner. Run `#owner` to confirm that Alice still has control.
+2. Change **Sender** to `bob`, run `#accept` and repeat the query. `#owner` should now return `bob`.
+
+## Package versions and the lockfile
+
+In a local project you specify a range of acceptable versions in `cwsproject.json`. The compiler gets the package from the [registry](/packages/) and saves the exact version and archive checksum in `cws.lock` so the next build can use the same source. See [Install project packages](/learn/install/#install-project-packages) for the commands.

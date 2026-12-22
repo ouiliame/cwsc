@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Adapted from Mars 216e0a83, contracts/credit-manager. See NOTICE.
+// Each instance owns one default account. Red Bank treats it as an ordinary borrower.
+import { UserDebt, UserCollateral, ParamsQuery, AssetParams } from "./Types.cws"
+
+contract MarsCreditManager {
+  enum ActionAmount { #Exact([U128]), #AccountBalance }
+  struct ActionCoin(denom: String, amount: ActionAmount)
+  enum Action {
+    #Deposit([Coin]), #Withdraw([ActionCoin]), #Lend([ActionCoin]),
+    #Reclaim([ActionCoin]), #Borrow([Coin])
+  }
+  enum BankAction {
+    #Deposit {}, #Withdraw(denom: String, amount: U128),
+    #Borrow(denom: String, amount: U128), #Repay {}
+  }
+  enum BankRequest {
+    #UserDebt(user: Addr, denom: String),
+    #UserCollateral(user: Addr, denom: String)
+  }
+  struct Debt(denom: String, shares: U128, amount: U128)
+  struct Positions(account_id: String, account_kind: String, deposits: List[Coin], debts: List[Debt], lends: List[Coin],
+                   vaults: List[String], staked_astro_lps: List[Coin])
+  state {
+    owner: Addr
+    bank: Addr
+    params: Addr
+    created: Bool
+    denoms: List[String]
+    balances[String]: U128
+  }
+
+  #instantiate(red_bank: String, params: String) {
+    nonpayable!($info);
+    $state.owner = $info.sender;
+    $state.bank = Addr.validate!(red_bank);
+    $state.params = Addr.validate!(params);
+    $state.created = false;
+    $state.denoms = [];
+  }
+
+  exec #create_credit_account([kind: String]) {
+    nonpayable!($info);
+    if $state.owner != $info.sender { fail! "Not account owner"; }
+    if $state.created or kind != "default" { fail! "Expected one default account"; }
+    $state.created = true;
+    emit event(action="create_credit_account", account_id="1");
+  }
+
+  fn check_account!($state, account_id: String) {
+    if not $state.created or account_id != "1" { fail! "Unknown credit account"; }
+  }
+
+  fn track!(mut $, denom: String) {
+    if not $state.balances[denom]? {
+      if $state.denoms.len() >= 16 { fail! "Market limit reached"; }
+      let market = query! Wasm.#smart[UserDebt]($state.bank, BankRequest.#UserDebt($env.contract.address, denom));
+      $state.denoms.push(denom);
+      $state.balances[denom] = 0;
+    }
+  }
+
+  fn allowed!($, denom: String) {
+    let p = query! Wasm.#smart[AssetParams]($state.params, ParamsQuery.#AssetParams(denom));
+    if not p.credit_manager.whitelisted { fail! "Asset not whitelisted"; }
+  }
+
+  fn spend!(mut $, coin: ActionCoin) -> U128 {
+    let available = $state.balances[coin.denom] ?? 0;
+    let request: ActionAmount = coin.amount;
+    let amount = available;
+    if request is ActionAmount.#Exact { amount = request[0]; }
+    if amount == 0 or amount > available { fail! "Invalid account balance"; }
+    $state.balances[coin.denom] = available - amount;
+    return amount;
+  }
+
+  exec #update_credit_account(account_id: String, account_kind: String?, actions: List[Action]) {
+    $.check_account!(account_id);
+    if $state.owner != $info.sender { fail! "Not account owner"; }
+    if account_kind? { fail! "Account already exists"; }
+    let funded = false;
+    let bank = $state.bank;
+    for action in actions {
+      if action is Action.#Deposit {
+        let coin = action[0];
+        if coin.amount > U128(0) {
+          if funded or must_pay!($info, coin.denom) != coin.amount { fail! "Funds mismatch"; }
+          funded = true;
+          $.track!(coin.denom);
+          $state.balances[coin.denom] += coin.amount;
+        }
+      }
+      if action is Action.#Withdraw {
+        let coin = action[0];
+        let amount = $.spend!(coin);
+        exec! Bank.#send($info.sender, [Coin(amount, coin.denom)]);
+      }
+      if action is Action.#Lend {
+        let coin = action[0];
+        $.allowed!(coin.denom);
+        let amount = $.spend!(coin);
+        exec! Wasm.#execute(bank, serialize!(BankAction.#Deposit()), [Coin(amount, coin.denom)]);
+      }
+      if action is Action.#Reclaim {
+        let coin = action[0];
+        let request: ActionAmount = coin.amount;
+        if request is ActionAmount.#AccountBalance { fail! "Reclaim requires an exact amount"; }
+        if request is ActionAmount.#Exact {
+          let amount = request[0];
+          $.track!(coin.denom);
+          $state.balances[coin.denom] += amount;
+          exec! Wasm.#execute(bank, serialize!(BankAction.#Withdraw(coin.denom, amount)));
+        }
+      }
+      if action is Action.#Borrow {
+        let coin = action[0];
+        $.allowed!(coin.denom);
+        $.track!(coin.denom);
+        $state.balances[coin.denom] += coin.amount;
+        exec! Wasm.#execute(bank, serialize!(BankAction.#Borrow(coin.denom, coin.amount)));
+      }
+    }
+    if not funded { nonpayable!($info); }
+    emit event(action="update_credit_account", account_id=account_id);
+  }
+
+  exec #repay_from_wallet(account_id: String) {
+    $.check_account!(account_id);
+    if $info.funds.is_empty() { fail! "Missing repayment"; }
+    let denom = $info.funds[0].denom;
+    let sent = must_pay!($info, denom);
+    let query_msg = BankRequest.#UserDebt($env.contract.address, denom);
+    let debt = query! Wasm.#smart[UserDebt]($state.bank, query_msg);
+    if debt.amount == 0 { fail! "No debt"; }
+    let pay = sent.min(debt.amount);
+    exec! Wasm.#execute($state.bank, serialize!(BankAction.#Repay()), [Coin(pay, denom)]);
+    if sent > pay { exec! Bank.#send($info.sender, [Coin(sent - pay, denom)]); }
+  }
+
+  query #positions(account_id: String) -> Positions {
+    $.check_account!(account_id);
+    let deposits: List[Coin] = [];
+    let debts: List[Debt] = [];
+    let lends: List[Coin] = [];
+    let user = $env.contract.address;
+    for denom in $state.denoms {
+      let balance = $state.balances[denom];
+      if balance > 0 { deposits.push(Coin(balance, denom)); }
+      let debt = query! Wasm.#smart[UserDebt]($state.bank, BankRequest.#UserDebt(user, denom));
+      let loan = query! Wasm.#smart[UserCollateral]($state.bank, BankRequest.#UserCollateral(user, denom));
+      if debt.amount > 0 { debts.push(Debt(denom, debt.amount_scaled, debt.amount)); }
+      if loan.amount > 0 { lends.push(Coin(loan.amount, denom)); }
+    }
+    return Positions(account_id, "default", deposits, debts, lends, [], []);
+  }
+}

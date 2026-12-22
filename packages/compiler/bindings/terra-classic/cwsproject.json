@@ -1,0 +1,7 @@
+{
+  "name": "terra-classic",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Query historical treasury rates and caps.",
+  "dependencies": {}
+}

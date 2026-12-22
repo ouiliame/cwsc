@@ -1,0 +1,16 @@
+{
+  "../../../contracts/examples/counter/src/Counter.cws / only the owner can reset the counter / after reset": {
+    "state": {
+      "count": 0,
+      "owner": "alice"
+    },
+    "bank": {
+      "alice": []
+    },
+    "block": {
+      "chainId": "local-1",
+      "height": 1,
+      "time": 1700000000
+    }
+  }
+}

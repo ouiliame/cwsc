@@ -13,23 +13,29 @@ An interface can extend several other interfaces. Here `Adjustable` inherits the
 
 Interfaces can declare creation, execute and query signatures. A contract supplies a body for each required handler. It lists interfaces after `implements`, separated by commas. A [parent contract](/language/inheritance/) can already supply some of the handlers.
 
-## Signature checks
+<span id="signature-checks" class="heading-alias" />
 
-The compiler compares the handler kind and name, then the named or tuple parameter form. Parameters must agree in count, order, names, optionality and types. A typed query needs a matching declared result. `Addr` and `Address` agree. Inline records compare by their ordered fields. A reference to a named type uses the source name. The checker does not expand arbitrary aliases.
+## Interface signature checks
 
-The optional forms `limit?: U32` and `limit: U32?` agree. The optional `!` marker on an entry point adds no requirement. An interface may also define [namespaced records](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/Interfaces.cws).
+The compiler first compares the handler kind and name. Both signatures must use the same parameter form (named or tuple), with matching parameter counts, names, types and optionality in declaration order. If the interface gives a query result type, the contract must declare the same result type.
+
+The checker treats `Addr` and `Address` as equivalent, as well as `limit?: U32` and `limit: U32?`. It compares inline records by ordered fields and named types by source name, without expanding arbitrary aliases. Adding `!` to an entry point imposes no extra requirement. An interface can also define [namespaced records](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/Interfaces.cws).
 
 A requirement reached through two interface paths counts once. Incompatible requirements cause a diagnostic. A contract can expose additional messages.
 
-## Generated query
+<span id="generated-query" class="heading-alias" />
+
+## Query result type checks
 
 The implementation reads the stored value. For this interface query the generated binding also gives Rust a result type to check before serialization.
 
 <Sample rust="display" />
 
-An interface does not contribute storage or default handler bodies. Conformance checks signatures. They cannot prove that `set` saves the number the caller supplied.
+A signature check can catch a missing parameter or a wrong result type. To verify that `set` saves the number the caller supplied, send a message and query the stored value.
 
-## Missing implementation
+<span id="missing-implementation" class="heading-alias" />
+
+## Missing handler diagnostics
 
 Removing the `#set` implementation from the example produces this [CLI diagnostic](/language/diagnostics/). The location points to the interface reference. A conflicting implementation instead points into the declaration that disagrees.
 

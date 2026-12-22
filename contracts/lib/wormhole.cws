@@ -1,0 +1,28 @@
+// Every change also applies to later scheduled balances.
+contract Wormhole {
+  state { balances[(Addr, U64)]: U128 }
+  #instantiate() {}
+  fn adjust!(value: U128, amount: U128, decrease: Bool) -> U128 {
+    if decrease { return value.checked_sub!(amount); }
+    return value.checked_add!(amount);
+  }
+  exec #change(height: U64, amount: U128, decrease: Bool) {
+    if height < $env.block.height { fail! "Cannot change the past"; }
+    let prior: U128 = 0;
+    for h in $state.balances.prefix($info.sender).keys() {
+      let value = $state.balances[[$info.sender, h]];
+      if h <= height { prior = value; }
+      else {
+        $state.balances[[$info.sender, h]] = adjust!(value, amount, decrease);
+      }
+    }
+    $state.balances[[$info.sender, height]] = adjust!(prior, amount, decrease);
+  }
+  query #balance(account: Addr, height: U64) -> U128? {
+    let amount: U128? = None;
+    for h in $state.balances.prefix(account).keys() {
+      if h <= height { amount = Some($state.balances[[account, h]]); }
+    }
+    return amount;
+  }
+}

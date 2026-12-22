@@ -1,4 +1,5 @@
 import * as Ast from '../ast';
+import { WASM_INSTANTIATE_FIELDS } from '../semantics/bindings';
 import { mapType } from './contract-to-cg';
 
 export function firstPlaceholder(rust: string): string | undefined {
@@ -12,6 +13,7 @@ export function firstPlaceholder(rust: string): string | undefined {
 }
 
 export interface CgStateTypeInfo {
+  snapshot?: boolean;
   kind: 'item' | 'map';
   ty: string;
   keyTy?: string;
@@ -106,34 +108,34 @@ const DEFAULT_CTX: CgBlockContext = {
 };
 
 // Known type names that use :: for static method calls
-// NOTE: U256/Dec256 are pragmatically mapped to Uint128/Decimal so that
-// mixed U128/U256 arithmetic in the source unifies to one numeric domain in
-// the generated Rust (cosmwasm-std has no Decimal*Uint256 etc. cross impls).
 const STATIC_TYPE_MAP: Record<string, string> = {
+  Timestamp: 'Timestamp',
+  Duration: 'cw_utils::Duration',
+  Expiration: 'cw_utils::Expiration',
   Addr: 'Addr',
   Address: 'Addr',
   Dec: 'Decimal',
   Decimal: 'Decimal',
-  Dec256: 'Decimal',
-  Decimal256: 'Decimal',
+  Dec256: 'Decimal256',
+  Decimal256: 'Decimal256',
   U128: 'Uint128',
-  U256: 'Uint128',
+  U256: 'Uint256',
   Uint128: 'Uint128',
-  Uint256: 'Uint128',
+  Uint256: 'Uint256',
 };
 
 // Identifiers that are always available in generated code even though they
 // are not declared in the enclosing scope.
 const BUILTIN_IDENTS = new Set([
-  'min', 'max', 'event', 'serialize', 'deserialize', 'ctx', 'self', 'true', 'false', 'msg',
+  'min', 'max', 'event', 'sha256', 'must_pay', 'nonpayable', 'serialize', 'deserialize', 'ctx', 'self', 'true', 'false', 'msg',
 ]);
 
 // Capitalized names that map to real Rust items in the generated code
 // (primitive constructors, cosmwasm types, Option/Result variants, ...).
 const BUILTIN_TYPE_IDENTS = new Set([
   'Some', 'None', 'Ok', 'Err', 'String', 'Vec', 'List', 'HashMap',
-  'Addr', 'Address', 'Coin', 'Binary', 'Event', 'Response', 'Bank', 'Wasm', 'CW2', 'Cw20',
-  'U8', 'U16', 'U32', 'U64', 'U128', 'U256', 'Int', 'Bool',
+  'Addr', 'Address', 'Coin', 'Binary', 'Event', 'Response', 'Bank', 'Wasm', 'Stargate', 'Chain', 'Proto', 'Hex', 'SignedDecimal256', 'Timestamp', 'Duration', 'Expiration', 'CosmosMsg', 'WasmMsg', 'CW2', 'Cw20',
+  'U8', 'U16', 'U32', 'U64', 'Uint64', 'U128', 'U256', 'Int', 'Bool',
   'Uint128', 'Uint256', 'Dec', 'Decimal', 'Dec256', 'Decimal256',
   // types stubbed by KNOWN_EXTERNAL_STUBS in contract-to-cg when referenced
   'Asset', 'MinterResponse', 'Cw20HookMsg', 'PoolResponse',
@@ -142,6 +144,7 @@ const BUILTIN_TYPE_IDENTS = new Set([
 
 // Fields of well-known cosmwasm/cw20 types, for lightweight type inference.
 const BUILTIN_FIELD_TYPES: Record<string, Record<string, string>> = {
+  BlockInfo: { time: 'Timestamp', height: 'u64' },
   Coin: { denom: 'String', amount: 'Uint128' },
   'cw20::TokenInfoResponse': {
     name: 'String',
@@ -173,15 +176,6 @@ const CW20_EXEC_MSGS: Record<string, { msgName: string; fields: [string, string]
   send: { msgName: 'Send', fields: [['contract', 'String'], ['amount', 'Uint128'], ['msg', 'Binary']] },
   transfer_from: { msgName: 'TransferFrom', fields: [['owner', 'String'], ['recipient', 'String'], ['amount', 'Uint128']] },
 };
-
-// WasmMsg::Instantiate field order/types/defaults
-const WASM_INSTANTIATE_FIELDS: [string, string, string][] = [
-  ['admin', 'Option<String>', 'None'],
-  ['code_id', 'u64', '0u64'],
-  ['msg', 'Binary', 'Binary::default()'],
-  ['funds', 'Vec<Coin>', 'vec![]'],
-  ['label', 'String', 'String::new()'],
-];
 
 export class CgBlockVisitor extends Ast.AstVisitor<string> {
   private _todoVars = new Set<string>();
@@ -249,6 +243,7 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
       const member = this.stripHash(expr.memberName.value);
       if (expr.obj instanceof Ast.IdentExpr) {
         const obj = expr.obj.ident.value;
+        if (obj === '$env' && member === 'block') return 'BlockInfo';
         if (obj === '$state') return this.ctx.stateTypes?.[member]?.ty ?? null;
         if (obj === '$info') {
           if (member === 'sender') return 'Addr';
@@ -287,10 +282,15 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
     if (expr instanceof Ast.CallExpr) {
       if (expr.fn instanceof Ast.IdentExpr) {
         const n = expr.fn.ident.value;
-        if (n === 'U128' || n === 'Uint128' || n === 'U256' || n === 'Uint256')
+        if (n === 'U256' || n === 'Uint256') return 'Uint256';
+        if (n === 'U128' || n === 'Uint128')
           return 'Uint128';
+        if (n === 'must_pay') return 'Uint128';
+        if (n==='SignedDecimal256') return 'SignedDecimal256';
+        if (n==='sha256') return 'Binary';
         if (n === 'serialize') return 'Binary';
         if (n === 'deserialize' && expr.typeArgs.length) return mapType(expr.typeArgs.at(0));
+        if (n === 'Uint64') return 'Uint64';
         if (n === 'U64') return 'u64';
         if (n === 'Dec') return 'Decimal';
         if (n === 'String') return 'String';
@@ -313,17 +313,35 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
         }
         if (expr.fn.obj instanceof Ast.IdentExpr) {
           const base = expr.fn.obj.ident.value;
-          if (['Dec', 'Decimal', 'Dec256', 'Decimal256'].includes(base))
+          if (['Dec256','Decimal256'].includes(base)) return 'Decimal256';
+          if (['Dec', 'Decimal'].includes(base))
             return 'Decimal';
+          if (base === 'Proto') return member==='read_text' ? 'String' : member==='read_uint64' ? 'u64' : 'Binary';
+          if (base === 'Hex') return member==='encode' ? 'String' : 'Binary';
           if (base === 'Addr')
             return member === 'canonicalize' ? 'CanonicalAddr' : 'Addr';
-          if (['U128', 'Uint128', 'U256', 'Uint256'].includes(base))
+          if (['U256', 'Uint256'].includes(base)) return 'Uint256';
+          if (['U128', 'Uint128'].includes(base))
             return 'Uint128';
           // Enum variant construction Enum.#Variant(...)
           if (this.ctx.enumVariants?.[base]) return base;
         }
         // method call on a value: obj.method(...)
         const objTy = this.inferType(expr.fn.obj);
+        if (['keys','values','range','prefix'].includes(member)) {
+          const view = expr.fn.obj;
+          const prefix = view instanceof Ast.CallExpr && view.fn instanceof Ast.DotExpr && view.fn.memberName.value === 'prefix';
+          const storage = prefix && view instanceof Ast.CallExpr && view.fn instanceof Ast.DotExpr ? view.fn.obj : view;
+          if (storage instanceof Ast.DotExpr && this.isStateDotExpr(storage)) {
+            const slot = this.ctx.stateTypes?.[storage.memberName.value];
+            if (slot?.keyTy) {
+              const key = prefix || member === 'prefix' ? slot.keyTy.slice(1,-1).split(', ').at(-1)! : slot.keyTy;
+              return 'Vec<' + (member==='keys' ? key : member==='values' ? slot.ty : '(' + key + ', ' + slot.ty + ')') + '>';
+            }
+          }
+        }
+        if (member === 'full_mul') return 'Uint256';
+        if (/^(checked_)?(mul|add|sub|div)$/.test(member)) return objTy;
         if (member === 'len') return 'usize';
         if (objTy === 'Timestamp' && member === 'seconds') return 'u64';
       }
@@ -358,7 +376,7 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
         if (q.fn.obj instanceof Ast.IdentExpr) {
           const t = q.fn.obj.ident.value;
           if (t === 'Wasm' && method === 'smart') return mapType(q.typeArgs.at(0));
-          if (t === 'Bank' && method === 'balance') return 'Coin';
+          if (t === 'Bank' && ['supply','balance'].includes(method)) return 'Coin';
           if (t === '$') return this.ctx.queryReturnTypes?.[method] ?? null;
         }
         if (
@@ -454,6 +472,8 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
       return wrap(r, true);
     }
     if (expr instanceof Ast.BinOpExpr) {
+      if (exp === 'Uint128' && this.inferType(expr) === 'Uint256')
+        return wrap('Uint128::try_from(' + this.renderBinOp(expr, 'Uint256') + ').map_err(|e| StdError::generic_err(e.to_string()))' + this.trySuffix(), true);
       return wrap(this.renderBinOp(expr, exp), false);
     }
     if (expr instanceof Ast.TupleExpr) {
@@ -1039,12 +1059,15 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
     const rhs = stage ? '__value' : value;
     const index = key === undefined ? '' : ', ' + (stage ? '__key' : key);
     const store = `${name}.${update ? 'update' : 'save'}(ctx.deps.storage${index}, `;
-    const closure = key === undefined ? '|mut c| -> StdResult<_> {' :
-      '|v| -> StdResult<_> { let mut c = v.unwrap_or_default();';
+    const snapshot = this.ctx.stateTypes?.[field]?.snapshot;
+    const closure = key === undefined && !snapshot ? '|mut c| -> StdResult<_> {' :
+      `|v| -> StdResult<_> { let mut c = ` +
+        (member || key === undefined ? 'v.ok_or_else(|| StdError::not_found("map entry"))?;' : 'v.unwrap_or_default();');
     const target = member === undefined ? 'c' : 'c.' + member;
+    const height = snapshot ? ', ctx.env.block.height' : '';
     const call = update
-      ? `${store}${closure} ${target} ${op} ${rhs}; Ok(c) })?;`
-      : `${store}&(${rhs}))?;`;
+      ? `${store}${snapshot ? "ctx.env.block.height, " : ""}${closure} ${target} ${op} ${rhs}; Ok(c) })?;`
+      : `${store}&(${rhs})${height})?;`;
     if (!stage) return call;
     const pattern = key === undefined ? '__value' : '(__key, __value)';
     return `{ let ${pattern} = ${args}; ${call} }`;
@@ -1083,6 +1106,26 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
       const field = memberName === 'msgs' ? 'messages' : memberName;
       const value = this.visit(node.value);
       return `_response.${field} ${node.assignOp} ${value};`;
+    }
+
+    // Retain the storage root through every record projection.
+    let root = node.obj;
+    const path = [memberName];
+    while (root instanceof Ast.DotExpr && !this.isStateDotExpr(root)) {
+      path.unshift(root.memberName.value);
+      root = root.obj;
+    }
+    const base = root instanceof Ast.IndexExpr ? root.obj : root;
+    if (base instanceof Ast.DotExpr && this.isStateDotExpr(base) &&
+        (root instanceof Ast.IndexExpr || path.length > 1)) {
+      const field = base.memberName.value;
+      const info = this.ctx.stateTypes?.[field];
+      if (!info || (info.kind === 'map') !== (root instanceof Ast.IndexExpr))
+        return 'todo!("invalid storage path for ' + field + '");';
+      const key = root instanceof Ast.IndexExpr ? this.mapKeyExpr(root.index) : undefined;
+      const ty = path.reduce<string | null>((t,k) => t ? this.ctx.structFieldTypes?.[t]?.[k] ?? null : null, info.ty);
+      if (!ty) return 'todo!("unknown record field ' + path.join('.') + '");';
+      return this.writeState(field, node.assignOp, this.coerceValue(ty, node.value), key, path.join('.'));
     }
 
     // Nested state field assignment: $state.item.field op= value →
@@ -1378,6 +1421,11 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
    * Returns null when the target can't be resolved.
    */
   private execCallToCosmosMsg(value: Ast.Expr): string | null {
+    const ty = this.inferType(value);
+    if (ty === 'CosmosMsg' || ty === 'WasmMsg') {
+      const msg = '(' + this.visit(value) + ').clone()';
+      return ty === 'WasmMsg' ? 'CosmosMsg::Wasm(' + msg + ')' : msg;
+    }
     if (!(value instanceof Ast.CallExpr) || !(value.fn instanceof Ast.DotExpr)) {
       return null;
     }
@@ -1404,9 +1452,20 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
         const coins = this.coinsArgToVec(argList[0].value);
         return `CosmosMsg::Bank(BankMsg::Burn { amount: ${coins} })`;
       }
-      if (target === 'Wasm' && method === 'instantiate') {
+      if (target === 'Chain' && method === 'send') {
+        const type = mapType(value.typeArgs.at(0));
+        return 'CosmosMsg::Custom({ let message: ' + type + ' = (' + this.visit(argList[0].value) + ').clone(); message })';
+      }
+      if (target === 'Stargate' && method === 'send') {
+        const url = this.argByNameOrPos(argList, 'type_url', 0)!;
+        const data = this.argByNameOrPos(argList, 'value', 1)!;
+        return 'CosmosMsg::Stargate { type_url: (' + this.visit(url.value) + ').to_string(), value: (' + this.visit(data.value) + ').clone() }';
+      }
+      if (target === 'Wasm' && (method === 'instantiate' || method === 'instantiate2')) {
         const fields: string[] = [];
-        WASM_INSTANTIATE_FIELDS.forEach(([fname, fty, fdefault], i) => {
+        const spec = [...WASM_INSTANTIATE_FIELDS];
+        if (method === 'instantiate2') spec.push(['salt', 'Binary', '']);
+        spec.forEach(([fname, fty, fdefault], i) => {
           const arg = this.argByNameOrPos(argList, fname, i);
           if (!arg) {
             fields.push(`${fname}: ${fdefault}`);
@@ -1414,7 +1473,8 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
           }
           fields.push(`${fname}: ${this.wasmFieldValue(fname, fty, arg.value)}`);
         });
-        return `CosmosMsg::Wasm(WasmMsg::Instantiate { ${fields.join(', ')} })`;
+        const variant = method === 'instantiate' ? 'Instantiate' : 'Instantiate2';
+        return `CosmosMsg::Wasm(WasmMsg::${variant} { ${fields.join(', ')} })`;
       }
       if (target === 'Wasm' && (method === 'execute' || method === 'migrate')) {
         const migrate = method === 'migrate';
@@ -1475,11 +1535,12 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
   private wasmFieldValue(fname: string, fty: string, expr: Ast.Expr): string {
     if (fname === 'admin') {
       if (expr instanceof Ast.NoneLit) return 'None';
+      if (this.inferType(expr)?.startsWith('Option<')) return '(' + this.visit(expr) + ').clone().map(|addr| addr.to_string())';
       return `Some((${this.visit(expr)}).to_string())`;
     }
     if (fname === 'funds') return this.coinsArgToVec(expr);
     if (fname === 'label') return `(${this.visit(expr)}).to_string()`;
-    if (fname === 'msg') return `(${this.visit(expr)}).clone()`;
+    if (fname === 'msg' || fname === 'salt') return `(${this.visit(expr)}).clone()`;
     // code_id
     return this.coerceValue(fty, expr);
   }
@@ -1616,6 +1677,7 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
     // Parse @reply.*(handler) and @gas_limit(n) annotations
     let replyOn: string | null = null;
     let handlerName: string | null = null;
+    let routeIndex: Ast.Expr | undefined;
     let gasLimit: string | undefined;
     const comments: string[] = [];
     for (const ann of node.annotations.toArray()) {
@@ -1636,6 +1698,7 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
           const arg = v.args.at(0);
           if (arg && arg.value instanceof Ast.IdentExpr) {
             handlerName = arg.value.ident.value;
+            routeIndex = v.args.at(1)?.value;
           }
           continue;
         }
@@ -1659,7 +1722,8 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
       if (id === undefined) return `todo!("unresolved reply handler ${key}");`;
       const msg = this.execCallToCosmosMsg(inner);
       const rendered = this.renderOutgoingMsg(msg, `exec! ${this.execLabel(inner)}`, {
-        id,
+        id: routeIndex ? '(' + id + 'u64 << 32) | u64::from(u32::try_from(' +
+          this.coerceValue('u64',routeIndex) + ').map_err(|_| StdError::generic_err("reply index exceeds U32"))?)' : id,
         on: replyOn,
         gasLimit,
       });
@@ -2118,6 +2182,21 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
       return `todo!("index into placeholder ${node.obj.ident.value}")`;
     }
     const objTy = this.inferType(node.obj);
+    if (objTy && this.ctx.enumVariants?.[objTy]) {
+      const guard = node.ancestors.find(a => a instanceof Ast.IfStmt &&
+        node.ancestors.includes(a.thenBody) && a.pred instanceof Ast.IsExpr &&
+        !a.pred.negative && a.pred.lhs.nearestNodeCtx.text === node.obj.nearestNodeCtx.text);
+      if (guard instanceof Ast.IfStmt && guard.pred instanceof Ast.IsExpr && node.index instanceof Ast.IntLit) {
+        const name = mapType(guard.pred.rhs).split('::').pop()!;
+        const info = this.ctx.enumVariants[objTy][name];
+        const index = Number(node.index.value);
+        if (info?.shape === 'tuple' && index < info.fields.length) {
+          const fields = info.fields.map((_,i) => i === index ? 'value' : '_');
+          return '(match &' + this.visit(node.obj) + ' { ' + objTy + '::' + name + '(' + fields.join(', ') + ') => value.clone(), _ => return Err(StdError::generic_err("unexpected variant").into()) })';
+        }
+      }
+      return 'todo!("tuple index requires a matching variant guard and a valid literal index")';
+    }
     if (objTy === '()' || (objTy && this.ctx.stubTypes?.has(objTy))) {
       return `todo!("index into ${objTy}")`;
     }
@@ -2146,6 +2225,7 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
     // $res → the accumulated Response value
     if (name === '$res') return '_response';
     // reply-handler context: $data / $events / $error come from the Reply msg
+    if (name === '$id') return 'msg.id';
     if (name === '$data') return 'msg.result.clone().unwrap().data.unwrap_or_default()';
     if (name === '$events') return 'msg.result.clone().unwrap().events';
     if (name === '$error') return 'msg.result.clone().unwrap_err()';
@@ -2185,7 +2265,143 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
     return null;
   }
 
+  private storageCall(dot: Ast.DotExpr, args: Ast.Arg[]): string | null {
+    const method = dot.memberName.value;
+    if (!['at_height','range','keys','values','prefix'].includes(method)) return null;
+    const view = dot.obj;
+    const prefix = view instanceof Ast.CallExpr && view.fn instanceof Ast.DotExpr &&
+      view.fn.memberName.value === 'prefix' ? view : null;
+    const root = prefix && prefix.fn instanceof Ast.DotExpr ? prefix.fn.obj :
+      view instanceof Ast.IndexExpr ? view.obj : view;
+    if (!(root instanceof Ast.DotExpr && this.isStateDotExpr(root))) return null;
+    const field = root.memberName.value;
+    const info = this.ctx.stateTypes?.[field];
+    const name = field.toUpperCase();
+    if (method === 'at_height') {
+      if (!info?.snapshot || args.length !== 1 || (info.kind === 'map') !== (view instanceof Ast.IndexExpr))
+        return 'todo!("at_height requires a snapshot item or keyed snapshot and one height")';
+      const key = view instanceof Ast.IndexExpr ? this.mapKeyExpr(view.index) + ', ' : '';
+      return name + '.may_load_at_height(ctx.deps.storage, ' + key + this.coerceValue('u64',args[0].value) + ')?';
+    }
+    if (info?.kind !== 'map') return 'todo!("range requires a map")';
+    let target = name;
+    if (prefix || method === 'prefix') {
+      const fixed = prefix ? prefix.args.toArray() : args.splice(0,1);
+      if (!info.keyTy?.startsWith('(') || fixed.length !== 1)
+        return 'todo!("prefix requires a pair key and a leading component")';
+      target += '.prefix(' + this.mapKeyExpr(fixed[0].value) + ')';
+    }
+    const names = ['start_after','limit','descending'];
+    const params = new Map<string,Ast.Expr>();
+    for (const [i,arg] of args.entries()) {
+      const k = arg.name?.value ?? names[i];
+      if (!names.includes(k) || params.has(k)) return 'todo!("invalid range parameter")';
+      params.set(k,arg.value);
+    }
+    const cursor = params.get('start_after');
+    const max = params.get('limit');
+    const reverse = params.get('descending');
+    const bound = !cursor || cursor instanceof Ast.NoneLit ? 'None' :
+      this.inferType(cursor)?.startsWith('Option<') ? this.visit(cursor) + '.clone().map(cw_storage_plus::Bound::exclusive)' :
+      'Some(cw_storage_plus::Bound::exclusive(' + this.mapKeyExpr(cursor) + '))';
+    const limit = !max || max instanceof Ast.NoneLit ? '' : '.take((' + this.visit(max) +
+      (this.inferType(max)?.startsWith('Option<') ? '.unwrap_or(u32::MAX)' : '') + ') as usize)';
+    const projection = method === 'keys' ? '.map(|row| row.map(|(key, _)| key))' :
+      method === 'values' ? '.map(|row| row.map(|(_, value)| value))' : '';
+    const order = reverse ? this.visit(reverse) : 'false';
+    return '{ let bound = ' + bound + '; let (min, max, order) = if ' + order +
+      ' { (None, bound, Order::Descending) } else { (bound, None, Order::Ascending) }; ' +
+      target + '.range(ctx.deps.storage, min, max, order)' + limit + projection + '.collect::<StdResult<Vec<_>>>()? }';
+  }
+
   visitCallExpr(node: Ast.CallExpr): string {
+    const callee = node.fn.nearestNodeCtx.text;
+    const checked = (result: string) => result + '.map_err(|e| StdError::generic_err(e.to_string()))' + this.trySuffix();
+    if (callee === 'CW2.get_contract_version') return 'cw2::get_contract_version(ctx.deps.storage)' + this.trySuffix();
+    if (callee === 'sha256')
+      return '{ use sha2::Digest; Binary::from(sha2::Sha256::digest((' + this.visit(node.args.at(0)!.value) + ').as_slice()).to_vec()) }';
+    if (callee === 'SignedDecimal256')
+      return checked('(' + this.visit(node.args.at(0)!.value) + ').to_string().parse::<SignedDecimal256>()');
+    if (callee === 'Hex.encode') return 'hex::encode(&(' + this.visit(node.args.at(0)!.value) + '))';
+    if (callee === 'Hex.decode') return 'Binary::from(' + checked('hex::decode(&(' + this.visit(node.args.at(0)!.value) + '))') + ')';
+    if (callee === 'Proto.join')
+      return 'Binary::from((' + this.visit(node.args.at(0)!.value) +
+        ').iter().flat_map(|field| field.as_slice().iter().copied()).collect::<Vec<u8>>())';
+    if (callee.startsWith('Proto.')) {
+      const tag = node.args.at(0)!.value.nearestNodeCtx.text;
+      const expr = node.args.at(1)!.value;
+      const value = this.visit(expr);
+      const kind = callee.endsWith('uint64') ? 'uint64' : callee.endsWith('text') ? 'string' : 'bytes';
+      if (callee.startsWith('Proto.read_')) {
+        const ty = kind === 'string' ? 'String' : 'u64';
+        return '{ #[derive(Clone, PartialEq, prost::Message)] struct Field {' +
+          '#[prost(' + kind + ', optional, tag="' + tag + '")] value: Option<' + ty + '> } ' +
+          checked('<Field as prost::Message>::decode((' + value + ').as_slice())') +
+          '.value.ok_or_else(|| StdError::generic_err("Missing protobuf field ' + tag + '"))? }';
+      }
+      const field = kind === 'uint64' ? this.coerceValue('u64',expr) :
+        '(' + value + ')' + (kind==='string' ? '.to_string()' : '.to_vec()');
+      return '{ let value = ' + field + '; let mut bytes = Vec::new(); prost::encoding::' +
+        kind + '::encode(' + tag + ', &value, &mut bytes); Binary::from(bytes) }';
+    }
+    if (callee === 'Bank.valid_denom') {
+      const value = this.visit(node.args.at(0)!.value);
+      return '{ let denom = (' + value + ').as_bytes(); (3..=128).contains(&denom.len()) && ' +
+        'denom[0].is_ascii_alphabetic() && denom.iter().all(|c| c.is_ascii_alphanumeric() || b"/:._-".contains(c)) }';
+    }
+    if (callee === 'must_pay') return checked('cw_utils::must_pay(&ctx.info, &(' + this.visit(node.args.at(1)!.value) + '))');
+    if (callee === 'nonpayable') return checked('cw_utils::nonpayable(&ctx.info)');
+    if (node.fn instanceof Ast.DotExpr) {
+      const dot = node.fn;
+      const method = dot.memberName.value;
+      const arg = node.args.at(0)?.value;
+      const storage = this.storageCall(dot, node.args.toArray());
+      if (storage !== null) return storage;
+      if (method === 'shorter' && arg)
+        return '{ use cw_utils::Duration; match (' + this.visit(dot.obj) + ', ' + this.visit(arg) + ') {' +
+          '(Duration::Height(a), Duration::Height(b)) | (Duration::Time(a), Duration::Time(b)) => a < b, ' +
+          '_ => return Err(StdError::generic_err("Duration units differ").into()), } }';
+      if (method === 'extend' && arg)
+        return '{ use cw_utils::{Duration, Expiration}; let overflow = || StdError::generic_err("Expiration overflow"); ' +
+          'match (' + this.visit(dot.obj) + ', ' + this.visit(arg) + ') {' +
+          '(Expiration::Never {}, _) => Expiration::Never {}, ' +
+          '(Expiration::AtHeight(h), Duration::Height(n)) => Expiration::AtHeight(h.checked_add(n).ok_or_else(overflow)?), ' +
+          '(Expiration::AtTime(t), Duration::Time(n)) => Expiration::AtTime(Timestamp::from_nanos(' +
+          'n.checked_mul(1_000_000_000).and_then(|delta| t.nanos().checked_add(delta)).ok_or_else(overflow)?)), ' +
+          '_ => return Err(StdError::generic_err("Expiration units differ").into()), } }';
+      if (method === 'full_mul' && arg)
+        return '(' + this.visit(dot.obj) + ').full_mul(' + this.coerceValue('Uint128', arg) + ')';
+      if (method === 'is_expired' || method === 'after')
+        return '(' + this.visit(dot.obj) + ').' + method + '(&' + this.visit(arg!) + ')';
+      if (callee === 'Expiration.#Never') return 'cw_utils::Expiration::Never {}';
+      if (['push', 'insert', 'remove_at'].includes(method) && arg) {
+        const stored = dot.obj instanceof Ast.DotExpr && this.isStateDotExpr(dot.obj)
+          ? dot.obj.memberName.value : null;
+        const slot = stored ? this.ctx.stateTypes?.[stored] : null;
+        const vector = slot?.ty ?? this.inferType(dot.obj);
+        const element = vector?.match(/^Vec<(.+)>$/)?.[1];
+        if (stored && !element) return 'todo!("list mutation requires a stored List")';
+        const target = stored ? 'list' : this.visit(dot.obj);
+        const parts: string[] = [];
+        if (method !== 'push') {
+          parts.push('let index = usize::try_from(' + this.visit(arg) +
+            ').map_err(|_| StdError::generic_err("Invalid list index"))?;');
+        }
+        if (method !== 'remove_at') {
+          const value = method === 'push' ? arg : node.args.at(1)!.value;
+          parts.push('let item = (' + this.coerceValue(element, value) + ').clone();');
+        }
+        if (stored) parts.push('let mut list = ' + stored.toUpperCase() + '.load(ctx.deps.storage)?;');
+        if (method !== 'push')
+          parts.push('if index ' + (method === 'insert' ? '>' : '>=') + ' ' + target +
+            '.len() { return Err(StdError::generic_err("List index out of bounds").into()); }');
+        parts.push(target + '.' + (method === 'push' ? 'push(item)' : method === 'insert' ?
+          'insert(index, item)' : 'remove(index)') + ';');
+        if (stored) parts.push(stored.toUpperCase() + '.save(ctx.deps.storage, &list' +
+          (slot?.snapshot ? ', ctx.env.block.height' : '') + ')?;');
+        return '{ ' + parts.join(' ') + ' }';
+      }
+    }
     // Helper fn calls (possibly via $.): typed args, ctx threading, `?`
     const helperName = this.helperCallName(node.fn);
     if (helperName) {
@@ -2232,6 +2448,7 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
         node.fn.obj instanceof Ast.DotExpr && this.isStateDotExpr(node.fn.obj)) {
       const item = node.fn.obj.memberName.value;
       if (this.ctx.stateTypes?.[item]?.kind === 'item') {
+        if (this.ctx.stateTypes[item].snapshot) return item.toUpperCase() + '.remove(ctx.deps.storage, ctx.env.block.height)?';
         return `${item.toUpperCase()}.remove(ctx.deps.storage)`;
       }
     }
@@ -2249,9 +2466,11 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
         const constName = mapField.toUpperCase();
         const key = this.mapKeyExpr(node.fn.obj.index);
         if (method === 'remove') {
+          if (this.ctx.stateTypes[mapField].snapshot) return constName + '.remove(ctx.deps.storage, ' + key + ', ctx.env.block.height)?';
           return `${constName}.remove(ctx.deps.storage, ${key})`;
         }
         if (method === 'update') {
+          if (this.ctx.stateTypes[mapField].snapshot) return 'todo!("use assignment to update a snapshot map")';
           const cl = node.args.at(0)?.value;
           if (cl instanceof Ast.ClosureExpr && cl.params.toArray().length === 1) {
             const pname = cl.params.at(0)!.name.value;
@@ -2275,6 +2494,8 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
       this.stripHash(node.fn.memberName.value) === 'parse_response'
     ) {
       const chainText = node.fn.obj.$antlrParseRuleCtx?.text ?? '';
+      if (chainText === 'Wasm.#execute' && this.ctx.handlerType === 'reply')
+        return checked('cw_utils::parse_reply_execute_data(msg.clone())');
       if (chainText.startsWith('Wasm.#instantiate') && this.ctx.handlerType === 'reply') {
         return `cw_utils::parse_reply_instantiate_data(msg.clone()).map_err(|e| StdError::generic_err(e.to_string()))${this.trySuffix()}`;
       }
@@ -2383,7 +2604,8 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
       if (node.fallible) {
         return `Decimal::checked_from_ratio(${args.join(', ')}).map_err(|e| StdError::generic_err(e.to_string()))${this.trySuffix()}`;
       }
-      return `Decimal::from_ratio(${args.join(', ')})`;
+      const decimal = node.fn.obj.ident.value.endsWith('256') || node.args.toArray().some(a=>this.inferType(a.value)==='Uint256') ? 'Decimal256' : 'Decimal';
+      return decimal + '::from_ratio(' + args.join(', ') + ')';
     }
 
     const fnName = this.visit(node.fn);
@@ -2477,8 +2699,16 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
     }
 
     // Type constructors / conversions: U128(x), Dec(x), String(x), Addr(x)
-    // (U256 is pragmatically unified with Uint128 — see STATIC_TYPE_MAP note)
-    if (['U256', 'Uint256', 'U128', 'Uint128'].includes(fnName)) {
+    if (fnName === 'U256' || fnName === 'Uint256') {
+      const arg = node.args.at(0)!.value;
+      const value = this.visit(arg);
+      if (arg instanceof Ast.IntLit && BigInt(arg.value.replaceAll('_','')) < (1n << 128n))
+        return 'Uint256::from(' + value + 'u128)';
+      if (arg instanceof Ast.StringLit || arg instanceof Ast.IntLit)
+        return checked((arg instanceof Ast.IntLit ? JSON.stringify(arg.value.replaceAll('_','')) : '(' + value + ')') + '.parse::<Uint256>()');
+      return 'Uint256::from(' + value + ')';
+    }
+    if (['U128', 'Uint128'].includes(fnName)) {
       const argNode = node.args.at(0);
       const arg = argNode ? this.visitArg(argNode) : '0';
       if (arg.includes('todo!(')) {
@@ -2496,10 +2726,11 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
       if (argNode && argNode.value instanceof Ast.StringLit) {
         return `${arg}.parse::<Uint128>().map_err(|e| StdError::generic_err(e.to_string()))${this.trySuffix()}`;
       }
-      if (node.fallible)
+      if (node.fallible || argNode && this.inferType(argNode.value) === 'Uint256')
         return `Uint128::try_from(${arg}).map_err(|e| StdError::generic_err(e.to_string()))${this.trySuffix()}`;
       return `Uint128::try_from(${arg}).unwrap()`;
     }
+    if (fnName === 'Uint64') return 'Uint64::new(' + this.visit(node.args.at(0)!.value) + ')';
     if (fnName === 'U64') {
       const args = node.args.map((a) => this.visitArg(a));
       return `(${args[0]} as u64)`;
@@ -2590,11 +2821,16 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
     const CHECKED_METHODS = new Set(['mul', 'add', 'sub', 'div', 'multiply_ratio']);
     if (node.fallible && node.fn instanceof Ast.DotExpr) {
       const m = this.stripHash(node.fn.memberName.value);
-      if (CHECKED_METHODS.has(m)) {
+      const operation = m.replace(/^checked_/, '');
+      if (CHECKED_METHODS.has(operation)) {
         const recv = this.visit(node.fn.obj);
-        const args2 = node.args.map((a) => this.visitArg(a));
+        const receiver = this.inferType(node.fn.obj);
+        const args2 = node.args.map(a => receiver && operation !== 'multiply_ratio' ? this.coerceValue(receiver, a.value) : this.visitArg(a));
+        if (receiver && /^(?:u8|u16|u32|u64|i64|usize)$/.test(receiver) && operation !== 'multiply_ratio')
+          return '(' + recv + ').checked_' + operation + '(' + args2.join(', ') +
+            ').ok_or_else(|| StdError::generic_err("Arithmetic error"))' + this.trySuffix();
         if (recv.includes('todo!(')) return `todo!("checked ${m} on placeholder")`;
-        return `${recv}.checked_${m}(${args2.join(', ')}).map_err(|e| StdError::generic_err(e.to_string()))${this.trySuffix()}`;
+        return `${recv}.checked_${operation}(${args2.join(', ')}).map_err(|e| StdError::generic_err(e.to_string()))${this.trySuffix()}`;
       }
     }
     // Plain function calls: clone simple variable/field arguments so
@@ -2838,7 +3074,7 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
       if (firstPlaceholder(r)) return 'todo!("?? on placeholder")';
       const read = this.optionalRead(e);
       if (read) options.push(read);
-      else if (this.fallibleCallSig(e)) {
+      else if (e instanceof Ast.QueryExpr || this.fallibleCallSig(e)) {
         options.push(r.replace(/(?:\?|\.unwrap\(\))$/, '') + '.ok()');
       } else {
         const ty = this.inferType(e);
@@ -3030,6 +3266,8 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
     }
 
     const base = tyText.split('::')[0].split('<')[0];
+    if (!lhs.includes('todo!(') && this.ctx.enumVariants?.[base]?.[tyText.split('::')[1]]?.shape === 'tuple')
+      return (node.negative ? '!' : '') + 'matches!(&' + lhs + ', ' + tyText + '(..))';
     const baseKnown =
       !!this.ctx.enumVariants?.[base] ||
       !!this.ctx.structFields?.[base] ||
@@ -3115,10 +3353,16 @@ export class CgBlockVisitor extends Ast.AstVisitor<string> {
 
     if (dot.obj instanceof Ast.IdentExpr) {
       const target = dot.obj.ident.value;
+      if (target === 'Chain' && method === 'query') {
+        const response = mapType(expr.typeArgs.at(1));
+        return 'ctx.deps.querier.query::<' + response + '>(&QueryRequest::Custom((' + this.visit(args[0].value) + ').clone()))' + this.trySuffix();
+      }
       if (target === 'Wasm' && method === 'smart' && args.length === 2 && expr.typeArgs.length === 1) {
         const ty = mapType(expr.typeArgs.at(0));
         return `ctx.deps.querier.query_wasm_smart::<${ty}>((${this.visit(args[0].value)}).to_string(), &(${this.visit(args[1].value)}))${this.trySuffix()}`;
       }
+      if (target === 'Bank' && ['supply', 'all_balances'].includes(method) && args.length === 1)
+        return 'ctx.deps.querier.query_' + method + '((' + this.visit(args[0].value) + ').to_string())' + this.trySuffix();
       if (target === 'Bank' && method === 'balance' && args.length >= 2) {
         const addr = this.visit(args[0].value);
         const denom = this.visit(args[1].value);

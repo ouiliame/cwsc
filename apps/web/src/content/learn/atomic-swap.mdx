@@ -1,41 +1,38 @@
 ---
-title: "4. An atomic swap"
+title: "Execute an atomic swap"
 label: "4. Atomic swap"
 order: 7
-description: Bob pays 12 uosmo for Alice's 37 uatom. Both transfers must succeed for the trade to settle.
+description: An atomic swap exchanges two assets in a single transaction. If either transfer fails, the buyer keeps the payment and the seller’s deposit remains available.
 ---
 import Code from '../../../samples/learn/Block.astro'
 import Contract from '../../../samples/learn/Contract.astro'
 import Callout from '@/components/Callout.astro'
 
-## A buyer accepts the offer
+<span id="a-buyer-accepts-the-offer" class="heading-alias" />
 
-[Swap.cws](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/learn/Swap.cws) keeps the [escrow contract's](/learn/escrow/) initializer and cancellation rule. It adds a `#take` handler and a `WrongPayment` error. Bob sends `{"take":{}}` with a single attached coin.
+## Accept an offer with exact payment
+
+In [Swap.cws](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/learn/Swap.cws), a buyer can accept the [escrow offer](/learn/escrow/) by sending `{"take":{}}` with the exact payment attached. Alice has deposited 37 uatom and wants 12 uosmo in return.
 
 <Contract file="Swap" focus="exec #take" />
 
-Bob starts with 50 uosmo. A payment of 11 uosmo fails the amount check and leaves all 50 in his account. With 12 uosmo, the handler removes the offer, queues payment to Alice and queues delivery of her deposit to Bob. A later attempt to take the same offer encounters `Closed`.
+Bob starts with 50 uosmo. Paying 11 uosmo returns `WrongPayment` and leaves all 50 in his account. With 12 uosmo, `#take` removes the offer and asks the bank to pay Alice before delivering her deposit to Bob. A second purchase attempt returns `Closed`.
 
-## The transaction boundary
+<span id="the-transaction-boundary" class="heading-alias" />
 
-Alice's original deposit is a separate transaction. **The two transfers in Bob's purchase are atomic.** The handler uses ordinary bank sends with no error callback. If either fails, the purchase fails and the offer remains available. The [CosmWasm execution model](https://book.cosmwasm.com/actor-model/contract-as-actor.html) describes how the host processes response messages.
+## Transaction rollback
 
-The [simulator](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/learn/simulator.mjs) copies storage and balances before each transaction. It commits the copies only after processing every send. In one instance the simulated bank refuses the second transfer. The test checks that the offer stays open and Alice receives no payment. Bob still has 50 uosmo and the contract still holds her 37 uatom.
+Alice’s original deposit belongs to an earlier transaction. Bob’s purchase uses two bank transfers with no error callback, so a failure in either transfer undoes the entire purchase, including removal of the offer. The [CosmWasm execution model](https://book.cosmwasm.com/actor-model/contract-as-actor.html) describes how the host processes these requests.
 
-## Build the Wasm module
+The [simulator](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/learn/simulator.mjs) applies each transaction to copies of storage and balances. It keeps the copies only if every transfer succeeds. When the test bank refuses the second transfer, Alice receives no payment, Bob keeps his 50 uosmo and the contract still holds Alice’s 37 uatom.
 
-These commands run from the repository root after [installation](/learn/install/). The subshell starts Cargo inside the crate so it picks up the generated `.cargo/config.toml`. An explicit target directory gives the module a predictable path.
+<span id="a-rejected-transfer" class="heading-alias" />
 
-<Code lang="bash" title="Repository root" code={`bun run cwsc build apps/web/samples/learn/Swap.cws
-export CARGO_TARGET_DIR="$PWD/.cache/target"
-(cd apps/web/samples/learn/build/swap && cargo wasm)`} />
+## Test rejected payments and transfers
 
-## Deploy to the local simulator
+If you’ve already completed the trade, select **Restart** to reopen the original offer. In **Inputs**, select `#take`, change the attached amount to `"11"` and select **Run**. After the rejection, `#open` should still return `true`.
 
-In the same shell, the following command loads that `swap.wasm` and calls its exported `instantiate` function with Alice's terms and funds. The runner then sends Bob's transactions and queries the resulting state.
-
-<Code lang="bash" title="Repository root" code={`bun apps/web/samples/learn/run.mjs swap \\
-  "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/swap.wasm"`} />
+The separate [Wasm test](/learn/install/#run-the-example-tests) also simulates a bank that refuses a transfer. The runner prints these results.
 
 <Code lang="text" title="Simulator" code={`Bank rejected recipient
 WrongPayment
@@ -44,9 +41,9 @@ bob: 37 uatom, 38 uosmo
 contract: 0 uatom, 0 uosmo
 Closed`} />
 
-The first line comes from the simulated bank. In a fresh instance, Bob underpays once before completing the trade. The final line records his attempt to buy the same offer again. Both assets balance across the accounts. The simulator discards the instances when the process exits.
+The first line records the bank’s refusal. In a fresh instance Bob underpays once before completing the trade, then tries to buy the same offer again. That last attempt accounts for `Closed`.
 
-<Callout title="Scope of the example" kind="warning">
+<Callout title="Swap restrictions in the simulator" kind="warning">
   This is a single offer between accounts on one simulated chain. Anyone other than the maker can pay the exact asking price. There is no expiry or partial fill. The simulator only implements the host calls used in these exercises and does not establish compatibility with a live network.
 </Callout>
 

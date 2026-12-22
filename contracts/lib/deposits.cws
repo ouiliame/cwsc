@@ -1,0 +1,58 @@
+// Each depositor can withdraw only their own credit.
+contract Deposits {
+  enum UncheckedDenom { #Native([String]), #Cw20([String]) }
+  enum CheckedDenom { #Native([String]), #Cw20([Addr]) }
+  state { admin: Addr asset: CheckedDenom credit[Addr]: U128 }
+  #instantiate() { $state.admin = $info.sender; }
+
+  exec #configure(denom: UncheckedDenom) {
+    if $info.sender != $state.admin { fail! "Admin required"; }
+    if $state.asset? { fail! "Already configured"; }
+    if denom is UncheckedDenom.#Native {
+      let name = denom[0];
+      if not Bank.valid_denom(name) { fail! "Invalid native denomination"; }
+      $state.asset = CheckedDenom.#Native(name);
+    }
+    if denom is UncheckedDenom.#Cw20 {
+      let address = Addr.validate!(denom[0]);
+      let token = query! Cw20(address).#token_info();
+      $state.asset = CheckedDenom.#Cw20(address);
+    }
+  }
+  exec #collect(amount: U128) {
+    if amount == 0 { fail! "Zero deposit"; }
+    let asset = $state.asset;
+    if asset is CheckedDenom.#Native {
+      if must_pay!($info, asset[0]) != amount { fail! "Deposit amount mismatch"; }
+    }
+    if asset is CheckedDenom.#Cw20 {
+      nonpayable!($info);
+      exec! Cw20(asset[0]).#transfer_from($info.sender, $env.contract.address, amount);
+    }
+    let balance = $state.credit[$info.sender] ?? 0;
+    $state.credit[$info.sender] = balance.checked_add!(amount);
+  }
+  exec #withdraw() {
+    nonpayable!($info);
+    let amount = $state.credit[$info.sender];
+    $state.credit[$info.sender].remove();
+    let asset = $state.asset;
+    if asset is CheckedDenom.#Native {
+      exec! Bank.#send($info.sender, [Coin(amount, asset[0])]);
+    }
+    if asset is CheckedDenom.#Cw20 {
+      exec! Cw20(asset[0]).#transfer($info.sender, amount);
+    }
+  }
+  query #balance() -> U128 {
+    let asset = $state.asset;
+    if asset is CheckedDenom.#Native {
+      let coin = query! Bank.#balance($env.contract.address, asset[0]);
+      return coin.amount;
+    }
+    if asset is CheckedDenom.#Cw20 {
+      return query! Cw20(asset[0]).#balance($env.contract.address);
+    }
+    fail! "Unknown denomination";
+  }
+}

@@ -1,0 +1,17 @@
+// Observer for the CW4 member_changed_hook message.
+contract WeightLog {
+  struct Diff { key: String, old: U64?, new: U64? }
+  state { group: Addr last: List[Diff] changes: U64 }
+  #instantiate(group: String) {
+    $state.group = Addr.validate!(group);
+    $state.last = [];
+    $state.changes = 0;
+  }
+  exec #member_changed_hook(diffs: List[Diff]) {
+    if $info.sender != $state.group { fail! "Group required"; }
+    $state.last = diffs;
+    for diff in diffs { $state.changes += 1; }
+  }
+  query #last() -> List[Diff] { return $state.last; }
+  query #changes() -> U64 { return $state.changes; }
+}

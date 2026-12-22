@@ -1,0 +1,79 @@
+// Copyright 2022 DAO DAO. Modified from cw20-stake 2.7.1. BSD-3-Clause.
+contract StakePool {
+  enum Hook { #Stake {}, #Fund {} }
+  enum Token { #Transfer(recipient: String, amount: U128), #TokenInfo {} }
+  struct Info { name: String, symbol: String, decimals: U8, total_supply: U128 }
+  struct Account { balance: U128, height: U64 }
+  struct Supply { total: U128, height: U64 }
+  struct Value { value: U128 }
+  struct Total { total: U128 }
+  state {
+    token: Addr
+    shares: SnapshotMap[Addr, U128]
+    supply: SnapshotItem[U128]
+    pool: U128
+  }
+
+  #instantiate(owner: String?, token_address: String, unstaking_duration: Duration?) {
+    nonpayable!($info);
+    if owner? or unstaking_duration? { fail! "Expected immediate unstaking without an owner"; }
+    let token = Addr.validate!(token_address);
+    let details = query! Wasm.#smart[Info](token, Token.#TokenInfo());
+    $state.token = token;
+    $state.supply = 0;
+    $state.pool = 0;
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    nonpayable!($info);
+    if $info.sender != $state.token { fail! "Unexpected token"; }
+    if amount == 0 { fail! "Empty deposit"; }
+    let account = Addr.validate!(sender);
+    let action = deserialize![Hook](msg);
+    let supply = $state.supply;
+    if action is Hook.#Stake {
+      let minted = amount;
+      if supply > 0 { minted = amount.multiply_ratio!(supply, $state.pool); }
+      if minted == 0 { fail! "Deposit buys no shares"; }
+      let balance: U128 = $state.shares[account] ?? 0;
+      $state.shares[account] = balance.checked_add!(minted);
+      $state.supply = supply.checked_add!(minted);
+    } else {
+      if supply == 0 { fail! "No stakers to reward"; }
+    }
+    $state.pool = $state.pool.checked_add!(amount);
+  }
+
+  exec #unstake(amount: U128) {
+    nonpayable!($info);
+    let balance: U128 = $state.shares[$info.sender] ?? 0;
+    if amount == 0 or amount > balance { fail! "Invalid share count"; }
+    let payout = amount.multiply_ratio!($state.pool, $state.supply);
+    $state.shares[$info.sender] = balance - amount;
+    $state.supply -= amount;
+    $state.pool -= payout;
+    exec! Wasm.#execute($state.token, serialize!(Token.#Transfer(String($info.sender), payout)));
+  }
+
+  query #staked_balance_at_height(address: String, height: U64?) -> Account {
+    let account = Addr.validate!(address);
+    // The implicit height also reads the snapshot before the first write in the block.
+    let h = height ?? $env.block.height;
+    let balance = $state.shares[account].at_height(h) ?? U128(0);
+    return Account(balance, h);
+  }
+
+  query #total_staked_at_height(height: U64?) -> Supply {
+    let h = height ?? $env.block.height;
+    let supply = $state.supply.at_height(h) ?? U128(0);
+    return Supply(supply, h);
+  }
+
+  query #staked_value(address: String) -> Value {
+    let account = Addr.validate!(address);
+    let shares: U128 = $state.shares[account] ?? 0;
+    if $state.supply == 0 { return Value(U128(0)); }
+    return Value(shares.multiply_ratio!($state.pool, $state.supply));
+  }
+  query #total_value() -> Total { return Total($state.pool); }
+}

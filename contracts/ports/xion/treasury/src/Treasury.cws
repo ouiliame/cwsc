@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Burnt Labs
+// CWScript port of burnt-labs/treasury-contract at 941f9040224a64440f20a2b30ec955d25fdfd977.
+// The host adapter handles the two gRPC queries and nested allowance codecs.
+contract Treasury {
+  struct Envelope { type_url: String, value: Binary }
+  struct GrantConfig { description: String, authorization: Envelope, optional: Bool }
+  struct FeeConfig { description: String, allowance: Envelope?, expiration: U32? }
+  struct Params { redirect_url: String, icon_url: String, metadata: String }
+  enum TreasuryQuery {
+    #Grants(granter: Addr, grantee: Addr, msg_type_url: String),
+    #Existing(granter: Addr, grantee: Addr),
+    #Format(allowance: Envelope, grantee: Addr, expiration: U32?)
+  }
+  struct Grants { authorization: Envelope? }
+  struct Existing { found: Bool }
+
+  state {
+    admin: Addr
+    pending_admin: Addr
+    grant_configs[String]: GrantConfig
+    fee_config: FeeConfig
+    params: Params
+  }
+
+  event CreateTreasuryInstance(admin: Addr)
+  event ProposedNewAdmin(proposed_admin: Addr, proposer: Addr)
+  event AcceptedNewAdmin(new_admin: Addr)
+  event CancelledProposedAdmin(action: String)
+  event UpdatedTreasuryGrantConfig(msg_type_url: String, overwritten: Bool)
+  event RemovedTreasuryGrantConfig(msg_type_url: String)
+  event RevokedTreasuryAllowance(grantee: Addr)
+  event MigrateTreasuryInstance(new_code_id: U64, admin: Addr)
+
+  #instantiate(admin: String?, type_urls: List[String], grant_configs: List[GrantConfig],
+               fee_config: FeeConfig, params: Params) {
+    if admin == None { fail! "unauthorized"; }
+    let owner = Addr.validate!(admin ?? "");
+    if type_urls.len() != grant_configs.len() { fail! "config mismatch"; }
+    CW2.set_contract_version!(mut $, "cwscript:xion-treasury", "0.1.0");
+    $state.admin = owner;
+    let index: U64 = 0;
+    for url in type_urls {
+      $state.grant_configs[url] = grant_configs[index];
+      index += 1;
+    }
+    $state.fee_config = fee_config;
+    $state.params = params;
+    emit CreateTreasuryInstance(owner);
+  }
+
+  fn require_admin!($) {
+    if $info.sender != $state.admin { fail! "unauthorized"; }
+  }
+  exec #propose_admin(new_admin: String) {
+    $.require_admin!();
+    let nominee = Addr.validate!(new_admin);
+    $state.pending_admin = nominee;
+    emit ProposedNewAdmin(nominee, $info.sender);
+  }
+  exec #cancel_proposed_admin() {
+    $.require_admin!();
+    $state.pending_admin.remove();
+    emit CancelledProposedAdmin("cancel_proposed_admin");
+  }
+  exec #accept_admin() {
+    if $info.sender != $state.pending_admin { fail! "unauthorized"; }
+    $state.admin = $info.sender;
+    $state.pending_admin.remove();
+    emit AcceptedNewAdmin($info.sender);
+  }
+  exec #update_grant_config(msg_type_url: String, grant_config: GrantConfig) {
+    $.require_admin!();
+    let replaced = $state.grant_configs[msg_type_url]?;
+    $state.grant_configs[msg_type_url] = grant_config;
+    emit UpdatedTreasuryGrantConfig(msg_type_url, replaced);
+  }
+  exec #remove_grant_config(msg_type_url: String) {
+    $.require_admin!();
+    if not $state.grant_configs[msg_type_url]? { fail! "Grant config not found"; }
+    $state.grant_configs[msg_type_url].remove();
+    emit RemovedTreasuryGrantConfig(msg_type_url);
+  }
+  exec #update_fee_config(fee_config: FeeConfig) {
+    $.require_admin!();
+    $state.fee_config = fee_config;
+  }
+  exec #update_params(params: Params) {
+    $.require_admin!();
+    $state.params = params;
+  }
+  exec #withdraw(coins: List[Coin]) {
+    $.require_admin!();
+    exec! Bank.#send($info.sender, coins);
+  }
+  exec #migrate(new_code_id: U64, migrate_msg: Binary) {
+    $.require_admin!();
+    exec! Wasm.#migrate(contract_addr=$env.contract.address, new_code_id=new_code_id, msg=migrate_msg);
+    emit MigrateTreasuryInstance(new_code_id, $info.sender);
+  }
+  migrate() {}
+
+  fn revoke(granter: Addr, grantee: Addr) -> Binary {
+    return Proto.join([Proto.text(1, String(granter)), Proto.text(2, String(grantee))]);
+  }
+  exec #revoke_allowance(grantee: Addr) {
+    $.require_admin!();
+    let data = revoke($env.contract.address, grantee);
+    exec! Stargate.#send("/cosmos.feegrant.v1beta1.MsgRevokeAllowance", data);
+    emit RevokedTreasuryAllowance(grantee);
+  }
+
+  exec #deploy_fee_grant(authz_granter: Addr, authz_grantee: Addr) {
+    if $info.sender != authz_granter { fail! "unauthorized"; }
+    for url in $state.grant_configs.keys() {
+      let expected = $state.grant_configs[url];
+      let request = TreasuryQuery.#Grants(authz_granter, authz_grantee, url);
+      let response = query! Chain.#query[TreasuryQuery, Grants](request);
+      let auth = response.authorization;
+      if auth? {
+        if auth != expected.authorization { fail! "authz grant did not match config"; }
+      } else {
+        if not expected.optional { fail! "authz grant not found"; }
+      }
+    }
+    let fee = $state.fee_config;
+    let allowance = fee.allowance;
+    if allowance? {
+      let contract = $env.contract.address;
+      let format = TreasuryQuery.#Format(allowance, authz_grantee, fee.expiration);
+      let envelope = query! Chain.#query[TreasuryQuery, Envelope](format);
+      let request = TreasuryQuery.#Existing(contract, authz_grantee);
+      let existing = query! Chain.#query[TreasuryQuery, Existing](request);
+      let pair = revoke(contract, authz_grantee);
+      if existing.found {
+        exec! Stargate.#send("/cosmos.feegrant.v1beta1.MsgRevokeAllowance", pair);
+      }
+      let type_field = Proto.text(1, envelope.type_url);
+      let fields: List[Binary] = [type_field];
+      if not envelope.value.is_empty() { fields.push(Proto.bytes(2, envelope.value)); }
+      let grant = Proto.join([pair, Proto.bytes(3, Proto.join(fields))]);
+      exec! Stargate.#send("/cosmos.feegrant.v1beta1.MsgGrantAllowance", grant);
+    }
+  }
+
+  query #admin() -> Addr { return $state.admin; }
+  query #pending_admin() -> Addr { return $state.pending_admin; }
+  query #grant_config_by_type_url(msg_type_url: String) -> GrantConfig {
+    return $state.grant_configs[msg_type_url];
+  }
+  query #grant_config_type_urls() -> List[String] { return $state.grant_configs.keys(); }
+  query #grant_config_page(start_after: String?, limit: U32?) -> List[String] {
+    let size: U32 = limit ?? 20;
+    if size > 100 { size = 100; }
+    return $state.grant_configs.keys(start_after, size);
+  }
+  query #fee_config() -> FeeConfig { return $state.fee_config; }
+  query #params() -> Params { return $state.params; }
+}

@@ -1,6 +1,6 @@
-The bank sees a single pool of 11 units. Our records say 3 belong to Alice and 8 to Bob. When Alice requests a refund, the bank has enough ink to pay her twice.
+A bank transfer changes the shop’s balance, but only the contract can update a customer’s credit. If a refund leaves the old credit in place, the same customer can claim it again.
 
-The bank knows nothing about the shop’s credit map. Only the contract can change its map. A successful transfer alone leaves Alice’s credit available for another refund.
+Of the shop’s 11 units, 3 belong to Alice and 8 to Bob. The bank can pay Alice twice because it sees the full balance. The second refund would leave too little for Bob.
 
 ## Task
 
@@ -10,6 +10,8 @@ Alice’s second refund must return `NoCredit`. Bob must still be able to withdr
 
 The local `amount` holds the original credit. It keeps that value even if the map changes. The contract can write `U128(0)` to the customer’s entry before it queues the transfer. A failed transfer would roll back that write.
 
-## What Rust sees
+## Storage writes and Rust bank messages
+
+<a name="what-rust-sees"></a>
 
 `CREDIT.save` changes contract storage. `BankMsg::Send` instructs the bank to pay the amount held in the local variable.

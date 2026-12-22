@@ -1,6 +1,6 @@
-Alice creates one counter and Bob creates another. Their accounts have addresses, `alice` and `bob`. CWScript uses the type `Addr` for account and contract addresses alike.
+To make the person who creates a counter its owner, the contract needs to know who sent the creation message. The chain supplies that address in `$info.sender`.
 
-Each transaction has a sender. The chain supplies that address in `$info.sender` alongside the message. The contract can save that address when it runs its initializer. This is how we’ll decide who can reset the counter.
+Alice creates one counter and Bob creates another. Their account addresses, `alice` and `bob`, have the same type (`Addr`) as the contract addresses. Saving the wrong address still compiles.
 
 ## Task
 
@@ -10,6 +10,8 @@ The first counter should report `"alice"` as its owner and the second should rep
 
 `$env.contract.address` identifies the receiver. The initializer also has access to the sender.
 
-## What Rust sees
+## MessageInfo in Rust
+
+<a name="what-rust-sees"></a>
 
 `MessageInfo` contains `sender: Addr`. The generated `InstantiateMsg` has no owner field, so a caller can’t choose an owner by filling in a message parameter here.

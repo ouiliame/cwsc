@@ -1,20 +1,22 @@
 ---
 title: "Annotations"
-description: "An annotation precedes a statement. On an outgoing execute statement, reply and gas annotations control the generated submessage."
+description: "Place a reply annotation before an outgoing execute statement to request a callback. You can also limit the work the receiving contract can do."
 order: 34
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A factory
+<span id="a-factory" class="heading-alias" />
 
-The caller supplies the ID of uploaded code and the encoded creation message. The factory requests a callback when the child is ready. In the callback it saves the new instance’s address.
+## Reply and gas annotations
+
+A factory needs to know the address of each contract it creates. Given the code ID and an encoded creation message, the factory asks the chain to call `created` when the new instance is ready. That handler saves the address.
 
 <Sample name="Factory" />
 
 ## Generated submessage
 
-The two annotations apply to the same statement. The compiler resolves the callback name to an ID. The gas limit applies to the child operation.
+Both annotations apply to the same request. The compiler replaces the callback name with a numeric ID and sets a gas limit, the maximum amount of computation the child operation may use.
 
 <Sample rust="factory" />
 
@@ -22,7 +24,9 @@ The special `parse_response!` operation uses the full instantiate reply to recov
 
 <Sample rust="factory.parse" />
 
-## Recognized forms
+<span id="recognized-forms" class="heading-alias" />
+
+## Supported annotations
 
 <ApiTable caption="Annotations on outgoing messages"
   columns={["Annotation", "Effect"]}
@@ -33,6 +37,6 @@ The special `parse_response!` operation uses the full instantiate reply to recov
     ["@gas_limit", "Supply a limit alongside a reply annotation."]
   ]} />
 
-In the [annotation visitor](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts), a gas annotation alone does not change an ordinary outgoing message. Unrecognized annotations can survive only as comments. An unresolved handler name can produce ID 0. The [reply dispatcher](/language/reply/) shows which IDs the contract accepts.
+A gas annotation takes effect only alongside a reply annotation. The [generator](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) can preserve an unrecognized annotation as a comment. If it cannot resolve a reply handler, the translation is incomplete and the compiler normally withholds the crate. See [reply ID assignment](/language/reply/#reply-id-assignment).
 
 The active generator uses `exec! Wasm.#instantiate` to create a child. The parser also recognizes the historical `instantiate!` statement, which can leave an incomplete translation.

@@ -13,16 +13,17 @@ toggle.addEventListener('click', () => {
   try { localStorage.setItem('cws-theme', html.dataset.theme); } catch {}
 });
 
-const version = document.querySelector<HTMLDetailsElement>('.version')!;
-document.addEventListener('click', e => {
-  if (!version.contains(e.target as Node)) version.open = false;
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && version.open) {
-    version.open = false;
-    version.querySelector('summary')!.focus();
-  }
-});
+for (const version of document.querySelectorAll<HTMLDetailsElement>('.version')) {
+  document.addEventListener('click', e => {
+    if (!version.contains(e.target as Node)) version.open = false;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && version.open) {
+      version.open = false;
+      version.querySelector('summary')!.focus();
+    }
+  });
+}
 const menu = document.querySelector<HTMLDialogElement>('#mobile')!;
 document.querySelector('#menu-open')!.addEventListener('click', () => menu.showModal());
 menu.addEventListener('click', e => {
@@ -31,7 +32,7 @@ menu.addEventListener('click', e => {
 
 const toolbar = document.querySelector<HTMLTemplateElement>('#toolbar')!;
 for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre.astro-code')) {
-  if (pre.closest('.code-frame')) continue;
+  if (pre.closest('.code-frame, .fiddle')) continue;
   const frame = document.createElement('div');
   frame.className = 'code-frame';
   const bar = toolbar.content.firstElementChild!.cloneNode(true) as HTMLElement;

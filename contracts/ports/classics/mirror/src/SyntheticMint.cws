@@ -1,0 +1,74 @@
+// Copyright 2020 Mirror Protocol. Modified from mirror-mint 2.2.0. Apache-2.0.
+contract SyntheticMint {
+  enum Info { #Token(contract_addr: String), #NativeToken(denom: String) }
+  struct Asset { info: Info, amount: U128 }
+  struct Position { idx: U128, owner: Addr, asset: Asset, collateral: Asset, is_short: Bool }
+  enum Token { #Mint(recipient: String, amount: U128), #Burn(amount: U128) }
+  struct Burn { position_idx: U128 }
+  struct Hook { burn: Burn }
+
+  state {
+    token: Addr
+    denom: String
+    last_id: U128
+    positions[String]: Position
+  }
+
+  #instantiate(asset_token: String, base_denom: String) {
+    nonpayable!($info);
+    $state.token = Addr.validate!(asset_token);
+    $state.denom = base_denom;
+    $state.last_id = 0;
+  }
+
+  // The native collateral and the synthetic asset both have a fixed unit price.
+  exec #open_position(collateral: Asset, asset_info: Info, collateral_ratio: Dec, short_params: String?) {
+    let paid = must_pay!($info, $state.denom);
+    if short_params? { fail! "Short sales unavailable"; }
+    let native = Info.#NativeToken($state.denom);
+    let token = Info.#Token(String($state.token));
+    if collateral.info != native or collateral.amount != paid {
+      fail! "Collateral does not match payment";
+    }
+    if asset_info != token { fail! "Unknown asset"; }
+    if collateral_ratio < Dec.percent(150) { fail! "Minimum collateral ratio is 1.5"; }
+    // Mirror divides by the ratio at nine places, then multiplies by the reciprocal.
+    let scale = U128(1000000000);
+    let inverse = Dec.ratio!(scale, scale * collateral_ratio);
+    let amount = paid * inverse;
+    if amount == 0 { fail! "Collateral too small"; }
+    let id = $state.last_id.checked_add!(U128(1));
+    $state.last_id = id;
+    $state.positions[String(id)] = Position(id, $info.sender, Asset(asset_info, amount), collateral, false);
+    exec! Wasm.#execute($state.token, serialize!(Token.#Mint(String($info.sender), amount)));
+    emit event(action="open_position", position_idx=id, mint_amount=amount);
+  }
+
+  exec #receive(sender: String, amount: U128, msg: Binary) {
+    nonpayable!($info);
+    if $info.sender != $state.token { fail! "Unexpected token"; }
+    let hook = deserialize![Hook](msg);
+    let position_idx = hook.burn.position_idx;
+    let p = $state.positions[String(position_idx)];
+    if p.owner != Addr.validate!(sender) { fail! "Owner required"; }
+    if amount == 0 or amount > p.asset.amount { fail! "Invalid burn"; }
+    p.asset.amount -= amount;
+    $state.positions[String(position_idx)] = p;
+    exec! Wasm.#execute($state.token, serialize!(Token.#Burn(amount)));
+  }
+
+  exec #withdraw(position_idx: U128, collateral: Asset?) {
+    nonpayable!($info);
+    let p = $state.positions[String(position_idx)];
+    if p.owner != $info.sender { fail! "Owner required"; }
+    let request = collateral ?? $state.positions[String(position_idx)].collateral;
+    if request.info != p.collateral.info or request.amount == 0 { fail! "Invalid collateral"; }
+    p.collateral.amount = p.collateral.amount.checked_sub!(request.amount);
+    if p.collateral.amount < p.asset.amount * Dec.percent(150) { fail! "Outstanding debt"; }
+    if p.collateral.amount == 0 {
+      $state.positions[String(position_idx)].remove();
+    } else { $state.positions[String(position_idx)] = p; }
+    exec! Bank.#send($info.sender, [Coin(request.amount, $state.denom)]);
+  }
+  query #position(position_idx: U128) -> Position { return $state.positions[String(position_idx)]; }
+}

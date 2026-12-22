@@ -1,0 +1,20 @@
+{
+  "name": "@cwscript/doc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {
+    "test": "bun test --timeout 60000 ./tests",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "oxlint .",
+    "build": "bun ../compiler/src/cli.ts doc --registry -o dist"
+  },
+  "devDependencies": {
+    "cwsc": "workspace:*",
+    "@cwscript/registry": "workspace:*",
+    "@types/bun": "1.5.0",
+    "typescript": "5.9.3",
+    "antlr4ts": "^0.5.0-alpha.4"
+  }
+}

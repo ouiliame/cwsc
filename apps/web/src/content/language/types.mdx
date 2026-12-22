@@ -1,13 +1,15 @@
 ---
-title: "Types and Rust mapping"
-description: "A type after a colon describes a field, parameter or binding. An arrow introduces a result type."
+title: "CWScript and Rust types"
+description: "The types in a CWScript declaration determine how Rust stores a value and how clients send it in JSON. A colon introduces a field or parameter type and an arrow introduces a result type."
 label: "Types"
 order: 10
 ---
 import ApiTable from '@/components/ApiTable.astro'
 import Sample from '../../../samples/reference/Sample.astro'
 
-## A record and an alias
+<span id="a-record-and-an-alias" class="heading-alias" />
+
+## Type aliases in structs
 
 The alias `Quantity` gives `U128` a local name. A batch can use it wherever a weight is expected. The alias adds no conversion or range check.
 
@@ -38,22 +40,32 @@ The Rust record keeps the alias. The compiler translates the other field types r
 
 The value `None` also denotes an absent [optional](/language/optionals/). Composite types include [collections](/language/collections/), named [structs](/language/structs/) and [enums](/language/enums/).
 
-## Qualified names
+<span id="qualified-names" class="heading-alias" />
+
+## Qualified type names
 
 A type declared inside an interface can appear with its enclosing name, as in [`IfCw20.Coin`](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/Interfaces.cws). The parser accepts both `.` and `::` between type names. Qualification distinguishes the interface record from the built-in `Coin`.
 
-## Numbers and conversions
+<span id="numbers-and-conversions" class="heading-alias" />
 
-Integer literals acquire a type from their use. A `U128` field uses the CosmWasm wrapper, which encodes the integer as a decimal string in JSON. A `U32` field uses a JSON number.
+## Integer encoding in JSON
+
+Integer literals take their type from the surrounding expression. The choice affects what clients must send. A `U32` or `U64` field takes a JSON number, while `U128` uses the CosmWasm `Uint128` wrapper and takes a quoted decimal string. Use `Uint64` when a 64-bit value also needs the [string representation](https://github.com/ouiliame/cwsc/blob/HEAD/docs/contract-bindings.md#numeric-and-binary-values).
+
+## Decimal conversions and rounding
+
+Use a decimal to keep the fractional part of a ratio. Converting the result to an unsigned integer discards that fraction.
 
 <Sample name="Ratio" />
 
-The query `{"share":{"part":"7","total":"2"}}` returns `"3.5"`. Converting that decimal back to an unsigned integer rounds down, so `{"whole":{"value":"3.5"}}` returns `"3"`.
+The query `{"share":{"part":"7","total":"2"}}` returns `"3.5"`. In generated Rust, converting that decimal back to an unsigned integer rounds down, so `{"whole":{"value":"3.5"}}` returns `"3"`. The browser interpreter can run `#share` but cannot perform the decimal conversion in `#whole`.
 
 <Sample rust="ratio" />
 
 <Sample rust="ratio.whole" />
 
 The decimal helpers include `Dec.zero`, `Dec.one` and `Dec.permille`. The checked form `Dec.ratio!` propagates an error if the denominator is zero. A plain ratio can panic on a zero denominator.
+
+## U256 arithmetic limits
 
 The [declaration mapper](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/contract-to-cg.ts) preserves `U256` storage. Some [expression paths](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) use `Uint128` for wide numeric constructors. A declaration alone gives no guarantee of 256-bit intermediate arithmetic.

@@ -1,30 +1,36 @@
 ---
-title: The Rust target
+title: Rust compilation target
 label: Rust target
 order: 18
-description: CWScript generates a Rust crate for cosmwasm-std 1.5. Rust and the CosmWasm libraries handle much of the work between a handler and a WebAssembly export.
+description: CWScript generates a Rust crate for cosmwasm-std 1.5. This lets the compiler reuse the library’s encoders and rely on Rust to check the generated program before it becomes WebAssembly.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 import Code from '@/components/Code.astro'
 import { manifest } from '@/content/compiler/_evidence.json'
 
-## The last line of a query
+<span id="the-last-line-of-a-query" class="heading-alias" />
 
-Counter promises a number to its caller. The host expects a binary response. These two views of the same query show where the conversion happens.
+## Query response serialization
+
+Counter’s `#count` query returns an unsigned integer, while CosmWasm expects a sequence of bytes. Select **Generated Rust** to see how the same function can satisfy both requirements.
 
 <Pair id="count"/>
 
 The generated implementation asks the storage library for the value and calls the CosmWasm JSON encoder. A backend that emitted WebAssembly directly would also have to provide the host interface and agree on the representation of that value.
 
-Rust gives the compiler access to those libraries and leaves a readable program for review. It also introduces a second set of source locations. A borrow or type error from Cargo can point inside a generated function whose name never appears in the original file.
+Using Rust gives a reviewer a readable translation and introduces a second set of source locations. If Cargo reports a borrow or type error, the location may be inside a generated function whose name never appears in the original file.
 
-## The selected API
+<span id="the-selected-api" class="heading-alias" />
+
+## cosmwasm-std 1.5 dependencies
 
 <Code lang="toml" title="Counter · Cargo.toml" {...manifest}/>
 
-The version range accepts patches in the 1.5 series. The `cosmwasm_1_3` feature selects APIs available to the contract. The feature name and the crate version answer different questions. The [behavior suite](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/Cargo.lock) uses 1.5.11.
+The version range accepts patches in the 1.5 series. The generated manifest leaves unused host features disabled. The [behavior suite](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/Cargo.lock) uses 1.5.11.
 
-## Changes in 2.x
+<span id="changes-in-2x" class="heading-alias" />
+
+## CosmWasm 2.x API changes
 
 The [official 1.5 to 2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) identify several places a port would have to change.
 
@@ -35,6 +41,8 @@ The [official 1.5 to 2.0 migration notes](https://github.com/CosmWasm/cosmwasm/b
 
 The [current compiler](/status/) targets the older API. A change to the version string alone would leave incompatible generated code.
 
-## The cost of regeneration
+<span id="the-cost-of-regeneration" class="heading-alias" />
+
+## Regenerating Rust files
 
 The CLI writes `src/lib.rs` again on the next build. A durable change belongs in the contract or the generator. The [compiler guide](/compiler/) shows how to locate the stage responsible for a particular line.

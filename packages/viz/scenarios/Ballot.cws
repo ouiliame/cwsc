@@ -1,0 +1,25 @@
+// One proposal with a fixed electorate.
+contract Ballot {
+  state {
+    power[Addr]: U64
+    voted[Addr]: Bool
+    totals[String]: U64
+  }
+  #instantiate(alice: U64, bob: U64, carol: U64, dave: U64) {
+    $state.power[Addr.unchecked("alice")] = alice;
+    $state.power[Addr.unchecked("bob")] = bob;
+    $state.power[Addr.unchecked("carol")] = carol;
+    $state.power[Addr.unchecked("dave")] = dave;
+  }
+  exec #vote(choice: String) {
+    if choice != "yes" and choice != "no" and choice != "abstain" { fail! "Unknown choice"; }
+    if $state.voted[$info.sender] ?? false { fail! "Already voted"; }
+    let weight = $state.power[$info.sender] ?? 0;
+    if weight == 0 { fail! "No voting power"; }
+    $state.voted[$info.sender] = true;
+    $state.totals[choice] += weight;
+  }
+  query #weight(choice: String) -> U64 {
+    return $state.totals[choice] ?? 0;
+  }
+}

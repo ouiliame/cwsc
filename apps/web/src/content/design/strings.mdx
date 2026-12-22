@@ -1,16 +1,17 @@
 ---
 title: String interpolation
-label: Interpolation
 order: 10
-description: In a double-quoted string, CWScript turns each pair of interpolation braces into a placeholder in a Rust formatting call.
+description: String interpolation inserts a value into a message. It lets a contract tell the caller which input caused an error without assembling the text by hand.
 ---
 import Pair from '@/content/compiler/_Pair.astro'
 import Code from '@/components/Code.astro'
 import gaugeError from '../../../samples/story/gauge-error.txt?raw'
 
-## A message for one station
+<span id="a-message-for-one-station" class="heading-alias" />
 
-Gauge rejects a reading of zero. The station number helps the caller find the input responsible for the error.
+## Interpolated error messages
+
+Gauge rejects a reading of zero. If a client reports measurements from several stations, the station number in the error tells it which reading to check.
 
 <Pair id="interpolation"/>
 
@@ -18,11 +19,15 @@ The generated code gives Rust a format string and the station number as a separa
 
 <Code title="Execution error · root cause" lang="text" code={gaugeError.trim()}/>
 
+## Rust formatting arguments
+
 The compiler copies the text inside the braces into Rust. A local name like `station` works in both languages. To include a value from storage, read it into a local variable first. Rust would reject CWScript’s `$state` syntax in a formatting argument.
 
-The [language design notes](https://github.com/ouiliame/cwsc/blob/HEAD/docs/design.md) describe the assumption behind the default. Contract authors often want values in a message and rarely need literal braces in it. A string containing JSON is an obvious exception. The [string reference](/language/strings/) covers literal text.
+When a message needs literal braces, as JSON does, that same convention can turn part of the text into a formatting argument. The [string reference](/language/strings/) covers literal text.
 
-## Text or a named error
+<span id="text-or-a-named-error" class="heading-alias" />
+
+## Error messages and named errors
 
 The station number helps a person understand a particular request. A caller that wants to recover from a specific failure would have to recognize the text or treat the result as a generic error. Even a small copy edit could break that test.
 

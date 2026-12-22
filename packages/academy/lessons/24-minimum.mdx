@@ -1,6 +1,6 @@
-Bob will spend 3 units of ink only if he gets at least 7 prints. The press offers 6. The desk can query the press and enforce Bob’s minimum before it forwards any payment.
+A minimum output lets a buyer refuse an unfavorable trade. The desk can ask the press for a quote and compare it with the buyer’s minimum before forwarding the payment.
 
-Bob includes the minimum in his message, `{"buy":{"minimum":"7"}}`. His 3 units of ink arrive separately in `$info.funds`.
+Bob sends `{"buy":{"minimum":"7"}}` and attaches 3 units of ink in `$info.funds`. The press offers only 6 prints for that payment.
 
 ## Task
 
@@ -10,6 +10,8 @@ An offer of 6 prints must fail with `BelowMinimum` when Bob requires 7. A minimu
 
 The variable `prints` already holds the quoted output. A guard can call `fail! BelowMinimum();` before the desk sends the order. A strict less-than comparison rejects only offers below the requested minimum.
 
-## What Rust sees
+## Rust query results and early returns
+
+<a name="what-rust-sees"></a>
 
 `query_wasm_smart::<Uint128>` returns a value before the handler builds its outgoing message. The rejection branch can return `Err` without queuing a transfer.

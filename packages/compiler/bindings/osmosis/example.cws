@@ -1,0 +1,2 @@
+import { Osmosis } from "osmosis";
+contract SwapAdapter extends Osmosis {}

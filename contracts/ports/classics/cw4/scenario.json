@@ -1,0 +1,30 @@
+{
+  "id": "group-hooks",
+  "title": "CW4 membership changes",
+  "description": "A voting group sends a list of changes to a second contract after each update. Compare the current weight with the weight at the start of block 5.",
+  "sources": ["src/Group.cws","src/WeightLog.cws"],
+  "actors": {
+    "juan": [],
+    "funny": []
+  },
+  "parameters": {
+    "weight": {"label":"Replacement weight","min":0,"max":30,"step":1,"value":20}
+  },
+  "steps": [
+    {"label":"Create a group with two members","sender":"juan","code":1,"msg":{"admin":"juan","members":[{"addr":"somebody","weight":11},{"addr":"else","weight":6}]}},
+    {"label":"Create a change log","sender":"juan","code":2,"msg":{"group":"contract0"}},
+    {"label":"Subscribe the log","sender":"juan","address":"contract0","msg":{"add_hook":{"addr":"contract1"}}},
+    {"label":"Try to subscribe twice","sender":"juan","address":"contract0","msg":{"add_hook":{"addr":"contract1"}}},
+    {"label":"Replace one member and change a weight","sender":"juan","address":"contract0","msg":{"update_members":{"add":[{"addr":"somebody","weight":"$weight"},{"addr":"funny","weight":5}],"remove":["else"]}}},
+    {"label":"Try an update without permission","sender":"funny","address":"contract0","msg":{"update_members":{"add":[],"remove":["somebody"]}}},
+    {"label":"Remove the subscription","sender":"juan","address":"contract0","msg":{"remove_hook":{"addr":"contract1"}}},
+    {"label":"Remove a member after unsubscribing","sender":"juan","address":"contract0","msg":{"update_members":{"add":[],"remove":["funny"]}}}
+  ],
+  "metrics": {
+    "Current weight": {"address":"contract0","query":{"total_weight":{}},"path":"weight"},
+    "Weight at block 5": {"address":"contract0","query":{"total_weight":{"at_height":5}},"path":"weight"},
+    "Changes delivered": {"address":"contract1","query":{"changes":{}}}
+  },
+  "view": "chart",
+  "focus": 5
+}
