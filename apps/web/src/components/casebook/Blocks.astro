@@ -1,0 +1,60 @@
+---
+import { href } from '@/utils/site';
+import { initial } from './initial';
+import {settings,type Diagram} from '../../../../../packages/viz/blocks/astroport';
+import {count,titles,stages} from '../../../../../packages/viz/blocks/figures';
+import './blocks.css';
+
+interface Props { id: Diagram }
+const {id}=Astro.props;
+const {reading,values,svg,description,stats,rows,head}=initial(id);
+const names:Record<string,string>={
+  order:'A offered',size:'A offered',payment:'A from Carol',amp:'Amplification',
+  deposit:'Each coin',trades:'Round trips',blocks:'Blocks elapsed'
+};
+const route = id==='route' && reading.kind==='route' ? reading : null;
+---
+<figure class="block-sheet" data-figure={id} id={'astroport-'+id} aria-label={titles[id]}
+  data-base={href('simulate/')} data-reading={JSON.stringify(reading)} data-pagefind-ignore>
+  <figcaption><strong>{titles[id]}</strong><span>{id==='reserves'?'Prices in B per A':'Local simulation'}</span></figcaption>
+  <div class="drawing" set:html={svg}/>
+  {stats.length>0 && <dl>{stats.map(([name,value])=><div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
+  <div class:list={['reading',{spoken:!route}]} role="status">{description}</div>
+  <div class="controls" hidden>
+    {route ? <>
+      <div class="steps" role="group" aria-label="Route step">
+        {stages.map((stage,i)=><button type="button" data-step={i} aria-pressed={i===0}>{stage}</button>)}
+      </div>
+      <div class="actions">
+        <button type="button" data-play>Play route</button>
+        <label>Minimum in C <input type="number" name="minimum" min={settings.route.minimum[0]} max={settings.route.minimum[1]} value={values.minimum}/></label>
+        <button type="button" data-fail>Fail by 1 C</button>
+      </div>
+    </> : <>
+      {Object.entries(settings[id]).map(([key,[min,max,step,value]])=>
+        <label class="range"><span>{names[key]}</span>
+          <input type="range" name={key} aria-label={names[key]} min={min} max={max} step={step} value={value}/>
+          <b>{count(value)}</b>
+        </label>)}
+      {id==='machine' && <button type="button" data-play>Replay</button>}
+    </>}
+  </div>
+  <div class="notice" role="alert" hidden></div>
+  <div class="utilities-row">
+    <details>
+      <summary>Data table</summary>
+      <table aria-label={titles[id]}>
+        <thead><tr>{head.map(cell=><th scope="col">{cell}</th>)}</tr></thead>
+        <tbody>{rows.map(([key,...cells])=><tr><th scope="row">{key}</th>{cells.map(cell=><td>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </details>
+    <div class="exports" hidden>
+      <button type="button" data-copy-url>Copy link</button>
+      <button type="button" data-svg>Save SVG ↓</button>
+    </div>
+  </div>
+  <noscript>These results come from the local contracts. JavaScript enables new orders and downloads.</noscript>
+</figure>
+<script>
+  import './blocks';
+</script>

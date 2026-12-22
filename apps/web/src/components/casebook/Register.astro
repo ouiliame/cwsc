@@ -1,4 +1,5 @@
 ---
+import Machine from './Machine.astro';
 import { getCollection } from 'astro:content';
 import { href } from '@/utils/site';
 import portrait from '../../../../../packages/brand/illustrations/archivist-small.webp';
@@ -7,7 +8,7 @@ const plate = plates.find(item => item.section === 'archivist')!;
 const subjects: Record<string, string> = {
   anchor: 'Change loan demand and see how long the reserve can subsidize deposits.',
   terraswap: 'Raise the minimum payout by one unit to reverse a trade through two pools.',
-  astroport: 'Compare the prices two different pools give for successive parts of a trade.',
+  astroport: 'Carol pays Bob through two pools. The router can undo both trades if Bob receives too little.',
   mars: 'Trace the refund when a lender accepts only part of a payment.',
   mirror: 'Follow a token from its creation to the cancellation of the debt behind it.',
   'dao-dao': 'Compare two ballots after the group replaces a member during a vote.',
@@ -26,7 +27,7 @@ const cases = (await getCollection('casebook', entry => !entry.data.draft))
   {cases.map(({id, data}, i) =>
     <a class="case-link" href={href('casebook/' + id + '/')}>
       <span>{String(i + 1).padStart(2, '0')}</span>
-      <div><strong>{data.title}</strong><small>{subjects[id]}</small></div>
+      <div><strong>{data.title}</strong><small>{subjects[id]}</small>{id==='astroport' && <Machine/>}</div>
       <span aria-hidden="true">↗</span>
     </a>
   )}
