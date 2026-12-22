@@ -31,6 +31,7 @@
       "env": ["CWS_BASE_PATH"],
       "inputs": [
         "$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/examples/*/src/**",
+        "$TURBO_ROOT$/contracts/deployments/**", "$TURBO_ROOT$/tools/testnet/networks.json",
         "$TURBO_ROOT$/contracts/ports/**", "!$TURBO_ROOT$/contracts/ports/**/build/**",
         "$TURBO_ROOT$/packages/{viz,engine,cwsimulate,brand}/**", "!$TURBO_ROOT$/packages/**/{node_modules,dist,.cache,.turbo}/**"
       ],
