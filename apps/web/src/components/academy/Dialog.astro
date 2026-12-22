@@ -1,0 +1,12 @@
+---
+import Icon from '@/components/Icon.astro';
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<dialog class="ac-dialog" id={id} aria-labelledby={id + '-title'} data-pagefind-ignore>
+  <form method="dialog" class="ac-bar">
+    <h2 id={id + '-title'}>{title}</h2>
+    <button class="icon-button" aria-label="Close dialog"><Icon name="close"/></button>
+  </form>
+  <slot/>
+</dialog>

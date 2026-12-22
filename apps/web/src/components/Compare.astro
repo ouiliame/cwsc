@@ -1,0 +1,9 @@
+---
+import Code from './Code.astro';
+interface Props { source: string; rust: string; file?: string; output?: string; open?: boolean }
+const { source, rust, file = 'CWScript', output = 'Generated Rust', open } = Astro.props;
+---
+<div class="compare">
+  <Code code={source} title={file} open={open}/>
+  <Code code={rust} title={output} lang="rust"/>
+</div>

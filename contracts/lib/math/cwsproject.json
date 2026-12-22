@@ -1,0 +1,7 @@
+{
+  "name": "math",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Compute a fraction of a U128 amount with explicit rounding.",
+  "dependencies": {}
+}

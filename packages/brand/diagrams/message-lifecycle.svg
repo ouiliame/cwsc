@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="448" viewBox="0 0 640 448" role="img" aria-labelledby="messages-title" aria-describedby="messages-desc">
+  <title id="messages-title">Counter receives an execute message and a later query</title>
+  <desc id="messages-desc">The counter starts at zero. The runtime passes an increment message to the contract. The execute handler updates COUNT from zero to one and returns a response. After the transaction succeeds, a separate count query reads the stored value and returns one without changing state. Solid arrows are calls and dashed arrows are returns.</desc>
+  <style>
+    .messages .page { fill:#1b1b1b }
+    .messages .rule { stroke:#3a3a3a }
+    .messages .line { fill:none; stroke:#aeaeae; stroke-width:1.5 }
+    .messages .return { stroke-dasharray:5 5 }
+    .messages .tip { fill:#aeaeae }
+    .messages text { font-family:"Berkeley Mono",ui-monospace,monospace; text-anchor:middle; font-size:17px; fill:#f4f4f4 }
+    .messages .agent { font-weight:bold; font-size:20px }
+    .messages .mode { text-anchor:start; fill:#aeaeae; font-size:16px }
+    @media (prefers-color-scheme:light) {
+      .messages .page { fill:#fff }
+      .messages .rule { stroke:#d6d6d6 }
+      .messages .line { stroke:#616161 }
+      .messages .tip, .messages .mode { fill:#565656 }
+      .messages text { fill:#262626 }
+    }
+  </style>
+  <g class="messages">
+    <rect class="page" width="640" height="448"/>
+    <text class="agent" x="68" y="41">Runtime</text>
+    <text class="agent" x="320" y="41">Counter</text>
+    <text class="agent" x="572" y="41">Storage</text>
+    <path class="line" d="M68 60V420 M320 60V420 M572 60V420" aria-hidden="true"/>
+    <path class="rule" d="M24 253.5H616" aria-hidden="true"/>
+    <text x="88" y="80" class="mode">01 / execute</text>
+    <text x="194" y="114">{"increment":{}}</text>
+    <text x="446" y="150">COUNT.update</text>
+    <text x="446" y="191">0 → 1</text>
+    <text x="194" y="221">Response</text>
+    <g aria-hidden="true">
+      <path class="line" d="M68 126H297 M320 162H549"/>
+      <path class="line return" d="M572 202H332 M320 232H80"/>
+      <path class="tip" d="M295 120l12 6-12 6z M547 156l12 6-12 6z M334 196l-12 6 12 6z M82 226l-12 6 12 6z"/>
+      <path fill="#ff7700" d="M312 118h16v16h-16zM564 154h16v16h-16z"/>
+    </g>
+    <text x="88" y="285" class="mode">02 / query</text>
+    <text x="194" y="316">{"count":{}}</text>
+    <text x="446" y="344">COUNT.load</text>
+    <text x="446" y="376">1</text>
+    <text x="194" y="399">1</text>
+    <g aria-hidden="true">
+      <path class="line" d="M68 328H297 M320 356H549"/>
+      <path class="line return" d="M572 386H332 M320 410H80"/>
+      <path class="tip" d="M295 322l12 6-12 6z M547 350l12 6-12 6z M334 380l-12 6 12 6z M82 404l-12 6 12 6z"/>
+      <path class="page" stroke="#ff7700" stroke-width="3" d="M313.5 321.5h13v13h-13z M565.5 349.5h13v13h-13z"/>
+    </g>
+  </g>
+</svg>

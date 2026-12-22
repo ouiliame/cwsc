@@ -1,0 +1,48 @@
+---
+title: "3. An offer in escrow"
+label: "3. Escrow"
+order: 6
+description: Alice deposits 37 uatom and asks for 12 uosmo. The contract holds the deposit until Alice cancels or a buyer pays.
+---
+import Code from '../../../samples/learn/Block.astro'
+import Contract from '../../../samples/learn/Contract.astro'
+
+The counter stored a number and an owner separately. This contract groups the maker's address and the two sides of an offer in a [struct](/language/structs/) called `Offer`. This version implements cancellation. [Part 4](/learn/atomic-swap/) adds the buyer's side.
+
+## Terms and attached funds
+
+A native coin has a denomination and an amount in that denomination's smallest units. Here `uatom` and `uosmo` are two labels in a simulated bank. The bank starts Alice with 100 uatom.
+
+Alice's instantiate message describes **what she wants**. CosmWasm encodes this coin's amount as a decimal string.
+
+<Code lang="json" title="Instantiate message" code={'{"want":{"denom":"uosmo","amount":"12"}}'} />
+
+The funds attached to that same call supply **what she gives**. The simulator transfers these units from Alice to the contract and exposes them through `$info.funds`.
+
+<Code lang="json" title="Attached funds" code={'[{"denom":"uatom","amount":"37"}]'} />
+
+<Contract file="Escrow" focus="#instantiate" />
+
+The length check comes before the index operation. It rules out both an empty payment and extra denominations. The next check requires positive amounts and different denominations. The maker's address comes from the host, as the owner's did in [part 2](/learn/owner/).
+
+## One record per offer
+
+After creation, Alice has 63 uatom and the contract holds 37. The query `{"terms":{}}` reads the stored offer.
+
+<Code lang="json" title="Query result" code={`{
+  "maker": "alice",
+  "give": { "denom": "uatom", "amount": "37" },
+  "want": { "denom": "uosmo", "amount": "12" }
+}`} />
+
+A single storage key tells a client whether the offer is open. The `#open` query uses `$state.offer?` to check whether the key exists. There is no second flag to keep in sync.
+
+## Cancellation
+
+Alice sends `{"cancel":{}}` with no funds. The handler checks the saved maker, removes the record and adds a bank send to the response. The host processes that send when the handler returns.
+
+<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs escrow" />
+
+The test first attempts to create an unfunded offer and gets `InvalidOffer`. It then funds a new instance and checks the terms. Bob's attempt to cancel returns `Unauthorized` and leaves the offer open. Alice's cancellation restores her 100 uatom and `{"open":{}}` returns `false`.
+
+In [part 4](/learn/atomic-swap/), a buyer closes the offer with an exact payment.

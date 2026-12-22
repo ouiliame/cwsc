@@ -1,0 +1,53 @@
+// Spec: "Impl Blocks" (docs/language.md)
+// (Folds in the former src/structs/Methods.cws example.)
+//
+// The type parameter list is required, even when empty.
+
+struct IbPoint {
+  x: Int,
+  y: Int
+}
+
+// Methods for types are implemented in a dedicated `impl` block
+impl IbPoint[] {
+  fn __add__(self, other: IbPoint) -> IbPoint {
+    return IbPoint(self.x + other.x, self.y + other.y);
+  }
+
+  fn magnitude_squared(self) -> Int {
+    return self.x * self.x + self.y * self.y;
+  }
+}
+
+// Generic impl block
+struct IbBox[%T] { value: %T }
+
+impl IbBox[%T] {
+  fn get(self) -> %T {
+    return self.value;
+  }
+}
+
+contract ImplBlocks {
+  state {
+    origin: IbPoint;
+  }
+
+  #instantiate() {
+    let a = IbPoint(1, 2);
+    let b = IbPoint { x: 3, y: 4 };
+
+    // Operator method defined via __add__
+    let c = a + b;
+    let m = c.magnitude_squared();
+
+    let boxed = IbBox { value: 5 };
+    let unboxed = boxed.get();
+
+    $state.origin = c;
+  }
+
+  query #origin() -> IbPoint {
+    return $state.origin;
+  }
+}

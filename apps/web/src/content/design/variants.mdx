@@ -1,0 +1,31 @@
+---
+title: Enum variants
+label: Variants
+order: 7
+description: The # prefix marks one choice among alternatives. A data value can select a variant, just as an incoming message selects a handler.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+import Code from '@/components/Code.astro'
+
+## A location or no reading
+
+A survey instrument might have no reading yet. If it does, a point belongs with the reading. Two unrelated fields for validity and position would permit a contradictory record. The `Fix` enum keeps the point inside the case that needs it.
+
+<Pair id="variant"/>
+
+The initializer stores the case without a point. Later, the `record` handler constructs `Fix.#Located(p)`. The generated Rust supplies the field name `point` even though the constructor used a positional argument.
+
+## A data type and a message type
+
+In `Fix.#Located` the author names the enclosing type. In `exec #record` the enclosing message type is implicit. The compiler groups the execute handlers into one enum. This is the parallel described in the [design notes](https://github.com/ouiliame/cwsc/blob/HEAD/docs/design.md).
+
+The dot already serves for access to fields such as `$info.sender`. The extra character makes the choice of a variant visible at the point of use. It also gives the lexer another category of identifier and makes a bare handler name a [diagnostic](/compiler/analysis/).
+
+## The cost of a public variant
+
+Here are the values returned by the `latest` query before and after `record` in a native test.
+
+<Code lang="json" title="After initialization" code={'"missing"'}/>
+<Code lang="json" title="After record" code={'{"located":{"point":{"x":3,"y":8}}}'}/>
+
+A client that can decode every case today may reject a new one tomorrow. Adding a case to a public result type calls for the same compatibility review as adding a new response format.

@@ -1,0 +1,46 @@
+contract Escrow {
+  state {
+    buyer: Addr
+    recipient: Addr
+    arbiter: Addr
+    deadline: U64
+    deposit: Coin
+    closed: Bool
+  }
+
+  error Closed()
+  error Expired()
+  error TooEarly()
+  error Unauthorized()
+
+  #instantiate(recipient: String, arbiter: String, deadline: U64) {
+    if $info.funds.len() != 1 { fail! "Expected one coin"; }
+    if deadline <= $env.block.height { fail! Expired(); }
+    $state.deposit = $info.funds[0];
+    $state.buyer = $info.sender;
+    $state.recipient = Addr.validate!(recipient);
+    $state.arbiter = Addr.validate!(arbiter);
+    $state.deadline = deadline;
+    $state.closed = false;
+  }
+
+  exec #release() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $state.closed { fail! Closed(); }
+    if $info.sender != $state.arbiter { fail! Unauthorized(); }
+    if $env.block.height >= $state.deadline { fail! Expired(); }
+    $state.closed = true;
+    exec! Bank.#send($state.recipient, [$state.deposit]);
+  }
+
+  exec #refund() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $state.closed { fail! Closed(); }
+    if $info.sender != $state.buyer { fail! Unauthorized(); }
+    if $env.block.height < $state.deadline { fail! TooEarly(); }
+    $state.closed = true;
+    exec! Bank.#send($state.buyer, [$state.deposit]);
+  }
+
+  query #closed() -> Bool { return $state.closed; }
+}

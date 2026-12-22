@@ -1,0 +1,10 @@
+struct Range { low: U32, high: U32 }
+
+contract Bounds {
+  #instantiate() {}
+
+  query #contains(span: Range, n: U32) -> Bool {
+    let { low as min, high as max } = span;
+    return min <= n and n <= max;
+  }
+}

@@ -1,0 +1,15 @@
+contract Relay {
+  #instantiate() {}
+
+  exec #refund() {
+    if $info.funds.is_empty() {
+      fail! "No deposit";
+    }
+    exec! Bank.#send($info.sender, $info.funds);
+  }
+
+  query #balance(denom: String) -> Coin {
+    let here = $env.contract.address;
+    return query! Bank.#balance(here, denom);
+  }
+}

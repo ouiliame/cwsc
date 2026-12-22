@@ -1,0 +1,9 @@
+{
+  "name": "access-roles",
+  "version": "0.1.1",
+  "package": true,
+  "description": "Grant and revoke named permissions for individual accounts.",
+  "dependencies": {
+    "ownership": "^0.1.0"
+  }
+}

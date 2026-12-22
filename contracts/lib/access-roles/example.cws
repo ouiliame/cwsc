@@ -1,0 +1,14 @@
+import { AccessRoles } from "access-roles";
+
+contract Bulletin extends AccessRoles {
+  state { headline: String }
+
+  exec #write(text: String) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    let editor = $state.grants[[$info.sender, "editor"]] ?? false;
+    if not editor { fail! MissingRole(); }
+    $state.headline = text;
+  }
+
+  query #headline() -> String { return $state.headline ?? ""; }
+}

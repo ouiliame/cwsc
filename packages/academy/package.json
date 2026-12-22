@@ -1,0 +1,17 @@
+{
+  "name": "@cwscript/academy",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "oxlint .",
+    "test": "bun test lessons.test.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/bun": "1.5.0",
+    "@cwscript/engine": "workspace:*"
+  },
+  "exports": "./index.ts"
+}

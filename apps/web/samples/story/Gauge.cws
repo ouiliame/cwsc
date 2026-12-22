@@ -1,0 +1,21 @@
+contract Gauge {
+  event Measured(station: U32, units: U128)
+
+  state { latest: U128 }
+
+  #instantiate() {
+    $state.latest = 0;
+  }
+
+  exec #record(station: U32, units: U128) {
+    if units == 0 {
+      fail! "No reading at station {station}";
+    }
+    $state.latest = units;
+    emit Measured(station, units);
+  }
+
+  query #latest() -> U128 {
+    return $state.latest;
+  }
+}

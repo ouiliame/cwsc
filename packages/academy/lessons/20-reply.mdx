@@ -1,0 +1,15 @@
+The desk now handles rejected proof requests itself. It tentatively marks each order accepted. Its `accepted: Bool` field stores either `true` or `false`. If the press refuses it, `@reply.error(rejected)` asks the chain to call the desk’s error handler.
+
+The empty error handler returns success to the chain. The press’s changes are discarded, but the desk keeps its own changes, including the mistaken acceptance.
+
+## Task
+
+An order for 4 proofs should finish at the desk with `accepted` set to `false`. The press should keep its earlier 2 sheets. A later order for 3 should set the flag back to `true`.
+
+## Hint
+
+The rejection handler runs only on failure. It can correct the flag without raising another error.
+
+## What Rust sees
+
+`ReplyOn::Error` selects the callback. Returning `Ok(_response)` from that callback allows the desk’s transaction to succeed after the press failed.

@@ -1,0 +1,15 @@
+Customer service cancels the last sheet in a print run. A second cancellation arrives. Our `U32` count can’t represent minus one.
+
+The starter avoids subtraction at zero, but it still reports a successful cancellation. A customer would receive confirmation for a sheet that never existed.
+
+## Task
+
+A cancellation from 1 should succeed and leave 0. Another cancellation must return `EmptyRun` and keep the count at 0.
+
+## Hint
+
+The `else` branch handles an empty run. Its `//` line is a comment, so the handler does nothing. The contract already declares the error that belongs there.
+
+## What Rust sees
+
+The counter is a `u32`. A failed cancellation returns a contract error before any subtraction at zero. Clients can distinguish that outcome from a successful call that returns an empty `Response`.

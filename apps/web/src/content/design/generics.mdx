@@ -1,0 +1,28 @@
+---
+title: Type parameters
+label: Generics
+order: 9
+description: A percent sign marks a type parameter wherever it appears. That choice reaches all the way down to the lexer.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+import Code from '@/components/Code.astro'
+import { trace } from '@/content/compiler/_evidence.json'
+
+## A type that comes from the caller
+
+Reading’s identity function returns the value it receives. The repeated `%T` says that the input and output share a type. A reader can recognize a type variable even when its declaration is out of view.
+
+<Pair id="generic"/>
+
+The [earlier function guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/functions.mdx) used angle brackets. By [November 2023](https://github.com/ouiliame/cwsc/blob/722573db5ad55b47eda8c49eedb65bb537dd0305/grammar/CWScriptParser.g4), the grammar used brackets and a prefix. The Rust generator returns to ordinary generic syntax.
+
+## The cost in the lexer
+
+The same character spells remainder. The following lexer experiment shows the token classes and text for two character sequences. It stops before parsing a program.
+
+<Code lang="text" title="Without spaces" code={trace.remainder[0].map(([kind, text]) => kind.padEnd(14) + text).join('\n')}/>
+<Code lang="text" title="With spaces" code={trace.remainder[1].map(([kind, text]) => kind.padEnd(14) + text).join('\n')}/>
+
+In the first sequence, the lexer can take the percent sign and the following letter together as a single identifier. The parser never sees a remainder operator. Spaces around the operator remove the ambiguity.
+
+An ordinary identifier would avoid this particular collision. It would leave a reader or a tool to look up whether a type name came from the enclosing parameter list. The [lexer rules](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptLexer.g4) make the tradeoff explicit.

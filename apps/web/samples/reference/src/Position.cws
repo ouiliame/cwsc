@@ -1,0 +1,9 @@
+contract Position {
+  state { x: Int }
+
+  #instantiate() { $state.x = 0; }
+
+  exec #move_by([delta: Int]) {
+    $state.x += delta;
+  }
+}

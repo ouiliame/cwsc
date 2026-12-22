@@ -1,0 +1,15 @@
+Alice attaches 12 `uprint` to the message that creates the press. Those prints become its inventory. Bob can now swap ink for prints. Each unit of ink buys 2 prints.
+
+A quote gives the price even if the shop has run out. To decide whether it can fill an order, the press asks the bank for its own balance with `query! Bank.#balance`. The result includes the amount in `stock.amount`.
+
+## Task
+
+A request for 14 prints must return `SoldOut`. Bob then buys 4 prints and tries to buy the remaining 8. That last purchase should succeed and leave exactly zero prints at the press.
+
+## Hint
+
+The comparison between `stock.amount` and `prints` currently rejects an order when they are equal.
+
+## What Rust sees
+
+`query_balance` returns a `Coin`. After the quantity check, the handler queues a `BankMsg::Send` to transfer the prints to the buyer.

@@ -1,0 +1,20 @@
+struct Offset(x: Int, y: Int)
+
+impl Offset[] {
+  fn __add__(self, other: Offset) -> Offset {
+    return Offset(self.x + other.x, self.y + other.y);
+  }
+
+  fn squared(self) -> Int {
+    return self.x * self.x + self.y * self.y;
+  }
+}
+
+contract Vectors {
+  #instantiate() {}
+
+  query #distance() -> Int {
+    let v = Offset(1, 2) + Offset(2, 2);
+    return v.squared();
+  }
+}

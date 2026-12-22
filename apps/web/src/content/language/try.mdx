@@ -1,0 +1,39 @@
+---
+title: "Error handling"
+description: "A try statement and a try expression give else different meanings in this compiler. The position of the block determines which path runs."
+label: "Error handling"
+order: 28
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Two uses of the same check
+
+The helper fails with `Zero` for 0 and returns any other input unchanged. The initializer uses `try` as a statement. The query assigns the result of a `try` expression to a variable.
+
+<Sample name="Recovery" />
+
+<ApiTable caption="The same input in both positions"
+  columns={["Input", "Stored accepted at creation", "Query result for that input"]}
+  rows={[
+    ["0", "false from catch Zero", "1 from else"],
+    ["7", "true from else", "7 from the successful call"]
+  ]} />
+
+## Statement form
+
+The generator matches the error variants in source order. An unmatched error propagates to the caller. The `else` block runs on success and ignores the successful value.
+
+<Sample rust="recovery" />
+
+## Value form
+
+An expression keeps the successful value. A matching `catch` can supply a replacement. Here `else` supplies a value for any remaining error. Without that branch an unmatched error propagates.
+
+<Sample rust="recovery.value" />
+
+## Limits
+
+The [generator](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) recognizes a single result-producing operation in the protected block. With several statements it can emit the body directly and skip recovery. A [fallible helper](/language/functions/) can group several operations behind one call.
+
+A catch selects a named error and does not bind its fields. When losing the reason for failure is acceptable, [`??`](/language/optionals/) can supply a shorter fallback.

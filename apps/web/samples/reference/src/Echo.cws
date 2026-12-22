@@ -1,0 +1,7 @@
+contract Echo {
+  #instantiate() {}
+
+  query #height() -> U64 {
+    return $env.block.height;
+  }
+}

@@ -1,0 +1,33 @@
+---
+title: "Optional values"
+description: "A question mark after a type allows a value to be absent. A question mark after a variable tests whether it holds a value."
+label: "Optional values"
+order: 13
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Presence and defaults
+
+The input `{"limit":0}` sets `explicit` to true and stores zero. Both `{}` and `{"limit":null}` set `explicit` to false and store 10.
+
+<Sample name="Limit" />
+
+The parameter becomes `Option<u32>`. The compiler uses a presence check for `limit?` and consumes a copy of the option for `limit ?? 10`.
+
+<Sample rust="limit" />
+
+## Two places for a question mark
+
+A parameter marked `limit?: U32` also becomes optional. Combining the two forms, `limit?: U32?`, can produce a nested option. Ordinary JSON deserialization still treats a missing field and a null field alike. An [enum](/language/enums/) can distinguish an explicit clear operation from an unchanged value.
+
+For [map entries](/language/maps/), a presence test asks whether the key exists. A question mark applied directly to a call can propagate failure. It does not reliably yield a Boolean.
+
+## Fallible alternatives
+
+This query returns the first nonzero argument, or 1 if both checks fail.
+
+<Sample name="Defaults" />
+
+<Sample rust="defaults" />
+
+The calls to `ok` discard the error details. The generated `match` calls `nonzero(b)` only if `nonzero(a)` fails. If both calls fail, `unwrap_or(1)` supplies the final value. A [try expression](/language/try/) can also select an error by name.

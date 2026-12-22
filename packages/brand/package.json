@@ -1,0 +1,13 @@
+{
+  "name": "@cwscript/brand",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint .",
+    "test": "node check-plates.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.34.5"
+  }
+}

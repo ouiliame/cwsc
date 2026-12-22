@@ -1,0 +1,9 @@
+---
+import { href } from '@/utils/site';
+interface Props { src?: string; alt?: string; caption: string; number?: string }
+const { src, alt, caption, number } = Astro.props;
+---
+<figure class="plate">
+  {src ? <img src={src.startsWith('/') ? src : href(src)} alt={alt || ''} loading="lazy"/> : <slot/>}
+  <figcaption>{number && <span>Fig. {number}</span>}{caption}</figcaption>
+</figure>

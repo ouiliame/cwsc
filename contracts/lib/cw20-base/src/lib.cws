@@ -1,0 +1,83 @@
+import { Allowance } from "allowance";
+
+contract Cw20Base extends Allowance {
+  struct TokenInfo(name: String, symbol: String, decimals: U8, total_supply: U128)
+  struct Balance(balance: U128)
+  enum Hook { #Receive(sender: String, amount: U128, msg: Binary) }
+
+  state {
+    minter: Addr
+    info: TokenInfo
+    balances[Addr]: U128
+  }
+
+  error MinterOnly()
+  error InsufficientBalance()
+  event Transfer(from: Addr, to: Addr, amount: U128)
+
+  #instantiate(name: String, symbol: String, decimals: U8) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if decimals > 18 { fail! "Too many decimals"; }
+    $state.minter = $info.sender;
+    $state.info = TokenInfo(name, symbol, decimals, 0);
+  }
+
+  fn debit!(mut $state, account: Addr, amount: U128) {
+    if amount == 0 { fail! ZeroAmount(); }
+    let held = $state.balances[account] ?? 0;
+    if held < amount { fail! InsufficientBalance(); }
+    $state.balances[account] = held - amount;
+  }
+
+  exec #mint(recipient: String, amount: U128) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $info.sender != $state.minter { fail! MinterOnly(); }
+    if amount == 0 { fail! ZeroAmount(); }
+    let to = Addr.validate!(recipient);
+    let supply = $state.info.total_supply;
+    $state.info.total_supply = supply.add!(amount);
+    $state.balances[to] += amount;
+  }
+
+  exec #burn(amount: U128) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    $.debit!($info.sender, amount);
+    $state.info.total_supply -= amount;
+  }
+
+  exec #transfer(recipient: String, amount: U128) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    let to = Addr.validate!(recipient);
+    $.debit!($info.sender, amount);
+    $state.balances[to] += amount;
+    emit Transfer($info.sender, to, amount);
+  }
+
+  exec #transfer_from(owner: String, recipient: String, amount: U128) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    let from = Addr.validate!(owner);
+    let to = Addr.validate!(recipient);
+    $.spend!(from, $info.sender, amount);
+    $.debit!(from, amount);
+    $state.balances[to] += amount;
+    emit Transfer(from, to, amount);
+  }
+
+  exec #send(contract: String, amount: U128, msg: Binary) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    let to = Addr.validate!(contract);
+    $.debit!($info.sender, amount);
+    $state.balances[to] += amount;
+    let hook = Hook.#Receive(String($info.sender), amount, msg);
+    exec! Wasm.#execute(to, serialize!(hook));
+    emit Transfer($info.sender, to, amount);
+  }
+
+  query #balance(address: String) -> Balance {
+    let account = Addr.validate!(address);
+    let held = $state.balances[account] ?? 0;
+    return Balance(held);
+  }
+
+  query #token_info() -> TokenInfo { return $state.info; }
+}

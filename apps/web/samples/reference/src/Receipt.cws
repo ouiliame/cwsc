@@ -1,0 +1,12 @@
+contract Receipt {
+  state { created_by: Addr }
+
+  #instantiate() {
+    $state.created_by = $info.sender;
+    emit event(height=$env.block.height);
+  }
+
+  query #creator() -> Addr {
+    return $state.created_by;
+  }
+}

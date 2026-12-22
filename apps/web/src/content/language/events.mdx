@@ -1,0 +1,27 @@
+---
+title: "Events and attributes"
+description: "A handler can add named events or individual attributes to its response. Clients can inspect them after execution."
+label: "Events"
+order: 29
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## A named event
+
+The declaration `event Name(fields)` gives positional values their attribute names. A call to `emit` supplies the values. Here an observer can read both the visitor and the seat number.
+
+<Sample name="Attendance" />
+
+## Generated response
+
+The event type becomes `checked_in`. The sender and seat become strings. The separate `emit event` call adds an attribute directly to the response.
+
+<Sample rust="attendance" />
+
+## Names and limits
+
+Named arguments use `=` to supply an explicit attribute key. Positional arguments take their keys in declaration order. The legacy spelling `emit!` also parses.
+
+The generator can use debug formatting for values it does not recognize as printable scalars. Matching a declaration does not guarantee that clients can decode a complex value from the resulting string.
+
+Events do not create storage entries. A later [query](/language/query/) for the visitor in a particular seat would also need a [map](/language/maps/) and a write in the handler.

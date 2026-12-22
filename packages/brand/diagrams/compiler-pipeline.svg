@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-labelledby="pipeline-title" aria-describedby="pipeline-desc">
+  <title id="pipeline-title">How CWScript compiles Counter.cws to Rust</title>
+  <desc id="pipeline-desc">ANTLR4 lexes and parses the source. AstBuilderVisitor converts the parse tree into an abstract syntax tree. Syntax validation and static analysis report diagnostics. If there are no errors, contractAstToCg translates the contract into a code generation model. CgContractCrate.build creates a Rust crate with Cargo.toml and src/lib.rs.</desc>
+  <style>
+    .pipeline .page { fill:#1b1b1b }
+    .pipeline .rule { stroke:#3a3a3a }
+    .pipeline .trace { stroke:#aeaeae; stroke-width:1.5 }
+    .pipeline .paper { fill:#f4f4f4 }
+    .pipeline text { font-family:"Berkeley Mono",ui-monospace,monospace; font-size:18px; fill:#aeaeae }
+    .pipeline .stage { font-weight:bold; font-size:21px; fill:#f4f4f4 }
+    @media (prefers-color-scheme:light) {
+      .pipeline .page { fill:#fff }
+      .pipeline .rule { stroke:#d6d6d6 }
+      .pipeline .trace { stroke:#616161 }
+      .pipeline .paper, .pipeline .stage { fill:#262626 }
+      .pipeline text { fill:#565656 }
+    }
+  </style>
+  <g class="pipeline">
+    <rect class="page" width="640" height="480"/>
+    <g fill="none" aria-hidden="true">
+      <path class="rule" d="M104 94.5H608 M104 188.5H608 M104 282.5H608 M104 376.5H608"/>
+      <path class="trace" d="M56 73V112m-6-7 6 7 6-7 M56 168V207m-6-7 6 7 6-7 M56 262V301m-6-7 6 7 6-7 M56 356V395m-6-7 6 7 6-7"/>
+    </g>
+    <g aria-hidden="true">
+      <path fill="#ff7700" d="M37 29h38v38H37z"/>
+      <path class="page" d="M44 39h23v4H44zm0 7h14v4H44zm0 7h19v4H44z"/>
+    </g>
+    <text x="104" y="44" class="stage">Counter.cws</text>
+    <text x="104" y="70">ANTLR4 lexer and parser</text>
+    <g aria-hidden="true">
+      <path class="trace" fill="none" d="M56 126V142H34v14m22-14h22v14m-22-14v14"/>
+      <path class="paper" d="M50 120h12v12H50zM28 150h12v12H28zm22 0h12v12H50zm22 0h12v12H72z"/>
+    </g>
+    <text x="104" y="138" class="stage">Parse tree</text>
+    <text x="104" y="164">AstBuilderVisitor</text>
+    <g aria-hidden="true">
+      <path class="trace" fill="none" d="M56 219V235H40v14m16-14h16v14"/>
+      <path class="paper" d="M50 214h12v12H50zM34 244h12v12H34zm32 0h12v12H66z"/>
+      <path class="trace" fill="none" d="M389 232H463m-7-6 7 6-7 6"/>
+    </g>
+    <text x="104" y="232" class="stage">Abstract syntax tree</text>
+    <text x="104" y="258">Syntax and static checks</text>
+    <text x="480" y="238">Diagnostics</text>
+    <g aria-hidden="true">
+      <path class="paper" d="M35 310h42v10H35zm0 14h19v24H35zm23 0h19v10H58zm0 14h19v10H58z"/>
+    </g>
+    <text x="104" y="326" class="stage">Code generation model</text>
+    <text x="104" y="352">contractAstToCg()</text>
+    <g aria-hidden="true">
+      <path class="paper" d="M32 407h6v37h28v5H32zm10-9h33v42H42z"/>
+      <path class="page" d="M48 406h20v4H48zm0 8h13v4H48zm0 8h18v4H48z"/>
+      <path fill="#ff7700" d="M62 430h17v17H62z"/>
+    </g>
+    <text x="104" y="420" class="stage">Rust crate</text>
+    <text x="104" y="446">CgContractCrate.build()</text>
+    <text x="456" y="420">Cargo.toml</text>
+    <text x="456" y="446">src/lib.rs</text>
+  </g>
+</svg>

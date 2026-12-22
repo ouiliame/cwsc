@@ -1,0 +1,32 @@
+---
+import Code from './Block.astro';
+import Tabs from '@/components/Tabs.astro';
+
+interface Props {
+  file: string;
+  focus?: string;
+  local?: boolean;
+}
+const { file, focus, local = false } = Astro.props;
+const inputs = import.meta.glob<string>(['./*.cws', '../examples/*.cws', '../examples/terraswap/src/*.cws'], {
+  query: '?raw', import: 'default', eager: true,
+});
+const source = inputs['../' + file + '.cws'] ?? inputs['./' + file + '.cws'];
+if (!source) throw new Error('Missing contract ' + file);
+const title = file.split('/').pop() + '.cws';
+const lines = source.trimEnd().split('\n');
+// Select a complete top-level handler by its declaration, including nested guards.
+// The playground link always has the complete, checked file.
+const from = focus ? lines.findIndex(s => s.trimStart().startsWith(focus + '(')) : 0;
+const until = focus ? lines.findIndex((s, i) => i > from && s === '  }') : lines.length;
+if (from < 0 || until < 0) throw new Error('Missing handler ' + focus + ' in ' + file);
+const excerpt = lines.slice(from, until + 1).map(s => s.slice(2)).join('\n');
+---
+{focus ? (
+  <Tabs name={title} labels={[focus, 'Full source']}>
+    <Code slot="panel0" title={title} line={from + 1} code={excerpt} open={false} />
+    <Code slot="panel1" title={title} code={source.trimEnd()} open={!local} />
+  </Tabs>
+) : (
+  <Code title={title} code={source.trimEnd()} open={!local} />
+)}

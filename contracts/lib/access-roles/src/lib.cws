@@ -1,0 +1,27 @@
+import { Ownership } from "ownership";
+
+contract AccessRoles extends Ownership {
+  state { grants[[Addr, String]]: Bool }
+
+  error MissingRole()
+
+  exec #grant(account: String, role: String) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $info.sender != $state.owner { fail! OwnerOnly(); }
+    if role.is_empty() { fail! "Empty role"; }
+    let member = Addr.validate!(account);
+    $state.grants[[member, role]] = true;
+  }
+
+  exec #revoke(account: String, role: String) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $info.sender != $state.owner { fail! OwnerOnly(); }
+    let member = Addr.validate!(account);
+    $state.grants[[member, role]].remove!();
+  }
+
+  query #has_role(account: String, role: String) -> Bool {
+    let member = Addr.validate!(account);
+    return $state.grants[[member, role]] ?? false;
+  }
+}

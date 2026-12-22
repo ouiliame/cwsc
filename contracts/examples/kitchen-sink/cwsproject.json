@@ -1,0 +1,11 @@
+{
+  "name": "kitchen-sink",
+  "version": "0.0.1",
+  "cwsc": {
+    "allowPlaceholders": [
+      "KitchenSink.cws",
+      "TerraswapPair.cws",
+      "TerraswapToken.cws"
+    ]
+  }
+}

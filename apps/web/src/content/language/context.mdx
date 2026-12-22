@@ -1,0 +1,40 @@
+---
+title: "Context variables"
+description: "Names beginning with $ refer to the current invocation. The entry point determines which values exist."
+label: "Context"
+order: 8
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Inputs by handler
+
+<ApiTable caption="Context variables for each entry point"
+  columns={["Handler", "$state", "Context besides $env"]}
+  rows={[
+    ["#instantiate and exec", "Read and write", "$info and $res"],
+    ["query", "Read only", "No sender or response accumulator"],
+    ["migrate", "Read and write", "$res"],
+    ["reply.success", "Read and write", "$res, $events and $data"],
+    ["reply.error", "Read and write", "$res and $error"]
+  ]} />
+
+This table adapts [William Chen’s original context reference](https://github.com/ouiliame/cwscript-docs/blob/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/lang/context-vars.mdx) to the current names and migration handler.
+
+<Sample name="Receipt" />
+
+## Generated contexts
+
+The environment describes the instance and block. For example, `$env.contract.address` identifies this instance and `$env.block.height` gives the block number. `$info.sender` identifies the immediate caller, which can itself be a contract. `$info.funds` is the list of attached coins.
+
+<Sample rust="receipt" />
+
+The query context has read-only dependencies and no `info` field.
+
+<Sample rust="receipt.query" />
+
+## Response and callbacks
+
+The compiler accumulates a response for calls that can change state. `$res.data` refers to optional binary data. `$res.msgs` maps to the message list. [Events and attributes](/language/events/) also belong to the response.
+
+A [reply](/language/reply/) runs in a separate invocation. Its handler gets the outcome of the submessage. Local variables from the original call are out of scope. A [helper](/language/functions/) can request access to the current context explicitly.

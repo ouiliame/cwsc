@@ -1,0 +1,10 @@
+const MAX_SLOTS: U32 = 64
+const EDITION = "winter"
+
+contract Capacity {
+  state { slots: U32 }
+
+  #instantiate() {
+    $state.slots = MAX_SLOTS;
+  }
+}

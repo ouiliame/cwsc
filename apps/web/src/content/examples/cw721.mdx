@@ -1,0 +1,32 @@
+---
+title: CW721 ownership
+label: CW721 collection
+order: 4
+description: A collection maps each token ID to one owner and a metadata URI. Transferring a token replaces only the owner.
+---
+import Contract from '../../../samples/learn/Contract.astro'
+import Code from '../../../samples/learn/Block.astro'
+
+## One record per token
+
+In [CW721Nft.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/cw721-nft/src/CW721Nft.cws), only the minter can create a token. The minter gives Alice the ID `one` with the URI `ipfs://one`. Repeating the mint returns `AlreadyMinted` before the collection count can change.
+
+<Contract file="examples/CW721Nft" focus="exec #transfer_nft" />
+
+The existence check distinguishes a missing token from a token that belongs to someone else. After the lookup, the owner comparison uses the sender supplied by the host. Even the minter needs to own the token to transfer it.
+
+## The owner query
+
+Alice sends `{"transfer_nft":{"recipient":"bob","token_id":"one"}}`. The handler builds a new record under the old key and copies the URI. The query `{"owner_of":{"token_id":"one"}}` now identifies Bob as the owner.
+
+<Code lang="json" title="Owner query result" code={'{"owner":"bob","token_uri":"ipfs://one"}'} />
+
+The [CW721 0.18 query interface](https://github.com/CosmWasm/cw-nfts/blob/v0.18.0/packages/cw721/src/query.rs#L73-L79) pairs the owner with a list of approvals. This example omits approvals and returns the URI alongside the owner.
+
+## Burn and removal
+
+<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs cw721" />
+
+Bob burns `one`. The contract removes the record and decrements `num_tokens` to zero. A second burn reaches the missing-key guard and returns `TokenNotFound`.
+
+The [whitelist](/examples/whitelist/) makes a different choice when it removes a member. It leaves an entry behind.

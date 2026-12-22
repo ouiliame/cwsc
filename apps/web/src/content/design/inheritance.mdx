@@ -1,0 +1,33 @@
+---
+title: Contract inheritance
+label: Inheritance
+order: 17
+description: The compiler combines a parent and a child into one contract. An inherited handler can call the child’s replacement for a helper.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+## One instance
+
+Meter owns a stored number. Its initializer sets the number to 1 and its `step` helper returns 1. This handler adds the step to the stored value.
+
+<Pair id="inherited"/>
+
+Stride extends Meter. It supplies a different starting value and replaces `step`. The `export` selects Stride as the contract to generate from the file.
+
+<Pair id="child"/>
+
+There is one Rust crate and one copy of the count. The parent has no address to call. In a native test the first query returned 10. After one `advance` it returned 12. The inherited body stayed the same, but the only `step` left in the Rust module returns 2.
+
+## Resolution order
+
+The compiler visits ancestors from oldest to youngest. A child declaration replaces the matching definition in place. Execute and query handlers have separate names. A contract can extend one parent and satisfy several [interfaces](/design/interfaces/).
+
+Without an explicit export, the compiler chooses the only local contract that no other local contract extends. Two independent leaves require the author to choose. Reordering the file cannot silently change that choice.
+
+## Initialization and shared keys
+
+An overriding initializer takes the parent initializer’s place. There is no implicit call to the parent and no `super` expression. If Stride omitted its assignment, the inherited query could try to load a key nobody had written. Omitting the whole override would instead retain Meter’s initializer.
+
+Repeated state fields must agree on their kind and types. This protects the storage layout within a compilation. It does not compare that layout with an older deployed version.
+
+The [larger example](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/Inheritance.cws) also counts each sender’s calls in a map. Its [behavior test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs) checks that a child’s reset handler can read what an inherited handler wrote.

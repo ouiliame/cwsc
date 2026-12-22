@@ -1,0 +1,14 @@
+contract Quota {
+  state { limit: U32 }
+
+  #instantiate(limit: U32) {
+    $state.limit = positive!(limit);
+  }
+
+  fn positive!(x: U32) -> U32 {
+    if x == 0 {
+      fail! "Limit must be positive";
+    }
+    return x;
+  }
+}

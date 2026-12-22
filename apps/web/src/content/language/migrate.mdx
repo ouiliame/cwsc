@@ -1,0 +1,24 @@
+---
+title: "Migration"
+description: "A migration changes the code associated with an existing instance. The new handler sees the old storage."
+order: 9
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Upgrade input
+
+The form `migrate(parameters)` defines a separate message and handler. In this example a new instance starts at revision 1. An upgrade with `{"previous":1}` succeeds only when the stored revision is still 1.
+
+<Sample name="Revision" />
+
+## Generated entry point
+
+The fields of `MigrateMsg` come from the parameters. An empty `migrate()` takes an empty JSON object. The context has mutable dependencies and an environment. There is no sender argument.
+
+<Sample rust="revision" />
+
+## Existing state
+
+The revision check here guards against applying the same input twice. It does not convert an older data layout. If an earlier version omitted `revision`, the initial read would fail.
+
+A change to a [storage key](/language/state/) or a field type needs explicit conversion code. The compiler does not infer a migration from two versions of a contract. A contract migration is also separate from a change to the [CosmWasm library version](/status/).

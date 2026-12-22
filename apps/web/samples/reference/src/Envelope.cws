@@ -1,0 +1,14 @@
+contract Envelope {
+  state { memo: String }
+
+  #instantiate(text: String) {
+    delegate_exec! #record(text);
+  }
+
+  exec #record(text: String) {
+    if $info.sender != $env.contract.address {
+      fail! "Expected a self-call";
+    }
+    $state.memo = text;
+  }
+}

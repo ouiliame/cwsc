@@ -1,0 +1,9 @@
+contract Threshold {
+  error TooLow(minimum: U32)
+
+  #instantiate(value: U32) {
+    if value < 5 {
+      fail! TooLow(minimum=5);
+    }
+  }
+}

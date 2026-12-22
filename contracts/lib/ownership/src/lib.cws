@@ -1,0 +1,39 @@
+contract Ownership {
+  state {
+    owner: Addr
+    nominee: Addr
+  }
+
+  error OwnerOnly()
+  error NoOffer()
+  error NomineeOnly()
+
+  #instantiate() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    $state.owner = $info.sender;
+  }
+
+  exec #propose(account: String) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $info.sender != $state.owner { fail! OwnerOnly(); }
+    $state.nominee = Addr.validate!(account);
+  }
+
+  exec #cancel() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $info.sender != $state.owner { fail! OwnerOnly(); }
+    $state.nominee.remove!();
+  }
+
+  exec #accept() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if not $state.nominee? { fail! NoOffer(); }
+    if $info.sender != $state.nominee { fail! NomineeOnly(); }
+    $state.owner = $info.sender;
+    $state.nominee.remove!();
+  }
+
+  query #owner() -> Addr { return $state.owner; }
+
+  query #pending() -> Bool { return $state.nominee?; }
+}

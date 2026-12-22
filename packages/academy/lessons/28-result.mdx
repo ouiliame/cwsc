@@ -1,0 +1,21 @@
+A print order for 4 exceeds the limit of 3. The contract defines a helper function with `fn limit!`. The `!` marks a call that can fail.
+
+The helper rejects the order, yet the customer gets a successful response for zero sheets. The generated handler contains this line.
+
+```rust
+let mut accepted = limit(copies.clone()).ok().unwrap_or(0);
+```
+
+Rust’s `Result` has two cases. Here `Ok` carries the quantity and `Err` carries the reason for rejection. Calling `.ok()` discards the error, so the fallback supplies zero.
+
+## Task
+
+Orders over 3 should reach the caller as `BatchTooLarge`. A rejected order must leave the count unchanged. Smaller orders should still work.
+
+## Hint
+
+The `?? 0` after the fallible helper call asks for the fallback. The handler can let the error propagate instead.
+
+## What Rust sees
+
+With the fallback removed, Rust uses `limit(copies.clone())?`. The question mark extracts a successful value or returns the error from the enclosing function.

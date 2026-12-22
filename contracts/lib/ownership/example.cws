@@ -1,0 +1,13 @@
+import { Ownership } from "ownership";
+
+contract OwnedMeter extends Ownership {
+  state { reading: U32 }
+
+  exec #reset(value: U32) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $info.sender != $state.owner { fail! OwnerOnly(); }
+    $state.reading = value;
+  }
+
+  query #reading() -> U32 { return $state.reading ?? 0; }
+}

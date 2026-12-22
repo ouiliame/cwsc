@@ -1,0 +1,15 @@
+Alice and Bob share one counter. They each want their own total.
+
+A map stores a separate value for each key. In `copies[Addr]: U32` the key is an address. The first `+=` at a new key starts from zero. The query takes an explicit `customer` because a query has no sender. The fallback `?? 0` handles customers who have no entry yet.
+
+## Task
+
+Each print order should increase the sender’s count. Alice orders 4 and later 3. Bob orders 2 in between. Eve has never ordered. Their totals should be 7, 2 and 0.
+
+## Hint
+
+The current key identifies the printer, which is the same for every order. The sender changes from one call to the next.
+
+## What Rust sees
+
+`Map<Addr, u32>` stores the counts. The function that updates each entry uses `unwrap_or_default()` to start a missing entry at zero.

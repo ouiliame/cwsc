@@ -1,0 +1,19 @@
+One customer wants 5 copies. A single transaction can carry the entire order.
+
+```json
+{"print":{"copies":5}}
+```
+
+The field inside `print` supplies the value of the `copies: U32` parameter. A different customer can use the same handler for a different quantity.
+
+## Task
+
+The handler should add the requested quantity. With 2 sheets on the counter, orders for 5, 0 and 3 copies should leave 10.
+
+## Hint
+
+Only the right side of `+=` needs to change. The handler already has the quantity as a local name.
+
+## What Rust sees
+
+An enum lists the possible forms of a value. The Rust enum `ExecuteMsg` lists the messages the contract can execute. One such form, or variant, is `Print { copies: u32 }`. Rust passes its field to the function `exec_print_impl`.

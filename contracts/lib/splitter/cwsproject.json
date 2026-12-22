@@ -1,0 +1,9 @@
+{
+  "name": "splitter",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Divide a native payment between two fixed recipients in basis points.",
+  "dependencies": {
+    "math": "^0.1.0"
+  }
+}

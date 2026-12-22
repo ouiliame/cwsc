@@ -1,0 +1,13 @@
+contract Defaults {
+  #instantiate() {}
+
+  fn nonzero!(n: U32) -> U32 {
+    if n == 0 { fail! "Zero"; }
+    return n;
+  }
+
+  query #first(a: U32, b: U32) -> U32 {
+    let result = nonzero!(a) ?? nonzero!(b) ?? 1;
+    return result;
+  }
+}

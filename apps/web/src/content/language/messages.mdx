@@ -1,0 +1,38 @@
+---
+title: "Wasm messages"
+description: "A Wasm message names the destination contract and encodes the operation the destination expects."
+order: 31
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## A client for Tally
+
+The client needs the address of an existing [Tally](/language/contracts/) instance. The two enums reproduce the remote message shapes. Empty record variants preserve the inner `{}` in `{"increment":{}}` and `{"count":{}}`.
+
+<Sample name="Remote" />
+
+## Encode a write
+
+`serialize!` produces JSON bytes. `Wasm.#execute` takes an address and that binary message, with an optional third argument for funds. This call sends none.
+
+<Sample rust="remote" />
+
+The reverse operation, `deserialize![T]`, decodes a binary input as the named type. A decoding error propagates through the fallible form.
+
+## Decode a read
+
+The type argument of `Wasm.#smart[U32]` tells the querier how to decode the result. The query takes a structured request and handles its serialization.
+
+<Sample rust="remote.read" />
+
+The compiler cannot inspect the deployed target. An incompatible request or response can still fail when the host processes it.
+
+## A message to the same instance
+
+`delegate_exec!` serializes a local execute variant and addresses it to the current contract. This initializer schedules a second invocation. The receiving handler checks that the immediate sender is the instance itself.
+
+<Sample name="Envelope" />
+
+<Sample rust="envelope" />
+
+A [helper call](/language/functions/) runs immediately in its caller’s context. A delegated message has a new sender context and an empty funds list. The operation remains a public execute variant, so removing the guard would allow other callers to write the memo.

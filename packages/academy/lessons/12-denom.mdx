@@ -1,0 +1,15 @@
+The shop accepts only ink. Each deposit adds its amount to `total`, a `U128` field for large nonnegative integers. The current length check lets Alice deposit 5 `upaper` and get credit for 5 units of ink.
+
+The bank keeps separate balances for each denomination. If Alice later asks for 5 `uink`, the paper in the shop’s account can’t cover her refund.
+
+## Task
+
+The deposit handler must return `WrongDenom` for any denomination other than `uink`. Alice should keep all 6 units of paper. A subsequent deposit of 5 `uink` should succeed.
+
+## Hint
+
+As in JavaScript, index `0` picks the first entry. The line `let paid = $info.funds[0];` gives that entry a local name. A guard can compare `paid.denom` with `"uink"` using `!=` before the total changes.
+
+## What Rust sees
+
+The generated code indexes `ctx.info.funds` at zero after the length guard. It compares `paid.denom` with `String::from("uink")`.

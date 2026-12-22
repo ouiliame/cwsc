@@ -1,0 +1,74 @@
+{
+  "name": "cwsc",
+  "version": "1.0.0",
+  "author": "William Chen",
+  "license": "MIT",
+  "description": "CWScript compiler for CosmWasm 1.5 smart contracts",
+  "homepage": "https://cwscript.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ouiliame/cwsc.git",
+    "directory": "packages/compiler"
+  },
+  "bugs": "https://github.com/ouiliame/cwsc/issues",
+  "keywords": [
+    "cwscript",
+    "compiler",
+    "cosmwasm",
+    "rust"
+  ],
+  "type": "module",
+  "bin": {
+    "cwsc": "dist/cwsc.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./browser": {
+      "types": "./dist/browser/cwsc.d.ts",
+      "default": "./dist/browser/cwsc.js"
+    }
+  },
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "scripts": {
+    "antlr-lexer": "antlr4ts ./grammar/CWScriptLexer.g4 -o ./src",
+    "antlr-parser": "antlr4ts -visitor ./grammar/CWScriptParser.g4 -o ./src -lib ./src/grammar",
+    "antlr": "bun run antlr-lexer && bun run antlr-parser",
+    "e2e": "bun src/e2e.ts",
+    "cwsc": "bun src/cli.ts",
+    "build:browser": "bun scripts/build-browser.ts",
+    "build:cli": "bun build src/cli.ts --target bun --external @dprint/rustfmt --outfile dist/cwsc.js && chmod +x dist/cwsc.js",
+    "build": "bun run build:browser && bun run build:cli && cp ../../LICENSE dist/LICENSE",
+    "test": "bun run test:compiler && bun run test:contracts",
+    "spec": "bash scripts/spec-runner.sh",
+    "typecheck": "tsc --noEmit",
+    "test:compiler": "bun test --timeout 30000 ./tests/*.test.ts",
+    "test:contracts": "bash scripts/test-contracts.sh",
+    "test:wasm": "bun scripts/check-wasm.ts",
+    "lint": "oxlint --ignore-pattern src/grammar ."
+  },
+  "dependencies": {
+    "@iarna/toml": "^2.2.5",
+    "antlr4ts": "^0.5.0-alpha.4",
+    "lines-and-columns": "^2.0.4",
+    "zod": "^3.22.4",
+    "vscode-languageserver-types": "^3.17.5",
+    "@dprint/formatter": "0.6.0",
+    "@dprint/rustfmt": "0.7.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.0",
+    "antlr4ts-cli": "^0.5.0-alpha.4",
+    "typescript": "^5.9.3",
+    "@cwscript/registry": "workspace:*"
+  },
+  "prettier": {
+    "printWidth": 80,
+    "semi": true,
+    "singleQuote": true,
+    "trailingComma": "es5"
+  }
+}

@@ -1,0 +1,22 @@
+contract Recovery {
+  error Zero()
+  state { accepted: Bool }
+
+  fn check!(n: U32) -> U32 {
+    if n == 0 { fail! Zero(); }
+    return n;
+  }
+
+  #instantiate(n: U32) {
+    try { check!(n); } catch Zero {
+      $state.accepted = false;
+    } else {
+      $state.accepted = true;
+    }
+  }
+
+  query #defaulted(n: U32) -> U32 {
+    let value = try { check!(n) } else { 1 };
+    return value;
+  }
+}

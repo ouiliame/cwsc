@@ -1,0 +1,40 @@
+contract Recovery {
+  state { mark: U32 }
+
+  error Bad()
+  error Other()
+
+  #instantiate() {
+    $state.mark = 0;
+  }
+
+  fn check!(v: U32) -> U32 {
+    if v == 0 { fail! Bad(); }
+    if v == 1 { fail! Other(); }
+    return v;
+  }
+
+  exec #strict(v: U32) {
+    let n = $.check!(v);
+    $state.mark = n;
+  }
+
+  exec #statement(v: U32) {
+    try {
+      $.check!(v);
+    } catch Bad {
+      $state.mark = 8;
+    } else {
+      $state.mark = 9;
+    }
+  }
+
+  exec #expression(v: U32) {
+    let n = try { $.check!(v) } else { 9 };
+    $state.mark = n;
+  }
+
+  query #read() -> U32 {
+    return $state.mark;
+  }
+}

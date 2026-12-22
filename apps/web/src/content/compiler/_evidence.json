@@ -1,0 +1,507 @@
+{
+  "trace": {
+    "tokens": [
+      [
+        26,
+        2,
+        "EXEC",
+        "exec"
+      ],
+      [
+        26,
+        7,
+        "HashIdent",
+        "#reset"
+      ],
+      [
+        26,
+        13,
+        "LPAREN",
+        "("
+      ],
+      [
+        26,
+        14,
+        "Ident",
+        "count"
+      ],
+      [
+        26,
+        19,
+        "COLON",
+        ":"
+      ],
+      [
+        26,
+        21,
+        "Ident",
+        "U32"
+      ],
+      [
+        26,
+        24,
+        "QUEST",
+        "?"
+      ],
+      [
+        26,
+        25,
+        "RPAREN",
+        ")"
+      ],
+      [
+        26,
+        27,
+        "LBRACE",
+        "{"
+      ]
+    ],
+    "params": "(parenParamList ( (param (ident count) : (typeExpr (typeExpr (ident U32)) ?)) ))",
+    "name": {
+      "$kind": "Ident",
+      "$fields": {
+        "value": "#reset"
+      },
+      "$indices": {
+        "start": 410,
+        "end": 416
+      },
+      "$range": {
+        "start": {
+          "line": 25,
+          "character": 7
+        },
+        "end": {
+          "line": 25,
+          "character": 13
+        }
+      }
+    },
+    "parameter": {
+      "name": "count",
+      "optional": false,
+      "ty": "OptionTypeExpr",
+      "inner": "U32"
+    },
+    "statements": [
+      "IfStmt",
+      "MemberAssignStmt"
+    ],
+    "diagnostics": [],
+    "contract": "Counter",
+    "index": {
+      "stateDefns": [
+        "count",
+        "owner"
+      ],
+      "errorDefns": [
+        "CountIsZeroError",
+        "Unauthorized"
+      ],
+      "execDefns": [
+        "#increment",
+        "#decrement",
+        "#reset"
+      ],
+      "queryDefns": [
+        "#count",
+        "#owner"
+      ]
+    },
+    "variant": {
+      "fnName": "reset",
+      "msgName": "Reset",
+      "params": [
+        {
+          "name": "count",
+          "ty": "Option<u32>"
+        }
+      ]
+    },
+    "storage": [
+      {
+        "$type": "item",
+        "name": "count",
+        "ty": "Item<u32>"
+      },
+      {
+        "$type": "item",
+        "name": "owner",
+        "ty": "Item<Addr>"
+      }
+    ],
+    "body": "if ctx.info.sender.clone() != OWNER.load(ctx.deps.storage)? {\nreturn Err(ContractError::Unauthorized {});\n}\nCOUNT.save(ctx.deps.storage, &(count.clone().unwrap_or(0)))?;",
+    "raw": "pub fn exec_reset_impl(mut ctx: ExecuteCtx, count: Option<u32>) -> Result<Response, ContractError> {\n      let mut _response = Response::new();\nif ctx.info.sender.clone() != OWNER.load(ctx.deps.storage)? {\nreturn Err(ContractError::Unauthorized {});\n}\nCOUNT.save(ctx.deps.storage, &(count.clone().unwrap_or(0)))?;\nOk(_response)\n    }",
+    "files": [
+      ".cargo/config.toml",
+      "Cargo.toml",
+      "src/lib.rs"
+    ],
+    "config": "[target.wasm32-unknown-unknown]\nrustflags = [ \"-C\", \"link-arg=--import-undefined\" ]\n\n[alias]\nunit-test = \"test --lib\"\nwasm = \"build --release --lib --target wasm32-unknown-unknown\"",
+    "remainder": [
+      [
+        [
+          "Ident",
+          "a"
+        ],
+        [
+          "PercentIdent",
+          "%b"
+        ]
+      ],
+      [
+        [
+          "Ident",
+          "a"
+        ],
+        [
+          "MOD",
+          "%"
+        ],
+        [
+          "Ident",
+          "b"
+        ]
+      ]
+    ]
+  },
+  "errors": {
+    "hash": {
+      "severity": "error",
+      "message": "Exec names must start with #. Write exec #reset(...).",
+      "line": 26,
+      "column": 8,
+      "file": "Counter.cws",
+      "source": "  exec reset(count: U32?) {"
+    },
+    "sender": {
+      "severity": "error",
+      "message": "Queries have no sender or funds ($info). Pass an address as a query parameter or read $info inside an exec handler.",
+      "line": 39,
+      "column": 12,
+      "file": "Counter.cws",
+      "source": "    return $info.sender;"
+    },
+    "signature": {
+      "severity": "error",
+      "message": "exec #advance does not match Adjustable: expected 1 parameters, found 0",
+      "line": 16,
+      "column": 16,
+      "file": "Stride.cws",
+      "source": "  exec #advance() {"
+    }
+  },
+  "manifest": {
+    "line": 9,
+    "code": "[dependencies.cosmwasm-std]\nfeatures = [ \"cosmwasm_1_3\" ]\nversion = \"~1.5.0\""
+  },
+  "pairs": {
+    "reset": {
+      "name": "Counter",
+      "line": 26,
+      "count": 7,
+      "rust": [
+        {
+          "line": 51,
+          "code": "pub enum ExecuteMsg {\n    Increment {},\n    Decrement {},\n    Reset { count: Option<u32> },\n}"
+        },
+        {
+          "line": 97,
+          "code": "ExecuteMsg::Reset { count } => exec_reset_impl(ctx, count),"
+        },
+        {
+          "line": 153,
+          "code": "pub fn exec_reset_impl(\n    mut ctx: ExecuteCtx,\n    count: Option<u32>,\n) -> Result<Response, ContractError> {\n    let mut _response = Response::new();\n    if ctx.info.sender.clone() != OWNER.load(ctx.deps.storage)? {\n        return Err(ContractError::Unauthorized {});\n    }\n    COUNT.save(ctx.deps.storage, &(count.clone().unwrap_or(0)))?;\n    Ok(_response)\n}"
+        }
+      ]
+    },
+    "context": {
+      "name": "Counter",
+      "line": 10,
+      "count": 4,
+      "rust": [
+        {
+          "line": 181,
+          "code": "pub struct ExecuteCtx<'a> {\n    pub deps: DepsMut<'a>,\n    pub env: Env,\n    pub info: MessageInfo,\n}\npub type InstantiateCtx<'a> = ExecuteCtx<'a>;"
+        },
+        {
+          "line": 187,
+          "code": "pub struct QueryCtx<'a> {\n    pub deps: Deps<'a>,\n    pub env: Env,\n}"
+        }
+      ]
+    },
+    "state": {
+      "name": "Counter",
+      "line": 2,
+      "count": 4,
+      "rust": [
+        {
+          "line": 22,
+          "code": "pub const COUNT: Item<u32> = Item::new(\"count\");\npub const OWNER: Item<Addr> = Item::new(\"owner\");"
+        }
+      ]
+    },
+    "decrement": {
+      "name": "Counter",
+      "line": 19,
+      "count": 6,
+      "rust": [
+        {
+          "line": 144,
+          "code": "if COUNT.load(ctx.deps.storage)? == 0 {\n    return Err(ContractError::CountIsZeroError {});\n}\nCOUNT.update(ctx.deps.storage, |mut c| -> StdResult<_> {\n    c -= 1;\n    Ok(c)\n})?;"
+        }
+      ]
+    },
+    "count": {
+      "name": "Counter",
+      "line": 34,
+      "count": 3,
+      "rust": [
+        {
+          "line": 164,
+          "code": "pub fn query_count_impl(mut ctx: QueryCtx) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(&(COUNT.load(ctx.deps.storage)?))?);\n}"
+        }
+      ]
+    },
+    "default": {
+      "name": "Counter",
+      "line": 10,
+      "count": 4,
+      "rust": [
+        {
+          "line": 46,
+          "code": "pub struct InstantiateMsg {\n    pub count: Option<u32>,\n    pub owner: Option<Addr>,\n}"
+        },
+        {
+          "line": 127,
+          "code": "COUNT.save(ctx.deps.storage, &(count.clone().unwrap_or(0)))?;\nOWNER.save(\n    ctx.deps.storage,\n    &(owner.clone().unwrap_or(ctx.info.sender.clone())),\n)?;"
+        }
+      ]
+    },
+    "numbers": {
+      "name": "Gauge",
+      "line": 10,
+      "count": 7,
+      "rust": [
+        {
+          "line": 45,
+          "code": "pub enum ExecuteMsg {\n    Record { station: u32, units: Uint128 },\n}"
+        }
+      ]
+    },
+    "interpolation": {
+      "name": "Gauge",
+      "line": 11,
+      "count": 3,
+      "rust": [
+        {
+          "line": 120,
+          "code": "if units == Uint128::new(0u128) {\n    return Err(ContractError::Message(format!(\n        \"No reading at station {}\",\n        station\n    )));\n}"
+        }
+      ]
+    },
+    "measured": {
+      "name": "Gauge",
+      "line": 15,
+      "count": 1,
+      "rust": [
+        {
+          "line": 127,
+          "code": "_response = _response.add_event(\n    Event::new(\"measured\")\n        .add_attribute(\"station\", (station).to_string())\n        .add_attribute(\"units\", (units).to_string()),\n);"
+        }
+      ]
+    },
+    "map": {
+      "name": "Directory",
+      "line": 10,
+      "count": 11,
+      "rust": [
+        {
+          "line": 121,
+          "code": "pub fn query_exact_impl(mut ctx: QueryCtx, who: Addr) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(\n        &(FLAGS.load(ctx.deps.storage, (who).clone())?),\n    )?);\n}\npub fn query_known_impl(mut ctx: QueryCtx, who: Addr) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(\n        &(FLAGS.may_load(ctx.deps.storage, (who).clone())?.is_some()),\n    )?);\n}\npub fn query_enabled_impl(mut ctx: QueryCtx, who: Addr) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(\n        &(FLAGS\n            .may_load(ctx.deps.storage, (who).clone())?\n            .unwrap_or(false)),\n    )?);\n}"
+        }
+      ]
+    },
+    "record": {
+      "name": "Reading",
+      "line": 16,
+      "count": 3,
+      "rust": [
+        {
+          "line": 114,
+          "code": "let mut p = Point { x: 3, y: 8 };\nlet mut q = Point { x: 3, y: 8 };\nlet mut same = p == q;"
+        }
+      ]
+    },
+    "variant": {
+      "name": "Reading",
+      "line": 3,
+      "count": 4,
+      "rust": [
+        {
+          "line": 138,
+          "code": "pub enum Fix {\n    Missing,\n    Located { point: Point },\n}"
+        },
+        {
+          "line": 117,
+          "code": "LATEST.save(ctx.deps.storage, &(Fix::Located { point: p.clone() }))?;"
+        }
+      ]
+    },
+    "generic": {
+      "name": "Reading",
+      "line": 22,
+      "count": 3,
+      "rust": [
+        {
+          "line": 123,
+          "code": "pub fn identity<T>(value: T) -> T {\n    return value;\n}"
+        }
+      ]
+    },
+    "check": {
+      "name": "Recovery",
+      "line": 11,
+      "count": 5,
+      "rust": [
+        {
+          "line": 156,
+          "code": "pub fn check(v: u32) -> Result<u32, ContractError> {\n    if v == 0 {\n        return Err(ContractError::Bad {});\n    }\n    if v == 1 {\n        return Err(ContractError::Other {});\n    }\n    return Ok(v);\n}"
+        }
+      ]
+    },
+    "strict": {
+      "name": "Recovery",
+      "line": 17,
+      "count": 4,
+      "rust": [
+        {
+          "line": 122,
+          "code": "let mut n = check(v.clone())?;\nMARK.save(ctx.deps.storage, &(n))?;"
+        }
+      ]
+    },
+    "statement": {
+      "name": "Recovery",
+      "line": 22,
+      "count": 9,
+      "rust": [
+        {
+          "line": 128,
+          "code": "match check(v.clone()) {\n    Err(ContractError::Bad { .. }) => {\n        MARK.save(ctx.deps.storage, &(8))?;\n    }\n    Err(__e) => {\n        return Err(__e);\n    }\n    Ok(_) => {\n        MARK.save(ctx.deps.storage, &(9))?;\n    }\n}"
+        }
+      ]
+    },
+    "expression": {
+      "name": "Recovery",
+      "line": 32,
+      "count": 4,
+      "rust": [
+        {
+          "line": 146,
+          "code": "let mut n = match check(v.clone()) {\n    Ok(__v) => __v,\n    Err(_) => 9,\n};\nMARK.save(ctx.deps.storage, &(n))?;"
+        }
+      ]
+    },
+    "relay": {
+      "name": "Relay",
+      "line": 8,
+      "count": 4,
+      "rust": [
+        {
+          "line": 119,
+          "code": "let mut info = ctx\n    .deps\n    .querier\n    .query_wasm_smart::<cw20::TokenInfoResponse>(\n        (TOKEN.load(ctx.deps.storage)?).clone(),\n        &cw20::Cw20QueryMsg::TokenInfo {},\n    )?;\n_response = _response.add_message(CosmosMsg::Wasm(WasmMsg::Execute {\n    contract_addr: ctx.env.contract.address.to_string(),\n    msg: to_json_binary(&ExecuteMsg::Record { name: info.name })?,\n    funds: vec![],\n}));"
+        }
+      ]
+    },
+    "guard": {
+      "name": "Relay",
+      "line": 13,
+      "count": 6,
+      "rust": [
+        {
+          "line": 138,
+          "code": "if ctx.info.sender.clone() != ctx.env.contract.address.clone() {\n    return Err(ContractError::Message(String::from(\n        \"Only the relay can record\",\n    )));\n}\n_response = _response.add_attribute(\"name\", (name).to_string());"
+        }
+      ]
+    },
+    "creation": {
+      "name": "Factory",
+      "line": 9,
+      "count": 5,
+      "rust": [
+        {
+          "line": 129,
+          "code": "_response = _response.add_submessage(SubMsg {\n    id: (1) as u64,\n    msg: CosmosMsg::Wasm(WasmMsg::Instantiate {\n        admin: None,\n        code_id: code_id,\n        msg: (init).clone(),\n        funds: vec![],\n        label: (String::from(\"child\")).to_string(),\n    }),\n    gas_limit: None,\n    reply_on: ReplyOn::Success,\n});"
+        }
+      ]
+    },
+    "ready": {
+      "name": "Factory",
+      "line": 16,
+      "count": 3,
+      "rust": [
+        {
+          "line": 101,
+          "code": "1u64 => reply_success_ready_impl(ctx, msg),"
+        },
+        {
+          "line": 146,
+          "code": "pub fn reply_success_ready_impl(\n    mut ctx: ReplyCtx,\n    msg: Reply,\n) -> Result<Response, ContractError> {\n    let mut _response = Response::new();\n    CREATED.save(ctx.deps.storage, &(true))?;\n    Ok(_response)\n}"
+        }
+      ]
+    },
+    "declarations": {
+      "name": "Stride",
+      "line": 1,
+      "count": 7,
+      "rust": [
+        {
+          "line": 43,
+          "code": "pub enum ExecuteMsg {\n    Advance {},\n}"
+        },
+        {
+          "line": 47,
+          "code": "pub enum QueryMsg {\n    Count {},\n}"
+        }
+      ]
+    },
+    "child": {
+      "name": "Stride",
+      "line": 25,
+      "count": 5,
+      "rust": [
+        {
+          "line": 109,
+          "code": "COUNT.save(ctx.deps.storage, &(10))?;"
+        },
+        {
+          "line": 124,
+          "code": "pub fn step() -> u32 {\n    return 2;\n}"
+        }
+      ]
+    },
+    "inherited": {
+      "name": "Stride",
+      "line": 16,
+      "count": 3,
+      "rust": [
+        {
+          "line": 114,
+          "code": "COUNT.update(ctx.deps.storage, |mut c| -> StdResult<_> {\n    c += step();\n    Ok(c)\n})?;"
+        }
+      ]
+    },
+    "countType": {
+      "name": "Stride",
+      "line": 20,
+      "count": 3,
+      "rust": [
+        {
+          "line": 120,
+          "code": "pub fn query_count_impl(mut ctx: QueryCtx) -> Result<Binary, ContractError> {\n    let result: u32 = COUNT.load(ctx.deps.storage)?;\n    return Ok(to_json_binary(&result)?);\n}"
+        }
+      ]
+    }
+  }
+}

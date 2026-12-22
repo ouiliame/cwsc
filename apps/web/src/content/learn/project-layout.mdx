@@ -1,0 +1,59 @@
+---
+title: Project layout
+order: 3
+description: The project file tells cwsc where to find contracts. Each generated contract gets its own Cargo manifest.
+---
+import Trace from '../../../samples/learn/Trace.astro'
+import Code from '../../../samples/learn/Block.astro'
+
+## Files in my-counter
+
+After the [installation walkthrough](/learn/install/), the source and generated files sit in separate directories. This view omits Cargo's build cache.
+
+<Code lang="text" title="my-counter/" code={[
+  '.gitignore',
+  'cwsproject.json',
+  'src/',
+  '  Counter.cws',
+  'build/',
+  '  counter/',
+  '    .cargo/config.toml',
+  '    Cargo.toml',
+  '    Cargo.lock',
+  '    src/lib.rs',
+].join('\n')} />
+
+The project name is `my-counter`. The contract inside it is `Counter`, so its crate lives in `build/counter/`. The scaffold's `.gitignore` excludes `build/`.
+
+## Project settings
+
+<Code lang="json" title="cwsproject.json" code={`{
+  "name": "my-counter",
+  "version": "0.1.0"
+}`} />
+
+The compiler looks for `.cws` files recursively under `src/`. The optional `sourceDir` and `buildDir` fields change the default directories. Both paths resolve from the directory that contains `cwsproject.json`.
+
+A [local import](/language/imports/) resolves relative to the file that declares it. The [import example](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/Imports.cws) imports types from a companion file. That file contributes declarations without producing a separate contract.
+
+## One file or a project
+
+<Code lang="bash" title="Repository root" code={`bun run cwsc check my-counter/src/Counter.cws
+bun run cwsc check my-counter`} />
+
+For this one-file project, both checks cover the counter. The second also checks any sources you add later. A project build stops before writing crates if one of its sources fails.
+
+The [tutorial counter](/learn/tutorial/) lives outside a project. For a standalone file, `cwsc build` puts a `build/` directory next to that file.
+
+## The generated crate
+
+<Trace caption="Files under build/counter/" columns={['File', 'Purpose']} rows={[
+  ['src/lib.rs', "The contract's storage keys, message types and entry points live here alongside the handler implementations."],
+  ['Cargo.toml', 'The manifest selects CosmWasm 1.5 and the Rust release settings.'],
+  ['.cargo/config.toml', 'The local wasm alias builds the release library with the host import settings.'],
+  ['Cargo.lock', 'Cargo records resolved dependency versions on its first check or build.'],
+]} />
+
+Cargo reads the local configuration when it starts inside the crate. The [last lesson](/learn/atomic-swap/) shows the exact working directory and how to pass the finished module to the simulator.
+
+This layout updates William Chen's [original project sketch](https://github.com/ouiliame/cwscript-docs/blob/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/projects.mdx) to match the files that `cwsc new` and `cwsc build` produce.

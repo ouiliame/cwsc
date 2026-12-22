@@ -1,0 +1,22 @@
+// The factory and the pair exchange these messages over the Wasm interface.
+export enum AssetInfo {
+  #NativeToken(denom: String),
+  #Token(contract_addr: String)
+}
+
+export struct Asset(info: AssetInfo, amount: U128)
+
+export struct PairInit {
+  asset_infos: [AssetInfo; 2],
+  token_code_id: U64,
+  asset_decimals: [U8; 2]
+}
+
+export struct PairInfo {
+  asset_infos: [AssetInfo; 2],
+  contract_addr: String,
+  liquidity_token: String,
+  asset_decimals: [U8; 2]
+}
+
+export struct TokenInit(name: String, symbol: String, decimals: U8, minter: String)

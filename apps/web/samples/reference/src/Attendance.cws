@@ -1,0 +1,10 @@
+contract Attendance {
+  event CheckedIn(visitor: Addr, seat: U32)
+
+  #instantiate() {}
+
+  exec #arrive(seat: U32) {
+    emit CheckedIn($info.sender, seat);
+    emit event(action="arrive");
+  }
+}

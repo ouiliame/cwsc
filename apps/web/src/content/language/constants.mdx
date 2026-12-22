@@ -1,0 +1,24 @@
+---
+title: "Constants"
+description: "A file-level const binds a literal shared by every instance built from the same code."
+order: 21
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Literal definitions
+
+An optional type annotation follows the name. The contract initializes its own copy of the slot count. A later change to the stored value would leave the constant alone.
+
+<Sample name="Capacity" />
+
+## Generated Rust
+
+<Sample rust="capacity" />
+
+An unannotated integer constant defaults to `u64`. The generator respects primitive integer widths such as `U32`. Boolean literals become `bool`. A double-quoted text constant becomes a borrowed string slice.
+
+## Limits
+
+The compiler represents decimal constants as text. An annotation alone cannot construct a CosmWasm numeric wrapper in a Rust constant. The generator also flags unsupported computed constants as incomplete output.
+
+A setting that differs between instances can be an [instantiate parameter](/language/instantiate/) with a fallback to a constant. An [import](/language/imports/) can share a named constant between source files.

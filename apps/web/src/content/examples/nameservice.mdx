@@ -1,0 +1,42 @@
+---
+title: Name service
+order: 6
+description: A string selects an ownership record. Registration writes that record directly, even when the name already belongs to someone else.
+---
+import Callout from '@/components/Callout.astro'
+import Contract from '../../../samples/learn/Contract.astro'
+import Trace from '../../../samples/learn/Trace.astro'
+import Code from '../../../samples/learn/Block.astro'
+
+## Registration
+
+[Nameservice.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/nameservice/src/Nameservice.cws) stores two prices in its configuration and one `NameRecord` per name. A record contains just the owner's address.
+
+<Contract file="examples/Nameservice" focus="exec #register" />
+
+When Alice sends `{"register":{"name":"iris"}}`, the assignment replaces whatever the map previously held at `iris`. A later query, `{"resolve":{"name":"iris"}}`, reads that entry and returns `{"owner":"alice"}`.
+
+<Callout title="The registration rule is incomplete" kind="warning">
+  The handler checks only that the funds list is nonempty. It never compares the payment to the saved price or checks for an existing record. The contract declares <code>NameTaken</code> but never raises it.
+</Callout>
+
+## Two registrations for iris
+
+In the local test the purchase price is 37 uatom and the transfer price is 12 uosmo. The following calls use the same contract instance.
+
+<Trace caption="Ownership of iris" columns={['Call', 'Funds', 'Outcome']} rows={[
+  ['Alice registers', 'None', 'InsufficientFunds'],
+  ['Alice registers', '37 uatom', 'Alice owns the name.'],
+  ['Bob registers', '1 uosmo', 'Bob now owns the name.'],
+  ['Bob transfers to Alice', 'None', 'Alice owns the name again.'],
+]} />
+
+<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs nameservice" />
+
+The runner checks the owner after each successful write. It prints `After a second registration: bob` before the transfer.
+
+## Two ways to change the owner
+
+The transfer handler does check the sender against the saved owner, although it ignores the transfer price. That guard cannot protect a name when another public handler can overwrite the same key.
+
+The [collection example](/examples/cw721/) checks for an existing token before minting. The analogous check belongs before registration writes a name.

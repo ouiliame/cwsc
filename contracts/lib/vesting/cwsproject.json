@@ -1,0 +1,7 @@
+{
+  "name": "vesting",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Release a native grant to one beneficiary at a specified block height.",
+  "dependencies": {}
+}

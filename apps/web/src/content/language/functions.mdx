@@ -1,0 +1,36 @@
+---
+title: "Functions"
+description: "A function inside a contract shares logic between handlers without adding a public message."
+order: 19
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Parameters and failures
+
+The form `fn name(parameters) -> Type` declares a helper. The arrow can be omitted for a helper with no result. In this contract `positive!` returns its argument or fails before the save.
+
+<Sample name="Quota" />
+
+The exclamation mark appears at the declaration and call. The generated function wraps the result in `Result`. The first Rust question mark at the call site returns early on an error.
+
+<Sample rust="quota" />
+
+<Sample rust="quota.call" />
+
+## Context parameters
+
+A helper that needs storage can declare `$state` or `mut $state` and use `$.` at the call site. A bare `$` requests the surrounding context. Ordinary arguments still appear inside the parentheses.
+
+<Sample name="Steps" />
+
+The compiler supplies the context as a Rust reference. The writer needs a mutable execution context. The reader can also run in a query.
+
+<Sample rust="steps" />
+
+<Sample rust="steps.read" />
+
+## Inference limits
+
+The generator infers fallibility from some operations, including storage access and calls marked with `!`. It also examines the body to choose a context. The spelling of a parameter alone does not enforce an access policy.
+
+Named arguments use `=` and must follow all positional arguments. Their treatment depends on the callee. For ordinary helpers, declaration order is the reliable way to pass values. A declaration with an explicit result type avoids the generator guessing a return type from the body.

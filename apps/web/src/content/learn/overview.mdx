@@ -1,0 +1,37 @@
+---
+title: CWScript overview
+label: Overview
+order: 1
+description: CWScript is a language for writing CosmWasm smart contracts. A single declaration defines a message and the code that handles it.
+---
+import Plate from '@/components/Plate.astro'
+import { asset } from '@/utils/site'
+import Contract from '../../../samples/learn/Contract.astro'
+
+## How CosmWasm runs a contract
+
+[CosmWasm](https://book.cosmwasm.com/basics/entry-points.html) runs programs called smart contracts as WebAssembly on blockchains built with the Cosmos SDK. A chain can create several instances from the same program, each with its own address and storage. A client sends an execute message in a transaction to change an instance, or a query to read it.
+
+## One message, one handler
+
+This contract stores one number. Anyone can increase it by sending `{"increment":{}}` to the contract address.
+
+<Contract file="Counter" />
+
+The outer key chooses the [execute handler](/language/execute/) named `#increment`. The empty object means the caller supplies no arguments. Inside the handler, `$state.count` refers to the last number this instance saved.
+
+In the [playground](/playground/), the generated Rust shows where the name goes. The compiler adds a variant to `ExecuteMsg` and a branch in `execute` that calls `exec_increment_impl`. The [design guide](/design/) explains the cost of that choice. A handler rename can change the JSON that clients have to send.
+
+<Plate src={asset('messages')} alt="An increment writes 1 to a counter initialized at 0. A later count query reads the same entry and returns 1." number="01" caption="The query reads the new count after the transaction succeeds." />
+
+## From source to a contract
+
+The `cwsc` compiler translates a `.cws` file into a Rust package, called a crate. Cargo builds that crate into the `.wasm` file a host runs. CWScript targets the older **cosmwasm-std 1.5** API. The [installation guide](/learn/install/) covers the toolchain and the changes in 2.x.
+
+The [four-part tutorial](/learn/tutorial/) goes from this counter to an exchange of two native assets. The final step runs the actual Wasm in a local simulator. The [annotated examples](/examples/) cover larger contracts, including two different ways to represent ownership.
+
+## Earlier documentation
+
+William Chen's [contract guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/lang/contracts.mdx) organized a contract around its state and the operations that use it. These lessons follow that structure and adapt his [context variable guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/lang/context-vars.mdx) to this compiler.
+
+Yogesh Dabral (dabralyogesh) [set up the earlier documentation site](https://github.com/ouiliame/cwscript-docs/commit/1a3ee77f21b5bdc1b58dc02f0cc140618084a57e). The [credits](/credits/) cover the compiler and editor contributors.

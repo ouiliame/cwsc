@@ -1,0 +1,8 @@
+import { Cw721Base } from "cw721-base";
+
+contract PrintCollection extends Cw721Base {
+  query #uri(token_id: String) -> String {
+    let print = $state.tokens[token_id];
+    return print.token_uri;
+  }
+}

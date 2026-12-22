@@ -1,0 +1,41 @@
+---
+title: CW20 token balances
+label: CW20 token
+order: 3
+description: Each address has a balance. The token keeps its total supply in a separate record, so transfers can leave that record alone.
+---
+import Contract from '../../../samples/learn/Contract.astro'
+import Trace from '../../../samples/learn/Trace.astro'
+import Code from '../../../samples/learn/Block.astro'
+
+## A transfer between two keys
+
+[CW20Token.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/cw20-token/src/CW20Token.cws) credits the initial supply to the account that creates the contract. That account also becomes the minter.
+
+<Contract file="examples/CW20Token" focus="exec #transfer" />
+
+The sender comes from `$info.sender`. The caller supplies a recipient and an amount, as in `{"transfer":{"recipient":"alice","amount":30}}`.
+
+A missing entry in the [balance map](/language/maps/) defaults to zero. Once the guard succeeds, the handler saves the sender's smaller balance and then adds to the recipient's **current** balance. That order matters when both addresses refer to the same entry.
+
+## A transfer to yourself
+
+The local run starts with 100 units. Alice receives 30 and then another 12. When she sends 9 to herself, the first write brings her balance to 33. The second adds 9 to that same entry.
+
+<Trace caption="Balances in base units" numeric columns={['After', 'Creator', 'Alice', 'Supply']} rows={[
+  ['Creation', '100', '0', '100'],
+  ['Two transfers to Alice', '58', '42', '100'],
+  ['Alice transfers 9 to herself', '58', '42', '100'],
+  ['Creator mints 5 to Alice', '58', '47', '105'],
+  ['Alice burns 10', '58', '37', '95'],
+]} />
+
+<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs cw20" />
+
+The runner reads `{"balance":{"address":"alice"}}` and `{"token_info":{}}`. Its final line is `alice: 37 supply: 95`.
+
+## Client compatibility
+
+This teaching contract returns a bare `U64` balance. The [CW20 1.1.2 query interface](https://github.com/CosmWasm/cw-plus/blob/v1.1.2/packages/cw20/src/query.rs#L50-L61) expects a record with a `balance` field that holds a 128-bit amount. A standard client would decode a different shape.
+
+William Chen's [earlier CW20 interface](https://github.com/ouiliame/cwscript-docs/blob/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/examples/CW20.mdx) also describes allowances and delegated transfers. This example covers direct transfers, minting and burning.

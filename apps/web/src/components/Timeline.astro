@@ -1,0 +1,10 @@
+---
+interface Props { entries: { date: string; title: string; text: string; author?: string; url?: string }[] }
+---
+<ol class="timeline">
+  {Astro.props.entries.map(({ date, title, text, author, url }) => <li>
+    <time datetime={date}>{date}</time>
+    <strong>{url ? <a href={url}>{title}</a> : title}</strong>
+    <p>{text}</p>{author && <small>{author}</small>}
+  </li>)}
+</ol>

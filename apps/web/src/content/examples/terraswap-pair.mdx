@@ -1,0 +1,82 @@
+---
+title: TerraSwap pair
+order: 8
+description: A pair holds two reserves. Traders exchange one asset for the other, and liquidity providers own shares of the pool.
+---
+import Trace from '../../../samples/learn/Trace.astro'
+import Code from '../../../samples/learn/Block.astro'
+import Contract from '../../../samples/learn/Contract.astro'
+
+## How the pair gets its address
+
+The [factory](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/terraswap/src/TerraswapFactory.cws) receives a request to create a market for two assets. The following request uses the native denominations from the [transaction tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/terraswap.rs).
+
+<Code lang="json" title="Factory message" code={`{
+  "create_pair": {
+    "asset_infos": [
+      { "native_token": { "denom": "uaaa" } },
+      { "native_token": { "denom": "ubbb" } }
+    ]
+  }
+}`} />
+
+1. The factory asks the host to create the [pair](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/terraswap/src/TerraswapPair.cws). The new pair starts with empty reserves.
+2. The pair creates a [liquidity token](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/terraswap/src/TerraswapToken.cws). Its success reply supplies the token address. Only the pair can mint these shares.
+3. The factory gets its own reply and queries the pair. It stores the completed record under both asset orders. A lookup for `ubbb` and `uaaa` now finds the same market.
+
+The order of the [replies](/language/reply/) matters. By the time the factory queries the pair, the pair already knows the address of its share token.
+
+## The first two deposits
+
+Alice supplies 50,000 uaaa and 200,000 ubbb. For the first deposit, the pair issues the integer square root of the product, or 100,000 shares. A second deposit of the same size doubles the reserves and the supply.
+
+Once shares exist, each side of a deposit implies a number of new shares based on its ratio to the corresponding reserve. The pair uses the smaller number and checks the discrepancy against the caller's tolerance.
+
+## The price of 10,000 uaaa
+
+The query and the trade use the same `quote!` function. Here `x` is the amount of uaaa in the pool and `y` is the amount of ubbb.
+
+<Contract file="examples/terraswap/src/TerraswapPair" focus="fn quote!" local />
+
+The pair has 100,000 uaaa and 400,000 ubbb. At the initial ratio, 10,000 uaaa would buy 40,000 ubbb. The constant product calculation accounts for the change in the reserves as the trade fills.
+
+<Trace caption="Output for a 10,000 uaaa trade" numeric columns={['Step', 'Amount in ubbb']} rows={[
+  ['Gross output, 400000 × 10000 / 110000 rounded down', '36,363'],
+  ['Spread from the initial ratio', '3,637'],
+  ['Commission, 3 per 1,000 of gross output rounded down', '109'],
+  ['Payout after commission', '36,254'],
+]} />
+
+The `simulation` query leaves storage untouched. Its response separates the effect of the trade on the price from the commission.
+
+<Code lang="json" title="Simulation result" code={`{
+  "return_amount": "36254",
+  "spread_amount": "3637",
+  "commission_amount": "109"
+}`} />
+
+The actual swap supplies `max_spread` of `"0.10"` and attaches 10,000 uaaa. The pair checks the attached funds, sends itself the exchange request and pays Alice 36,254 ubbb. The commission stays in the pool.
+
+## The reverse trade and withdrawal
+
+Alice trades 20,000 ubbb in the opposite direction. She then calls the share token's `send` operation to transfer half her shares to the pair. The message includes a withdrawal instruction. The pair verifies the calling token, burns the shares and returns the corresponding assets.
+
+<Trace caption="Pool reserves and shares outstanding" numeric columns={['After', 'uaaa', 'ubbb', 'Shares']} rows={[
+  ['Both deposits', '100,000', '400,000', '200,000'],
+  ['First trade', '110,000', '363,746', '200,000'],
+  ['Reverse trade', '104,285', '383,746', '200,000'],
+  ['Half the shares redeemed', '52,143', '191,873', '100,000'],
+  ['All shares redeemed', '0', '0', '0'],
+]} />
+
+With an odd reserve of 104,285 uaaa, the first withdrawal pays 52,142. The remaining unit goes to the final withdrawal.
+
+## Reproduce the transactions
+
+This example imports definitions from [common.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/terraswap/src/common.cws). It needs the project compiler and a simulator that can run calls between contracts. After [installation](/learn/install/), this command generates the crates and runs their Rust entry points with `cw-multi-test`.
+
+<Code lang="bash" title="Repository root" code="bun run test:contracts" />
+
+The [TerraSwap tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/terraswap.rs) also cover a pool with a contract token. An attempted deposit without an allowance fails, as do trades with a mismatched asset or excessive spread. The tests check that rejected transactions leave the pool unchanged. The [project notes](https://github.com/ouiliame/cwsc/blob/HEAD/docs/terraswap.md) describe the token hooks and limits.
+
+William Chen's [earlier pair sketch](https://github.com/ouiliame/cwscript-docs/blob/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/examples/Terraswap/TerraswapPair.mdx) connects pair creation to a reply. The code here follows the repository's teaching implementation. Its tests cover these fixtures only.

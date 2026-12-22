@@ -1,0 +1,40 @@
+---
+title: The Rust target
+label: Rust target
+order: 18
+description: CWScript generates a Rust crate for cosmwasm-std 1.5. Rust and the CosmWasm libraries handle much of the work between a handler and a WebAssembly export.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+import Code from '@/components/Code.astro'
+import { manifest } from '@/content/compiler/_evidence.json'
+
+## The last line of a query
+
+Counter promises a number to its caller. The host expects a binary response. These two views of the same query show where the conversion happens.
+
+<Pair id="count"/>
+
+The generated implementation asks the storage library for the value and calls the CosmWasm JSON encoder. A backend that emitted WebAssembly directly would also have to provide the host interface and agree on the representation of that value.
+
+Rust gives the compiler access to those libraries and leaves a readable program for review. It also introduces a second set of source locations. A borrow or type error from Cargo can point inside a generated function whose name never appears in the original file.
+
+## The selected API
+
+<Code lang="toml" title="Counter · Cargo.toml" {...manifest}/>
+
+The version range accepts patches in the 1.5 series. The `cosmwasm_1_3` feature selects APIs available to the contract. The feature name and the crate version answer different questions. The [behavior suite](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/Cargo.lock) uses 1.5.11.
+
+## Changes in 2.x
+
+The [official 1.5 to 2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) identify several places a port would have to change.
+
+- The `SubMsg` literal in [Factory](/design/replies/) would need a payload. Version 2.0 passes that payload back in `Reply`. An empty binary preserves the old behavior.
+- Direct comparisons between an `Addr` and a string slice went away. Counter already compares two addresses. Tests that validate addresses would need valid Bech32 inputs.
+- Unsigned integer multiplication by a decimal needs an explicit rounding operation such as `mul_floor`.
+- The manifest forwards the old `backtraces` feature. Version 2.0 removed it and made `ibc3` the default.
+
+The [current compiler](/status/) targets the older API. A change to the version string alone would leave incompatible generated code.
+
+## The cost of regeneration
+
+The CLI writes `src/lib.rs` again on the next build. A durable change belongs in the contract or the generator. The [compiler guide](/compiler/) shows how to locate the stage responsible for a particular line.

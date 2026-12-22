@@ -1,0 +1,57 @@
+---
+import Shell from '@/layouts/Shell.astro';
+import Illustration from '@/components/Illustration.astro';
+import { fullRust, source } from '@/generated/site.json';
+import { asset, href } from '@/utils/site';
+import Icon from '@/components/Icon.astro';
+import Target from '@/components/Target.astro';
+import Copy from '@/components/Copy.astro';
+import Counter from '@/components/Counter.astro';
+import '@/styles/home.css';
+const description = 'CWScript is a language for writing smart contracts that compile to Rust for CosmWasm.';
+const install = 'bun install && bun run build';
+const links = [
+  ['Language', 'What $state means and how a handler becomes a message.', 'language/contracts/'],
+  ['Examples', 'The Counter contract and other projects you can compile.', 'examples/'],
+  ['Design', 'Why handlers and enum variants share the # prefix.', 'design/'],
+  ['Inception', 'The history of the TypeScript compiler.', 'inception/'],
+  ['Compiler', 'The path from a .cws file to a Rust crate.', 'compiler/'],
+];
+---
+<Shell title="CWScript | A language for CosmWasm smart contracts" description={description}>
+  <main id="main" class="home wrap" data-pagefind-body>
+    <section class="hero">
+      <div>
+        <h1 data-pagefind-meta="title"><img src={asset('mark')} width="80" height="80" alt=""/>CWScript</h1>
+        <p>A language for writing smart contracts that compile to Rust for CosmWasm.</p>
+        <div class="actions">
+          <a class="primary" href={href('learn/overview/')}>Read the docs <Icon name="arrow" size={17}/></a>
+          <div class="install">
+            <a href={href('learn/install/')} title="Install from the cwsc repository" aria-label="Installation instructions">cwsc $</a>
+            <code>{install}</code><Copy text={install} label="Copy install command"/>
+          </div>
+        </div>
+      </div>
+      <div class="print">
+        <Illustration path="home" fallback="hero"/>
+      </div>
+    </section>
+    <div class="demo-heading">
+      <h2>Counter</h2><span class="rule"></span><Target/>
+    </div>
+    <Counter/>
+    <div class="counter-notes">
+      {fullRust ? <details>
+        <summary>{source.split('\n').length} lines of CWScript produce {fullRust.split('\n').length} lines of Rust. <Icon name="down" size={14}/></summary>
+        <p>The site compiles Counter.cws at build time and counts every line in the source and generated <code>src/lib.rs</code>, including blank lines. The Rust file includes the runtime context and message types.</p>
+      </details> : <p>Each tab shows the Rust that <code>cwsc</code> generates for one part of the contract.</p>}
+      <a href={href('learn/tutorial/')}>Counter tutorial <Icon name="arrow" size={15}/></a>
+    </div>
+    <section class="directory" aria-label="Documentation">
+      <h2>Documentation</h2>
+      <div>
+        {links.map(([label, text, path]) => <a href={href(path)}><strong>{label}</strong><span>{text}</span><Icon name="arrow"/></a>)}
+      </div>
+    </section>
+  </main>
+</Shell>

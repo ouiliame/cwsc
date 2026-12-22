@@ -1,0 +1,29 @@
+interface Readable {
+  query #count() -> U32
+}
+
+interface Adjustable extends Readable {
+  exec #advance()
+}
+
+contract Meter implements Readable {
+  state { count: U32 }
+
+  #instantiate() { $state.count = 1; }
+
+  fn step() -> U32 { return 1; }
+
+  exec #advance() {
+    $state.count += step();
+  }
+
+  query #count() -> U32 {
+    return $state.count;
+  }
+}
+
+export contract Stride extends Meter implements Adjustable {
+  #instantiate() { $state.count = 10; }
+
+  fn step() -> U32 { return 2; }
+}

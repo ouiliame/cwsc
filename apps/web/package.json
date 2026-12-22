@@ -1,0 +1,49 @@
+{
+  "name": "@cwscript/web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/search.mjs",
+    "preview": "astro preview",
+    "test": "node --test tests/*.test.mjs && node samples/reference/verify.mjs && bun src/content/compiler/_trace.mjs",
+    "typecheck": "astro check",
+    "lint": "oxlint src tests scripts samples astro.config.mjs",
+    "test:browser": "node --test --test-concurrency=1 src/components/*/*.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "5.0.6",
+    "@fontsource-variable/figtree": "5.3.1",
+    "astro": "6.4.8",
+    "pagefind": "1.6.0",
+    "shiki": "4.8.0",
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-rust": "6.0.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/legacy-modes": "6.5.5",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.4",
+    "@lezer/highlight": "1.2.5",
+    "@cwscript/brand": "workspace:*",
+    "@cwscript/academy": "workspace:*",
+    "@cwscript/engine": "workspace:*",
+    "cwsc": "workspace:*",
+    "@cwscript/registry": "workspace:*",
+    "@cwscript/cwsimulate": "workspace:*",
+    "@cwscript/grammar": "workspace:*",
+    "@astrojs/markdown-remark": "7.1.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "parse5": "8.1.1",
+    "typescript": "5.9.3",
+    "playwright": "1.61.1",
+    "antlr4ts": "^0.5.0-alpha.4"
+  }
+}

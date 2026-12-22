@@ -1,0 +1,107 @@
+---
+import '@fontsource-variable/figtree/index.css';
+import '../../../../packages/brand/tokens.css';
+import '@/styles/global.css';
+import { asset, href, github, migration } from '@/utils/site';
+import { fonts as availableFonts } from '@/generated/site.json';
+import { navigation, type NavItem } from '@/utils/nav';
+import Icon from '@/components/Icon.astro';
+import Search from '@/components/Search.astro';
+import Sidebar from '@/components/Sidebar.astro';
+import Target from '@/components/Target.astro';
+interface Props {
+  title: string;
+  description: string;
+  items?: NavItem[];
+}
+const { title, description, items = await navigation() } = Astro.props;
+const navLinks = [
+  ['Learn', 'learn/overview/'], ['Language', 'language/contracts/'],
+  ['Examples', 'examples/'], ['Playground', 'playground/'],
+];
+const social = asset('social');
+const fonts: string[] = availableFonts;
+const fontFaces = fonts.map(style => `@font-face {
+  font-family:"Berkeley Mono";
+  src:url("${href('fonts/berkeleymono-' + style + '-webfont.woff2')}") format("woff2");
+  font-display:swap;font-weight:${style.includes('bold') ? 700 : 400};
+  font-style:${style.includes('italic') ? 'italic' : 'normal'};
+}`).join('\n');
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href={asset('favicon')} />
+    {Astro.url.pathname === href("404/") ? <meta name="robots" content="noindex"/> : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    <title>{title}</title>
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {social && <meta property="og:image" content={new URL(social, Astro.site)}/>}
+    {fonts.includes('regular') && <link rel="preload" as="font" href={href('fonts/berkeleymono-regular-webfont.woff2')} type="font/woff2" crossorigin/>}
+    <style is:inline set:html={fontFaces} />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('cws-theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast">
+      <div class="wrap">
+        <a class="brand" href={href()}><img src={asset('mark')} width="32" height="32" alt=""/>CWScript</a>
+        <details class="version">
+          <summary><img src={asset('cosmwasm')} width="16" height="16" alt=""/>CosmWasm 1.5<Icon name="down" size={14}/></summary>
+          <div>
+            <span class="eyebrow">Compiler target</span>
+            <a href={href('status/')}>CosmWasm 1.5<Icon name="check" size={16}/></a>
+            <a href={migration}>2.0 migration notes<Icon name="external" size={16}/></a>
+          </div>
+        </details>
+        <nav aria-label="Primary">{navLinks.map(([label, path]) => (
+          <a href={href(path)} aria-current={Astro.url.pathname.startsWith(href(path.split('/')[0]+'/')) && 'true'}>{label}</a>
+        ))}</nav>
+        <div class="utilities">
+          <Search items={items} />
+          <button id="theme" class="icon-button" aria-label="Switch to light theme">
+            <Icon name="sun" size={20}/><Icon name="moon" size={20}/>
+          </button>
+          <a class="icon-button repository" href={github} aria-label="CWScript on GitHub" title="CWScript on GitHub"><Icon name="github" size={21}/></a>
+          <button class="icon-button" id="menu-open" aria-controls="mobile" aria-haspopup="dialog" aria-label="Open navigation"><Icon name="menu" size={20}/></button>
+        </div>
+      </div>
+    </header>
+    <dialog id="mobile" aria-label="Navigation">
+      <form method="dialog"><Target/><button class="icon-button" aria-label="Close navigation"><Icon name="close"/></button></form>
+      <details class="mobile-version">
+        <summary class="nav-section">Compiler target <Icon name="down" size={15}/></summary>
+        <a class="nav-section" href={href('status/')}>CosmWasm 1.5 <Icon name="check" size={16}/></a>
+        <a class="nav-section" href={migration}>2.0 migration notes <Icon name="external" size={16}/></a>
+      </details>
+      <Sidebar items={items}/>
+      <a class="nav-section" href={github}>GitHub<Icon name="external" size={16}/></a>
+    </dialog>
+    <slot/>
+    <footer class="wrap">
+      <div><Target/><p>CWScript is an independent project and is not affiliated with CosmWasm.</p></div>
+      <nav aria-label="Project">
+        <a href={href('status/')}>Status</a><a href={href('credits/')}>Credits</a>
+        <a href={github}>GitHub <Icon name="external" size={14}/></a>
+      </nav>
+    </footer>
+    <template id="toolbar">
+      <div class="code-bar" data-pagefind-ignore>
+        <span class="filename"></span>
+        <a class="run" aria-label="Open in playground" title="Open in playground"><Icon name="play" size={13}/><span>Open in playground</span></a>
+        <button class="icon-button" data-copy aria-label="Copy code" title="Copy code"><Icon name="copy" size={16}/><Icon name="check" size={16}/></button>
+      </div>
+    </template>
+    <span class="copy-message" role="status"></span>
+    <script>
+      import '@/utils/interactions';
+    </script>
+  </body>
+</html>

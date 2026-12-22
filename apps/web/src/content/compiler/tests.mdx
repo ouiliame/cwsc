@@ -1,0 +1,66 @@
+---
+title: Cargo and execution
+label: Cargo and execution
+order: 5
+description: Cargo checks the Rust translation. A separate test sends the same reset request from two accounts and checks what the contract stores.
+---
+import Code from '@/components/Code.astro'
+import { trace, manifest } from '@/content/compiler/_evidence.json'
+
+## The generated crate
+
+From the repository root, the first command prints the path to the manifest. The second checks the Rust against its dependencies.
+
+```bash
+bun run cwsc build contracts/examples/counter
+cargo check --manifest-path contracts/examples/counter/build/counter/Cargo.toml
+```
+
+<Code title="Cargo.toml" lang="toml" {...manifest}/>
+
+The generated manifest selects `cosmwasm-std` 1.5. The [migration notes](/design/rust/) explain the changes needed for 2.x. A build for the host checks Rust types and ownership. It never calls the reset function.
+
+## The same JSON from two accounts
+
+The [Counter test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs) registers the generated entry points with `cw-multi-test`. With an empty initialization message, the instance belongs to its creator, named `owner` in the test. A different account named `alice` increments the count to 1.
+
+<Code title="Execute message from both accounts" lang="json" code={'{"reset":{"count":42}}'}/>
+
+| Sender | Request | Observed result |
+| --- | --- | --- |
+| alice | Reset to 42 | `Unauthorized`. A query still returns 1. |
+| owner | Reset to 42 | The call succeeds. |
+| alice | Decrement | A query returns 41. |
+| owner | Reset with no count | A query returns 0. |
+
+The second and third rows work together. If the authorized reset reported success without writing anything, a decrement from 1 would produce 0. If the decrement did nothing after a successful write, the query would return 42. The observed 41 checks both operations.
+
+The test invokes native Rust entry points. It exercises the message decoder and storage, including the rejection path. It does not run the WebAssembly module.
+
+## WebAssembly exports
+
+The generated crate contains its own Cargo configuration. The `wasm` alias and linker options apply when Cargo runs inside that directory.
+
+<Code lang="toml" title=".cargo/config.toml" code={trace.config}/>
+
+```bash
+cd contracts/examples/counter/build/counter
+cargo wasm
+```
+
+Counter’s release module exports `instantiate`, `execute` and `query`. There is no export named `reset`. The host hands the request to `execute` and the [generated match arm](/compiler/generation/#message-and-dispatch) takes it from there.
+
+The [Wasm check](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/scripts/check-wasm.ts) compiles the module with the JavaScript WebAssembly API. It restricts imports to known host functions, including the storage calls `db_read` and `db_write`, and checks the interface marker and entry points. This tests the module boundary without executing a transaction in a chain VM.
+
+## Regression checks
+
+These commands start at the repository root. The final command needs the Rust `wasm32-unknown-unknown` target.
+
+```bash
+bun run build
+bun run test
+bun run spec
+bun run test:wasm
+```
+
+The [golden fixture](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/golden/lib.rs.snap) catches a change in the emitted text. The [spec runner](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/scripts/spec-runner.sh) checks formatting and Cargo for freshly emitted crates. A Rust placeholder can pass those checks and panic if called. The [status table](https://github.com/ouiliame/cwsc/blob/HEAD/STATUS.md) identifies partial translations and lists the contracts with behavior tests.

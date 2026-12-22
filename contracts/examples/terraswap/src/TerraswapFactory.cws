@@ -1,0 +1,88 @@
+import { AssetInfo, PairInfo, PairInit } from "./common.cws"
+
+contract TerraswapFactory {
+  struct Config(pair_code_id: U64, token_code_id: U64, owner: Addr)
+  enum PairRequest { #Pair {} }
+
+  state {
+    config: Config
+    pairs[String]: PairInfo
+    native_decimals[String]: U8
+  }
+
+  error Unauthorized()
+  error DuplicateAsset()
+  error DuplicatePair()
+  error InvalidDenom()
+  event CreatePair(pair: String, liquidity_token: String)
+
+  #instantiate(pair_code_id: U64, token_code_id: U64) {
+    $state.config = Config(pair_code_id, token_code_id, $info.sender);
+  }
+
+  exec #update_config(owner?: String, token_code_id?: U64, pair_code_id?: U64) {
+    if $info.sender != $state.config.owner { fail! Unauthorized(); }
+    if owner? { $state.config.owner = Addr.validate!(owner); }
+    if token_code_id? { $state.config.token_code_id = token_code_id; }
+    if pair_code_id? { $state.config.pair_code_id = pair_code_id; }
+  }
+
+  exec #add_native_token_decimals(denom: String, decimals: U8) {
+    if $info.sender != $state.config.owner { fail! Unauthorized(); }
+    if denom.is_empty() { fail! InvalidDenom(); }
+    $state.native_decimals[denom] = decimals;
+  }
+
+  fn decimals!($, info: AssetInfo) -> U8 {
+    if info is AssetInfo.#Token {
+      let address = Addr.validate!(info.contract_addr);
+      let token = query! Cw20(address).#token_info();
+      return token.decimals;
+    }
+    let denom = info.denom;
+    if denom.is_empty() { fail! InvalidDenom(); }
+    return $state.native_decimals[denom] ?? 6;
+  }
+
+  // JSON preserves both the asset kind and the boundaries between denoms.
+  fn pair_key!(left: AssetInfo, right: AssetInfo) -> String {
+    let data = serialize!([left, right]);
+    return data.to_base64();
+  }
+
+  exec #create_pair(asset_infos: [AssetInfo; 2]) {
+    if asset_infos[0] == asset_infos[1] { fail! DuplicateAsset(); }
+    let key = pair_key!(asset_infos[0], asset_infos[1]);
+    if key in $state.pairs { fail! DuplicatePair(); }
+    let config = $state.config;
+    let places = [$.decimals!(asset_infos[0]), $.decimals!(asset_infos[1])];
+    let init = PairInit(asset_infos, config.token_code_id, places);
+    @reply.success(register_pair)
+    exec! Wasm.#instantiate(code_id=config.pair_code_id, msg=serialize!(init), label="pair");
+  }
+
+  // The pair has already received its token address in its own reply.
+  reply.success register_pair() {
+    let response = Wasm.#instantiate.parse_response!($data);
+    let pair = query! Wasm.#smart[PairInfo](response.contract_address, PairRequest.#Pair());
+    let left = pair.asset_infos[0];
+    let right = pair.asset_infos[1];
+    let forward = pair_key!(left, right);
+    let reverse = pair_key!(right, left);
+    if forward in $state.pairs { fail! DuplicatePair(); }
+    $state.pairs[forward] = pair;
+    $state.pairs[reverse] = pair;
+    emit CreatePair(pair.contract_addr, pair.liquidity_token);
+  }
+
+  query #config() -> Config { return $state.config; }
+
+  query #pair(asset_infos: [AssetInfo; 2]) -> PairInfo {
+    let key = pair_key!(asset_infos[0], asset_infos[1]);
+    return $state.pairs[key];
+  }
+
+  query #native_token_decimal(denom: String) -> U8 {
+    return $state.native_decimals[denom] ?? 6;
+  }
+}

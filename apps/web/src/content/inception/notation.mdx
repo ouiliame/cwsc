@@ -1,0 +1,37 @@
+---
+title: How the notation changed
+label: Notation
+order: 3
+description: The first counter already put the message fields on the handler. The marks around those fields took longer to settle.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+## The hash sign
+
+In the [December 2021 specification](https://github.com/Terran-One/.CWScript-old/blob/ee9e601464512408fcaccae5c79b27d87531ba9a/spec.md) a hash sign could introduce a check on an argument. The [2022 counter template](https://github.com/Terran-One/.cwsc-old/blob/698bdadf028631abe7da37bb9137536e9192bc15/examples/cw-template/cw-template.cws) still gave handlers ordinary names.
+
+By the time Chen wrote the [2023 execute guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/execute.mdx), the hash sign belonged to the name of the message. The [December 2023 lexer](https://github.com/ouiliame/cwsc/blob/8b28e4cd62f5084ecf9b0ca7223f01d4c346b6fa/grammar/CWScriptLexer.g4) recognizes the whole name as one token. That makes `#reset` easy to find in the [compiler trace](/compiler/syntax/).
+
+The same prefix marks a [case of an enum](/design/variants/). That connection is easiest to see in the Rust tab, where the handler name becomes an enum case.
+
+<Pair id="reset" item={0}/>
+
+## The sender
+
+The 2022 template read the sender from `msg`. In the [March 2023 HelloWorld](https://github.com/Terran-One/cwsc.ts/blob/2ef0546d36b8ef6a68fc5794344438068a9581b1/sample/HelloWorld.cws) the name had become `msginfo`. The [context guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/context-vars.mdx) put a dollar sign on the values supplied by the execution environment.
+
+That last convention survived. In the present initializer, `owner` is a parameter and `$info.sender` identifies the account that created this instance. The two values can disagree.
+
+<Pair id="default"/>
+
+## A default for a missing number
+
+The [November 2023 Counter](https://github.com/ouiliame/cwsc/blob/74f0dd91ffc04e3ddf2a6f5ed6a03d3bbdc803da/examples/counter/src/Counter.cws) used two ways to default the same field in one file. The initializer used `??`. Reset used an exclamation mark followed by `else`. The current counter uses `??` in both places.
+
+One spelling now covers several cases. A [map lookup](/design/optionals/) can supply a default for a missing key while preserving a decoding failure. The [recovery example](/design/recovery/) shows a different decision for the failure of a helper.
+
+## Two places for a reply
+
+In the [Python v0 factory example](https://github.com/Terran-One/cwscript-v0/blob/30571753e5f5b61800fee1f1b155ee4319c948ea/examples/TerraSwap/TerraSwapFactory.cws#L109-L124), the callback body appeared beside the outgoing request. A [contemporary language example](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/examples/Injective/AtomicOrderExample.mdx) put the body in a named handler and attached its name to the send.
+
+The [July 2026 grammar](https://github.com/ouiliame/cwsc/blob/825a7e2bbb739f53d77bc44574a63e2cdf84016c/grammar/CWScriptParser.g4) includes both forms. The [reply example](/design/replies/) shows the named form in a complete contract. An author can share that callback across several requests, but the generated dispatcher must still route each reply by ID.

@@ -1,0 +1,33 @@
+{
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "no-unused-vars": "off"
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/build/**",
+    "**/.cache/**",
+    "**/src/generated/**",
+    "**/.astro/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/src/ast/nodes.ts"
+      ],
+      "rules": {
+        "typescript/prefer-as-const": "off"
+      }
+    },
+    {
+      "files": [
+        "**/src/e2e-helpers/ir/types.ts"
+      ],
+      "rules": {
+        "typescript/no-unsafe-declaration-merging": "off"
+      }
+    }
+  ]
+}

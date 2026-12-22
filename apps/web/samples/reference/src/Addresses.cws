@@ -1,0 +1,11 @@
+contract Addresses {
+  state { owner: Addr }
+
+  #instantiate(owner: String) {
+    $state.owner = Addr.validate!(owner);
+  }
+
+  query #owner() -> Address {
+    return $state.owner;
+  }
+}

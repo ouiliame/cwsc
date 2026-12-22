@@ -1,0 +1,15 @@
+The shop offers free proofs so a customer can check a design before paying. Each proof adds one sheet to the press’s counter. The desk needs to send an execute message to change that counter.
+
+The desk builds `Request.#Proof(copies)` but only saves it in a local variable. The call `serialize!(request)` converts this message to JSON bytes. The desk can then queue it for delivery when the handler returns.
+
+## Task
+
+An order for 2 proofs followed by an order for 1 should leave 3 sheets recorded at the press.
+
+## Hint
+
+`exec! Wasm.#execute(address, serialize!(request));` queues the request. The desk saved the destination as `$state.press`.
+
+## What Rust sees
+
+`to_json_binary` encodes the request inside `WasmMsg::Execute`. The chain delivers it after the desk’s handler returns, within the same transaction.

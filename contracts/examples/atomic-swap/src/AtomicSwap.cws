@@ -1,0 +1,72 @@
+const CONTRACT_NAME = "crates.io:atomic-swap"
+const CONTRACT_VERSION = "0.0.1"
+
+contract AtomicSwap {
+  state {
+    config: struct SwapConfig {
+      owner: Addr,
+      allowed_denom: String
+    }
+    cache: struct SwapCache {
+      sender_address: Addr,
+      deposited_amount: Coin
+    }
+  }
+
+  error NotEnoughFunds()
+  error Unauthorized()
+  error InvalidDenom()
+  error DepositPending()
+  error NoDeposit()
+
+  event SwapInitiated(sender: String, amount: String)
+
+  #instantiate(allowed_denom: String) {
+    let config = SwapConfig {
+      owner: $info.sender,
+      allowed_denom
+    }
+    $state.config = config
+    emit! event(method="instantiate", owner=$info.sender)
+  }
+
+  exec #deposit() {
+    let { config } = $state
+    if $state.cache? {
+      fail! DepositPending()
+    }
+    if $info.funds.len() != 1 {
+      fail! NotEnoughFunds()
+    }
+    let deposit = $info.funds[0]
+    if deposit.denom != config.allowed_denom {
+      fail! InvalidDenom()
+    }
+    if deposit.amount == 0 {
+      fail! NotEnoughFunds()
+    }
+    $state.cache = SwapCache { sender_address: $info.sender, deposited_amount: deposit }
+    emit! SwapInitiated(sender=$info.sender, amount=deposit.amount)
+  }
+
+  exec #withdraw() {
+    let { config } = $state
+    if $info.sender != config.owner {
+      fail! Unauthorized()
+    }
+    if not $state.cache? {
+      fail! NoDeposit()
+    }
+    let cache = $state.cache
+    $state.cache.remove!()
+    exec! Bank.#send(cache.sender_address, [cache.deposited_amount])
+  }
+
+  query #config() -> SwapConfig {
+    return $state.config
+  }
+
+  query #cache() -> SwapCache {
+    return $state.cache
+  }
+}

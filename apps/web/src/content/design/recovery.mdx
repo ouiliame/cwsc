@@ -1,0 +1,39 @@
+---
+title: Two meanings of else
+label: Recovery
+order: 12
+description: In the current compiler, else runs after success in a try statement. In a try expression it supplies a value after failure.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+## Statement form
+
+The [helper from Recovery](/design/errors/) rejects 0 with `Bad` and 1 with `Other`. The statement below handles only `Bad`. Its `else` writes 9 after a successful check.
+
+<Pair id="statement"/>
+
+The generated match sends an unmatched error back to the caller. That differs from the [earlier guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/errors.mdx), which described `else` as the place for remaining errors.
+
+## Value form
+
+Here the check supplies the value of a local variable. Success keeps the helper’s return value. Either error selects 9.
+
+<Pair id="expression"/>
+
+In the Rust tab, the branch that returns 9 now matches an error. A single spelling is doing two different jobs.
+
+## The same inputs in both handlers
+
+These results come from native calls to the generated entry points. A number is the value read back from storage after success. An error is the result of the execute call.
+
+| Input | Strict call | Statement | Expression |
+| --- | --- | --- | --- |
+| 0 | `Bad` | 8 | 9 |
+| 1 | `Other` | `Other` | 9 |
+| 7 | 7 | 9 | 7 |
+
+The last row catches a particularly easy mistake. Moving the call into a local binding changes what happens on the successful path, even when no error occurs.
+
+## Limits of the translation
+
+These examples each have one fallible call inside the `try` body. The [block visitor](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) has separate paths for statements and expressions. A longer body can take a different path. Where the precise error matters, the strict form preserves it for the caller.

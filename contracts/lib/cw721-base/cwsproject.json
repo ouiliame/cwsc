@@ -1,0 +1,7 @@
+{
+  "name": "cw721-base",
+  "version": "0.1.1",
+  "package": true,
+  "description": "Mint unique token IDs and preserve each metadata URI through transfers.",
+  "dependencies": {}
+}

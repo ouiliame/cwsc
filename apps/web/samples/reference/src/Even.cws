@@ -1,0 +1,15 @@
+contract Stepper {
+  state { count: U32 }
+
+  #instantiate() { $state.count = 0; }
+
+  fn step() -> U32 { return 1; }
+
+  exec #advance() { $state.count += step(); }
+
+  query #count() -> U32 { return $state.count; }
+}
+
+export contract Even extends Stepper {
+  fn step() -> U32 { return 2; }
+}

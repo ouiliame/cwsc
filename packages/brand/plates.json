@@ -1,0 +1,146 @@
+[
+  {
+    "section": "home",
+    "file": "illustrations/hero.webp",
+    "small": "illustrations/hero-small.webp",
+    "alt": "A photographer records the moment a factory press delivers one orange square onto a tasseled cushion. Two attendants roll out a carpet.",
+    "caption": "The counter has advanced by one."
+  },
+  {
+    "section": "problem",
+    "file": "illustrations/problem.webp",
+    "small": "illustrations/problem-small.webp",
+    "alt": "A dock crane swings a load of paperwork over a clerk with a single orange square on his desk.",
+    "caption": "Even an empty message gets its own variant in the Rust enum."
+  },
+  {
+    "section": "inception",
+    "file": "illustrations/inception.webp",
+    "small": "illustrations/inception-small.webp",
+    "alt": "Two surveyors in waders map a rock marked by an orange flag. An expedition fleet waits offshore.",
+    "caption": "The first counter already had an owner."
+  },
+  {
+    "section": "versions",
+    "file": "illustrations/versions.webp",
+    "small": "illustrations/versions-small.webp",
+    "alt": "Five guards watch five identical orange squares in gilt frames. A visitor compares them through opera glasses.",
+    "caption": "The counter predates this compiler."
+  },
+  {
+    "section": "compiler",
+    "file": "illustrations/compiler.webp",
+    "small": "illustrations/compiler-small.webp",
+    "alt": "Packers lash an orange square to all eight corners of an enormous wooden crate.",
+    "caption": "The counter gets a whole Rust crate to itself."
+  },
+  {
+    "section": "state",
+    "file": "illustrations/state.webp",
+    "small": "illustrations/state-small.webp",
+    "alt": "An archivist dusts the orange square in a desk drawer behind a long series of vault doors. A custodian waits with the keys.",
+    "caption": "The count stays here between calls."
+  },
+  {
+    "section": "messages",
+    "file": "illustrations/messages.webp",
+    "small": "illustrations/messages-small.webp",
+    "alt": "A postal worker wheels one envelope with an orange stamp past several stories of empty pigeonholes.",
+    "caption": "The increment message has no arguments."
+  },
+  {
+    "section": "errors",
+    "file": "illustrations/errors.webp",
+    "small": "illustrations/errors-small.webp",
+    "alt": "A fire crew aims a hose at a steaming teacup with an orange tea bag tag. The waiter stands by with a refill.",
+    "caption": "The counter objects to going below zero."
+  },
+  {
+    "section": "types",
+    "file": "illustrations/types.webp",
+    "small": "illustrations/types-small.webp",
+    "alt": "Two inspectors peer at one orange square through magnifying glasses beneath a giant pair of dividers.",
+    "caption": "The count fits in 32 bits."
+  },
+  {
+    "section": "tests",
+    "file": "illustrations/tests.webp",
+    "small": "illustrations/tests-small.webp",
+    "alt": "A man clings to his hat in a wind tunnel while the orange square stands perfectly still.",
+    "caption": "After an unauthorized reset to 42, the count is still 1."
+  },
+  {
+    "section": "playground",
+    "file": "illustrations/playground.webp",
+    "small": "illustrations/playground-small.webp",
+    "alt": "An operator at a bank of levers sends a model train across a viaduct with one orange square on board.",
+    "caption": "The playground runs the compiler without Cargo."
+  },
+  {
+    "section": "examples",
+    "file": "illustrations/examples.webp",
+    "small": "illustrations/examples-small.webp",
+    "alt": "A presenter points to the only sample in a vast velvet-lined case, a small orange square.",
+    "caption": "Only the owner can reset the example counter."
+  },
+  {
+    "section": "status",
+    "file": "illustrations/status.webp",
+    "small": "illustrations/status-small.webp",
+    "alt": "A crane lowers an orange square into the last small gap in a suspension bridge. The crew checks the fit.",
+    "caption": "A placeholder can pass cargo check."
+  },
+  {
+    "section": "credits",
+    "file": "illustrations/credits.webp",
+    "small": "illustrations/credits-small.webp",
+    "alt": "The public works department poses for a group portrait. The orange square gets the only armchair.",
+    "caption": "Three compilers answered to the name cwsc."
+  },
+  {
+    "section": "query",
+    "file": "illustrations/query.webp",
+    "small": "illustrations/query-small.webp",
+    "alt": "An observatory telescope points down at a small orange square on a stool. Visitors watch from behind a rail.",
+    "caption": "A query can read the count but can’t change it."
+  },
+  {
+    "section": "404",
+    "file": "illustrations/404.webp",
+    "small": "illustrations/404-small.webp",
+    "alt": "Searchlights sweep an aircraft hangar. The missing orange square sits on a stool behind the search party.",
+    "caption": "The search party has ruled out the far end of the building."
+  },
+  {
+    "kind": "spot",
+    "section": "carrier",
+    "file": "illustrations/carrier.webp",
+    "small": "illustrations/carrier-small.webp",
+    "alt": "A worker in overalls carries a little orange square on her palms.",
+    "caption": "The return value is on its way."
+  },
+  {
+    "kind": "spot",
+    "section": "inspector",
+    "file": "illustrations/inspector.webp",
+    "small": "illustrations/inspector-small.webp",
+    "alt": "An inspector in spectacles examines the square through a magnifying glass.",
+    "caption": "The inspector has requested a closer look."
+  },
+  {
+    "kind": "spot",
+    "section": "surveyor",
+    "file": "illustrations/surveyor.webp",
+    "small": "illustrations/surveyor-small.webp",
+    "alt": "A surveyor with an orange square on his backpack peers through a tripod level.",
+    "caption": "The survey covers one square."
+  },
+  {
+    "kind": "spot",
+    "section": "archivist",
+    "file": "illustrations/archivist.webp",
+    "small": "illustrations/archivist-small.webp",
+    "alt": "An archivist balances a stack of ledgers with one orange bookmark.",
+    "caption": "The relevant entry is halfway down."
+  }
+]

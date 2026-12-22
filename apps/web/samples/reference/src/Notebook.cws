@@ -1,0 +1,11 @@
+contract Notebook {
+  state { note: String }
+
+  #instantiate() {
+    $state.note = "";
+  }
+
+  exec #set_note(text: String) {
+    $state.note = text;
+  }
+}

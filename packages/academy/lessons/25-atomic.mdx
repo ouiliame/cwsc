@@ -1,0 +1,17 @@
+Bob buys 4 of the shop’s 12 prints. His next order asks for 10. The quote still says 10, but only 8 remain.
+
+The press refuses the swap, but the desk catches the error and returns success. That leaves Bob’s payment at the desk and counts an order he never received.
+
+The first rollback in the trace belongs to the press. The desk can still reject the whole transaction.
+
+## Task
+
+The desk must report `SwapFailed`. Bob should keep his remaining 8 units of ink. The desk should hold zero and still show one order. Bob should then be able to buy the last 8 prints.
+
+## Hint
+
+The error reply can raise its own error with `fail!`. That error reaches the outer transaction and rolls back the payment and the desk’s counter together. A swap with this all-or-nothing behavior is called atomic.
+
+## What Rust sees
+
+`ReplyOn::Error` asks for a callback. Returning `Err(ContractError::SwapFailed {})` there rejects the entire purchase, while the previous purchase stays committed.

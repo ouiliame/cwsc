@@ -1,0 +1,49 @@
+---
+import Code from '@/components/Code.astro';
+import Tabs from '@/components/Tabs.astro';
+import { pairs } from './_evidence.json';
+interface Props {
+  id: keyof typeof pairs;
+  view?: 'pair' | 'source' | 'rust';
+  item?: number;
+}
+const { id, view = 'pair', item } = Astro.props;
+const sources = import.meta.glob('../../../samples/story/*.cws', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const { name, line, count, rust } = pairs[id];
+const file = name + '.cws';
+const full = sources['../../../samples/story/' + file].trimEnd();
+const lines = full.split('\n').slice(line - 1, line + count - 1);
+const margin = Math.min(...lines.filter(Boolean).map(s => s.match(/^ */)![0].length));
+const excerpt = lines.map(s => s.slice(margin)).join('\n');
+const title = file + ' · L' + line;
+const output = item === undefined ? rust : [rust[item]];
+---
+<div class="listing">
+  {view === 'pair' ?
+    <Tabs name={file + ' · ' + id} labels={['CWScript', 'Generated Rust', 'Full file']}>
+      <Code slot="panel0" code={excerpt} open={false} title={title} line={line}/>
+      <Fragment slot="panel1">
+        {output.map(r => <Code lang="rust" title={'src/lib.rs · L' + r.line} {...r}/>)}
+      </Fragment>
+      <Code slot="panel2" code={full} title={file}/>
+    </Tabs>
+    : view === 'source' ? <Code code={excerpt} open={false} title={title} line={line}/>
+    : output.map(r => <Code lang="rust" title={'src/lib.rs · L' + r.line} {...r}/>)}
+</div>
+<style>
+  .listing :global([role=tabpanel]) { padding: 0 }
+  .listing :global([role=tabpanel] .code-frame) { border: 0; margin: 0 }
+  .listing :global([role=tabpanel] .code-frame + .code-frame) { border-top: var(--rule) }
+  .listing :global([role=tabpanel]:last-child pre) { max-height: 28rem }
+  /* Continuations stay indented. The copy button reads the original text. */
+  .listing :global(pre code) { white-space: normal }
+  .listing :global(pre .line) {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 1lh;
+    padding-inline-start: 4ch;
+    text-indent: -4ch;
+  }
+  .listing :global(.code-bar .filename) { color: var(--dim) }
+</style>

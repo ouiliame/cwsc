@@ -1,0 +1,41 @@
+contract Counter {
+  state {
+    count: U32
+    owner: Addr
+  }
+
+  error CountIsZeroError()
+  error Unauthorized()
+
+  #instantiate(count: U32?, owner: Addr?) {
+    $state.count = count ?? 0;
+    $state.owner = owner ?? $info.sender;
+  }
+
+  exec #increment() {
+    $state.count += 1;
+  }
+
+  exec #decrement() {
+    if $state.count == 0 {
+      fail! CountIsZeroError();
+    }
+    $state.count -= 1;
+  }
+
+  exec #reset(count: U32?) {
+    if $info.sender != $state.owner {
+      fail! Unauthorized();
+    }
+
+    $state.count = count ?? 0;
+  }
+
+  query #count() -> U32 {
+    return $state.count;
+  }
+
+  query #owner() -> Addr {
+    return $state.owner;
+  }
+}

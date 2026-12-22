@@ -1,0 +1,28 @@
+---
+title: Named events
+label: Named events
+order: 13
+description: An event has fields in CWScript. The CosmWasm response carries an event name and a sequence of text attributes.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+
+## A reading in the transaction record
+
+Gauge declares `Measured` with a station ID followed by the number of units. The declaration gives the generator enough information to label each argument when the handler emits a reading.
+
+<Pair id="measured"/>
+
+The two calls to `add_attribute` use the declared names. The generator converts both values to text, even though [the incoming JSON](/design/types/) encoded them differently. A native test observed a `wasm-measured` event with `station` equal to `"7"` and `units` equal to `"42"`. The host supplies the prefix.
+
+## An event or a query
+
+The event describes one call. The `latest` query reads the last saved number. If two stations report in succession, the query can only recover the later reading. A consumer that kept both transaction events could recover both readings and their station IDs.
+
+That difference is why the handler saves a value and emits an event. The host can include the event in a transaction result without making it part of the contract’s storage.
+
+## A second public vocabulary
+
+The short positional call depends on declaration order. An event consumer depends on the resulting attribute names and text encodings. Changing a field name can break an indexer without changing the contract’s execute messages at all.
+
+Relay’s [anonymous event](/design/calls/#the-next-sender) takes a shorter path. The generated handler adds a single attribute directly to the response. A consumer looking for a separate named event would miss it.

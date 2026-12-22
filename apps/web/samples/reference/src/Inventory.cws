@@ -1,0 +1,17 @@
+type Quantity = U128;
+
+contract Inventory {
+  struct Batch {
+    id: U64,
+    weight: Quantity,
+    tags: List[String],
+    code: [U8; 2],
+    memo: String?
+  }
+
+  state { latest: Batch }
+
+  #instantiate(first: Batch) {
+    $state.latest = first;
+  }
+}

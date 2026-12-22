@@ -1,0 +1,40 @@
+---
+title: "Statements and control flow"
+description: "A block groups statements in braces. An if can also supply a value. A for loop visits each element of a collection."
+label: "Control flow"
+order: 23
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Branches and loops
+
+The predicate after `if` is Boolean. An optional `else` supplies another branch, which may contain another `if`. The form `for pattern in expression` takes a block. Here the loop counts only the true values.
+
+<Sample name="Votes" />
+
+For `{"yes":{"votes":[true,false,true]}}` the query returns 2. The generated loop visits a clone, so modifying a loop variable would leave the original list unchanged.
+
+<Sample rust="votes" />
+
+## Patterns and values
+
+A loop pattern can be a name, a list of names in brackets or a set of fields in braces. With `.enumerate()` the bracketed pattern can bind the zero-based index and the element. Field bindings can use `as` to rename a member.
+
+In a value position an `if` needs a result on each path. A block supplies its last expression. The grammar also permits a bare expression for a branch. The [control flow fixture](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/ControlFlow.cws) covers these forms.
+
+## Other statements
+
+<ApiTable caption="Statement forms"
+  columns={["Purpose", "Forms"]}
+  rows={[
+    ["Introduce or change a value", "let and assignment, const"],
+    ["Finish the current call", "return with a value or fail! with a reason"],
+    ["Handle a local error", "try with catch or else"],
+    ["Add to a response", "emit, exec!, delegate_exec! or send"],
+    ["Evaluate an expression", "An expression with an optional semicolon"]
+  ]} />
+
+An [assignment](/language/bindings/) updates a value. A [try statement](/language/try/) can handle a local error before the next statement runs.
+
+The parser has no dedicated `while`, `break` or `continue` statements. Executable statements belong inside a handler or function. File scope allows declarations, constants and module statements.

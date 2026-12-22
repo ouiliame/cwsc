@@ -1,0 +1,5 @@
+import { Escrow } from "escrow";
+
+contract PrintOrder extends Escrow {
+  query #deadline() -> U64 { return $state.deadline; }
+}

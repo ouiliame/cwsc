@@ -1,0 +1,20 @@
+[package]
+name = "cwsc-packages"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dev-dependencies]
+cosmwasm-std = "~1.5"
+cw-multi-test = "0.20.1"
+serde_json = "1"
+owned-meter = { path = ".cache/consumer/build/owned-meter", features = ["library"] }
+printing-press = { path = ".cache/consumer/build/printing-press", features = ["library"] }
+bulletin = { path = ".cache/consumer/build/bulletin", features = ["library"] }
+print-budget = { path = ".cache/consumer/build/print-budget", features = ["library"] }
+tickets = { path = ".cache/consumer/build/tickets", features = ["library"] }
+print-collection = { path = ".cache/consumer/build/print-collection", features = ["library"] }
+print-order = { path = ".cache/consumer/build/print-order", features = ["library"] }
+grant = { path = ".cache/consumer/build/grant", features = ["library"] }
+royalties = { path = ".cache/consumer/build/royalties", features = ["library"] }
+paper-stock = { path = ".cache/consumer/build/paper-stock", features = ["library"] }

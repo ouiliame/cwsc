@@ -1,0 +1,22 @@
+---
+title: "Tuples"
+description: "Tuple fields have positions. A named tuple introduces a distinct type with a constructor."
+order: 16
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Named tuples
+
+The outer parentheses contain a bracketed list of element types. The constructor takes its arguments directly in order. This record pairs a numeric identifier with a label.
+
+<Sample name="Records" />
+
+<Sample rust="records" />
+
+A named tuple produces a Rust tuple struct. A [struct](/language/structs/) with named fields would instead encode field names in a JSON object.
+
+## Anonymous tuples
+
+Both `(U32, String)` and `[U32, String]` in type position describe a mixed pair. A value uses square brackets. A bracketed [binding](/language/bindings/) assigns local names in order. The [collection example](/language/collections/) saves a mixed pair and declares a two-part key.
+
+The type mapper treats equal element types as a fixed array for values. A storage map key keeps the tuple representation even when both elements have the same type. A single parenthesized type is grouping.

@@ -1,0 +1,58 @@
+---
+title: "Command line"
+description: "The cwsc command checks CWScript or writes a Rust crate. Cargo checks the generated Rust and builds the WebAssembly module."
+label: "CLI"
+order: 38
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Commands
+
+In a [source checkout](/learn/install/), `bun run cwsc` runs the CLI. The built executable accepts the same arguments.
+
+<ApiTable caption="Command syntax"
+  columns={["Invocation", "Result"]}
+  rows={[
+    ["cwsc new DIR", "Creates a Counter project. The directory must be new."],
+    ["cwsc check [INPUT]", "Runs the compiler in memory and reports diagnostics."],
+    ["cwsc build [INPUT]", "Writes generated crates and prints one manifest path per crate."],
+    ["cwsc --version or -V", "Prints the compiler version."],
+    ["cwsc --help or -h", "Prints usage. Running without arguments does the same."]
+  ]} />
+
+The input can be a `.cws` file, a project directory or its `cwsproject.json` file. With no input, `check` and `build` look for the project file in the working directory.
+
+## A single source
+
+<Sample name="Echo" />
+
+The following commands run from the repository root. The file belongs to the [reference project](https://github.com/ouiliame/cwsc/tree/HEAD/apps/web/samples/reference), so its output goes under the project’s build directory.
+
+```bash
+bun run cwsc check apps/web/samples/reference/src/Echo.cws
+bun run cwsc build apps/web/samples/reference/src/Echo.cws
+cargo check --manifest-path apps/web/samples/reference/build/echo/Cargo.toml
+```
+
+The query in `src/lib.rs` serializes the block height.
+
+<Sample rust="echo" />
+
+## Project discovery
+
+The configuration requires `name` and `version` strings. The optional `sourceDir` and `buildDir` fields default to `src` and `build` relative to the project root. A project build searches recursively. A loose file normally gets a sibling `build` directory. A direct child of a recognized project’s `src` directory can use its project settings.
+
+The compiler checks all inputs before writing output. A source error or duplicate output crate stops the build. Previously generated files can still exist after a failed check.
+
+## Crate contents
+
+<ApiTable caption="Files replaced by a build"
+  columns={["File", "Role"]}
+  rows={[
+    ["Cargo.toml", "Dependencies and build settings for CosmWasm 1.5"],
+    ["src/lib.rs", "Message types, storage and entry points"],
+    [".cargo/config.toml", "Wasm target flags and the cargo wasm command"]
+  ]} />
+
+A rebuild replaces these generated files. It leaves unrelated files in place. From inside the generated crate, `cargo wasm` uses the local configuration and requires the `wasm32-unknown-unknown` target. A successful `cwsc check` alone cannot show that the Rust compiles.

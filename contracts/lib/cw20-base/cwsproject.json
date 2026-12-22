@@ -1,0 +1,9 @@
+{
+  "name": "cw20-base",
+  "version": "0.1.1",
+  "package": true,
+  "description": "Issue fungible tokens and transfer them directly or through an allowance.",
+  "dependencies": {
+    "allowance": "^0.1.0"
+  }
+}

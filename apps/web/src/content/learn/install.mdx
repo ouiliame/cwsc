@@ -1,0 +1,56 @@
+---
+title: Install the compiler
+label: Install
+order: 2
+description: Bun runs the compiler from a checkout of cwsc. Rust and Cargo turn its output into a WebAssembly module.
+---
+import Code from '../../../samples/learn/Block.astro'
+import Callout from '@/components/Callout.astro'
+
+## Requirements
+
+The [playground](/playground/) can translate one source file in a browser. A local build needs [Bun](https://bun.sh/) 1.5, Node.js 22.12 or newer and a stable [Rust toolchain with Cargo](https://rustup.rs/).
+
+The example suite uses Bash, rustfmt and a C compiler. The checkout must preserve symbolic links. All commands start in the root of a [cwsc checkout](https://github.com/ouiliame/cwsc).
+
+## Compiler build
+
+<Code lang="bash" title="Repository root" code={`bun install --frozen-lockfile
+bun run build
+bun run cwsc --version`} />
+
+The build creates the browser bundle and the command-line compiler. The commands here use the repository's `cwsc` script, which runs the compiler source directly. The version check prints `cwsc 1.0.0`.
+
+## A first project
+
+<Code lang="bash" title="Repository root" code={`bun run cwsc new my-counter
+bun run cwsc check my-counter
+bun run cwsc build my-counter
+cargo check --manifest-path my-counter/build/counter/Cargo.toml`} />
+
+`new` needs an unused directory name and creates an owner-controlled counter. After the first run you can repeat the last 3 commands as you edit.
+
+`cwsc check` reports source diagnostics in memory. `cwsc build` writes Rust and prints the path to its Cargo manifest. The final command downloads any missing Rust dependencies and checks the generated crate. The [command reference](/language/cli/) covers individual files and projects.
+
+<Callout title="Where to make changes">
+  The next build replaces generated files. The editable contract is <code>my-counter/src/Counter.cws</code>. The [project layout](/learn/project-layout/) lists what the compiler writes.
+</Callout>
+
+## WebAssembly target
+
+The tutorial runs compiled contracts locally. With Rust installed through rustup, these commands add the standard library for the Wasm target and list the installed targets.
+
+<Code lang="bash" title="Rust toolchain" code={`rustup target add wasm32-unknown-unknown
+rustup target list --installed`} />
+
+Once `wasm32-unknown-unknown` appears, the [first lesson](/learn/tutorial/) can build and run the small counter. The simulator uses Bun's WebAssembly runtime. It needs no wallet or network account.
+
+## Compatibility with CosmWasm
+
+The compiler requests **cosmwasm-std 1.5** with the version constraint `~1.5.0`. The `cosmwasm_1_3` feature enables a set of host capabilities within that library. The [contract tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/Cargo.lock) use 1.5.11.
+
+The [official 1.5 to 2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) explain why changing the dependency version alone would break some generated crates. In 2.0, a manually constructed `SubMsg` needs a `payload`, which the runtime returns in `Reply`. Version 2.0 also removes the `backtraces` feature and direct comparison between `Addr` and a string slice.
+
+The [status page](/status/) describes the checks for 1.5. This compiler has no 2.x target.
+
+CWScript is an independent project and is not affiliated with CosmWasm.

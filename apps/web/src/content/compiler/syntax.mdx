@@ -1,0 +1,51 @@
+---
+title: Tokens and trees
+label: Tokens and trees
+order: 2
+description: The lexer puts the hash sign and the handler name in one token. The parser places that token in an execute declaration and the AST builder keeps its source range.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+import Code from '@/components/Code.astro'
+import Tabs from '@/components/Tabs.astro'
+import Tokens from '@/content/compiler/_Tokens.astro'
+import { trace } from '@/content/compiler/_evidence.json'
+
+## The token stream
+
+<Pair id="reset" view="source"/>
+
+The [lexer grammar](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptLexer.g4) defines a token class called `HashIdent`. On the first line of this excerpt, that token starts seven characters into the original line, including its indentation.
+
+The strip below shows every token on that line that reaches the parser. Each key reveals its token class and zero-based offset. The arrow keys move the selection.
+
+<Tokens/>
+
+The question mark has its own token. The lexer knows where it is. The parser determines whether it belongs to a type or to a parameter name.
+
+## The parse tree
+
+The [parser grammar](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptParser.g4) recognizes an `execDefn` with a parenthesized parameter list and a block. Here is ANTLR’s tree for just that list.
+
+<Code title="parenParamList · toStringTree" lang="text" code={trace.params}/>
+
+The outer `typeExpr` contains a second `typeExpr` followed by the question mark. That nesting is why the AST describes an optional type attached to the parameter `count`.
+
+## The abstract syntax tree
+
+[AstBuilderVisitor](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/parser/ast-builder.ts) builds an `ExecDefn` node. Its name has a source span. Its body has statements a later visitor can translate without having to skip over punctuation.
+
+<Tabs name="ExecDefn fields" labels={['Name', 'Parameter', 'Body']}>
+  <Code slot="panel0" title="astToJson · name" lang="json" code={JSON.stringify(trace.name, null, 2)}/>
+  <Code slot="panel1" title="Selected parameter fields" lang="json" code={JSON.stringify(trace.parameter, null, 2)}/>
+  <Code slot="panel2" title="Statement kinds in source order" lang="json" code={JSON.stringify(trace.statements, null, 2)}/>
+</Tabs>
+
+The name tab is the complete name node from [`astToJson`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/parser/CWScriptParseResult.ts). Its range counts from zero, so line 25 in the node is line 26 in the file. The end index is exclusive. Slicing the source at those indices recovers the six characters of `#reset`.
+
+The parameter tab projects selected fields from the tree. Its `optional` flag is false because the question mark follows the type. `OptionTypeExpr` carries that information instead. The body tab lists just the kinds of its two statements.
+
+## Dispatch in the browser
+
+The visitor uses each node’s `$kind` to choose a method. This matters when bundling the compiler. A minifier can shorten JavaScript class names without changing those string values. The [browser parity test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/compiler.test.ts) compares generated files from the built module with the CLI.
+
+[Validation](/compiler/analysis/) uses the same tree and its preserved positions to report errors.

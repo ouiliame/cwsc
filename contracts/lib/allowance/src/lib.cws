@@ -1,0 +1,37 @@
+contract Allowance {
+  state { limits[[Addr, Addr]]: U128 }
+
+  error InsufficientAllowance()
+  error ZeroAmount()
+
+  #instantiate() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+  }
+
+  exec #increase_allowance(spender: String, amount: U128) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    let delegate = Addr.validate!(spender);
+    let current = $state.limits[[$info.sender, delegate]] ?? 0;
+    $state.limits[[$info.sender, delegate]] = current.add!(amount);
+  }
+
+  exec #decrease_allowance(spender: String, amount: U128) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    let delegate = Addr.validate!(spender);
+    let current = $state.limits[[$info.sender, delegate]] ?? 0;
+    $state.limits[[$info.sender, delegate]] = current.saturating_sub(amount);
+  }
+
+  fn spend!(mut $state, owner: Addr, delegate: Addr, amount: U128) {
+    if amount == 0 { fail! ZeroAmount(); }
+    let current = $state.limits[[owner, delegate]] ?? 0;
+    if current < amount { fail! InsufficientAllowance(); }
+    $state.limits[[owner, delegate]] = current - amount;
+  }
+
+  query #allowance(owner: String, spender: String) -> U128 {
+    let account = Addr.validate!(owner);
+    let delegate = Addr.validate!(spender);
+    return $state.limits[[account, delegate]] ?? 0;
+  }
+}

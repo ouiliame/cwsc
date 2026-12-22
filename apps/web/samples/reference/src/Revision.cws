@@ -1,0 +1,14 @@
+contract Revision {
+  state { revision: U32 }
+
+  #instantiate() {
+    $state.revision = 1;
+  }
+
+  migrate(previous: U32) {
+    if $state.revision != previous {
+      fail! "Unexpected revision";
+    }
+    $state.revision += 1;
+  }
+}

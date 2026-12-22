@@ -1,0 +1,50 @@
+---
+title: "Storage maps"
+description: "A storage map gives each key its own entry. A missing entry can mean something different from a stored zero."
+label: "Maps"
+order: 4
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## One entry per address
+
+The brackets in `visits[Addr]: U32` hold the key type. An indexed expression supplies a key of that type. Here the writer uses the immediate sender, while a reader supplies a string for validation.
+
+<Sample name="Visits" />
+
+<Sample rust="visits" />
+
+## First write
+
+A compound update receives an optional old value. For this number, `unwrap_or_default` yields zero on the first visit. The first increment therefore stores 1.
+
+<Sample rust="visits.update" />
+
+A direct assignment replaces one entry without reading it. Compound updates need a value type with a Rust default.
+
+## Missing keys
+
+<ApiTable caption="A missing key and an existing zero"
+  columns={["Access", "Missing entry", "Stored zero"]}
+  rows={[
+    ["$state.visits[key]", "Load error", "0"],
+    ["$state.visits[key]?", "false", "true"],
+    ["$state.visits[key] ?? 0", "0", "0"]
+  ]} />
+
+<Sample rust="visits.read" />
+
+The question mark after `may_load` in Rust propagates storage and decoding errors. Only a missing key gets the fallback here. If the stored value itself is optional, the fallback path also flattens an absent inner value.
+
+## Membership and removal
+
+The query `#seen` asks whether a key exists. The `in` operator checks the storage key without decoding the count. Its inverse is `not in`.
+
+<Sample rust="visits.seen" />
+
+Calling `#forget` removes just the sender’s entry. A subsequent query for that address returns 0 for the count and false for membership.
+
+<Sample rust="visits.remove" />
+
+A [map inside an item](/language/collections/) has a different storage layout. Its entries share a single serialized value.

@@ -1,0 +1,15 @@
+Alice sends 9,007,199,254,740,993 units of ink in one deposit. The shop credits her with 1 because this version counts deposits instead of adding their amounts.
+
+CosmWasm represents coin amounts as unsigned 128-bit integers. It writes them as decimal strings in JSON so clients can preserve every digit. This deposit is 2 above JavaScript’s largest safe integer. A client can read it with `BigInt("9007199254740993")`.
+
+## Task
+
+The total should equal the ink received. After a second deposit of 2 units, the query should return `"9007199254740995"`. The bank balance must agree.
+
+## Hint
+
+`paid.amount` already has the same type as the total. It can be added directly.
+
+## What Rust sees
+
+CWScript `U128` becomes `cosmwasm_std::Uint128`. The wrapper handles the quoted JSON representation. The addition operates on integers.

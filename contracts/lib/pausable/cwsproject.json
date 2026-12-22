@@ -1,0 +1,9 @@
+{
+  "name": "pausable",
+  "version": "0.1.1",
+  "package": true,
+  "description": "Let the owner suspend selected operations while queries stay available.",
+  "dependencies": {
+    "ownership": "^0.1.0"
+  }
+}

@@ -1,0 +1,9 @@
+unit Ready;
+
+contract Markers {
+  state { flag: Ready }
+
+  #instantiate() {
+    $state.flag = Ready;
+  }
+}

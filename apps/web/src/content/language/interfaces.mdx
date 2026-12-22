@@ -1,0 +1,38 @@
+---
+title: "Interfaces"
+description: "An interface describes the messages a contract must handle. The contract chooses its storage and supplies the handler bodies."
+order: 35
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Required messages
+
+An interface can extend several other interfaces. Here `Adjustable` inherits the read operation and adds a write. A contract that implements it must supply both.
+
+<Sample name="Display" />
+
+Interfaces can declare creation, execute and query signatures. A contract supplies a body for each required handler. It lists interfaces after `implements`, separated by commas. A [parent contract](/language/inheritance/) can already supply some of the handlers.
+
+## Signature checks
+
+The compiler compares the handler kind and name, then the named or tuple parameter form. Parameters must agree in count, order, names, optionality and types. A typed query needs a matching declared result. `Addr` and `Address` agree. Inline records compare by their ordered fields. A reference to a named type uses the source name. The checker does not expand arbitrary aliases.
+
+The optional forms `limit?: U32` and `limit: U32?` agree. The optional `!` marker on an entry point adds no requirement. An interface may also define [namespaced records](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/Interfaces.cws).
+
+A requirement reached through two interface paths counts once. Incompatible requirements cause a diagnostic. A contract can expose additional messages.
+
+## Generated query
+
+The implementation reads the stored value. For this interface query the generated binding also gives Rust a result type to check before serialization.
+
+<Sample rust="display" />
+
+An interface does not contribute storage or default handler bodies. Conformance checks signatures. They cannot prove that `set` saves the number the caller supplied.
+
+## Missing implementation
+
+Removing the `#set` implementation from the example produces this [CLI diagnostic](/language/diagnostics/). The location points to the interface reference. A conflicting implementation instead points into the declaration that disagrees.
+
+<Sample error="missing" />
+
+The distinction between an interface and a contract follows [William Chen’s original interface guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/lang/interfaces.mdx).

@@ -1,0 +1,25 @@
+---
+title: Struct constructors
+label: Constructors
+order: 8
+description: CWScript lets an author construct a named record by position. The generator recovers the field names from the declaration.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+## Two forms for a point
+
+Reading declares `Point` with two signed integers, first `x` and then `y`. A positional call supplies the values in that order. A record literal names each coordinate.
+
+<Pair id="record"/>
+
+The Rust tab shows the same named fields in both initializers. This gives the contract author a short constructor without writing a helper. It also explains why there is no corresponding call to a Rust constructor function.
+
+## When order matters
+
+The point `(3, 8)` makes the tradeoff visible. Both fields have the same type. If a later version declares `y` first, the positional call will put 3 in `y`. The record literal will still put it in `x`. Both can type-check.
+
+A field rename has the opposite cost. The named form makes the old name easy to find. The call by position gives no clue about the rename, even though a [client reading the point](/design/variants/) may now receive a different key.
+
+## A constructor as an interface
+
+A Rust author can write a function whose argument order stays fixed while the struct layout changes. CWScript derives the positional convention from the field list. When several fields take the same type, named construction keeps the association visible at each call.

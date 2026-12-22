@@ -1,0 +1,9 @@
+import { Allowance } from "allowance";
+
+contract PrintBudget extends Allowance {
+  exec #print(owner: String, pages: U128) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    let account = Addr.validate!(owner);
+    $.spend!(account, $info.sender, pages);
+  }
+}

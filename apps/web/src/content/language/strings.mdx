@@ -1,0 +1,28 @@
+---
+title: "Strings"
+description: "Double quotes allow interpolation. Single quotes keep braces and their contents as literal text."
+order: 25
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## A label and its pattern
+
+The saved value contains the characters `{number}`. A client that supplies 7 to the query receives the text `shelf 7`.
+
+<Sample name="Labels" />
+
+## Generated Rust
+
+The initializer constructs an owned string directly. The query formats its parameter before serialization.
+
+<Sample rust="labels" />
+
+<Sample rust="labels.format" />
+
+## Interpolation limits
+
+A backslash can escape a brace in a double-quoted string. A single-quoted string preserves backslashes. Ordinary quoted strings cannot span an unescaped line ending.
+
+The compiler copies the text inside a pair of braces into a Rust formatting argument. It does not recursively compile CWScript there. A local name or simple arithmetic on local values works when the corresponding Rust expression is valid and printable.
+
+A storage access or context variable belongs in a [local binding](/language/bindings/) before interpolation. Nested braces and CWScript-only operators inside a placeholder can produce invalid Rust.

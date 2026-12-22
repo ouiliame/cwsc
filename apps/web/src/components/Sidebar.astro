@@ -1,0 +1,25 @@
+---
+import { group, type NavItem } from '@/utils/nav';
+import { sectionKeys } from '@/utils/sections';
+import { href } from '@/utils/site';
+import Icon from './Icon.astro';
+interface Props { items: NavItem[] }
+const { items } = Astro.props;
+const current = Astro.url.pathname;
+---
+<nav class="sidebar" aria-label="Documentation">
+  {sectionKeys.map(key => {
+    const { label, entries } = group(items, key);
+    if (!entries.length) return null;
+    return entries.length === 1 ?
+      <a class="nav-section" href={entries[0].url} aria-current={current === entries[0].url && 'page'}>
+        {label}{key === 'playground' && <Icon name="play" size={13}/>}
+      </a> :
+      <details open={key === 'learn' || current.startsWith(href(key + '/'))}>
+        <summary class="nav-section">{label}<Icon name="down" size={15}/></summary>
+        <div class="nav-group">
+          {entries.map(item => <a href={item.url} aria-current={current === item.url && 'page'}>{item.label}</a>)}
+        </div>
+      </details>;
+  })}
+</nav>

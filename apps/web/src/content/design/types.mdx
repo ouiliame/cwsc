@@ -1,0 +1,27 @@
+---
+title: Integer types on the wire
+label: Integer types
+order: 6
+description: Gauge accepts two unsigned integers. Only one of them travels as a JSON number.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+import Code from '@/components/Code.astro'
+
+
+## Two fields in one message
+
+A station reports how many units it measured. The station ID fits in 32 bits. The total can grow much larger, so the contract uses 128 bits for that value.
+
+<Pair id="numbers"/>
+
+The generated message uses a primitive Rust integer for `station` and the CosmWasm wrapper `Uint128` for `units`. That wrapper has its own [serialization rules](https://github.com/CosmWasm/cosmwasm/blob/v1.5.11/packages/std/src/math/uint128.rs). Even a reading as small as 42 needs quotation marks.
+
+<Code title="Accepted request" lang="json" code={'{"record":{"station":7,"units":"42"}}'}/>
+
+The [native test](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/story/behavior.rs) sends the same request with a bare number in the second field. Deserialization fails before the body can run. The successful request stores a value the `latest` query returns as `"42"`.
+
+## Why use a string
+
+A JavaScript client cannot represent every unsigned 128-bit integer exactly as a `Number`. A string lets it preserve all the digits through JSON decoding and choose an appropriate numeric type for arithmetic.
+
+The cost shows up when a contract author widens a field. A change from `U32` to `U128` can also be a change to the message format. The compiler can make the Rust field wider without updating any clients that still send numbers. Saved data under an old [storage key](/design/state/) deserves the same review.

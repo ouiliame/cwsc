@@ -1,0 +1,17 @@
+---
+import Shell from '@/layouts/Shell.astro';
+import Icon from '@/components/Icon.astro';
+import Illustration from '@/components/Illustration.astro';
+import { href } from '@/utils/site';
+---
+<Shell title="Page not found | CWScript" description="This page does not exist in the CWScript documentation.">
+  <main class="missing wrap" id="main" data-pagefind-ignore>
+    <div>
+      <div class="eyebrow">CWScript / 404</div>
+      <h1>Page not found</h1>
+      <p>The documentation index lists the available pages.</p>
+      <a class="primary" href={href('learn/overview/')}>Documentation <Icon name="arrow"/></a>
+    </div>
+    <Illustration path="404" fallback="error"/>
+  </main>
+</Shell>

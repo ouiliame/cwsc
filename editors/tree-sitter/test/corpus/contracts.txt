@@ -1,0 +1,280 @@
+==================
+State, handlers and optional parameters
+==================
+contract Meter {
+  state { count: U32; calls[Addr]: U32 }
+  #instantiate(start: U32?) { $state.count = start ?? 0; }
+  exec #increment() { $state.calls[$info.sender] += 1; }
+  query #value() -> U32 { return $state.count; }
+}
+---
+
+(source_file
+  (contract
+    (identifier)
+    (declarations
+      (state
+        (state_field
+          (identifier)
+          (identifier))
+        (state_field
+          (identifier)
+          (identifier)
+          (identifier)))
+      (handler
+        (parameters
+          (parameter
+            (identifier)
+            (optional_type
+              (identifier))))
+        (block
+          (assignment
+            (member_expression
+              (context)
+              (identifier))
+            (binary_expression
+              (identifier)
+              (number)))))
+      (handler
+        (variant)
+        (parameters)
+        (block
+          (assignment
+            (index_expression
+              (member_expression
+                (context)
+                (identifier))
+              (member_expression
+                (context)
+                (identifier)))
+            (number))))
+      (handler
+        (variant)
+        (parameters)
+        (identifier)
+        (block
+          (return_expression
+            (member_expression
+              (context)
+              (identifier))))))))
+
+==================
+A type test before a block and a struct value inside it
+==================
+fn normalize(v: Value) {
+  if v is Value.#Pair { return Point { x: 1, y: 2 }; }
+}
+---
+
+(source_file
+  (function
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (identifier)))
+    (block
+      (if_expression
+        (member_expression
+          (is_expression
+            (identifier)
+            (identifier))
+          (variant))
+        (block
+          (return_expression
+            (struct_expression
+              (identifier)
+              (fields
+                (field
+                  (identifier)
+                  (number))
+                (field
+                  (identifier)
+                  (number))))))))))
+
+==================
+Precedence, power and fallible closures
+==================
+fn powers(xs: List[U32]) {
+  let ys = xs.map!(|x|! -> U32 { return x + 2 * 3 ** 4 ** 5; });
+}
+---
+
+(source_file
+  (function
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (generic_type
+          (identifier)
+          (type_arguments
+            (identifier)))))
+    (block
+      (let_statement
+        (identifier)
+        (call
+          (member_expression
+            (identifier)
+            (identifier))
+          (arguments
+            (closure
+              (parameter
+                (identifier))
+              (identifier)
+              (block
+                (return_expression
+                  (binary_expression
+                    (identifier)
+                    (binary_expression
+                      (number)
+                      (binary_expression
+                        (number)
+                        (binary_expression
+                          (number)
+                          (number))))))))))))))
+
+==================
+An interface and an inherited implementation
+==================
+interface View { query #get() -> U32 }
+export contract Child extends Parent implements View {
+  query #get() -> U32 { return query! Wasm.#smart[U32](addr, msg); }
+}
+---
+
+(source_file
+  (interface
+    (identifier)
+    (declarations
+      (handler
+        (variant)
+        (parameters)
+        (identifier))))
+  (contract
+    (identifier)
+    (identifier)
+    (identifier)
+    (declarations
+      (handler
+        (variant)
+        (parameters)
+        (identifier)
+        (block
+          (return_expression
+            (query_expression
+              (call
+                (member_expression
+                  (identifier)
+                  (variant))
+                (type_arguments
+                  (identifier))
+                (arguments
+                  (identifier)
+                  (identifier))))))))))
+
+==================
+Recovery after a missing state type
+:error
+==================
+contract Broken { state { count: ; } exec #reset() {} }
+---
+
+(source_file)
+
+==================
+An annotated submessage and its named reply
+==================
+contract Sender {
+  exec #relay(addr: Addr, msg: Binary) {
+    @reply.success(sent)
+    exec! Wasm.#execute(addr, msg);
+  }
+  reply.success sent() { let events = $events; }
+}
+---
+
+(source_file
+  (contract
+    (identifier)
+    (declarations
+      (handler
+        (variant)
+        (parameters
+          (parameter
+            (identifier)
+            (identifier))
+          (parameter
+            (identifier)
+            (identifier)))
+        (block
+          (annotation
+            (identifier)
+            (identifier)
+            (arguments
+              (identifier)))
+          (message
+            (call
+              (member_expression
+                (identifier)
+                (variant))
+              (arguments
+                (identifier)
+                (identifier))))))
+      (reply_handler
+        (identifier)
+        (identifier)
+        (parameters)
+        (block
+          (let_statement
+            (identifier)
+            (context)))))))
+
+==================
+Imports, nested map types and indexed access
+==================
+import { Account as Owner } from "./common.cws";
+type Roster = #{Owner => List[Addr]};
+contract Index {
+  state { names[Addr]: String }
+  query #name(id: Addr) -> String { return $state.names[id]; }
+}
+---
+
+(source_file
+  (import_statement
+    (bindings
+      (binding
+        (identifier)
+        (identifier)))
+    (string))
+  (type_alias
+    (identifier)
+    (map_type
+      (identifier)
+      (generic_type
+        (identifier)
+        (type_arguments
+          (identifier)))))
+  (contract
+    (identifier)
+    (declarations
+      (state
+        (state_field
+          (identifier)
+          (identifier)
+          (identifier)))
+      (handler
+        (variant)
+        (parameters
+          (parameter
+            (identifier)
+            (identifier)))
+        (identifier)
+        (block
+          (return_expression
+            (index_expression
+              (member_expression
+                (context)
+                (identifier))
+              (identifier))))))))

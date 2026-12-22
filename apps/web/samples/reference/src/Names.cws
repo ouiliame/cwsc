@@ -1,0 +1,9 @@
+contract Names {
+  #instantiate() {}
+
+  /// Count complete groups of 1,000.
+  query #whole_groups(item_count: U32) -> U32 {
+    let group_size: U32 = 1_000;
+    return item_count / group_size;
+  }
+}

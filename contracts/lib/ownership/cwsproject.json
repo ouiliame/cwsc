@@ -1,0 +1,7 @@
+{
+  "name": "ownership",
+  "version": "0.1.1",
+  "package": true,
+  "description": "Transfer control in two steps. Only the proposed owner can accept.",
+  "dependencies": {}
+}

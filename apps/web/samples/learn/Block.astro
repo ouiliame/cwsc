@@ -1,0 +1,30 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Code from '@/components/Code.astro';
+type Props = ComponentProps<typeof Code>;
+const { lang, code } = Astro.props;
+// MDX strips a level of indentation from multiline attribute expressions.
+// Derive JSON indentation, and keep the text identical between display and copy.
+const text = lang === 'json' && (code.includes('\n') || code.length > 38)
+  ? JSON.stringify(JSON.parse(code), null, 2) : code;
+---
+<div class="lesson-code"><Code {...Astro.props} code={text} /></div>
+
+<style>
+  .lesson-code { display: contents }
+  /* Indent wrapped lines without inserting characters into the clipboard. */
+  .lesson-code :global(pre code) { white-space: normal }
+  .lesson-code :global(pre .line) {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 1lh;
+    padding-left: 4ch;
+    text-indent: -4ch;
+  }
+  :global(.prose .tabs [role=tabpanel]):has(.lesson-code) { padding: 0 }
+  :global(.prose .tabs) .lesson-code :global(.code-frame) { margin: 0; border: 0 }
+  @media (max-width: 620px) {
+    .lesson-code :global(pre) { font-size: 12.5px; padding: 14px 12px }
+  }
+</style>

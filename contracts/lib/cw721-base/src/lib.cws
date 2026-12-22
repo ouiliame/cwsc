@@ -1,0 +1,58 @@
+contract Cw721Base {
+  struct Token(owner: Addr, token_uri: String)
+  struct Collection(name: String, symbol: String)
+
+  state {
+    minter: Addr
+    collection: Collection
+    tokens[String]: Token
+    count: U64
+  }
+
+  error OwnerOnly()
+  error MinterOnly()
+  error AlreadyMinted()
+  error UnknownToken()
+  event Transfer(token_id: String, recipient: Addr)
+
+  #instantiate(name: String, symbol: String) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    $state.collection = Collection(name, symbol);
+    $state.minter = $info.sender;
+    $state.count = 0;
+  }
+
+  exec #mint(token_id: String, owner: String, token_uri: String) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $info.sender != $state.minter { fail! MinterOnly(); }
+    if $state.tokens[token_id]? { fail! AlreadyMinted(); }
+    let account = Addr.validate!(owner);
+    $state.tokens[token_id] = Token(account, token_uri);
+    $state.count += 1;
+  }
+
+  exec #transfer_nft(recipient: String, token_id: String) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if not $state.tokens[token_id]? { fail! UnknownToken(); }
+    let token = $state.tokens[token_id];
+    if $info.sender != token.owner { fail! OwnerOnly(); }
+    let to = Addr.validate!(recipient);
+    $state.tokens[token_id] = Token(to, token.token_uri);
+    emit Transfer(token_id, to);
+  }
+
+  exec #burn(token_id: String) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if not $state.tokens[token_id]? { fail! UnknownToken(); }
+    let token = $state.tokens[token_id];
+    if $info.sender != token.owner { fail! OwnerOnly(); }
+    $state.tokens[token_id].remove!();
+    $state.count -= 1;
+  }
+
+  query #owner_of(token_id: String) -> Token { return $state.tokens[token_id]; }
+
+  query #num_tokens() -> U64 { return $state.count; }
+
+  query #contract_info() -> Collection { return $state.collection; }
+}

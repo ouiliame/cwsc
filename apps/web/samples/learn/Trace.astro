@@ -1,0 +1,20 @@
+---
+import ApiTable from '@/components/ApiTable.astro';
+import type { ComponentProps } from 'astro/types';
+type Props = ComponentProps<typeof ApiTable> & { numeric?: boolean };
+const { numeric = false, ...table } = Astro.props;
+---
+<div class:list={['trace', { numeric }]}><ApiTable {...table}/></div>
+
+<style>
+  .trace :global(table) { min-width: 0; overflow-wrap: normal }
+  .numeric :global(td), .numeric :global(th:not(:first-child)) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  @media (max-width: 620px) {
+    .trace :global(table) { font-size: 12px }
+    .trace :global(th), .trace :global(td) { padding: 8px 6px }
+    .trace:not(.numeric) :global(td), .trace:not(.numeric) :global(tbody th) { overflow-wrap: anywhere }
+  }
+</style>

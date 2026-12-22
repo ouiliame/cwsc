@@ -1,0 +1,18 @@
+[package]
+name = "cwsc-behavior"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dev-dependencies]
+cosmwasm-std = "~1.5"
+cw-multi-test = "0.20.1"
+serde_json = "1"
+counter = { path = "../../../../contracts/examples/counter/build/counter", features = ["library"] }
+atomic-swap = { path = "../../../../contracts/examples/atomic-swap/build/atomic-swap", features = ["library"] }
+cw20-token = { path = "../../../../contracts/examples/cw20-token/build/cw20-token", features = ["library"] }
+cw721-nft = { path = "../../../../contracts/examples/cw721-nft/build/cw721-nft", features = ["library"] }
+inheritance = { path = "../../../../contracts/examples/lang-features/build/inheritance", features = ["library"] }
+terraswap-factory = { path = "../../../../contracts/examples/terraswap/build/terraswap-factory", features = ["library"] }
+terraswap-pair = { path = "../../../../contracts/examples/terraswap/build/terraswap-pair", features = ["library"] }
+terraswap-token = { path = "../../../../contracts/examples/terraswap/build/terraswap-token", features = ["library"] }

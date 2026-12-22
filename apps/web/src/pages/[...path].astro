@@ -1,0 +1,60 @@
+---
+import { render } from 'astro:content';
+import Shell from '@/layouts/Shell.astro';
+import { allPages, type Page } from '@/utils/nav';
+import { sections } from '@/utils/sections';
+import Illustration from '@/components/Illustration.astro';
+import { href } from '@/utils/site';
+import Sidebar from '@/components/Sidebar.astro';
+import Icon from '@/components/Icon.astro';
+import Target from '@/components/Target.astro';
+import '@/styles/docs.css';
+export async function getStaticPaths() {
+  const pages = await allPages();
+  const items = pages.map(({ path, url, label, section }) => ({ path, url, label, section }));
+  return pages.map((page, index) => ({
+    params: { path: page.path }, props: { page, index, items },
+  }));
+}
+interface Props { page: Page; index: number; items: Omit<Page, 'doc'>[] }
+const { page, index, items } = Astro.props;
+const { title, description } = page.doc.data;
+const { Content, headings } = await render(page.doc);
+const toc = headings.filter(item => item.depth === 2 || item.depth === 3);
+const plates: Record<string, string> = {
+  inception: 'inceptionPlate', design: 'problemPlate', compiler: 'compilerPlate',
+  'language/state': 'statePlate', status: 'versionsPlate',
+};
+const wide = page.section === 'playground';
+const prev = items[index-1];
+const next = items[index+1];
+---
+<Shell title={title+' | CWScript'} description={description} items={items}>
+  <div class:list={['docs wrap', { wide }]}>
+    <aside class="left"><Sidebar items={items}/></aside>
+    <main id="main" data-pagefind-body>
+      <div class="article-head">
+        <div>
+          <div class="eyebrow crumb"><a href={href()}>CWScript</a><span>/</span>{sections[page.section]}</div>
+          <h1 data-pagefind-meta="title">{title}</h1>
+          <p class="lede">{description}</p>
+        </div>
+        <Illustration path={page.path} fallback={plates[page.path]}/>
+      </div>
+      {page.path === 'learn/install' && <Target/>}
+      {!!toc.length && !wide && <details class="contents-mobile" data-pagefind-ignore>
+        <summary>On this page <Icon name="down" size={14}/></summary>
+        {toc.map(h => <a href={'#'+h.slug}>{h.text}</a>)}
+      </details>}
+      <article class="prose"><Content/></article>
+      <nav class="pager" aria-label="Page navigation" data-pagefind-ignore>
+        {prev && <a rel="prev" href={prev.url}><Icon name="arrow"/><div><small>Previous</small>{prev.label}</div></a>}
+        {next && <a rel="next" href={next.url}><div><small>Next</small>{next.label}</div><Icon name="arrow"/></a>}
+      </nav>
+    </main>
+    {!wide && !!toc.length && <nav class="toc" aria-label="On this page">
+      <div class="eyebrow">On this page</div>
+      {toc.map(h => <a href={'#'+h.slug} class:list={[{ sub: h.depth===3 }]}>{h.text}</a>)}
+    </nav>}
+  </div>
+</Shell>

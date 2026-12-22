@@ -1,0 +1,15 @@
+Bob can reset Alice’s counter. The contract records an owner, but its reset handler never reads that value. Every address can call a public execute handler.
+
+A contract can refuse a call with `fail!`. Our `error OwnerOnly()` declaration names the reason. When a check expects that error, a rejection counts as a pass.
+
+## Task
+
+Only the saved owner may reset the count. Bob’s attempt on Alice’s counter must return `OwnerOnly` and leave 9 sheets recorded. On Bob’s own counter, the permissions reverse.
+
+## Hint
+
+The check belongs before the assignment to `count`. A guard has the form `if condition { fail! OwnerOnly(); }`. The condition should compare `$info.sender` with `$state.owner` using `!=`.
+
+## What Rust sees
+
+Both addresses have type `Addr`. Rust can compare them directly. The rejection returns `Err(ContractError::OwnerOnly {})` from the handler.

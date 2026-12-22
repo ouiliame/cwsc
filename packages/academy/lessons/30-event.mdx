@@ -1,0 +1,24 @@
+Bob pays 2 units of ink and asks for at least 5 prints. The press sends 6. His balance is correct, but the sale receipt reports 5.
+
+A contract can attach an event to its response. An application can use it as a receipt.
+
+The line `event Sale(...)` names the fields. The call `emit Sale(...)` supplies values in the same order. The starter builds this event before queuing the swap.
+
+```rust
+Event::new("sale")
+    .add_attribute("buyer", (ctx.info.sender.clone()).to_string())
+    .add_attribute("ink", (paid.amount).to_string())
+    .add_attribute("prints", (minimum).to_string()),
+```
+
+## Task
+
+The `wasm-sale` event should report 6 prints for Bob and 3 for Eve. Between those purchases, a rejected order must leave Bob’s balances and the order count unchanged.
+
+## Hint
+
+This fixed-rate press pays exactly its quote on success. The last argument to `emit Sale` should describe that quantity.
+
+## What Rust sees
+
+`add_event` records text attributes. The chain prefixes the event type with `wasm-`. The bank transfer and the event are separate parts of the transaction, so the checks verify both.

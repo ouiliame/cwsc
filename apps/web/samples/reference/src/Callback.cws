@@ -1,0 +1,13 @@
+contract Callback {
+  state { last_error: String }
+
+  #instantiate(target: String, request: Binary) {
+    $state.last_error = "";
+    @reply.error(rejected)
+    exec! Wasm.#execute(target, request);
+  }
+
+  reply.error rejected() {
+    $state.last_error = $error;
+  }
+}

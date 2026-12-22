@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CWSimulate | Wasm checks</title>
+  <style>
+    body {
+      margin: 8vh auto;
+      padding: 0 1.5rem;
+      max-width: 52rem;
+      background: #1b1b1b;
+      color: #f4f4f4;
+      font:
+        1rem/1.6 'Berkeley Mono',
+        ui-monospace,
+        monospace;
+    }
+    h1 {
+      margin-bottom: 0;
+    }
+    button {
+      color: #1b1b1b;
+      background: #ff7700;
+      padding: 0.5em 1em;
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: minmax(8em, 1fr) 3fr;
+    }
+    dt,
+    dd {
+      margin: 0;
+      padding: 0.7em 0;
+      border-top: 1px solid #3a3a3a;
+    }
+    output {
+      display: block;
+      margin-top: 1rem;
+    }
+    @media (max-width: 38em) {
+      dl {
+        display: block;
+      }
+      dd {
+        border: 0;
+        padding-top: 0;
+      }
+    }
+  </style>
+  <h1>CWSimulate</h1>
+  <p>This test chain runs in this tab. The contracts target cosmwasm-std 1.5.</p>
+  <button type="button">Run Wasm checks</button>
+  <output aria-live="polite"></output>
+  <dl></dl>
+  <script type="module">
+    import { Chain, examples, loadExample } from '../dist/cwsimulate.js';
+    import { exercise } from './scenarios.mjs';
+    const button = document.querySelector('button');
+    const result = document.querySelector('output');
+    const rows = document.querySelector('dl');
+    button.onclick = async () => {
+      button.disabled = true;
+      rows.replaceChildren();
+      result.value = 'Loading contracts…';
+      try {
+        const sources = {};
+        for (const { id } of examples) sources[id] = await loadExample(id);
+        const chain = exercise(Chain, sources, (title, text) => {
+          const dt = document.createElement('dt'),
+            dd = document.createElement('dd');
+          dt.textContent = title;
+          dd.textContent = text;
+          rows.append(dt, dd);
+        });
+        result.value = chain.codes.length + ' Wasm modules passed.';
+      } catch (error) {
+        result.value = 'Failed. ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    };
+  </script>
+</html>

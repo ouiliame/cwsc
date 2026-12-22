@@ -1,0 +1,32 @@
+---
+import Code from '@/components/Code.astro';
+import output from './excerpts.json';
+interface Props {
+  name?: string;
+  rust?: keyof typeof output;
+  error?: keyof typeof output;
+  local?: boolean;
+}
+const { name, local = false, rust, error } = Astro.props;
+const sources = import.meta.glob<string>('./src/*.cws', { query: '?raw', import: 'default', eager: true });
+const excerpt = rust ?? error;
+const source = name && sources['./src/' + name + '.cws'];
+const result = excerpt && output[excerpt];
+if (!source && !result) throw new Error('Missing reference sample ' + (name ?? excerpt));
+---
+<div class="reference-example">
+{source && <Code code={source.trimEnd()} title={name + '.cws'} open={!local}/>}
+{result && <Code code={result.code} lang={rust ? 'rust' : 'text'}
+  title={'line' in result ? 'Generated Rust · src/lib.rs · L' + result.line : 'cwsc check'}
+  line={'line' in result ? result.line : 1}/>}
+</div>
+<style>
+  :global(.prose:has(.reference-example) pre) { white-space: pre-wrap; overflow-wrap: anywhere }
+  @media (min-width: 375px) {
+    :global(.prose:has(.reference-example) .table-wrap table) { overflow-wrap: break-word }
+  }
+  @media (max-width: 620px) {
+    :global(.prose:has(.reference-example) .table-wrap table) { min-width: 0; font-size: 12px }
+    :global(.prose:has(.reference-example) .table-wrap :is(th,td)) { padding: 9px 8px }
+  }
+</style>

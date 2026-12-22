@@ -1,0 +1,7 @@
+import { RatioMath } from "math";
+
+contract PaperStock extends RatioMath {
+  query #reams(sheets: U128) -> U128 {
+    return ceil_ratio!(sheets, U128(1), U128(500));
+  }
+}

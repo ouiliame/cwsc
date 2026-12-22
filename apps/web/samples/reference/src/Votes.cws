@@ -1,0 +1,13 @@
+contract Votes {
+  #instantiate() {}
+
+  query #yes(votes: List[Bool]) -> U32 {
+    let count: U32 = 0;
+    for vote in votes {
+      if vote {
+        count += 1;
+      }
+    }
+    return count;
+  }
+}

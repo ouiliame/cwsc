@@ -1,0 +1,7 @@
+{
+  "name": "escrow",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Hold one native deposit until an arbiter releases it or the deadline passes.",
+  "dependencies": {}
+}

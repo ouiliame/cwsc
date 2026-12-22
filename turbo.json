@@ -1,0 +1,83 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["tsconfig.json", "bunfig.toml", ".oxlintrc.json"],
+  "globalPassThroughEnv": [
+    "CARGO_HOME", "CARGO_TARGET_DIR", "CARGO_BUILD_JOBS", "RUSTUP_HOME",
+    "LD_LIBRARY_PATH", "XDG_CACHE_HOME", "ASTRO_TELEMETRY_DISABLED"
+  ],
+  "tasks": {
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "env": ["CWS_BASE_PATH"]
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "cwsc#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "scripts/**", "grammar/**", "package.json", "$TURBO_ROOT$/LICENSE", "$TURBO_ROOT$/contracts/examples/counter/src/Counter.cws"],
+      "outputs": ["dist/**"]
+    },
+    "@cwscript/engine#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["*.ts", "tests/browser.ts", "package.json", "$TURBO_ROOT$/contracts/examples/counter/src/Counter.cws"],
+      "outputs": ["dist/**"]
+    },
+    "@cwscript/web#build": {
+      "dependsOn": ["^build"],
+      "env": ["CWS_BASE_PATH"],
+      "inputs": [
+        "$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/examples/*/src/**"
+      ],
+      "outputs": ["dist/**", "src/generated/**", "public/generated/**"]
+    },
+    "tree-sitter-cwscript#build": {
+      "inputs": ["grammar.js", "tree-sitter.json", "package.json"],
+      "outputs": ["src/**"]
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "cwsc#test": {
+      "dependsOn": ["build", "@cwscript/engine#build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/examples/*/{src/**,cwsproject.json}"],
+      "cache": false
+    },
+    "@cwscript/registry#test": {
+      "dependsOn": ["cwsc#build", "@cwscript/engine#build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/lib/{*/src/*.cws,*/example.cws,*/README.md,*/cwsproject.json,Cargo.*,tests/**}"],
+      "cache": false
+    },
+    "@cwscript/web#test": {
+      "dependsOn": ["build"],
+      "env": ["CWS_BASE_PATH"]
+    },
+    "@cwscript/engine#test": {
+      "dependsOn": ["build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/examples/*/src/**"]
+    },
+    "@cwscript/cwsimulate#test": {
+      "dependsOn": ["build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/examples/*/src/**"]
+    },
+    "cwscript#test": {
+      "dependsOn": ["build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/examples/*/src/**", "$TURBO_ROOT$/packages/compiler/tests/golden/**"]
+    },
+    "tree-sitter-cwscript#test": {
+      "dependsOn": ["build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/examples/*/{src/**,cwsproject.json}", "$TURBO_ROOT$/contracts/lib/*/{src/**,example.cws}", "$TURBO_ROOT$/apps/web/{samples,src/samples}/**/*.cws"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/compiler/src/**/*.ts", "$TURBO_ROOT$/packages/{engine,registry,grammar,academy}/*.{ts,mjs,json,mts}"],
+      "env": ["CWS_BASE_PATH"],
+      "outputs": []
+    },
+    "lint": { "outputs": [] }
+  }
+}

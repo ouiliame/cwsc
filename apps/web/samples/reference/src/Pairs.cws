@@ -1,0 +1,16 @@
+struct Pair[%T, %U] {
+  first: %T,
+  second: %U
+}
+
+contract Pairs {
+  state { pair: Pair[U32, String] }
+
+  #instantiate(id: U32, name: String) {
+    $state.pair = Pair { first: id, second: name };
+  }
+
+  fn identity[%T](x: %T) -> %T {
+    return x;
+  }
+}

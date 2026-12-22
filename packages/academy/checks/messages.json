@@ -1,0 +1,63 @@
+{
+  "16-quote": {
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {"rate": "2"}, "expect": {"address": "contract0"}},
+      {"query": "contract0", "msg": {"quote": {"ink": "1"}}, "expect": {"data": "2"}},
+      {"query": "contract0", "msg": {"quote": {"ink": "4"}}, "expect": {"data": "8"}},
+      {"query": "contract0", "msg": {"quote": {"ink": "0"}}, "expect": {"data": "0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"rate": "3"}, "expect": {"address": "contract1"}},
+      {"query": "contract1", "msg": {"quote": {"ink": "4"}}, "expect": {"data": "12"}}
+    ]
+  },
+  "17-smart": {
+    "steps": [
+      {"instantiate": "press", "sender": "alice", "msg": {"rate": "2"}, "expect": {"address": "contract0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"press": "contract0"}, "expect": {"address": "contract1"}},
+      {"query": "contract1", "msg": {"estimate": {"ink": "4"}}, "expect": {"data": "8"}},
+      {"query": "contract1", "msg": {"estimate": {"ink": "1"}}, "expect": {"data": "2"}},
+      {"instantiate": "press", "sender": "alice", "msg": {"rate": "3"}, "expect": {"address": "contract2"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"press": "contract2"}, "expect": {"address": "contract3"}},
+      {"query": "contract3", "msg": {"estimate": {"ink": "4"}}, "expect": {"data": "12"}}
+    ]
+  },
+  "18-queue": {
+    "steps": [
+      {"instantiate": "press", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"press": "contract0"}, "expect": {"address": "contract1"}},
+      {"query": "contract1", "msg": {"press": {}}, "expect": {"data": "contract0"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"order": {"copies": 2}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"sheets": {}}, "expect": {"data": 2}},
+      {"execute": "contract1", "sender": "bob", "msg": {"order": {"copies": 1}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"sheets": {}}, "expect": {"data": 3}}
+    ]
+  },
+  "19-success": {
+    "steps": [
+      {"instantiate": "press", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"press": "contract0"}, "expect": {"address": "contract1"}},
+      {"query": "contract1", "msg": {"receipts": {}}, "expect": {"data": 0}},
+      {"execute": "contract1", "sender": "bob", "msg": {"order": {"copies": 3}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"sheets": {}}, "expect": {"data": 3}},
+      {"query": "contract1", "msg": {"receipts": {}}, "expect": {"data": 1}},
+      {"execute": "contract1", "sender": "bob", "msg": {"order": {"copies": 5}}, "expect": {"error": "TooMany"}},
+      {"query": "contract1", "msg": {"receipts": {}}, "expect": {"data": 1}},
+      {"query": "contract0", "msg": {"sheets": {}}, "expect": {"data": 3}},
+      {"execute": "contract1", "sender": "bob", "msg": {"order": {"copies": 2}}, "expect": {"ok": true}},
+      {"query": "contract1", "msg": {"receipts": {}}, "expect": {"data": 2}}
+    ]
+  },
+  "20-reply": {
+    "steps": [
+      {"instantiate": "press", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"press": "contract0"}, "expect": {"address": "contract1"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"order": {"copies": 2}}, "expect": {"ok": true}},
+      {"query": "contract1", "msg": {"accepted": {}}, "expect": {"data": true}},
+      {"execute": "contract1", "sender": "bob", "msg": {"order": {"copies": 4}}, "expect": {"ok": true}},
+      {"query": "contract1", "msg": {"accepted": {}}, "expect": {"data": false}},
+      {"query": "contract0", "msg": {"sheets": {}}, "expect": {"data": 2}},
+      {"execute": "contract1", "sender": "bob", "msg": {"order": {"copies": 3}}, "expect": {"ok": true}},
+      {"query": "contract1", "msg": {"accepted": {}}, "expect": {"data": true}},
+      {"query": "contract0", "msg": {"sheets": {}}, "expect": {"data": 5}}
+    ]
+  }
+}

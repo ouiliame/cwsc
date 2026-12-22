@@ -1,0 +1,35 @@
+---
+title: Example contracts
+label: All examples
+order: 1
+description: Each example follows one message from the caller's JSON to the storage it changes. The contracts target cosmwasm-std 1.5.
+---
+import Code from '../../../samples/learn/Block.astro'
+
+## Contracts by operation
+
+- [Counter](/examples/counter/) limits resets to the owner of a public counter.
+- [CW20 token](/examples/cw20/) debits one balance and credits another, even when both keys are the same.
+- [CW721 collection](/examples/cw721/) moves a token between owners while preserving its ID and URI.
+- [AtomicSwap](/examples/atomic-swap/) lets the owner authorize a refund to the original depositor.
+- [Name service](/examples/nameservice/) shows how a second registration can replace an existing record.
+- [Whitelist](/examples/whitelist/) distinguishes a missing address from a former member.
+- [TerraSwap pair](/examples/terraswap-pair/) prices a trade from its reserves and issues shares to liquidity providers.
+
+For a two-party exchange at a fixed price, the [atomic swap tutorial](/learn/atomic-swap/) includes a separate contract and a test of both transfers.
+
+## How to run an example
+
+The first tab on each page isolates one handler or helper function. **Full source** shows the file that the compiler checks. Single-file examples open in the [playground](/playground/), where you can change a handler and inspect the generated Rust.
+
+After [installation](/learn/install/), each page's command runs from the repository root. Six examples use the [tutorial simulator](https://github.com/ouiliame/cwsc/blob/HEAD/apps/web/samples/learn/simulator.mjs) to run compiled Wasm. TerraSwap needs several contracts, so its tests use the generated Rust entry points with `cw-multi-test`.
+
+The following command checks the Rust types for this collection and the tutorial. It requires [Node.js](https://nodejs.org/) 22.12 or later in addition to the compiler toolchain.
+
+<Code lang="bash" title="Repository root" code="node apps/web/scripts/check-samples.mjs learn examples" />
+
+## What a check proves
+
+In the [July 2026 revision](https://github.com/ouiliame/cwsc/commit/825a7e2bbb739f53d77bc44574a63e2cdf84016c), all 33 generated example crates passed `cargo check`. Nine still contained `todo!()` calls that would panic if reached. The [old decrement handler](https://github.com/ouiliame/cwsc/blob/825a7e2bbb739f53d77bc44574a63e2cdf84016c/examples/counter/src/Counter.cws#L23-L28) checked for zero but never subtracted one.
+
+The [current test suite](/status/) checks specific results. The token examples teach selected operations and differ from the standard client interfaces.

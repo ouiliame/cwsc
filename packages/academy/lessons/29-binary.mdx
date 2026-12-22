@@ -1,0 +1,24 @@
+A struct groups named fields like a JavaScript object. The query builds a `Quote` and converts it to JSON bytes with `to_json_binary`.
+
+The Rust result type `Result<Binary, ContractError>` allows either those bytes or an error. The `&` passes a reference so the function can read the quote.
+
+```rust
+return Ok(to_json_binary(
+    &(Quote {
+        ink: prints.clone(),
+        prints: ink.clone(),
+    }),
+)?);
+```
+
+## Task
+
+A quote for 2 units at a rate of 3 should return `{"ink":"2","prints":"6"}`. The current answer has those values reversed.
+
+## Hint
+
+The first argument becomes the first field and the second becomes the second field in `struct Quote(ink: U128, prints: U128)`. The multiplication already gives the right number of prints.
+
+## What Rust sees
+
+Both fields are `Uint128`. Rust accepts either argument order because the types match. A query that compares the entire JSON object catches the mistake.

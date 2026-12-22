@@ -1,0 +1,17 @@
+Two contracts share the work. The desk takes orders and the press sets prices. The desk checks the press address with `Addr.validate!` before storing it.
+
+The `Request` enum lists the messages the desk can send. For an estimate of 4 units, `Request.#Quote(ink)` builds `{"quote":{"ink":"4"}}`.
+
+The `[U128]` in `Wasm.#smart[U128]` tells the desk how to decode the answer.
+
+## Task
+
+A customer asks the desk for an estimate on 4 units of ink. One desk should report 8 prints. A second desk connected to a different press should report 12.
+
+## Hint
+
+`U128(1)` makes a fixed value of one unit. The `#estimate` parameter contains the customer’s actual offer.
+
+## What Rust sees
+
+`query_wasm_smart::<Uint128>` returns the other contract’s answer during the call. This lets the desk use the quote immediately.

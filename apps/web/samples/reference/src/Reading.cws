@@ -1,0 +1,11 @@
+contract Reading {
+  state { value: U32 }
+
+  #instantiate(initial: U32) {
+    $state.value = initial;
+  }
+
+  query #above(limit: U32) -> Bool {
+    return $state.value > limit;
+  }
+}

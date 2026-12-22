@@ -1,0 +1,104 @@
+---
+import { tools } from './studio/config';
+import { contracts } from './playground/samples.mjs';
+import { asset, href } from '@/utils/site';
+import { source } from '@/generated/site.json';
+import features from '@/generated/examples.json';
+import { grammar } from '@cwscript/grammar';
+import Copy from './Copy.astro';
+import Icon from './Icon.astro';
+import './playground/styles.css';
+
+const bundle = asset('bundle');
+---
+{bundle ? (
+  <section class="playground" aria-label="CWScript playground" data-pagefind-ignore
+    data-compiler={bundle} data-grammar={JSON.stringify(grammar.patterns)}>
+    <noscript>The playground needs JavaScript to run the compiler.</noscript>
+    <div class="pg-tools">
+      <label class="pg-picker">
+        <span>Example</span>
+        <select id="example" aria-label="Example">
+          <optgroup label="Contracts">
+            <option data-source={source} value="SmallCounter">Small counter</option>
+            {contracts.map(({name, label, text}) =>
+              <option value={name} data-source={text}>{label}</option>
+            )}
+          </optgroup>
+          <optgroup label="Language">
+            {Object.entries(features).map(([name, text]) =>
+              <option value={name} data-source={text}>{name.replace(/([a-z])([A-Z])/g, '$1 $2')}</option>
+            )}
+          </optgroup>
+        </select>
+        <Icon name="down" size={14}/>
+      </label>
+      <button id="reset" type="button" disabled title="Restore the original source" aria-label="Reset source">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M3 4v6h6 M3.5 10A8.5 8.5 0 1 1 5 17"/>
+        </svg>
+        <span>Reset</span>
+      </button>
+      <span id="share-status" role="status"></span>
+      <button id="share" type="button" title="Copy a link containing this source" aria-label="Copy share link">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>
+        </svg>
+        <span>Share</span>
+      </button>
+      <button class="primary" id="compile" type="button" aria-keyshortcuts="Control+Enter Meta+Enter">
+        <Icon name="play" size={14}/>Compile<kbd>Ctrl ↵</kbd>
+      </button>
+    </div>
+    <div class="pg-link" hidden>
+      <label for="share-url">Copy this link</label>
+      <input readonly id="share-url" />
+      <button type="button" class="icon-button" aria-label="Close share link"><Icon name="close"/></button>
+    </div>
+    <div class="pg-frame">
+      <div class="pg-source-bar pg-bar">
+        <img src={asset('source')} alt="" width="22" height="15"/>
+        <span id="filename">Counter.cws</span>
+        <span class="pg-lines" id="source-lines"></span>
+        <Copy label="Copy CWScript"/>
+      </div>
+      <div class="pg-output-bar pg-bar">
+        <span class="pg-diagnostics-title">Diagnostics</span>
+        <div role="tablist" aria-label="Files">
+          <button role="tab" id="source-tab" aria-controls="editor" aria-selected="false" tabindex="-1">CWScript</button>
+          <button role="tab" id="rust-tab" aria-controls="rust" aria-selected="true" title="Generated Rust">src/lib.rs</button>
+          <button role="tab" id="cargo-tab" aria-controls="cargo" aria-selected="false" tabindex="-1">Cargo.toml</button>
+        </div>
+        <span class="pg-lines" id="output-lines"></span>
+        <Copy label="Copy generated file"/>
+      </div>
+      <div id="editor" class="pg-pane" role="region" aria-labelledby="filename"></div>
+      <div id="rust" class="pg-pane" role="tabpanel" aria-labelledby="rust-tab"></div>
+      <div id="cargo" class="pg-pane" role="tabpanel" aria-labelledby="cargo-tab" hidden></div>
+      <div class="pg-status">
+        <span id="position"></span>
+        <div class="pg-report" role="status" aria-atomic="true">
+          <Icon name="check" size={16}/><span id="issues">Loading compiler…</span>
+        </div>
+        <label class="pg-jump" hidden>
+          <select aria-label="Jump to Rust declaration"></select><Icon name="down" size={14}/>
+        </label>
+      </div>
+      <div id="diagnostics" role="region" aria-label="Compiler diagnostics" hidden></div>
+    </div>
+    <div class="pg-help">
+      <details>
+        <summary>Editor help<Icon name="down" size={14}/></summary>
+        <p>Edits compile automatically. Ctrl + Enter or ⌘ + Enter compiles immediately. F8 selects the next diagnostic. Tab moves focus out of the editor.</p>
+        <p>Each example keeps its edits until you leave this page. Share copies a link that contains the entire source file.</p>
+      </details>
+      <a id="open-studio" class="target" href={href('studio/')}>Open in {tools.studio} <Icon name="arrow" size={14}/></a>
+      <a class="target" href={href('status/')}><img src={asset('cosmwasm')} alt="" width="18" height="18"/>cosmwasm-std 1.5</a>
+    </div>
+  </section>
+) : <p>This preview has no browser compiler. The <a href={href('learn/install/')}>local compiler</a> can generate Rust from the same source.</p>}
+<script>
+  import { playground } from './playground/main';
+  const root = document.querySelector<HTMLElement>('.playground');
+  if (root) playground(root);
+</script>

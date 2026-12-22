@@ -1,0 +1,7 @@
+{
+  "name": "allowance",
+  "version": "0.1.0",
+  "package": true,
+  "description": "Track a spending limit for each owner and delegate.",
+  "dependencies": {}
+}

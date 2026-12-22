@@ -1,0 +1,38 @@
+---
+import { trace } from './_evidence.json';
+---
+<figure class="tokens">
+  <figcaption>Counter.cws · L{trace.tokens[0][0]} · Lexer tokens</figcaption>
+  <fieldset>
+    <legend>Token, class and source position</legend>
+    {trace.tokens.map(([line, column, kind, text]) => (
+      <>
+        <label>
+          <input type="radio" name="token" checked={text === '#reset'}
+            aria-label={`${text}, ${kind}, line ${line}, offset ${column}`}/>
+          <span>{text}</span>
+        </label>
+        <div class="position">
+          <b>{kind}</b><span>Line {line}</span><span>Offset {column}</span>
+        </div>
+      </>
+    ))}
+  </fieldset>
+</figure>
+<style>
+  .tokens { border: var(--rule); font: 14px/1.5 var(--mono); background: var(--surface) }
+  figcaption { border-bottom: var(--rule); padding: 12px 16px; font-size: 13px; color: var(--dim) }
+  fieldset { min-width: 0; border: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 18px 16px 0 }
+  legend, input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  label span { background: var(--paper); cursor: pointer; display: grid; place-items: center; height: 44px; min-width: 36px; padding-inline: 11px; border: var(--rule); font-size: 16px }
+  input:checked + span { background: var(--orange); color: var(--cws-on-orange); border-color: var(--orange) }
+  input:focus-visible + span, label:hover span { outline: 2px solid var(--accent); outline-offset: 1px }
+  .position { order: 1; flex: 100%; align-items: baseline; display: none; gap: 14px; color: var(--dim); font-size: 13px; padding-block: 14px }
+  label:has(:checked) + .position { display: flex }
+  b { color: var(--ink); margin-right: auto }
+  @media(max-width: 560px) {
+    fieldset { padding: 12px 8px 0; gap: 2px }
+    label span { padding-inline: 4px; min-width: 24px; font-size: 14px }
+    .position { gap: 8px; font-size: 12px }
+  }
+</style>

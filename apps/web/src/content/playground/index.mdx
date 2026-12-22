@@ -1,0 +1,11 @@
+---
+title: Playground
+description: CWScript compiles one contract to Rust in your browser.
+---
+import Playground from '@/components/Playground.astro'
+
+<Playground />
+
+The [local compiler](/learn/install/) resolves imports across files. The playground generates Rust and a Cargo manifest. You can run `cargo check` locally to check the Rust types.
+
+CWScript targets **cosmwasm-std 1.5**. [CosmWasm 2.0](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) added a `payload` field to `SubMsg` and `Reply` so a contract can pass data to its reply handler. The [1.5 target](/status/) lacks that field.

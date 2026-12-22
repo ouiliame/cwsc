@@ -1,0 +1,21 @@
+contract Directory {
+  state { flags[Addr]: Bool }
+
+  #instantiate() {}
+
+  exec #set(flag: Bool) {
+    $state.flags[$info.sender] = flag;
+  }
+
+  query #exact(who: Addr) -> Bool {
+    return $state.flags[who];
+  }
+
+  query #known(who: Addr) -> Bool {
+    return $state.flags[who]?;
+  }
+
+  query #enabled(who: Addr) -> Bool {
+    return $state.flags[who] ?? false;
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "01-first-run": {
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 10}}
+    ]
+  },
+  "02-query": {
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {"start": 7}, "expect": {"address": "contract0"}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 7}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 7}},
+      {"instantiate": "main", "sender": "alice", "msg": {"start": 13}, "expect": {"address": "contract1"}},
+      {"query": "contract1", "msg": {"count": {}}, "expect": {"data": 13}}
+    ]
+  },
+  "03-execute": {
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {"start": 10}, "expect": {"address": "contract0"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"print": {}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 11}},
+      {"execute": "contract0", "sender": "alice", "msg": {"print": {}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 12}}
+    ]
+  },
+  "04-message": {
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {"start": 2}, "expect": {"address": "contract0"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"print": {"copies": 5}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 7}},
+      {"execute": "contract0", "sender": "alice", "msg": {"print": {"copies": 0}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 7}},
+      {"execute": "contract0", "sender": "alice", "msg": {"print": {"copies": 3}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 10}}
+    ]
+  },
+  "05-instances": {
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"start": 12}, "expect": {"address": "contract1"}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 0}},
+      {"query": "contract1", "msg": {"count": {}}, "expect": {"data": 12}},
+      {"execute": "contract0", "sender": "alice", "msg": {"print": {"copies": 4}}, "expect": {"ok": true}},
+      {"execute": "contract1", "sender": "alice", "msg": {"print": {"copies": 1}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"count": {}}, "expect": {"data": 4}},
+      {"query": "contract1", "msg": {"count": {}}, "expect": {"data": 13}}
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+---
+interface Props { caption: string; columns: string[]; rows: string[][] }
+const { caption, columns, rows } = Astro.props;
+---
+<div class="table-wrap" tabindex="0" role="region" aria-label={caption}>
+  <table>
+    <caption>{caption}</caption>
+    <thead><tr>{columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
+    <tbody>{rows.map(([first, ...rest]) => <tr><th scope="row">{first}</th>{rest.map(cell => <td>{cell}</td>)}</tr>)}</tbody>
+  </table>
+</div>

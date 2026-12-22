@@ -1,0 +1,31 @@
+---
+title: Execution context
+label: Context
+order: 3
+description: The handler kind determines which values CosmWasm supplies. CWScript reserves names beginning with $ for those values and for storage.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+## The sender and the owner
+
+A client can supply an initial owner. If it leaves the field out, the new counter belongs to the sender. Both values have the same address type but come from different places.
+
+<Pair id="context"/>
+
+`owner` comes from the message. `$info.sender` comes from CosmWasm’s `MessageInfo`. Putting another address in the message cannot change who sent it. The `$` makes the distinction visible where the value is used.
+
+The difference matters when accepting user input. Deserializing a caller’s string as `Addr` leaves it unchecked. The [owner example](/learn/owner/) explains when to validate it.
+
+The generated creation handler uses the same context type as execute. Rust makes its lifetime explicit. The message parameters stay outside that context.
+
+## Why a query has no sender
+
+A query receives read-only dependencies and an environment. It can find the current block height or the address of the instance. It cannot identify a caller through `$info`. A query that asks about a particular address needs the address as an argument.
+
+The [earlier context guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/context-vars.mdx) described that split. The [static checks](/compiler/analysis/) now reject a direct reference to sender information in a query.
+
+## Dependencies a signature can hide
+
+A Rust function taking a number can work with a number alone. A CWScript handler with one numeric argument can also read persistent state. Its signature by itself says little about what a test has to supply.
+
+The explicit context types in the Rust tab show what the handler can reach. To learn what it actually reads, a reviewer still has to inspect the body and its helpers. The [state example](/design/state/) shows why even a short body can do more work than it appears to.

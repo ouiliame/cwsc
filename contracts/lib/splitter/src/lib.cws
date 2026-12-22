@@ -1,0 +1,34 @@
+import { RatioMath } from "math";
+
+contract Splitter extends RatioMath {
+  state {
+    first: Addr
+    second: Addr
+    bps: U128
+  }
+
+  #instantiate(first: String, second: String, bps: U128) {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if bps == 0 or bps >= 10000 { fail! "Expected 1 to 9999 basis points"; }
+    $state.first = Addr.validate!(first);
+    $state.second = Addr.validate!(second);
+    $state.bps = bps;
+  }
+
+  exec #split() {
+    if $info.funds.len() != 1 { fail! "Expected one coin"; }
+    let payment = $info.funds[0];
+    let left = floor_ratio!(payment.amount, $state.bps, U128(10000));
+    let right = payment.amount - left;
+    if left > 0 {
+      exec! Bank.#send($state.first, [Coin(left, payment.denom)]);
+    }
+    if right > 0 {
+      exec! Bank.#send($state.second, [Coin(right, payment.denom)]);
+    }
+  }
+
+  query #preview(amount: U128) -> U128 {
+    return floor_ratio!(amount, $state.bps, U128(10000));
+  }
+}

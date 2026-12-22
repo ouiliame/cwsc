@@ -1,0 +1,48 @@
+---
+title: "Lexical structure"
+description: "The lexer separates names, literals and punctuation before the parser sees a contract."
+order: 2
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Names and prefixes
+
+A plain name starts with an ASCII letter or underscore. Later characters may also be digits. Names are case sensitive. The compiler requires a contract name to start with a letter.
+
+<ApiTable caption="Identifier classes"
+  columns={["Form", "Meaning"]}
+  rows={[
+    ["item_count", "An ordinary name."],
+    ["#whole_groups", "A handler name or enum variant. The lexer reserves #instantiate separately."],
+    ["$state", "A context name. The lexer also accepts a bare $."],
+    ["%T", "A type variable. The percent sign belongs to the token."]
+  ]} />
+
+<Sample name="Names" />
+
+The compiler leaves the separator in the integer literal. The leading documentation comment does not appear in this query body.
+
+<Sample rust="names" />
+
+## Whitespace and comments
+
+Spaces, tabs and line endings separate tokens. Newlines have no special role as statement terminators. Most statements accept a final semicolon. A semicolon helps separate expressions that could otherwise form a call or index.
+
+- `//` begins a line comment. A block comment begins with `/*` and ends at the first `*/`.
+- `///` and `/** … */` produce documentation tokens. They belong before declarations or parameters that accept documentation. A documentation line needs a line ending.
+- Commas separate parameters and arguments. Braced field lists allow a trailing comma. Ordinary call arguments and parenthesized parameters do not.
+
+## Literals
+
+Integers use decimal digits. One underscore may separate adjacent digits. A decimal literal needs digits on both sides of the point. The lexer has no hexadecimal or exponent notation. A decimal literal in an expression becomes a string parsed as `Decimal` at runtime. A separator that the lexer accepts can still fail that conversion.
+
+Boolean literals are `true` and `false`. `None` denotes absence in an [optional value](/language/optionals/). [String literals](/language/strings/) distinguish single and double quotes.
+
+## Token boundaries
+
+Spaces matter around remainder. In `a%b` the lexer sees a name followed by the type variable `%b`. In `a % b` it sees a binary operator. The two characters in `??` also form a single token.
+
+The lexer reserves `defer`, but the active statement grammar has no deferred-send modifier. The compiler already places an [outgoing message](/language/calls/) in the response.
+
+The [lexer](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptLexer.g4) accepts backtick-delimited names. The [parser’s `keywordIdent` rule](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptParser.g4) permits some keywords in name positions. Neither rule guarantees a legal Rust identifier. Plain names that avoid Rust keywords travel most reliably.

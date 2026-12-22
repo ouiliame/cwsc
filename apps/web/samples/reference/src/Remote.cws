@@ -1,0 +1,20 @@
+contract Remote {
+  enum Read { #Count {} }
+  enum Write { #Increment {} }
+
+  state { tally: Addr }
+
+  #instantiate(tally: String) {
+    $state.tally = Addr.validate!(tally);
+  }
+
+  exec #increment() {
+    let msg = serialize!(Write.#Increment());
+    exec! Wasm.#execute($state.tally, msg);
+  }
+
+  query #value() -> U32 {
+    let msg = Read.#Count();
+    return query! Wasm.#smart[U32]($state.tally, msg);
+  }
+}

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="1104" viewBox="0 0 640 1104" role="img" aria-labelledby="versions-title" aria-describedby="versions-desc">
+  <title id="versions-title">Selected revisions across CWScript compilers</title>
+  <desc id="versions-desc">2021-12-05. Commit 7d1fee7 by William Chen. Python and Lark. The reset handler checks ownership. 2021-12-11. Commit 3cf5b54 by William Chen. The first CW20 interface. A signature can stand without a body. 2022-02-21. Commit aeb24f9 by William Chen. A TypeScript compiler. Syntax nodes keep source positions. 2022-03-25. Commit 0fa8b65 by William Chen. CW20Base in Rust. A match arm routes each message. 2022-05-09. Commit c102c3c by Marco Cecconi (sklivvz). The compile command. The CLI takes a file and a name. 2023-03-21. Commit 2ef0546 by Kiruse. Parser tools. Kiruse moves the parser to cwsc.ts. 2023-03-30. Commit ce28da8 by Bunchhieng. The cwscript-v0 prototype. Bunchhieng pairs Python with ANTLR. 2023-04-17. Commit a824b3a by William Chen. A TypeScript interpreter. The team can inspect definitions. 2023-11-20. Commit 0956012 by William Chen. The Rust renderer. A TypeScript class prints a module. 2023-11-23. Commit 8604dc5 by William Chen. The parser returns. Chen adds the parser to this repo. 2023-12-05. Commit fc7b057 by mconcat. Type inference. mconcat tests state type resolution. 2024-03-11. Commit fd3901c by William Chen. The Monaco playground. The docs gain a Monaco editor. 2026-02-12. Commit 26fae2c by William Chen, Claude Opus 4.6 (co-author). The block visitor. The cwsfmt branch supplies codegen. 2026-02-13. Commit 1af7c5f by William Chen, Claude Opus 4.6 (co-author). CW20 and CW721 examples. Both define a transfer handler. 2026-07-07. Commit 825a7e2 by William Chen, Claude Opus 4.8 (co-author). The spec runner. Cargo checks the generated crates.</desc>
+  <style>
+    .revisions .page { fill:#1b1b1b }
+    .revisions .rule { stroke:#3a3a3a }
+    .revisions .spine { stroke:#aeaeae }
+    .revisions text { font-family:"Berkeley Mono",ui-monospace,monospace; fill:#f4f4f4; font-size:19px }
+    .revisions .event { font-size:20px; font-weight:bold }
+    .revisions .secondary { fill:#aeaeae; font-size:16px }
+    @media (prefers-color-scheme:light) {
+      .revisions .page { fill:#fff }
+      .revisions .rule { stroke:#d6d6d6 }
+      .revisions .spine { stroke:#616161 }
+      .revisions text { fill:#262626 }
+      .revisions .secondary { fill:#565656 }
+    }
+  </style>
+  <g class="revisions">
+    <rect class="page" width="640" height="1104"/>
+    <path class="spine" d="M190 48V1056" aria-hidden="true"/>
+    <g transform="translate(0 12)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2021-12-05</text>
+      <text x="26" y="56" class="secondary">7d1fee7</text>
+      <text x="230" y="31" class="event">Python and Lark</text>
+      <text x="230" y="56" class="secondary">The reset handler checks ownership.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 84)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2021-12-11</text>
+      <text x="26" y="56" class="secondary">3cf5b54</text>
+      <text x="230" y="31" class="event">The first CW20 interface</text>
+      <text x="230" y="56" class="secondary">A signature can stand without a body.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 156)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2022-02-21</text>
+      <text x="26" y="56" class="secondary">aeb24f9</text>
+      <text x="230" y="31" class="event">A TypeScript compiler</text>
+      <text x="230" y="56" class="secondary">Syntax nodes keep source positions.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 228)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2022-03-25</text>
+      <text x="26" y="56" class="secondary">0fa8b65</text>
+      <text x="230" y="31" class="event">CW20Base in Rust</text>
+      <text x="230" y="56" class="secondary">A match arm routes each message.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 300)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2022-05-09</text>
+      <text x="26" y="56" class="secondary">c102c3c</text>
+      <text x="230" y="31" class="event">The compile command</text>
+      <text x="230" y="56" class="secondary">The CLI takes a file and a name.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 372)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2023-03-21</text>
+      <text x="26" y="56" class="secondary">2ef0546</text>
+      <text x="230" y="31" class="event">Parser tools</text>
+      <text x="230" y="56" class="secondary">Kiruse moves the parser to cwsc.ts.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 444)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2023-03-30</text>
+      <text x="26" y="56" class="secondary">ce28da8</text>
+      <text x="230" y="31" class="event">The cwscript-v0 prototype</text>
+      <text x="230" y="56" class="secondary">Bunchhieng pairs Python with ANTLR.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 516)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2023-04-17</text>
+      <text x="26" y="56" class="secondary">a824b3a</text>
+      <text x="230" y="31" class="event">A TypeScript interpreter</text>
+      <text x="230" y="56" class="secondary">The team can inspect definitions.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 588)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2023-11-20</text>
+      <text x="26" y="56" class="secondary">0956012</text>
+      <text x="230" y="31" class="event">The Rust renderer</text>
+      <text x="230" y="56" class="secondary">A TypeScript class prints a module.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 660)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2023-11-23</text>
+      <text x="26" y="56" class="secondary">8604dc5</text>
+      <text x="230" y="31" class="event">The parser returns</text>
+      <text x="230" y="56" class="secondary">Chen adds the parser to this repo.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 732)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2023-12-05</text>
+      <text x="26" y="56" class="secondary">fc7b057</text>
+      <text x="230" y="31" class="event">Type inference</text>
+      <text x="230" y="56" class="secondary">mconcat tests state type resolution.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 804)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2024-03-11</text>
+      <text x="26" y="56" class="secondary">fd3901c</text>
+      <text x="230" y="31" class="event">The Monaco playground</text>
+      <text x="230" y="56" class="secondary">The docs gain a Monaco editor.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 876)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2026-02-12</text>
+      <text x="26" y="56" class="secondary">26fae2c</text>
+      <text x="230" y="31" class="event">The block visitor</text>
+      <text x="230" y="56" class="secondary">The cwsfmt branch supplies codegen.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 948)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2026-02-13</text>
+      <text x="26" y="56" class="secondary">1af7c5f</text>
+      <text x="230" y="31" class="event">CW20 and CW721 examples</text>
+      <text x="230" y="56" class="secondary">Both define a transfer handler.</text>
+      <path class="rule" d="M26 72.5H154 M230 72.5H614" aria-hidden="true"/>
+    </g>
+    <g transform="translate(0 1020)">
+      <path fill="#ff7700" d="M180 26h20v20h-20z" aria-hidden="true"/>
+      <text x="26" y="31">2026-07-07</text>
+      <text x="26" y="56" class="secondary">825a7e2</text>
+      <text x="230" y="31" class="event">The spec runner</text>
+      <text x="230" y="56" class="secondary">Cargo checks the generated crates.</text>
+    </g>
+  </g>
+</svg>

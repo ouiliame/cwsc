@@ -1,0 +1,29 @@
+---
+title: String interpolation
+label: Interpolation
+order: 10
+description: In a double-quoted string, CWScript turns each pair of interpolation braces into a placeholder in a Rust formatting call.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+import Code from '@/components/Code.astro'
+import gaugeError from '../../../samples/story/gauge-error.txt?raw'
+
+## A message for one station
+
+Gauge rejects a reading of zero. The station number helps the caller find the input responsible for the error.
+
+<Pair id="interpolation"/>
+
+The generated code gives Rust a format string and the station number as a separate argument. Here `ContractError::Message` carries the formatted text. The native test supplies station 7 and checks the error returned by the simulator.
+
+<Code title="Execution error · root cause" lang="text" code={gaugeError.trim()}/>
+
+The compiler copies the text inside the braces into Rust. A local name like `station` works in both languages. To include a value from storage, read it into a local variable first. Rust would reject CWScript’s `$state` syntax in a formatting argument.
+
+The [language design notes](https://github.com/ouiliame/cwsc/blob/HEAD/docs/design.md) describe the assumption behind the default. Contract authors often want values in a message and rarely need literal braces in it. A string containing JSON is an obvious exception. The [string reference](/language/strings/) covers literal text.
+
+## Text or a named error
+
+The station number helps a person understand a particular request. A caller that wants to recover from a specific failure would have to recognize the text or treat the result as a generic error. Even a small copy edit could break that test.
+
+Within the contract, a [named error](/design/errors/) gives a catch clause a stable variant to match. The generated Rust type is local to the crate. It does not give another contract a typed exception across a message boundary.

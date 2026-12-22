@@ -1,0 +1,11 @@
+contract Labels {
+  state { pattern: String }
+
+  #instantiate() {
+    $state.pattern = 'shelf {number}';
+  }
+
+  query #label(number: U32) -> String {
+    return "shelf {number}";
+  }
+}

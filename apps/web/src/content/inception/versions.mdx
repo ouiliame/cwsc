@@ -1,0 +1,70 @@
+---
+title: Compiler history
+label: Implementations
+order: 2
+description: Several compilers shared the name cwsc. The Git history of this implementation begins in November 2023.
+---
+import Timeline from '@/components/Timeline.astro'
+import revisions from '@cwscript/brand/diagrams/timeline.json'
+import Plate from '@/components/Plate.astro'
+import { asset } from '@/utils/site'
+import { plates } from '@/generated/site.json'
+
+{!('versions' in plates || 'inception/versions' in plates) && <Plate src={asset('versionsPlate')} alt="A museum guard stands below each of five small orange squares in gilded frames." caption="The museum retains a guard for every version."/>}
+
+Dates below refer to commits. Some experiments ran alongside each other. The Python package has a release number of its own.
+
+## 2021 and 2022 · From notation to Rust
+
+The first [Python parser](https://github.com/Terran-One/.CWScript-old/blob/7d1fee703d9b3a3dafe727c45336bb903525f7f0/cwscript/parser.py) used Lark. Within days, Chen had added a [model of the contract](https://github.com/Terran-One/.CWScript-old/blob/268bb58e4f4256392e9423c2ac3a1acc1fc83b28/cwscript/lang/model.py). A template could ask the model for the execute handlers and print a Rust message enum.
+
+The first CW20 interface took that idea in the other direction. A token contract could publish its transfer signature without committing to a particular way to store balances.
+
+<Timeline entries={revisions.filter(r => r.date < '2023').map(r => ({...r, text:r.detail, url:r.source}))}/>
+
+The [Python distribution 0.1.0](https://pypi.org/project/cwscript/0.1.0/) dates to January 2022. Its [dependencies](https://pypi.org/pypi/cwscript/0.1.0/json) already include the ANTLR runtime. The present compiler uses Bun and TypeScript.
+
+By March the Terran One TypeScript compiler could [generate dispatch for a CW20 token](https://github.com/Terran-One/.cwsc-old/blob/0fa8b653c89ea9561bde7a06b291826018d4a825/output.rs#L88-L150). The same file still had an unfinished initializer. A separate [Tree-sitter grammar](https://github.com/Terran-One/.tree-sitter-cwscript-old/blob/bb59b4547067b8b25448b703cbb4e417cc51d13d/grammar.js) supported incremental parsing in an editor. The compiler itself used ANTLR.
+
+## Spring 2023 · Parallel parsers
+
+Kiruse and Chen worked on [LDTK](https://github.com/Terran-One/ldtk/commit/6a6ebc51826b483d750aa26a180afebef6511067), a toolkit for writing grammars in TypeScript. Kiruse moved the CWScript parser to `cwsc.ts`. In parallel, Bunchhieng worked on a Python prototype whose [factory example](https://github.com/Terran-One/cwscript-v0/blob/30571753e5f5b61800fee1f1b155ee4319c948ea/examples/TerraSwap/TerraSwapFactory.cws#L109-L124) put a reply handler beside the request that would trigger it.
+
+<Timeline entries={revisions.filter(r => r.date >= '2023' && r.date < '2023-11').map(r => ({...r, text:r.detail, url:r.source}))}/>
+
+The April project now lives at [hyperweb-io/cwsc](https://github.com/hyperweb-io/cwsc). It included an interpreter. Its [TerraswapToken test](https://github.com/hyperweb-io/cwsc/blob/2e783021231b29458c6371f48c79f5500b4c4f03/__tests__/interpreter/TerraswapToken.test.ts) checked that evaluating the source produced a contract definition. Executing a transfer and checking the resulting balances would be a separate test.
+
+## November 2023 · The renderer came first
+
+In this repository, Chen [assembled Counter in TypeScript](https://github.com/ouiliame/cwsc/blob/17e21b153f626b97277421ec7f06735430005d8a/src/index.ts) before he brought in the parser. That let him inspect the desired Rust modules while the source grammar was still changing.
+
+<Timeline entries={revisions.filter(r => r.date >= '2023-11' && r.date < '2026').map(r => ({...r, text:r.detail, url:r.source}))}/>
+
+The [November 24 crate generator](https://github.com/ouiliame/cwsc/commit/cce9f0fbf89788adae45e02b9d62be4fb93f9a5b) already targeted CosmWasm 1.5. In December the [KitchenSink driver](https://github.com/ouiliame/cwsc/blob/90a9bd697ec0d364129655f6ef890985c5ffbbbb/src/e2e.ts) connected a parsed contract to that model. The separation still matters. An edit to a message field affects the model even if the Rust printer stays the same.
+
+Chen’s [design essay](https://www.wcdc.io/writing/cwscript) describes two other experiments. Chevrotain exposed ambiguities in the grammar. Langium supplied editor services, but the compiler would have to work with Langium’s representation of linked documents.
+
+## 2026 · The example suite
+
+In February, the [TerraSwap examples](https://github.com/ouiliame/cwsc/commit/71a3f6914e128606d5ea141dd34ff32ab4878c77) exposed a scope problem. A name introduced inside a conditional could escape its block in translation. July’s changes added smaller files that isolate individual constructs, including callbacks and migration.
+
+<Timeline entries={revisions.filter(r => r.date >= '2026').map(r => ({...r, text:r.detail, url:r.source}))}/>
+
+A clean rebuild of [July 7](https://github.com/ouiliame/cwsc/commit/825a7e2bbb739f53d77bc44574a63e2cdf84016c) gives the following result. The [runner](https://github.com/ouiliame/cwsc/blob/825a7e2bbb739f53d77bc44574a63e2cdf84016c/scripts/spec-runner.sh) visits the top level of each source directory. The import library emits no crate. Two empty nested files sit outside its pattern.
+
+| July check | Result |
+| --- | ---: |
+| Example projects | 9 |
+| Source invocations | 34 |
+| Fresh crates that passed `cargo check` | 33 of 33 |
+| Crates containing `todo!()` | 9 |
+
+Counter shows the limit of that check. The [July decrement handler](https://github.com/ouiliame/cwsc/blob/825a7e2bbb739f53d77bc44574a63e2cdf84016c/examples/counter/src/Counter.cws#L23-L28) rejected zero and did nothing for a positive count. Rust compiled exactly that behavior.
+
+## December 2026 · Behavior tests
+
+The current [behavior test](/compiler/tests/) resets to 42, decrements and expects 41. The [inheritance test](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs) goes a step further. It checks whether a parent’s handler uses the child’s replacement function when it updates the count.
+
+The [TerraSwap tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/terraswap.rs) follow a transaction across a factory, a pair and a token. A success reply gives the pair its token address before the factory registers it. These tests use the contracts in `examples/terraswap`. The older sketches in `kitchen-sink` still contain incomplete translations.
+
+The [compatibility page](/status/) tracks the current suite. The [history of the notation](/inception/notation/) follows the parts of the language that changed between implementations.

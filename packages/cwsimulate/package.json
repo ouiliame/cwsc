@@ -1,0 +1,29 @@
+{
+  "name": "@cwscript/cwsimulate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./artifacts/*": "./artifacts/*"
+  },
+  "scripts": {
+    "artifacts": "bun scripts/artifacts.ts",
+    "verify": "bun scripts/artifacts.ts --verify",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "bun run verify && node --test tests/*.test.mjs && bun tests/compat.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "lint": "oxlint ."
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.1",
+    "@terran-one/cosmwasm-vm-js": "0.2.16"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "typescript": "5.9.3",
+    "@cwscript/engine": "workspace:*"
+  }
+}

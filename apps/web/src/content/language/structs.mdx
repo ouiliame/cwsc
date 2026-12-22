@@ -1,0 +1,28 @@
+---
+title: "Structs"
+description: "A struct gives each field a name and a type. The same definition can describe a message field, a stored value or a query result."
+order: 14
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Declaration and construction
+
+A brace declaration lists fields separated by commas. A parenthesized declaration with named fields also produces a record. When local variables have the field names, the constructor can use shorthand.
+
+<Sample name="Coordinates" />
+
+<Sample rust="coordinates" />
+
+## Field values
+
+In `Point { x, y }` each field takes the local of the same name. A field with a different source can use `name: expression` inside braces. The generated assignment makes both values explicit.
+
+<Sample rust="coordinates.save" />
+
+Function-style construction accepts positional arguments in field order or named arguments using `=`. The [methods example](/language/impl/) uses the positional form. A change in declaration order can silently change the meaning of a positional call when fields have the same type.
+
+## Inline records
+
+The grammar also admits a struct definition where it expects a type, including inside a state block or after a query arrow. The generator supplies a name for anonymous records, often the handler name followed by `Response`. An explicit name makes it easier to construct the same record in another handler.
+
+A field access uses a dot. A [binding pattern](/language/bindings/) can give several fields local names at once.

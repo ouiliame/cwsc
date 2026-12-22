@@ -1,0 +1,18 @@
+[
+  {
+    "code": "pub const COUNT: Item<u32> = Item::new(\"count\");",
+    "line": 22
+  },
+  {
+    "code": "pub fn instantiate_impl(\n    mut ctx: InstantiateCtx,\n    start: Option<u32>,\n) -> Result<Response, ContractError> {\n    let mut _response = Response::new();\n    COUNT.save(ctx.deps.storage, &(start.clone().unwrap_or(0)))?;\n    Ok(_response)\n}",
+    "line": 109
+  },
+  {
+    "code": "pub fn exec_increment_impl(mut ctx: ExecuteCtx) -> Result<Response, ContractError> {\n    let mut _response = Response::new();\n    COUNT.update(ctx.deps.storage, |mut c| -> StdResult<_> {\n        c += 1;\n        Ok(c)\n    })?;\n    Ok(_response)\n}",
+    "line": 117
+  },
+  {
+    "code": "pub fn query_count_impl(mut ctx: QueryCtx) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(&(COUNT.load(ctx.deps.storage)?))?);\n}",
+    "line": 125
+  }
+]

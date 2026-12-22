@@ -1,0 +1,40 @@
+---
+title: "Replies"
+description: "A reply handler runs when a submessage finishes with an outcome the caller requested."
+order: 33
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## A failed request
+
+The annotation requests an error callback. Its argument is the name after `reply.error`. The initializer writes an empty string first. A successful target call leaves that string alone.
+
+<Sample name="Callback" />
+
+## Dispatch by ID
+
+The generated entry point matches the returned ID. Here ID 1 selects `rejected`. An unknown ID produces a contract error.
+
+<Sample rust="callback" />
+
+The handler reads the error string from the result. The generated unwrap depends on the failure policy above.
+
+<Sample rust="callback.error" />
+
+## Result fields
+
+<ApiTable caption="Callback inputs"
+  columns={["Handler", "Values supplied by the reply"]}
+  rows={[
+    ["reply.success", "$events gives the emitted events. $data gives the returned bytes, or empty binary when the data field is absent."],
+    ["reply.error", "$error gives the failure text."]
+  ]} />
+
+Both receive `$env` and mutable storage. There is no `$info`. A handler that can see either outcome must avoid unconditionally reading a field specific to one outcome. The generated accessors can panic for the wrong result.
+
+## Identifier limits
+
+The compiler assigns named handlers IDs starting at 1 in the merged declaration order. [Inline replies](/language/submessages/) receive later IDs. An explicit numeric ID must match the generated table. A change in handler order can redirect it.
+
+[CosmWasm 1.5](/status/) has no caller-supplied reply payload. State can hold information that a later callback needs. A successful child’s response data is separate from that information.

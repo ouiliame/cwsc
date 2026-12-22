@@ -1,0 +1,16 @@
+{
+  "name": "@cwscript/grammar",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./index.mjs",
+  "scripts": {
+    "lint": "oxlint ."
+  },
+  "dependencies": {
+    "@cwscript/brand": "workspace:*"
+  },
+  "devDependencies": {
+    "shiki": "4.8.0"
+  }
+}

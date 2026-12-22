@@ -1,0 +1,5 @@
+import { Vesting } from "vesting";
+
+contract Grant extends Vesting {
+  query #cliff() -> U64 { return $state.cliff; }
+}

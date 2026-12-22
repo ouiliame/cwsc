@@ -1,0 +1,28 @@
+---
+title: "Closures"
+description: "A closure puts a small function directly inside an expression. Vertical bars enclose the parameters."
+order: 26
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## An expression body
+
+The closure here receives one element and returns twice its value. The result of the query is the JSON array `[2,4,6]`.
+
+<Sample name="Scale" />
+
+## Generated iterator
+
+The generator clones the collection, maps its elements and collects a vector. A fixed input length does not imply a fixed array result.
+
+<Sample rust="scale" />
+
+## Other forms
+
+An empty pair of bars declares no parameters. Parameters may have types after a colon. A block body can follow a return type introduced by `->`. The optional fallibility marker follows the closing bar.
+
+`filter` keeps elements that pass a predicate. `find` can return an absent value if no element passes. The [loop and closure fixture](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/ControlFlow.cws) shows both.
+
+## Failures inside a closure
+
+The compiler can unwrap a failed call inside a closure, including one passed to `map!`. That can panic instead of returning a contract error. An explicit [for loop](/language/control-flow/) keeps the call in the surrounding fallible handler.

@@ -1,0 +1,86 @@
+{
+  "access-roles": {
+    "init": {},
+    "execute": [
+      {"sender":"alice","msg":{"grant":{"account":"bob","role":"editor"}}},
+      {"sender":"bob","msg":{"write":{"text":"First edition"}}}
+    ],
+    "query": {"headline":{}},
+    "expected":"First edition"
+  },
+  "allowance": {
+    "init": {},
+    "execute": [
+      {"sender":"alice","msg":{"increase_allowance":{"spender":"bob","amount":"7"}}},
+      {"sender":"bob","msg":{"print":{"owner":"alice","pages":"4"}}}
+    ],
+    "query": {"allowance":{"owner":"alice","spender":"bob"}},
+    "expected":"3"
+  },
+  "cw20-base": {
+    "init": {"name":"Tickets","symbol":"TIX","decimals":0},
+    "execute": [
+      {"sender":"alice","msg":{"mint":{"recipient":"alice","amount":"30"}}},
+      {"sender":"alice","msg":{"transfer":{"recipient":"bob","amount":"7"}}}
+    ],
+    "query": {"balance":{"address":"bob"}},
+    "expected":{"balance":"7"}
+  },
+  "cw721-base": {
+    "init": {"name":"Prints","symbol":"INK"},
+    "execute": [
+      {"sender":"alice","msg":{"mint":{"token_id":"1","owner":"alice","token_uri":"print-1"}}},
+      {"sender":"alice","msg":{"transfer_nft":{"token_id":"1","recipient":"bob"}}}
+    ],
+    "query": {"owner_of":{"token_id":"1"}},
+    "expected":{"owner":"bob","token_uri":"print-1"}
+  },
+  "escrow": {
+    "init": {"recipient":"bob","arbiter":"admin","deadline":100},
+    "funds":[{"amount":"60","denom":"uatom"}],
+    "execute": [
+      {"sender":"admin","msg":{"release":{}}}
+    ],
+    "query":{"closed":{}},
+    "expected":true
+  },
+  "math": {
+    "init": {},
+    "execute": [],
+    "query":{"reams":{"sheets":"501"}},
+    "expected":"2"
+  },
+  "ownership": {
+    "init": {},
+    "execute": [
+      {"sender":"alice","msg":{"propose":{"account":"bob"}}},
+      {"sender":"bob","msg":{"accept":{}}}
+    ],
+    "query":{"owner":{}},
+    "expected":"bob"
+  },
+  "pausable": {
+    "init": {},
+    "execute": [
+      {"sender":"bob","msg":{"print":{}}},
+      {"sender":"alice","msg":{"pause":{}}}
+    ],
+    "query":{"paused":{}},
+    "expected":true
+  },
+  "splitter": {
+    "init": {"first":"bob","second":"admin","bps":"2500"},
+    "execute": [
+      {"sender":"alice","msg":{"split":{}},"funds":[{"amount":"11","denom":"uatom"}]}
+    ],
+    "query":{"preview":{"amount":"11"}},
+    "expected":"2"
+  },
+  "vesting": {
+    "init": {"beneficiary":"bob","cliff":10},
+    "funds":[{"amount":"97","denom":"uatom"}],
+    "execute": [],
+    "query":{"claimable":{}},
+    "expected":"0"
+  }
+}

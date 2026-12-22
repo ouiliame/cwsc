@@ -1,0 +1,49 @@
+---
+title: "Contracts"
+description: "A contract defines the messages a caller can send and the state each instance keeps between calls."
+order: 1
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+CosmWasm runs WebAssembly programs on a blockchain. One uploaded program can have many instances, each with its own address and storage.
+
+CWScript turns a `.cws` file into a Rust crate for [cosmwasm-std 1.5](/status/). Rust builds the WebAssembly module.
+
+## One definition
+
+The keyword `contract` takes a name and a block. Each handler declares both a message and its implementation. The hash introduces the message name. The dollar sign identifies values supplied by the execution context.
+
+<Sample name="Tally" />
+
+## A call from a client
+
+<ApiTable caption="One increment, from creation to query"
+  columns={["JSON input", "Handler", "Effect"]}
+  rows={[
+    ["{}", "Instantiate", "A new instance starts at 0."],
+    ["{\"increment\":{}}", "Execute", "The stored count becomes 1."],
+    ["{\"count\":{}}", "Query", "The client receives the JSON number 1."]
+  ]} />
+
+A client supplies an address and selects an entry point. [Instantiate](/language/instantiate/) creates the instance. [Execute](/language/execute/) and [query](/language/query/) use separate message types. A [helper function](/language/functions/) inside the block adds no public operation.
+
+## Generated messages
+
+Creation takes one record. Each execute handler adds a case to an enum. The dispatch code uses that same case to select the handler.
+
+<Sample rust="tally" />
+
+<Sample rust="tally.dispatch" />
+
+The query loads the updated count and returns it as JSON.
+
+<Sample rust="tally.read" />
+
+A parameter rename can change the JSON a client must send. A [state field](/language/state/) rename can change where the contract looks for existing data.
+
+## Source files
+
+Each file with a contract produces one crate. A file can also hold shared types or [imports](/language/imports/). The [inheritance rules](/language/inheritance/) explain which contract the compiler selects when a file defines several.
+
+This reference draws on [William Chen’s language guide](https://github.com/ouiliame/cwscript-docs/tree/fd3901cfe43f69d3ce6de495d215905d4fb01b15/docs/lang). [Yogesh Dabral](https://github.com/ouiliame/cwscript-docs/commit/1a3ee77f21b5bdc1b58dc02f0cc140618084a57e) set up the original documentation site. The [compiler and tooling credits](/credits/) cover the separate repositories.

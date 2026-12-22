@@ -1,0 +1,17 @@
+This press pays 3 prints per unit of ink. Bob sends 2 units and gets nothing back. The bank shows 6 prints at the desk.
+
+Each call has its own sender. Bob calls the desk, then the desk calls the press. At the press, `$info.sender` identifies the desk.
+
+The desk must tell the press who should receive the prints.
+
+## Task
+
+Bob should receive his 6 prints. When Eve buys with 1 unit, her 3 prints should go to Eve. The desk’s print balance should remain zero.
+
+## Hint
+
+`Request.#Swap` needs the buyer’s address as a string. The incoming sender is an `Addr`. The call `String(address)` converts an address to text.
+
+## What Rust sees
+
+The compiler fills the `buyer` field of `Request::Swap` before serialization. The press validates that string with `addr_validate` before the bank transfer.

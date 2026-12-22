@@ -1,0 +1,79 @@
+---
+title: "Status and compatibility"
+description: "CWScript generates Rust for cosmwasm-std 1.5. This is an older target. The compiler does not support CosmWasm 2.x or later."
+label: "Status"
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Target version
+
+The [manifest template](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/rust/crate.ts) requests `~1.5.0`. Cargo can select patches within 1.5. The `cosmwasm_1_3` feature enables a set of chain capabilities. The [native tests](https://github.com/ouiliame/cwsc/tree/HEAD/packages/compiler/tests/behavior) use `cosmwasm-std` 1.5.11 and `cw-multi-test` 0.20.1.
+
+## Submessages in 1.5
+
+A [reply annotation](/language/annotations/) asks the host to call this contract if a request fails. The generated `SubMsg` shows why a port would require changes to the Rust generator.
+
+<Sample name="Callback" />
+
+<Sample rust="callback.send" />
+
+## What changed in 2.0
+
+The [official 1.5 to 2.0 migration notes](https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200) describe the changes that affect this output and its tests.
+
+<ApiTable caption="Changes from CosmWasm 1.5 to 2.0"
+  columns={["Area", "Change in 2.0"]}
+  rows={[
+    ["Submessages", "SubMsg gained a payload field that comes back in Reply. An empty payload preserves the earlier behavior."],
+    ["Addresses", "Addr no longer compares directly with a string slice. Validated inputs in tests need Bech32 addresses."],
+    ["Arithmetic", "Multiplication of Uint128 or Uint256 by a decimal needs an explicit rounding operation such as mul_floor."],
+    ["Features", "ibc3 became the default. Code that relied on it to enable stargate may need that feature explicitly. The old backtraces feature was removed."]
+  ]} />
+
+A [contract migration](/language/migrate/) upgrades one stored instance. It does not change which Rust library the compiler targets.
+
+## Current example suite
+
+The [spec runner](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/scripts/spec-runner.sh) checks only the manifest paths printed by the current build. It runs `rustfmt --check` and `cargo check` on each crate.
+
+<ApiTable caption="Results for the repository examples"
+  columns={["Scope", "Verified result"]}
+  rows={[
+    ["Sources", "35 files across 9 projects. Two files supply shared definitions."],
+    ["Generated crates", "All 33 passed the Rust checks."],
+    ["Translation coverage", "27 had no detected placeholders. 6 produced warnings for partial output."],
+    ["Behavior", "Native tests exercise 8 generated contracts through simulated chain calls."],
+    ["WebAssembly", "The same 8 contracts built as release modules and passed import and export checks."]
+  ]} />
+
+### Partial output
+
+Three [language fixtures](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/cwsproject.json) allow incomplete translations for external operations. They are `Annotations`, `CrossContract` and `Utilities`. The [kitchen-sink project](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/kitchen-sink/cwsproject.json) also opts in for `KitchenSink`, `TerraswapPair` and `TerraswapToken`.
+
+The separate [TerraSwap project](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/examples/terraswap) generates a factory, pair and token without detected placeholders. Its [behavior tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/terraswap.rs) exercise pair creation, swaps in both directions, withdrawal and rollback on failed operations.
+
+### Runtime coverage
+
+The [remaining native tests](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/tests/behavior/tests/contracts.rs) cover Counter owner checks, AtomicSwap refunds, selected CW20 and CW721 operations and an inherited handler that uses a child’s override. These examples implement subsets of the token standards.
+
+Cargo can accept a placeholder that panics when reached. The native tests exercise particular paths. The [Wasm checks](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/scripts/check-wasm.ts) inspect built modules. Neither suite runs the Wasm in a chain VM.
+
+## July 2026 baseline
+
+A clean rebuild of [revision 825a7e2](https://github.com/ouiliame/cwsc/commit/825a7e2bbb739f53d77bc44574a63e2cdf84016c) reproduced 34 successful top-level source runs and 33 crates that passed Cargo. One input supplied definitions only. The old script skipped two empty nested files. Nine generated crates contained `todo!()` calls.
+
+## Reproduction
+
+These commands run from a checkout after [installation](/learn/install/). The sample scripts also require Node 22.12 or later. The last command requires the Wasm target.
+
+```bash
+bun run build
+bun run test
+bun run spec
+node apps/web/scripts/check-samples.mjs reference
+node apps/web/samples/reference/verify.mjs
+bun run test:wasm
+```
+
+The sample checks compile the reference project and compare its displayed Rust and errors with fresh output. The [playground](/playground/) only compiles one source file at a time and cannot run Cargo. The [repository status](https://github.com/ouiliame/cwsc/blob/HEAD/STATUS.md) links individual features to tests.

@@ -1,0 +1,12 @@
+contract TokenView {
+  state { token: Addr }
+
+  #instantiate(token: String) {
+    $state.token = Addr.validate!(token);
+  }
+
+  query #supply() -> U128 {
+    let info = query! Cw20($state.token).#token_info();
+    return info.total_supply;
+  }
+}

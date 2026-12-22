@@ -1,0 +1,13 @@
+contract Dispatch {
+  state { delivered: Bool }
+
+  #instantiate(target: String, request: Binary) {
+    $state.delivered = false;
+    send Wasm::Execute {
+      contract_addr: target,
+      msg: request
+    } reply(env, events, data) on success {
+      $state.delivered = true;
+    }
+  }
+}

@@ -1,0 +1,8 @@
+---
+interface Props { file: string; line: number; column: number; severity?: 'warning' | 'error'; message: string; source: string }
+const { file, line, column, severity = 'error', message, source } = Astro.props;
+---
+<figure class="diagnostic">
+  <figcaption><strong>{severity}</strong> {file}:{line}:{column}</figcaption>
+  <pre>{source + '\n' + ' '.repeat(column - 1) + '^ ' + message}</pre>
+</figure>

@@ -1,0 +1,11 @@
+contract Limit {
+  state {
+    limit: U32;
+    explicit: Bool;
+  }
+
+  #instantiate(limit: U32?) {
+    $state.explicit = limit?;
+    $state.limit = limit ?? 10;
+  }
+}

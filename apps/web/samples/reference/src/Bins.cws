@@ -1,0 +1,16 @@
+contract Bins {
+  state {
+    tags: #{String => U32};
+    ratings: [U8; 2];
+    labels: String[];
+    pair: (U32, String);
+    counts[(U32, U32)]: U64;
+  }
+
+  #instantiate() {
+    $state.tags = #{"archived" => 0};
+    $state.ratings = [1, 2];
+    $state.labels = ["first", "last"];
+    $state.pair = [7, "seven"];
+  }
+}

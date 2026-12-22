@@ -1,0 +1,15 @@
+This edition has a limit of 10 sheets. The printer has already made 8. An order for 3 would push the total to 11, even though the order itself fits under the limit.
+
+The handler writes the new count before checking it. The chain only keeps those changes if the transaction succeeds. On error it restores the earlier state, a rollback visible in the trace.
+
+## Task
+
+An order that would exceed 10 must return `RunFull`. After the rejected order for 3, the printer should still be able to take an order for 2.
+
+## Hint
+
+`copies` is the size of this order. After `+=`, the saved count includes every order so far.
+
+## What Rust sees
+
+`COUNT.update` runs before the conditional `return Err(...)`. The simulated chain rolls back that update. The generated Rust has no second write to restore 8.

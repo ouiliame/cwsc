@@ -1,28 +1,15 @@
 {
-  "include": ["src", "types", "scripts"],
-  "exclude": ["/node_modules/", "./src/**/*.test.ts"],
   "compilerOptions": {
-    "allowSyntheticDefaultImports": true,
-    "alwaysStrict": true,
-    "baseUrl": "./",
-    "declaration": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "esModuleInterop": true,
-    "lib": ["es2020"],
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "strict": true,
     "noFallthroughCasesInSwitch": true,
-    "noImplicitAny": true,
     "noImplicitReturns": true,
-    "noImplicitThis": true,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "downlevelIteration": true,
-    "outDir": "dist",
-    "rootDir": "src",
-    "sourceMap": true,
-    "strictFunctionTypes": true,
-    "strictNullChecks": true,
-    "strictPropertyInitialization": true,
-    "target": "es2020"
-  }
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "files": []
 }

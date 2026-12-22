@@ -1,0 +1,34 @@
+---
+title: Messages and handlers
+label: Messages
+order: 2
+description: A handler declares what a caller may send and what the contract will do with it. The two share a name.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+## One request in Rust
+
+A client sends `{"reset":{"count":42}}`. In a conventional Rust contract the outer key selects a case of an enum. The fields inside that case specify the arguments. A match in the execute entry point decides what to do with them.
+
+These are the corresponding pieces of Counter’s generated Rust.
+
+<Pair id="reset" view="rust" item={0}/>
+<Pair id="reset" view="rust" item={1}/>
+
+The case holds data. The match arm sends it to a function. The sender comes in separately, inside `ctx`. Rust lets an author keep the enum in a package shared with clients and give the function a completely different name.
+
+## One declaration in CWScript
+
+Chen’s [2021 specification](https://github.com/Terran-One/.CWScript-old/blob/ee9e601464512408fcaccae5c79b27d87531ba9a/spec.md) describes deriving message variants from handlers. Here the same parameter list produces the field above and the argument of the implementation below.
+
+<Pair id="reset" item={2}/>
+
+There is no separate list to update when an author adds a parameter. An editor can also find the public operations by looking for handler definitions. A private helper written with `fn` adds no message.
+
+## The cost of a rename
+
+A source rename from `reset` to `clear` would change the JSON key. Existing clients would keep sending the old message. The compiler can update both sides of the Rust match perfectly and still break those clients.
+
+When the external name needs to stay stable, the public handler can keep its original name and call a private helper. A regression test that sends the original JSON protects a property that recompiling client and contract together can miss.
+
+The [compiler guide](/compiler/generation/) shows the data structure shared by the message and its dispatcher.

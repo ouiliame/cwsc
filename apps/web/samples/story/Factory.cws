@@ -1,0 +1,23 @@
+contract Factory {
+  state { created: Bool }
+
+  #instantiate() {
+    $state.created = false;
+  }
+
+  exec #create(code_id: U64, init: Binary) {
+    @reply.success(ready)
+    exec! Wasm.#instantiate(
+      admin=None, code_id=code_id,
+      msg=init, funds=[], label="child"
+    );
+  }
+
+  reply.success ready() {
+    $state.created = true;
+  }
+
+  query #created() -> Bool {
+    return $state.created;
+  }
+}

@@ -1,0 +1,5 @@
+import { Cw20Base } from "cw20-base";
+
+contract Tickets extends Cw20Base {
+  query #issued() -> U128 { return $state.info.total_supply; }
+}

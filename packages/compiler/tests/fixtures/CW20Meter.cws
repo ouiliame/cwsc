@@ -1,0 +1,42 @@
+contract CW20Meter {
+  state {
+    count: U128
+    backup: U128?
+    values[String]: U128
+    caught: Bool
+  }
+  error Message()
+
+  #instantiate() {}
+
+  query #count() -> U128 { return $state.count ?? 7; }
+  query #present() -> Bool { return $state.backup?; }
+  query #chain() -> U128 { return $state.count ?? $state.backup ?? $state.values["old"] ?? 9; }
+  query #lazy() -> U128 { return ($state.count) ?? $state.values["missing"]; }
+  query #required() -> U128 { return $state.count; }
+  query #caught() -> Bool { return $state.caught ?? false; }
+
+  exec #set(value: U128, old: U128?) {
+    if $info.sender != $env.contract.address { fail! "Only the contract may set the count"; }
+    $state.count = value;
+    $state.backup = old;
+  }
+
+  exec #advance() {
+    $state.count = ($state.count ?? 0) + 1;
+    $state.count += $state.values["old"] ?? 2;
+  }
+  exec #reset() { exec! $.#set(old=4, value=0); }
+  exec #clear() { $state.count.remove!(); }
+  exec #delegate() { delegate_exec! #set(5); }
+  exec #reject() { fail! "Rejected"; }
+  exec #attempt() {
+    @reply.error(recover)
+    exec! $.#reject();
+  }
+  reply.error recover() { $state.caught = true; }
+  exec #upgrade(target: Addr, code_id: U64, payload: Binary) {
+    exec! Wasm.#migrate(msg=payload, contract_addr=target, new_code_id=code_id);
+  }
+  migrate() { $state.values["old"] = $state.count ?? 11; }
+}

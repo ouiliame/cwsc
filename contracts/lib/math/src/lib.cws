@@ -1,0 +1,28 @@
+contract RatioMath {
+  error ZeroDenominator()
+
+  fn floor_ratio!(value: U128, n: U128, d: U128) -> U128 {
+    if d == 0 { fail! ZeroDenominator(); }
+    return value.multiply_ratio!(n, d);
+  }
+
+  fn ceil_ratio!(value: U128, n: U128, d: U128) -> U128 {
+    let floor = floor_ratio!(value, n, d);
+    if floor.full_mul(d) < value.full_mul(n) {
+      return floor.add!(U128(1));
+    }
+    return floor;
+  }
+
+  #instantiate() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+  }
+
+  query #floor(value: U128, n: U128, d: U128) -> U128 {
+    return floor_ratio!(value, n, d);
+  }
+
+  query #ceil(value: U128, n: U128, d: U128) -> U128 {
+    return ceil_ratio!(value, n, d);
+  }
+}

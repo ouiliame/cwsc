@@ -1,0 +1,19 @@
+---
+import { asset, href } from '@/utils/site';
+import { plates } from '@/generated/site.json';
+interface Props { path: string; fallback?: string }
+const { path, fallback } = Astro.props;
+type Art = { file: string; alt: string; caption: string };
+const library = plates as Record<string, Art>;
+const aliases: Record<string, string> = {
+  'learn/overview': 'messages', 'language/contracts': 'language',
+  design: 'problem', 'language/execute': 'messages', 'language/try': 'errors',
+  'compiler/tests': 'tests', home: 'hero',
+};
+const plate = library[path] || library[aliases[path]] || library[path.split('/').at(-1)!];
+const url = plate ? href(plate.file) : (fallback && asset(fallback));
+---
+{url && <figure class:list={['illustration', { catalog: plate }]}>
+  <img src={url} alt={plate?.alt || ''} fetchpriority={path === 'home' ? 'high' : 'auto'}/>
+  {plate?.caption && <figcaption>{plate.caption}</figcaption>}
+</figure>}

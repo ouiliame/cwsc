@@ -1,0 +1,29 @@
+---
+title: "Errors and failure"
+description: "A contract can report an error with a name and fields. A fail! expression ends the current call with that error."
+label: "Errors"
+order: 27
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## A named error
+
+The form `error Name(fields)` uses typed parameters. An error without fields has empty parentheses. The example rejects an initial value below 5 and records the required minimum in the error.
+
+<Sample name="Threshold" />
+
+## Generated error type
+
+A named error becomes a variant of `ContractError`. The compiler also generates a variant for standard CosmWasm errors, including failures from storage operations.
+
+<Sample rust="threshold" />
+
+<Sample rust="threshold.fail" />
+
+The Rust value carries `minimum`. The generated display text here contains only the variant name. A client receiving error text cannot count on receiving every field.
+
+## Text and propagation
+
+A [string](/language/strings/) after `fail!` becomes a contract error that displays the supplied text. A [fallible helper](/language/functions/) can pass that error to its caller. A [try block](/language/try/) can handle a selected local error.
+
+The result of an outgoing execute message arrives after the current handler returns. A local catch cannot handle a later failure in another contract. That case needs a [submessage](/language/submessages/) with an error reply.

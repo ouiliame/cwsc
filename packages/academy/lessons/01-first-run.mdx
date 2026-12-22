@@ -1,0 +1,15 @@
+Our print shop keeps a sheet count on a simulated blockchain, a shared record of changes. The program that handles messages on the chain is a smart contract.
+
+The `#` marks a message handler. The chain calls `#instantiate` once to create a counter. Its assignment to `$state.count` saves a number between calls. A query reads it back.
+
+## Task
+
+We’ve printed 10 sheets. The counter should start at `10`. Each run creates a fresh counter and asks for its count.
+
+## Hint
+
+The first message comes from a test account, `alice`. It creates the counter at `contract0`. The trace shows the first write to `count`. Only the number on that line needs to change.
+
+## What Rust sees
+
+CWScript generates Rust for `cosmwasm-std 1.5`. CosmWasm runs the compiled program as WebAssembly. Here the simulator runs CWScript directly. Rust stores `count: U32` as a 32-bit unsigned integer, a whole number from 0 to 4,294,967,295.

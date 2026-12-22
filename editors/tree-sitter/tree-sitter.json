@@ -1,0 +1,17 @@
+{
+  "grammars": [
+    {
+      "name": "cwscript",
+      "scope": "source.cwscript",
+      "file-types": ["cws"],
+      "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^(cws|cwscript)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "links": { "repository": "https://github.com/ouiliame/cwsc" }
+  }
+}

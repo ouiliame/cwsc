@@ -1,0 +1,28 @@
+---
+title: "Instantiate"
+description: "CosmWasm calls #instantiate once for each new instance. Its parameters describe the JSON object the creator supplies."
+order: 5
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Creation message
+
+The special name `#instantiate` takes a parameter list and a body. The caller can supply `{"start":42}` or omit the optional field with `{}`. The initial owner comes from the chain.
+
+<Sample name="Clock" />
+
+## Generated Rust
+
+The compiler turns the parameter list into a struct. There is no outer `instantiate` key in the JSON.
+
+<Sample rust="clock" />
+
+The handler sees [sender information and the environment](/language/context/) separately from the message. It saves the sender and uses the block height only when the caller omitted the start value or supplied `null`. An explicit zero remains zero.
+
+<Sample rust="clock.save" />
+
+## Initialization limits
+
+The declaration of an item supplies no default. Any [state](/language/state/) that later handlers load unconditionally needs a value first.
+
+A [migration](/language/migrate/) runs against existing storage. It does not rerun this initializer. A contract that creates another instance requests that operation through an [outgoing Wasm message](/language/annotations/).

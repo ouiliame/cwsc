@@ -1,0 +1,17 @@
+contract Steps {
+  state { n: U32 }
+
+  #instantiate() { $state.n = 0; }
+
+  fn bump!(mut $state, by: U32) {
+    $state.n += by;
+  }
+
+  fn current!($state) -> U32 {
+    return $state.n;
+  }
+
+  exec #advance() { $.bump!(1); }
+
+  query #count() -> U32 { return $.current!(); }
+}

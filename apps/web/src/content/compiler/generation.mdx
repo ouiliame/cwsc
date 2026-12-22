@@ -1,0 +1,62 @@
+---
+title: Rust generation
+label: Rust generation
+order: 4
+description: The generator uses the reset declaration twice. Its signature determines a message variant and its statements determine the code that runs after dispatch.
+---
+import Code from '@/components/Code.astro'
+import Tabs from '@/components/Tabs.astro'
+import Pair from '@/content/compiler/_Pair.astro'
+import { trace } from '@/content/compiler/_evidence.json'
+
+## The declaration index
+
+[`indexContractNodes`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/contract-to-cg.ts) groups declarations by kind. This projection keeps the names in four of Counter’s lists, in source order.
+
+<Code lang="json" title="Counter · selected index entries" code={JSON.stringify(trace.index, null, 2)}/>
+
+That distinction between lists matters. The state field `count` and the query `#count` can share a spelling without competing for a slot. The initializer has its own slot outside these lists.
+
+## The generation model
+
+[`contractAstToCg`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/contract-to-cg.ts) converts the index into a model of Rust modules. At this point, the optional type from the parser has become a Rust type name. The generator has also chosen the storage handles.
+
+<Tabs name="Rust module model" labels={['Reset variant', 'Storage']}>
+  <Code slot="panel0" lang="json" title="msgMod.execMsg.variants · reset" code={JSON.stringify(trace.variant, null, 2)}/>
+  <Code slot="panel1" lang="json" title="stateMod.stateFields" code={JSON.stringify(trace.storage, null, 2)}/>
+</Tabs>
+
+The generator strips the hash sign. It keeps the function name `reset` and gives the enum case the Rust spelling `Reset`. Both retain the same parameter list.
+
+## Message and dispatch
+
+The [message builder](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/cg.ts) prints a variant for each execute handler. Counter has three. Only one takes a parameter.
+
+<Pair id="reset" view="rust" item={0}/>
+
+The exported `execute` function builds an execution context and matches on the decoded message. The reset arm moves the number out of the variant and passes it to the implementation.
+
+<Pair id="reset" view="rust" item={1}/>
+
+## The block visitor
+
+The [block visitor](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) translates the conditional and assignment. The implementation model already contains this Rust text before the surrounding function exists.
+
+<Code lang="rust" title="execImplFns · reset body" code={trace.body}/>
+
+The comparison now reads the address from persistent storage. The early return constructs a variant of the generated contract error. On the remaining path the number gets its default before the save.
+
+## The crate writer and formatter
+
+[`CgContractCrate.build`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/cg.ts) assembles the modules. The implementation builder adds the function signature and a response accumulator around the block. The [formatter](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/rust/format.ts) runs rustfmt as WebAssembly with the Rust 2021 edition.
+
+<Tabs name="Reset before and after rustfmt" labels={['Before rustfmt', 'After rustfmt']}>
+  <Code slot="panel0" lang="rust" title="Raw module text" code={trace.raw}/>
+  <Pair slot="panel1" id="reset" view="rust" item={2}/>
+</Tabs>
+
+The raw excerpt retains the renderer’s indentation. The trace formats the entire file, then checks it against [`compileFile`](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/compiler.ts). The browser and CLI use that same function. Its successful result has these file keys.
+
+<Code lang="json" title="Object.keys(files).sort()" code={JSON.stringify(trace.files, null, 2)}/>
+
+The CLI checks all sources in a project before it writes those files. If a source fails, an earlier crate can still exist on disk. The [test runner](/compiler/tests/) uses the manifest paths printed by the successful build it just ran.

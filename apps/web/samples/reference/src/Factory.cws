@@ -1,0 +1,17 @@
+contract Factory {
+  state { child: String }
+
+  #instantiate(code_id: U64, init: Binary) {
+    @gas_limit(5000000)
+    @reply.success(created)
+    exec! Wasm.#instantiate(
+      admin=None, code_id=code_id,
+      msg=init, funds=[], label="child"
+    );
+  }
+
+  reply.success created() {
+    let result = Wasm.#instantiate.parse_response!($data);
+    $state.child = result.contract_address;
+  }
+}

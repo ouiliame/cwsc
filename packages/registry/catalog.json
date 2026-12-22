@@ -1,0 +1,434 @@
+[
+  {
+    "archive": {
+      "name": "access-roles",
+      "version": "0.1.1",
+      "description": "Grant and revoke named permissions for individual accounts.",
+      "dependencies": {
+        "ownership": "^0.1.0"
+      },
+      "files": {
+        "src/lib.cws": "import { Ownership } from \"ownership\";\n\ncontract AccessRoles extends Ownership {\n  state { grants[[Addr, String]]: Bool }\n\n  error MissingRole()\n\n  exec #grant(account: String, role: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if role.is_empty() { fail! \"Empty role\"; }\n    let member = Addr.validate!(account);\n    $state.grants[[member, role]] = true;\n  }\n\n  exec #revoke(account: String, role: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    let member = Addr.validate!(account);\n    $state.grants[[member, role]].remove!();\n  }\n\n  query #has_role(account: String, role: String) -> Bool {\n    let member = Addr.validate!(account);\n    return $state.grants[[member, role]] ?? false;\n  }\n}\n",
+        "README.md": "The owner grants a role with #grant(account, role). Each account can hold several roles. Role names are case sensitive. A missing grant counts as false.\n\nIn the bulletin, only accounts with the editor role can change the headline. Even the owner needs that grant to write. A transfer of ownership preserves existing grants.\n",
+        "example.cws": "import { AccessRoles } from \"access-roles\";\n\ncontract Bulletin extends AccessRoles {\n  state { headline: String }\n\n  exec #write(text: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let editor = $state.grants[[$info.sender, \"editor\"]] ?? false;\n    if not editor { fail! MissingRole(); }\n    $state.headline = text;\n  }\n\n  query #headline() -> String { return $state.headline ?? \"\"; }\n}\n"
+      }
+    },
+    "sha256": "38a8a9f23b0a6ed68721a92787e9b4072cf3715472e82b0f4fcd2f15317ba79c",
+    "api": [
+      "#instantiate()",
+      "exec #propose(account: String)",
+      "exec #cancel()",
+      "exec #accept()",
+      "query #owner() -> Addr",
+      "query #pending() -> Bool",
+      "exec #grant(account: String, role: String)",
+      "exec #revoke(account: String, role: String)",
+      "query #has_role(account: String, role: String) -> Bool"
+    ],
+    "tests": [
+      "roles_are_independent_and_revocable"
+    ],
+    "studio": "contract Ownership {\n  state {\n    owner: Addr\n    nominee: Addr\n  }\n\n  error OwnerOnly()\n  error NoOffer()\n  error NomineeOnly()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n  }\n\n  exec #propose(account: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee = Addr.validate!(account);\n  }\n\n  exec #cancel() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee.remove!();\n  }\n\n  exec #accept() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.nominee? { fail! NoOffer(); }\n    if $info.sender != $state.nominee { fail! NomineeOnly(); }\n    $state.owner = $info.sender;\n    $state.nominee.remove!();\n  }\n\n  query #owner() -> Addr { return $state.owner; }\n\n  query #pending() -> Bool { return $state.nominee?; }\n}\n\ncontract AccessRoles extends Ownership {\n  state { grants[[Addr, String]]: Bool }\n\n  error MissingRole()\n\n  exec #grant(account: String, role: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if role.is_empty() { fail! \"Empty role\"; }\n    let member = Addr.validate!(account);\n    $state.grants[[member, role]] = true;\n  }\n\n  exec #revoke(account: String, role: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    let member = Addr.validate!(account);\n    $state.grants[[member, role]].remove!();\n  }\n\n  query #has_role(account: String, role: String) -> Bool {\n    let member = Addr.validate!(account);\n    return $state.grants[[member, role]] ?? false;\n  }\n}\n\ncontract Bulletin extends AccessRoles {\n  state { headline: String }\n\n  exec #write(text: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let editor = $state.grants[[$info.sender, \"editor\"]] ?? false;\n    if not editor { fail! MissingRole(); }\n    $state.headline = text;\n  }\n\n  query #headline() -> String { return $state.headline ?? \"\"; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "allowance",
+      "version": "0.1.0",
+      "description": "Track a spending limit for each owner and delegate.",
+      "dependencies": {},
+      "files": {
+        "src/lib.cws": "contract Allowance {\n  state { limits[[Addr, Addr]]: U128 }\n\n  error InsufficientAllowance()\n  error ZeroAmount()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n  }\n\n  exec #increase_allowance(spender: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let delegate = Addr.validate!(spender);\n    let current = $state.limits[[$info.sender, delegate]] ?? 0;\n    $state.limits[[$info.sender, delegate]] = current.add!(amount);\n  }\n\n  exec #decrease_allowance(spender: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let delegate = Addr.validate!(spender);\n    let current = $state.limits[[$info.sender, delegate]] ?? 0;\n    $state.limits[[$info.sender, delegate]] = current.saturating_sub(amount);\n  }\n\n  fn spend!(mut $state, owner: Addr, delegate: Addr, amount: U128) {\n    if amount == 0 { fail! ZeroAmount(); }\n    let current = $state.limits[[owner, delegate]] ?? 0;\n    if current < amount { fail! InsufficientAllowance(); }\n    $state.limits[[owner, delegate]] = current - amount;\n  }\n\n  query #allowance(owner: String, spender: String) -> U128 {\n    let account = Addr.validate!(owner);\n    let delegate = Addr.validate!(spender);\n    return $state.limits[[account, delegate]] ?? 0;\n  }\n}\n",
+        "README.md": "An account raises a delegate’s limit with #increase_allowance or lowers it with #decrease_allowance. A reduction larger than the outstanding limit clears it. The limits have no expiry.\n\nThe child contract calls spend! with the authenticated sender as the delegate. A rejected spend leaves the previous limit intact. The print budget counts pages. The CW20 base uses the same helper before it transfers tokens.\n",
+        "example.cws": "import { Allowance } from \"allowance\";\n\ncontract PrintBudget extends Allowance {\n  exec #print(owner: String, pages: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let account = Addr.validate!(owner);\n    $.spend!(account, $info.sender, pages);\n  }\n}\n"
+      }
+    },
+    "sha256": "b905a9cb53619c30d00ff69f270e258d8047c35a96128ec9ac5bb32c4c77ec3f",
+    "api": [
+      "#instantiate()",
+      "exec #increase_allowance(spender: String, amount: U128)",
+      "exec #decrease_allowance(spender: String, amount: U128)",
+      "fn spend!(mut $state, owner: Addr, delegate: Addr, amount: U128)",
+      "query #allowance(owner: String, spender: String) -> U128"
+    ],
+    "tests": [
+      "spending_is_scoped_to_the_delegate"
+    ],
+    "studio": "contract Allowance {\n  state { limits[[Addr, Addr]]: U128 }\n\n  error InsufficientAllowance()\n  error ZeroAmount()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n  }\n\n  exec #increase_allowance(spender: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let delegate = Addr.validate!(spender);\n    let current = $state.limits[[$info.sender, delegate]] ?? 0;\n    $state.limits[[$info.sender, delegate]] = current.add!(amount);\n  }\n\n  exec #decrease_allowance(spender: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let delegate = Addr.validate!(spender);\n    let current = $state.limits[[$info.sender, delegate]] ?? 0;\n    $state.limits[[$info.sender, delegate]] = current.saturating_sub(amount);\n  }\n\n  fn spend!(mut $state, owner: Addr, delegate: Addr, amount: U128) {\n    if amount == 0 { fail! ZeroAmount(); }\n    let current = $state.limits[[owner, delegate]] ?? 0;\n    if current < amount { fail! InsufficientAllowance(); }\n    $state.limits[[owner, delegate]] = current - amount;\n  }\n\n  query #allowance(owner: String, spender: String) -> U128 {\n    let account = Addr.validate!(owner);\n    let delegate = Addr.validate!(spender);\n    return $state.limits[[account, delegate]] ?? 0;\n  }\n}\n\ncontract PrintBudget extends Allowance {\n  exec #print(owner: String, pages: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let account = Addr.validate!(owner);\n    $.spend!(account, $info.sender, pages);\n  }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "cw20-base",
+      "version": "0.1.1",
+      "description": "Issue fungible tokens and transfer them directly or through an allowance.",
+      "dependencies": {
+        "allowance": "^0.1.0"
+      },
+      "files": {
+        "src/lib.cws": "import { Allowance } from \"allowance\";\n\ncontract Cw20Base extends Allowance {\n  struct TokenInfo(name: String, symbol: String, decimals: U8, total_supply: U128)\n  struct Balance(balance: U128)\n  enum Hook { #Receive(sender: String, amount: U128, msg: Binary) }\n\n  state {\n    minter: Addr\n    info: TokenInfo\n    balances[Addr]: U128\n  }\n\n  error MinterOnly()\n  error InsufficientBalance()\n  event Transfer(from: Addr, to: Addr, amount: U128)\n\n  #instantiate(name: String, symbol: String, decimals: U8) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if decimals > 18 { fail! \"Too many decimals\"; }\n    $state.minter = $info.sender;\n    $state.info = TokenInfo(name, symbol, decimals, 0);\n  }\n\n  fn debit!(mut $state, account: Addr, amount: U128) {\n    if amount == 0 { fail! ZeroAmount(); }\n    let held = $state.balances[account] ?? 0;\n    if held < amount { fail! InsufficientBalance(); }\n    $state.balances[account] = held - amount;\n  }\n\n  exec #mint(recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.minter { fail! MinterOnly(); }\n    if amount == 0 { fail! ZeroAmount(); }\n    let to = Addr.validate!(recipient);\n    let supply = $state.info.total_supply;\n    $state.info.total_supply = supply.add!(amount);\n    $state.balances[to] += amount;\n  }\n\n  exec #burn(amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $.debit!($info.sender, amount);\n    $state.info.total_supply -= amount;\n  }\n\n  exec #transfer(recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let to = Addr.validate!(recipient);\n    $.debit!($info.sender, amount);\n    $state.balances[to] += amount;\n    emit Transfer($info.sender, to, amount);\n  }\n\n  exec #transfer_from(owner: String, recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let from = Addr.validate!(owner);\n    let to = Addr.validate!(recipient);\n    $.spend!(from, $info.sender, amount);\n    $.debit!(from, amount);\n    $state.balances[to] += amount;\n    emit Transfer(from, to, amount);\n  }\n\n  exec #send(contract: String, amount: U128, msg: Binary) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let to = Addr.validate!(contract);\n    $.debit!($info.sender, amount);\n    $state.balances[to] += amount;\n    let hook = Hook.#Receive(String($info.sender), amount, msg);\n    exec! Wasm.#execute(to, serialize!(hook));\n    emit Transfer($info.sender, to, amount);\n  }\n\n  query #balance(address: String) -> Balance {\n    let account = Addr.validate!(address);\n    let held = $state.balances[account] ?? 0;\n    return Balance(held);\n  }\n\n  query #token_info() -> TokenInfo { return $state.info; }\n}\n",
+        "README.md": "The creator is the sole minter. Supply starts at zero. The minter can issue units with #mint. Holders can transfer or burn them. Amounts are decimal strings in JSON. The decimals field only affects display.\n\nAn approved spender uses #transfer_from. The transaction rolls back its allowance debit if the owner lacks tokens. The #send handler includes a binary message for the receiving contract.\n\nThis teaching subset follows the token example in contracts/examples/terraswap. It omits expiring approvals, account enumeration and marketing metadata. The allowance query returns the remaining amount directly. A client that expects the full CW20 schema needs an adapter.\n",
+        "example.cws": "import { Cw20Base } from \"cw20-base\";\n\ncontract Tickets extends Cw20Base {\n  query #issued() -> U128 { return $state.info.total_supply; }\n}\n"
+      }
+    },
+    "sha256": "227a812a7e7b392779bec740f892f4426c7f1e7e14c9bc24573e7b106d0a28c0",
+    "api": [
+      "#instantiate(name: String, symbol: String, decimals: U8)",
+      "exec #increase_allowance(spender: String, amount: U128)",
+      "exec #decrease_allowance(spender: String, amount: U128)",
+      "fn spend!(mut $state, owner: Addr, delegate: Addr, amount: U128)",
+      "query #allowance(owner: String, spender: String) -> U128",
+      "fn debit!(mut $state, account: Addr, amount: U128)",
+      "exec #mint(recipient: String, amount: U128)",
+      "exec #burn(amount: U128)",
+      "exec #transfer(recipient: String, amount: U128)",
+      "exec #transfer_from(owner: String, recipient: String, amount: U128)",
+      "exec #send(contract: String, amount: U128, msg: Binary)",
+      "query #balance(address: String) -> Balance",
+      "query #token_info() -> TokenInfo"
+    ],
+    "tests": [
+      "failed_debit_restores_the_allowance",
+      "rejected_receiver_rolls_back_the_transfer"
+    ],
+    "studio": "contract Allowance {\n  state { limits[[Addr, Addr]]: U128 }\n\n  error InsufficientAllowance()\n  error ZeroAmount()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n  }\n\n  exec #increase_allowance(spender: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let delegate = Addr.validate!(spender);\n    let current = $state.limits[[$info.sender, delegate]] ?? 0;\n    $state.limits[[$info.sender, delegate]] = current.add!(amount);\n  }\n\n  exec #decrease_allowance(spender: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let delegate = Addr.validate!(spender);\n    let current = $state.limits[[$info.sender, delegate]] ?? 0;\n    $state.limits[[$info.sender, delegate]] = current.saturating_sub(amount);\n  }\n\n  fn spend!(mut $state, owner: Addr, delegate: Addr, amount: U128) {\n    if amount == 0 { fail! ZeroAmount(); }\n    let current = $state.limits[[owner, delegate]] ?? 0;\n    if current < amount { fail! InsufficientAllowance(); }\n    $state.limits[[owner, delegate]] = current - amount;\n  }\n\n  query #allowance(owner: String, spender: String) -> U128 {\n    let account = Addr.validate!(owner);\n    let delegate = Addr.validate!(spender);\n    return $state.limits[[account, delegate]] ?? 0;\n  }\n}\n\ncontract Cw20Base extends Allowance {\n  struct TokenInfo(name: String, symbol: String, decimals: U8, total_supply: U128)\n  struct Balance(balance: U128)\n  enum Hook { #Receive(sender: String, amount: U128, msg: Binary) }\n\n  state {\n    minter: Addr\n    info: TokenInfo\n    balances[Addr]: U128\n  }\n\n  error MinterOnly()\n  error InsufficientBalance()\n  event Transfer(from: Addr, to: Addr, amount: U128)\n\n  #instantiate(name: String, symbol: String, decimals: U8) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if decimals > 18 { fail! \"Too many decimals\"; }\n    $state.minter = $info.sender;\n    $state.info = TokenInfo(name, symbol, decimals, 0);\n  }\n\n  fn debit!(mut $state, account: Addr, amount: U128) {\n    if amount == 0 { fail! ZeroAmount(); }\n    let held = $state.balances[account] ?? 0;\n    if held < amount { fail! InsufficientBalance(); }\n    $state.balances[account] = held - amount;\n  }\n\n  exec #mint(recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.minter { fail! MinterOnly(); }\n    if amount == 0 { fail! ZeroAmount(); }\n    let to = Addr.validate!(recipient);\n    let supply = $state.info.total_supply;\n    $state.info.total_supply = supply.add!(amount);\n    $state.balances[to] += amount;\n  }\n\n  exec #burn(amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $.debit!($info.sender, amount);\n    $state.info.total_supply -= amount;\n  }\n\n  exec #transfer(recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let to = Addr.validate!(recipient);\n    $.debit!($info.sender, amount);\n    $state.balances[to] += amount;\n    emit Transfer($info.sender, to, amount);\n  }\n\n  exec #transfer_from(owner: String, recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let from = Addr.validate!(owner);\n    let to = Addr.validate!(recipient);\n    $.spend!(from, $info.sender, amount);\n    $.debit!(from, amount);\n    $state.balances[to] += amount;\n    emit Transfer(from, to, amount);\n  }\n\n  exec #send(contract: String, amount: U128, msg: Binary) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let to = Addr.validate!(contract);\n    $.debit!($info.sender, amount);\n    $state.balances[to] += amount;\n    let hook = Hook.#Receive(String($info.sender), amount, msg);\n    exec! Wasm.#execute(to, serialize!(hook));\n    emit Transfer($info.sender, to, amount);\n  }\n\n  query #balance(address: String) -> Balance {\n    let account = Addr.validate!(address);\n    let held = $state.balances[account] ?? 0;\n    return Balance(held);\n  }\n\n  query #token_info() -> TokenInfo { return $state.info; }\n}\n\ncontract Tickets extends Cw20Base {\n  query #issued() -> U128 { return $state.info.total_supply; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "cw721-base",
+      "version": "0.1.1",
+      "description": "Mint unique token IDs and preserve each metadata URI through transfers.",
+      "dependencies": {},
+      "files": {
+        "src/lib.cws": "contract Cw721Base {\n  struct Token(owner: Addr, token_uri: String)\n  struct Collection(name: String, symbol: String)\n\n  state {\n    minter: Addr\n    collection: Collection\n    tokens[String]: Token\n    count: U64\n  }\n\n  error OwnerOnly()\n  error MinterOnly()\n  error AlreadyMinted()\n  error UnknownToken()\n  event Transfer(token_id: String, recipient: Addr)\n\n  #instantiate(name: String, symbol: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.collection = Collection(name, symbol);\n    $state.minter = $info.sender;\n    $state.count = 0;\n  }\n\n  exec #mint(token_id: String, owner: String, token_uri: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.minter { fail! MinterOnly(); }\n    if $state.tokens[token_id]? { fail! AlreadyMinted(); }\n    let account = Addr.validate!(owner);\n    $state.tokens[token_id] = Token(account, token_uri);\n    $state.count += 1;\n  }\n\n  exec #transfer_nft(recipient: String, token_id: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.tokens[token_id]? { fail! UnknownToken(); }\n    let token = $state.tokens[token_id];\n    if $info.sender != token.owner { fail! OwnerOnly(); }\n    let to = Addr.validate!(recipient);\n    $state.tokens[token_id] = Token(to, token.token_uri);\n    emit Transfer(token_id, to);\n  }\n\n  exec #burn(token_id: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.tokens[token_id]? { fail! UnknownToken(); }\n    let token = $state.tokens[token_id];\n    if $info.sender != token.owner { fail! OwnerOnly(); }\n    $state.tokens[token_id].remove!();\n    $state.count -= 1;\n  }\n\n  query #owner_of(token_id: String) -> Token { return $state.tokens[token_id]; }\n\n  query #num_tokens() -> U64 { return $state.count; }\n\n  query #contract_info() -> Collection { return $state.collection; }\n}\n",
+        "README.md": "The creator names the collection and becomes its minter. Each #mint assigns a token ID to an owner. Only that owner can transfer or burn the token. A burn frees the ID for reuse.\n\nThe #owner_of query returns the owner and token URI together. The example adds a query for the URI alone. This subset adapts contracts/examples/cw721-nft. It omits operator approvals, enumeration and receiver hooks, so it covers only part of CW721.\n",
+        "example.cws": "import { Cw721Base } from \"cw721-base\";\n\ncontract PrintCollection extends Cw721Base {\n  query #uri(token_id: String) -> String {\n    let print = $state.tokens[token_id];\n    return print.token_uri;\n  }\n}\n"
+      }
+    },
+    "sha256": "198b09c3f0d690ff0ae54859d4b54f0542ad449716d3b99ff01d253f17fe3a28",
+    "api": [
+      "#instantiate(name: String, symbol: String)",
+      "exec #mint(token_id: String, owner: String, token_uri: String)",
+      "exec #transfer_nft(recipient: String, token_id: String)",
+      "exec #burn(token_id: String)",
+      "query #owner_of(token_id: String) -> Token",
+      "query #num_tokens() -> U64",
+      "query #contract_info() -> Collection"
+    ],
+    "tests": [
+      "transfer_preserves_metadata_and_changes_burn_authority"
+    ],
+    "studio": "contract Cw721Base {\n  struct Token(owner: Addr, token_uri: String)\n  struct Collection(name: String, symbol: String)\n\n  state {\n    minter: Addr\n    collection: Collection\n    tokens[String]: Token\n    count: U64\n  }\n\n  error OwnerOnly()\n  error MinterOnly()\n  error AlreadyMinted()\n  error UnknownToken()\n  event Transfer(token_id: String, recipient: Addr)\n\n  #instantiate(name: String, symbol: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.collection = Collection(name, symbol);\n    $state.minter = $info.sender;\n    $state.count = 0;\n  }\n\n  exec #mint(token_id: String, owner: String, token_uri: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.minter { fail! MinterOnly(); }\n    if $state.tokens[token_id]? { fail! AlreadyMinted(); }\n    let account = Addr.validate!(owner);\n    $state.tokens[token_id] = Token(account, token_uri);\n    $state.count += 1;\n  }\n\n  exec #transfer_nft(recipient: String, token_id: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.tokens[token_id]? { fail! UnknownToken(); }\n    let token = $state.tokens[token_id];\n    if $info.sender != token.owner { fail! OwnerOnly(); }\n    let to = Addr.validate!(recipient);\n    $state.tokens[token_id] = Token(to, token.token_uri);\n    emit Transfer(token_id, to);\n  }\n\n  exec #burn(token_id: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.tokens[token_id]? { fail! UnknownToken(); }\n    let token = $state.tokens[token_id];\n    if $info.sender != token.owner { fail! OwnerOnly(); }\n    $state.tokens[token_id].remove!();\n    $state.count -= 1;\n  }\n\n  query #owner_of(token_id: String) -> Token { return $state.tokens[token_id]; }\n\n  query #num_tokens() -> U64 { return $state.count; }\n\n  query #contract_info() -> Collection { return $state.collection; }\n}\n\ncontract PrintCollection extends Cw721Base {\n  query #uri(token_id: String) -> String {\n    let print = $state.tokens[token_id];\n    return print.token_uri;\n  }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "escrow",
+      "version": "0.1.0",
+      "description": "Hold one native deposit until an arbiter releases it or the deadline passes.",
+      "dependencies": {},
+      "files": {
+        "src/lib.cws": "contract Escrow {\n  state {\n    buyer: Addr\n    recipient: Addr\n    arbiter: Addr\n    deadline: U64\n    deposit: Coin\n    closed: Bool\n  }\n\n  error Closed()\n  error Expired()\n  error TooEarly()\n  error Unauthorized()\n\n  #instantiate(recipient: String, arbiter: String, deadline: U64) {\n    if $info.funds.len() != 1 { fail! \"Expected one coin\"; }\n    if deadline <= $env.block.height { fail! Expired(); }\n    $state.deposit = $info.funds[0];\n    $state.buyer = $info.sender;\n    $state.recipient = Addr.validate!(recipient);\n    $state.arbiter = Addr.validate!(arbiter);\n    $state.deadline = deadline;\n    $state.closed = false;\n  }\n\n  exec #release() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $state.closed { fail! Closed(); }\n    if $info.sender != $state.arbiter { fail! Unauthorized(); }\n    if $env.block.height >= $state.deadline { fail! Expired(); }\n    $state.closed = true;\n    exec! Bank.#send($state.recipient, [$state.deposit]);\n  }\n\n  exec #refund() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $state.closed { fail! Closed(); }\n    if $info.sender != $state.buyer { fail! Unauthorized(); }\n    if $env.block.height < $state.deadline { fail! TooEarly(); }\n    $state.closed = true;\n    exec! Bank.#send($state.buyer, [$state.deposit]);\n  }\n\n  query #closed() -> Bool { return $state.closed; }\n}\n",
+        "README.md": "The buyer creates the contract with one native coin, a recipient, an arbiter and a future block height. Before that height, only the arbiter can release the entire deposit to the recipient.\n\nAt the deadline, the buyer can request a refund. Both paths close the order before the bank transfer. A second payout fails. Direct donations after creation stay outside the order.\n",
+        "example.cws": "import { Escrow } from \"escrow\";\n\ncontract PrintOrder extends Escrow {\n  query #deadline() -> U64 { return $state.deadline; }\n}\n"
+      }
+    },
+    "sha256": "addfde383dcf2a2d4749b559e8c2cd01b7d07ae0e5d82aed4cdfa9a6fb2f7ddc",
+    "api": [
+      "#instantiate(recipient: String, arbiter: String, deadline: U64)",
+      "exec #release()",
+      "exec #refund()",
+      "query #closed() -> Bool"
+    ],
+    "tests": [
+      "only_the_arbiter_can_release_once",
+      "refund_opens_at_the_deadline"
+    ],
+    "studio": "contract Escrow {\n  state {\n    buyer: Addr\n    recipient: Addr\n    arbiter: Addr\n    deadline: U64\n    deposit: Coin\n    closed: Bool\n  }\n\n  error Closed()\n  error Expired()\n  error TooEarly()\n  error Unauthorized()\n\n  #instantiate(recipient: String, arbiter: String, deadline: U64) {\n    if $info.funds.len() != 1 { fail! \"Expected one coin\"; }\n    if deadline <= $env.block.height { fail! Expired(); }\n    $state.deposit = $info.funds[0];\n    $state.buyer = $info.sender;\n    $state.recipient = Addr.validate!(recipient);\n    $state.arbiter = Addr.validate!(arbiter);\n    $state.deadline = deadline;\n    $state.closed = false;\n  }\n\n  exec #release() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $state.closed { fail! Closed(); }\n    if $info.sender != $state.arbiter { fail! Unauthorized(); }\n    if $env.block.height >= $state.deadline { fail! Expired(); }\n    $state.closed = true;\n    exec! Bank.#send($state.recipient, [$state.deposit]);\n  }\n\n  exec #refund() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $state.closed { fail! Closed(); }\n    if $info.sender != $state.buyer { fail! Unauthorized(); }\n    if $env.block.height < $state.deadline { fail! TooEarly(); }\n    $state.closed = true;\n    exec! Bank.#send($state.buyer, [$state.deposit]);\n  }\n\n  query #closed() -> Bool { return $state.closed; }\n}\n\ncontract PrintOrder extends Escrow {\n  query #deadline() -> U64 { return $state.deadline; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "math",
+      "version": "0.1.0",
+      "description": "Compute a fraction of a U128 amount with explicit rounding.",
+      "dependencies": {},
+      "files": {
+        "src/lib.cws": "contract RatioMath {\n  error ZeroDenominator()\n\n  fn floor_ratio!(value: U128, n: U128, d: U128) -> U128 {\n    if d == 0 { fail! ZeroDenominator(); }\n    return value.multiply_ratio!(n, d);\n  }\n\n  fn ceil_ratio!(value: U128, n: U128, d: U128) -> U128 {\n    let floor = floor_ratio!(value, n, d);\n    if floor.full_mul(d) < value.full_mul(n) {\n      return floor.add!(U128(1));\n    }\n    return floor;\n  }\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n  }\n\n  query #floor(value: U128, n: U128, d: U128) -> U128 {\n    return floor_ratio!(value, n, d);\n  }\n\n  query #ceil(value: U128, n: U128, d: U128) -> U128 {\n    return ceil_ratio!(value, n, d);\n  }\n}\n",
+        "README.md": "The floor helper multiplies before it divides and rounds down. The ceiling helper rounds up only when a remainder exists. Both reject a zero denominator and a result that exceeds U128. They use a wide intermediate product.\n\nThe paper order example computes the number of reams required for a print run. A request for 501 sheets at 500 sheets per ream needs 2 reams. JSON represents each U128 as a decimal string.\n",
+        "example.cws": "import { RatioMath } from \"math\";\n\ncontract PaperStock extends RatioMath {\n  query #reams(sheets: U128) -> U128 {\n    return ceil_ratio!(sheets, U128(1), U128(500));\n  }\n}\n"
+      }
+    },
+    "sha256": "946d9aefe7f8ffd322232e8f76513bbdd2d3c5f228cdefe6953d29c319371739",
+    "api": [
+      "fn floor_ratio!(value: U128, n: U128, d: U128) -> U128",
+      "fn ceil_ratio!(value: U128, n: U128, d: U128) -> U128",
+      "#instantiate()",
+      "query #floor(value: U128, n: U128, d: U128) -> U128",
+      "query #ceil(value: U128, n: U128, d: U128) -> U128"
+    ],
+    "tests": [
+      "exact_quotients_and_wide_products",
+      "zero_divisor_and_result_overflow_return_errors"
+    ],
+    "studio": "contract RatioMath {\n  error ZeroDenominator()\n\n  fn floor_ratio!(value: U128, n: U128, d: U128) -> U128 {\n    if d == 0 { fail! ZeroDenominator(); }\n    return value.multiply_ratio!(n, d);\n  }\n\n  fn ceil_ratio!(value: U128, n: U128, d: U128) -> U128 {\n    let floor = floor_ratio!(value, n, d);\n    if floor.full_mul(d) < value.full_mul(n) {\n      return floor.add!(U128(1));\n    }\n    return floor;\n  }\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n  }\n\n  query #floor(value: U128, n: U128, d: U128) -> U128 {\n    return floor_ratio!(value, n, d);\n  }\n\n  query #ceil(value: U128, n: U128, d: U128) -> U128 {\n    return ceil_ratio!(value, n, d);\n  }\n}\n\ncontract PaperStock extends RatioMath {\n  query #reams(sheets: U128) -> U128 {\n    return ceil_ratio!(sheets, U128(1), U128(500));\n  }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "ownership",
+      "version": "0.1.1",
+      "description": "Transfer control in two steps. Only the proposed owner can accept.",
+      "dependencies": {},
+      "files": {
+        "src/lib.cws": "contract Ownership {\n  state {\n    owner: Addr\n    nominee: Addr\n  }\n\n  error OwnerOnly()\n  error NoOffer()\n  error NomineeOnly()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n  }\n\n  exec #propose(account: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee = Addr.validate!(account);\n  }\n\n  exec #cancel() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee.remove!();\n  }\n\n  exec #accept() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.nominee? { fail! NoOffer(); }\n    if $info.sender != $state.nominee { fail! NomineeOnly(); }\n    $state.owner = $info.sender;\n    $state.nominee.remove!();\n  }\n\n  query #owner() -> Addr { return $state.owner; }\n\n  query #pending() -> Bool { return $state.nominee?; }\n}\n",
+        "README.md": "The account that creates the contract becomes its first owner. The owner can nominate a replacement with #propose and withdraw that offer with #cancel. A new proposal replaces the old one.\n\nThe nominee calls #accept to take control. Until that transaction succeeds, the current owner keeps every permission. The meter below uses the inherited owner field to guard a reset.\n\nThe initializer takes an empty object. If a child replaces it, the child must set $state.owner.\n",
+        "example.cws": "import { Ownership } from \"ownership\";\n\ncontract OwnedMeter extends Ownership {\n  state { reading: U32 }\n\n  exec #reset(value: U32) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.reading = value;\n  }\n\n  query #reading() -> U32 { return $state.reading ?? 0; }\n}\n"
+      }
+    },
+    "sha256": "dedd8ba9200e1cf5d45991eb567f713d72f72f46b6cea46cd5c9d3d3c28aa6d5",
+    "api": [
+      "#instantiate()",
+      "exec #propose(account: String)",
+      "exec #cancel()",
+      "exec #accept()",
+      "query #owner() -> Addr",
+      "query #pending() -> Bool"
+    ],
+    "tests": [
+      "cancellation_invalidates_the_offer",
+      "only_the_nominee_can_accept"
+    ],
+    "studio": "contract Ownership {\n  state {\n    owner: Addr\n    nominee: Addr\n  }\n\n  error OwnerOnly()\n  error NoOffer()\n  error NomineeOnly()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n  }\n\n  exec #propose(account: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee = Addr.validate!(account);\n  }\n\n  exec #cancel() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee.remove!();\n  }\n\n  exec #accept() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.nominee? { fail! NoOffer(); }\n    if $info.sender != $state.nominee { fail! NomineeOnly(); }\n    $state.owner = $info.sender;\n    $state.nominee.remove!();\n  }\n\n  query #owner() -> Addr { return $state.owner; }\n\n  query #pending() -> Bool { return $state.nominee?; }\n}\n\ncontract OwnedMeter extends Ownership {\n  state { reading: U32 }\n\n  exec #reset(value: U32) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.reading = value;\n  }\n\n  query #reading() -> U32 { return $state.reading ?? 0; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "pausable",
+      "version": "0.1.1",
+      "description": "Let the owner suspend selected operations while queries stay available.",
+      "dependencies": {
+        "ownership": "^0.1.0"
+      },
+      "files": {
+        "src/lib.cws": "import { Ownership } from \"ownership\";\n\ncontract Pausable extends Ownership {\n  state { halted: Bool }\n\n  error Paused()\n  error AlreadyActive()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.halted = false;\n  }\n\n  exec #pause() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if $state.halted { fail! Paused(); }\n    $state.halted = true;\n  }\n\n  exec #resume() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if not $state.halted { fail! AlreadyActive(); }\n    $state.halted = false;\n  }\n\n  query #paused() -> Bool { return $state.halted; }\n}\n",
+        "README.md": "The press starts active. The owner sends #pause to stop printing and #resume to allow it again. The #paused query works in either state.\n\nA child chooses which operations to suspend. The first line of #print checks the inherited flag. Ownership transfers stay available during a pause.\n",
+        "example.cws": "import { Pausable } from \"pausable\";\n\ncontract PrintingPress extends Pausable {\n  state { copies: U128 }\n\n  exec #print() {\n    if $state.halted { fail! Paused(); }\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let count = $state.copies ?? 0;\n    $state.copies = count.add!(U128(1));\n  }\n\n  query #copies() -> U128 { return $state.copies ?? 0; }\n}\n"
+      }
+    },
+    "sha256": "21b35fd3b4078f69ad71403f677a7fc8a1ca617a072258190001d8c691e5644b",
+    "api": [
+      "#instantiate()",
+      "exec #propose(account: String)",
+      "exec #cancel()",
+      "exec #accept()",
+      "query #owner() -> Addr",
+      "query #pending() -> Bool",
+      "exec #pause()",
+      "exec #resume()",
+      "query #paused() -> Bool"
+    ],
+    "tests": [
+      "pause_preserves_the_count_and_queries"
+    ],
+    "studio": "contract Ownership {\n  state {\n    owner: Addr\n    nominee: Addr\n  }\n\n  error OwnerOnly()\n  error NoOffer()\n  error NomineeOnly()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n  }\n\n  exec #propose(account: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee = Addr.validate!(account);\n  }\n\n  exec #cancel() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee.remove!();\n  }\n\n  exec #accept() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.nominee? { fail! NoOffer(); }\n    if $info.sender != $state.nominee { fail! NomineeOnly(); }\n    $state.owner = $info.sender;\n    $state.nominee.remove!();\n  }\n\n  query #owner() -> Addr { return $state.owner; }\n\n  query #pending() -> Bool { return $state.nominee?; }\n}\n\ncontract Pausable extends Ownership {\n  state { halted: Bool }\n\n  error Paused()\n  error AlreadyActive()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.halted = false;\n  }\n\n  exec #pause() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if $state.halted { fail! Paused(); }\n    $state.halted = true;\n  }\n\n  exec #resume() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if not $state.halted { fail! AlreadyActive(); }\n    $state.halted = false;\n  }\n\n  query #paused() -> Bool { return $state.halted; }\n}\n\ncontract PrintingPress extends Pausable {\n  state { copies: U128 }\n\n  exec #print() {\n    if $state.halted { fail! Paused(); }\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let count = $state.copies ?? 0;\n    $state.copies = count.add!(U128(1));\n  }\n\n  query #copies() -> U128 { return $state.copies ?? 0; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "splitter",
+      "version": "0.1.0",
+      "description": "Divide a native payment between two fixed recipients in basis points.",
+      "dependencies": {
+        "math": "^0.1.0"
+      },
+      "files": {
+        "src/lib.cws": "import { RatioMath } from \"math\";\n\ncontract Splitter extends RatioMath {\n  state {\n    first: Addr\n    second: Addr\n    bps: U128\n  }\n\n  #instantiate(first: String, second: String, bps: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if bps == 0 or bps >= 10000 { fail! \"Expected 1 to 9999 basis points\"; }\n    $state.first = Addr.validate!(first);\n    $state.second = Addr.validate!(second);\n    $state.bps = bps;\n  }\n\n  exec #split() {\n    if $info.funds.len() != 1 { fail! \"Expected one coin\"; }\n    let payment = $info.funds[0];\n    let left = floor_ratio!(payment.amount, $state.bps, U128(10000));\n    let right = payment.amount - left;\n    if left > 0 {\n      exec! Bank.#send($state.first, [Coin(left, payment.denom)]);\n    }\n    if right > 0 {\n      exec! Bank.#send($state.second, [Coin(right, payment.denom)]);\n    }\n  }\n\n  query #preview(amount: U128) -> U128 {\n    return floor_ratio!(amount, $state.bps, U128(10000));\n  }\n}\n",
+        "README.md": "The creator sets two addresses and the first share in basis points. A share of 2500 sends a quarter to the first address. The second receives the remainder, including any fraction rounded down by the first calculation.\n\nAnyone can attach one native coin to #split. A payment of 11 units at 2500 basis points sends 2 units and 9 units. The contract skips zero amounts. The #preview query uses the same rounding rule.\n",
+        "example.cws": "import { Splitter } from \"splitter\";\n\ncontract Royalties extends Splitter {\n  query #basis_points() -> U128 { return $state.bps; }\n}\n"
+      }
+    },
+    "sha256": "2ae92766ef0e4af21032f48222600bcd4d50d495c1dfac4e5f5d936f283ed809",
+    "api": [
+      "fn floor_ratio!(value: U128, n: U128, d: U128) -> U128",
+      "fn ceil_ratio!(value: U128, n: U128, d: U128) -> U128",
+      "#instantiate(first: String, second: String, bps: U128)",
+      "query #floor(value: U128, n: U128, d: U128) -> U128",
+      "query #ceil(value: U128, n: U128, d: U128) -> U128",
+      "exec #split()",
+      "query #preview(amount: U128) -> U128"
+    ],
+    "tests": [
+      "second_recipient_gets_all_rounding_remainders"
+    ],
+    "studio": "contract RatioMath {\n  error ZeroDenominator()\n\n  fn floor_ratio!(value: U128, n: U128, d: U128) -> U128 {\n    if d == 0 { fail! ZeroDenominator(); }\n    return value.multiply_ratio!(n, d);\n  }\n\n  fn ceil_ratio!(value: U128, n: U128, d: U128) -> U128 {\n    let floor = floor_ratio!(value, n, d);\n    if floor.full_mul(d) < value.full_mul(n) {\n      return floor.add!(U128(1));\n    }\n    return floor;\n  }\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n  }\n\n  query #floor(value: U128, n: U128, d: U128) -> U128 {\n    return floor_ratio!(value, n, d);\n  }\n\n  query #ceil(value: U128, n: U128, d: U128) -> U128 {\n    return ceil_ratio!(value, n, d);\n  }\n}\n\ncontract Splitter extends RatioMath {\n  state {\n    first: Addr\n    second: Addr\n    bps: U128\n  }\n\n  #instantiate(first: String, second: String, bps: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if bps == 0 or bps >= 10000 { fail! \"Expected 1 to 9999 basis points\"; }\n    $state.first = Addr.validate!(first);\n    $state.second = Addr.validate!(second);\n    $state.bps = bps;\n  }\n\n  exec #split() {\n    if $info.funds.len() != 1 { fail! \"Expected one coin\"; }\n    let payment = $info.funds[0];\n    let left = floor_ratio!(payment.amount, $state.bps, U128(10000));\n    let right = payment.amount - left;\n    if left > 0 {\n      exec! Bank.#send($state.first, [Coin(left, payment.denom)]);\n    }\n    if right > 0 {\n      exec! Bank.#send($state.second, [Coin(right, payment.denom)]);\n    }\n  }\n\n  query #preview(amount: U128) -> U128 {\n    return floor_ratio!(amount, $state.bps, U128(10000));\n  }\n}\n\ncontract Royalties extends Splitter {\n  query #basis_points() -> U128 { return $state.bps; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "vesting",
+      "version": "0.1.0",
+      "description": "Release a native grant to one beneficiary at a specified block height.",
+      "dependencies": {},
+      "files": {
+        "src/lib.cws": "contract Vesting {\n  state {\n    beneficiary: Addr\n    cliff: U64\n    grant: Coin\n    claimed: Bool\n  }\n\n  error TooEarly()\n  error AlreadyClaimed()\n  error BeneficiaryOnly()\n\n  #instantiate(beneficiary: String, cliff: U64) {\n    if $info.funds.len() != 1 { fail! \"Expected one coin\"; }\n    if cliff <= $env.block.height { fail! \"Expected a future cliff\"; }\n    $state.beneficiary = Addr.validate!(beneficiary);\n    $state.cliff = cliff;\n    $state.grant = $info.funds[0];\n    $state.claimed = false;\n  }\n\n  exec #claim() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.beneficiary { fail! BeneficiaryOnly(); }\n    if $env.block.height < $state.cliff { fail! TooEarly(); }\n    if $state.claimed { fail! AlreadyClaimed(); }\n    $state.claimed = true;\n    exec! Bank.#send($state.beneficiary, [$state.grant]);\n  }\n\n  query #claimable() -> U128 {\n    if $state.claimed or $env.block.height < $state.cliff { return U128(0); }\n    return $state.grant.amount;\n  }\n}\n",
+        "README.md": "The grant vests in full at the cliff. The creator supplies a beneficiary address, a future block height and one native coin at creation. There is no cancellation or partial release.\n\nThe beneficiary calls #claim at or after the cliff. The #claimable query returns zero before the cliff and after payment. The example also exposes the cliff height.\n",
+        "example.cws": "import { Vesting } from \"vesting\";\n\ncontract Grant extends Vesting {\n  query #cliff() -> U64 { return $state.cliff; }\n}\n"
+      }
+    },
+    "sha256": "869c50548d83f23f97b31d9702dcfc211deb703cdbc4da0979d20c3b5da4aabf",
+    "api": [
+      "#instantiate(beneficiary: String, cliff: U64)",
+      "exec #claim()",
+      "query #claimable() -> U128"
+    ],
+    "tests": [
+      "only_the_beneficiary_can_claim_at_the_cliff"
+    ],
+    "studio": "contract Vesting {\n  state {\n    beneficiary: Addr\n    cliff: U64\n    grant: Coin\n    claimed: Bool\n  }\n\n  error TooEarly()\n  error AlreadyClaimed()\n  error BeneficiaryOnly()\n\n  #instantiate(beneficiary: String, cliff: U64) {\n    if $info.funds.len() != 1 { fail! \"Expected one coin\"; }\n    if cliff <= $env.block.height { fail! \"Expected a future cliff\"; }\n    $state.beneficiary = Addr.validate!(beneficiary);\n    $state.cliff = cliff;\n    $state.grant = $info.funds[0];\n    $state.claimed = false;\n  }\n\n  exec #claim() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.beneficiary { fail! BeneficiaryOnly(); }\n    if $env.block.height < $state.cliff { fail! TooEarly(); }\n    if $state.claimed { fail! AlreadyClaimed(); }\n    $state.claimed = true;\n    exec! Bank.#send($state.beneficiary, [$state.grant]);\n  }\n\n  query #claimable() -> U128 {\n    if $state.claimed or $env.block.height < $state.cliff { return U128(0); }\n    return $state.grant.amount;\n  }\n}\n\ncontract Grant extends Vesting {\n  query #cliff() -> U64 { return $state.cliff; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "cw20-base",
+      "version": "0.1.0",
+      "description": "Issue fungible tokens and transfer them directly or through an allowance.",
+      "dependencies": {
+        "allowance": "^0.1.0"
+      },
+      "files": {
+        "src/lib.cws": "import { Allowance } from \"allowance\";\n\ncontract Cw20Base extends Allowance {\n  struct TokenInfo(name: String, symbol: String, decimals: U8, total_supply: U128)\n  struct Balance(balance: U128)\n  enum Hook { #Receive(sender: String, amount: U128, msg: Binary) }\n\n  state {\n    minter: Addr\n    info: TokenInfo\n    balances[Addr]: U128\n  }\n\n  error MinterOnly()\n  error InsufficientBalance()\n  event Transfer(from: Addr, to: Addr, amount: U128)\n\n  #instantiate(name: String, symbol: String, decimals: U8) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if decimals > 18 { fail! \"Too many decimals\"; }\n    $state.minter = $info.sender;\n    $state.info = TokenInfo(name, symbol, decimals, 0);\n  }\n\n  fn debit!(mut $state, account: Addr, amount: U128) {\n    if amount == 0 { fail! ZeroAmount(); }\n    let held = $state.balances[account] ?? 0;\n    if held < amount { fail! InsufficientBalance(); }\n    $state.balances[account] = held - amount;\n  }\n\n  exec #mint(recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.minter { fail! MinterOnly(); }\n    if amount == 0 { fail! ZeroAmount(); }\n    let to = Addr.validate!(recipient);\n    let supply = $state.info.total_supply;\n    $state.info.total_supply = supply.add!(amount);\n    $state.balances[to] += amount;\n  }\n\n  exec #burn(amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $.debit!($info.sender, amount);\n    $state.info.total_supply -= amount;\n  }\n\n  exec #transfer(recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let to = Addr.validate!(recipient);\n    $.debit!($info.sender, amount);\n    $state.balances[to] += amount;\n    emit Transfer($info.sender, to, amount);\n  }\n\n  exec #transfer_from(owner: String, recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let from = Addr.validate!(owner);\n    let to = Addr.validate!(recipient);\n    $.spend!(from, $info.sender, amount);\n    $.debit!(from, amount);\n    $state.balances[to] += amount;\n    emit Transfer(from, to, amount);\n  }\n\n  exec #send(contract: String, amount: U128, msg: Binary) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let to = Addr.validate!(contract);\n    $.debit!($info.sender, amount);\n    $state.balances[to] += amount;\n    let hook = Hook.#Receive(String($info.sender), amount, msg);\n    exec! Wasm.#execute(to, serialize!(hook));\n    emit Transfer($info.sender, to, amount);\n  }\n\n  query #balance(address: String) -> Balance {\n    let account = Addr.validate!(address);\n    let held = $state.balances[account] ?? 0;\n    return Balance(held);\n  }\n\n  query #token_info() -> TokenInfo { return $state.info; }\n}\n",
+        "README.md": "The creator is the sole minter. Supply starts at zero. The minter can issue units with #mint. Holders can transfer or burn them. Amounts are decimal strings in JSON. The decimals field only affects display.\n\nAn approved spender uses #transfer_from. The transaction rolls back its allowance debit if the owner lacks tokens. The #send handler includes a binary message for the receiving contract.\n\nThis teaching subset follows the token example in examples/terraswap. It omits expiring approvals, account enumeration and marketing metadata. The allowance query returns the remaining amount directly. A client that expects the full CW20 schema needs an adapter.\n",
+        "example.cws": "import { Cw20Base } from \"cw20-base\";\n\ncontract Tickets extends Cw20Base {\n  query #issued() -> U128 { return $state.info.total_supply; }\n}\n"
+      }
+    },
+    "sha256": "8f3f09a3eaebda9e2e530a37d42f05636729e9f6775b731193446e8d44f1dfb3",
+    "api": [
+      "#instantiate(name: String, symbol: String, decimals: U8)",
+      "exec #increase_allowance(spender: String, amount: U128)",
+      "exec #decrease_allowance(spender: String, amount: U128)",
+      "fn spend!(mut $state, owner: Addr, delegate: Addr, amount: U128)",
+      "query #allowance(owner: String, spender: String) -> U128",
+      "fn debit!(mut $state, account: Addr, amount: U128)",
+      "exec #mint(recipient: String, amount: U128)",
+      "exec #burn(amount: U128)",
+      "exec #transfer(recipient: String, amount: U128)",
+      "exec #transfer_from(owner: String, recipient: String, amount: U128)",
+      "exec #send(contract: String, amount: U128, msg: Binary)",
+      "query #balance(address: String) -> Balance",
+      "query #token_info() -> TokenInfo"
+    ],
+    "tests": [
+      "failed_debit_restores_the_allowance",
+      "rejected_receiver_rolls_back_the_transfer"
+    ],
+    "studio": "contract Allowance {\n  state { limits[[Addr, Addr]]: U128 }\n\n  error InsufficientAllowance()\n  error ZeroAmount()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n  }\n\n  exec #increase_allowance(spender: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let delegate = Addr.validate!(spender);\n    let current = $state.limits[[$info.sender, delegate]] ?? 0;\n    $state.limits[[$info.sender, delegate]] = current.add!(amount);\n  }\n\n  exec #decrease_allowance(spender: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let delegate = Addr.validate!(spender);\n    let current = $state.limits[[$info.sender, delegate]] ?? 0;\n    $state.limits[[$info.sender, delegate]] = current.saturating_sub(amount);\n  }\n\n  fn spend!(mut $state, owner: Addr, delegate: Addr, amount: U128) {\n    if amount == 0 { fail! ZeroAmount(); }\n    let current = $state.limits[[owner, delegate]] ?? 0;\n    if current < amount { fail! InsufficientAllowance(); }\n    $state.limits[[owner, delegate]] = current - amount;\n  }\n\n  query #allowance(owner: String, spender: String) -> U128 {\n    let account = Addr.validate!(owner);\n    let delegate = Addr.validate!(spender);\n    return $state.limits[[account, delegate]] ?? 0;\n  }\n}\n\ncontract Cw20Base extends Allowance {\n  struct TokenInfo(name: String, symbol: String, decimals: U8, total_supply: U128)\n  struct Balance(balance: U128)\n  enum Hook { #Receive(sender: String, amount: U128, msg: Binary) }\n\n  state {\n    minter: Addr\n    info: TokenInfo\n    balances[Addr]: U128\n  }\n\n  error MinterOnly()\n  error InsufficientBalance()\n  event Transfer(from: Addr, to: Addr, amount: U128)\n\n  #instantiate(name: String, symbol: String, decimals: U8) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if decimals > 18 { fail! \"Too many decimals\"; }\n    $state.minter = $info.sender;\n    $state.info = TokenInfo(name, symbol, decimals, 0);\n  }\n\n  fn debit!(mut $state, account: Addr, amount: U128) {\n    if amount == 0 { fail! ZeroAmount(); }\n    let held = $state.balances[account] ?? 0;\n    if held < amount { fail! InsufficientBalance(); }\n    $state.balances[account] = held - amount;\n  }\n\n  exec #mint(recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.minter { fail! MinterOnly(); }\n    if amount == 0 { fail! ZeroAmount(); }\n    let to = Addr.validate!(recipient);\n    let supply = $state.info.total_supply;\n    $state.info.total_supply = supply.add!(amount);\n    $state.balances[to] += amount;\n  }\n\n  exec #burn(amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $.debit!($info.sender, amount);\n    $state.info.total_supply -= amount;\n  }\n\n  exec #transfer(recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let to = Addr.validate!(recipient);\n    $.debit!($info.sender, amount);\n    $state.balances[to] += amount;\n    emit Transfer($info.sender, to, amount);\n  }\n\n  exec #transfer_from(owner: String, recipient: String, amount: U128) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let from = Addr.validate!(owner);\n    let to = Addr.validate!(recipient);\n    $.spend!(from, $info.sender, amount);\n    $.debit!(from, amount);\n    $state.balances[to] += amount;\n    emit Transfer(from, to, amount);\n  }\n\n  exec #send(contract: String, amount: U128, msg: Binary) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let to = Addr.validate!(contract);\n    $.debit!($info.sender, amount);\n    $state.balances[to] += amount;\n    let hook = Hook.#Receive(String($info.sender), amount, msg);\n    exec! Wasm.#execute(to, serialize!(hook));\n    emit Transfer($info.sender, to, amount);\n  }\n\n  query #balance(address: String) -> Balance {\n    let account = Addr.validate!(address);\n    let held = $state.balances[account] ?? 0;\n    return Balance(held);\n  }\n\n  query #token_info() -> TokenInfo { return $state.info; }\n}\n\ncontract Tickets extends Cw20Base {\n  query #issued() -> U128 { return $state.info.total_supply; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "cw721-base",
+      "version": "0.1.0",
+      "description": "Mint unique token IDs and preserve each metadata URI through transfers.",
+      "dependencies": {},
+      "files": {
+        "src/lib.cws": "contract Cw721Base {\n  struct Token(owner: Addr, token_uri: String)\n  struct Collection(name: String, symbol: String)\n\n  state {\n    minter: Addr\n    collection: Collection\n    tokens[String]: Token\n    count: U64\n  }\n\n  error OwnerOnly()\n  error MinterOnly()\n  error AlreadyMinted()\n  error UnknownToken()\n  event Transfer(token_id: String, recipient: Addr)\n\n  #instantiate(name: String, symbol: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.collection = Collection(name, symbol);\n    $state.minter = $info.sender;\n    $state.count = 0;\n  }\n\n  exec #mint(token_id: String, owner: String, token_uri: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.minter { fail! MinterOnly(); }\n    if $state.tokens[token_id]? { fail! AlreadyMinted(); }\n    let account = Addr.validate!(owner);\n    $state.tokens[token_id] = Token(account, token_uri);\n    $state.count += 1;\n  }\n\n  exec #transfer_nft(recipient: String, token_id: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.tokens[token_id]? { fail! UnknownToken(); }\n    let token = $state.tokens[token_id];\n    if $info.sender != token.owner { fail! OwnerOnly(); }\n    let to = Addr.validate!(recipient);\n    $state.tokens[token_id] = Token(to, token.token_uri);\n    emit Transfer(token_id, to);\n  }\n\n  exec #burn(token_id: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.tokens[token_id]? { fail! UnknownToken(); }\n    let token = $state.tokens[token_id];\n    if $info.sender != token.owner { fail! OwnerOnly(); }\n    $state.tokens[token_id].remove!();\n    $state.count -= 1;\n  }\n\n  query #owner_of(token_id: String) -> Token { return $state.tokens[token_id]; }\n\n  query #num_tokens() -> U64 { return $state.count; }\n\n  query #contract_info() -> Collection { return $state.collection; }\n}\n",
+        "README.md": "The creator names the collection and becomes its minter. Each #mint assigns a token ID to an owner. Only that owner can transfer or burn the token. A burn frees the ID for reuse.\n\nThe #owner_of query returns the owner and token URI together. The example adds a query for the URI alone. This subset adapts examples/cw721-nft. It omits operator approvals, enumeration and receiver hooks, so it covers only part of CW721.\n",
+        "example.cws": "import { Cw721Base } from \"cw721-base\";\n\ncontract PrintCollection extends Cw721Base {\n  query #uri(token_id: String) -> String {\n    let print = $state.tokens[token_id];\n    return print.token_uri;\n  }\n}\n"
+      }
+    },
+    "sha256": "55ab5c713fb39063fd2cc70e40b9118a0af2aeddc1dcd8e6418f6b1afbfce842",
+    "api": [
+      "#instantiate(name: String, symbol: String)",
+      "exec #mint(token_id: String, owner: String, token_uri: String)",
+      "exec #transfer_nft(recipient: String, token_id: String)",
+      "exec #burn(token_id: String)",
+      "query #owner_of(token_id: String) -> Token",
+      "query #num_tokens() -> U64",
+      "query #contract_info() -> Collection"
+    ],
+    "tests": [
+      "transfer_preserves_metadata_and_changes_burn_authority"
+    ],
+    "studio": "contract Cw721Base {\n  struct Token(owner: Addr, token_uri: String)\n  struct Collection(name: String, symbol: String)\n\n  state {\n    minter: Addr\n    collection: Collection\n    tokens[String]: Token\n    count: U64\n  }\n\n  error OwnerOnly()\n  error MinterOnly()\n  error AlreadyMinted()\n  error UnknownToken()\n  event Transfer(token_id: String, recipient: Addr)\n\n  #instantiate(name: String, symbol: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.collection = Collection(name, symbol);\n    $state.minter = $info.sender;\n    $state.count = 0;\n  }\n\n  exec #mint(token_id: String, owner: String, token_uri: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.minter { fail! MinterOnly(); }\n    if $state.tokens[token_id]? { fail! AlreadyMinted(); }\n    let account = Addr.validate!(owner);\n    $state.tokens[token_id] = Token(account, token_uri);\n    $state.count += 1;\n  }\n\n  exec #transfer_nft(recipient: String, token_id: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.tokens[token_id]? { fail! UnknownToken(); }\n    let token = $state.tokens[token_id];\n    if $info.sender != token.owner { fail! OwnerOnly(); }\n    let to = Addr.validate!(recipient);\n    $state.tokens[token_id] = Token(to, token.token_uri);\n    emit Transfer(token_id, to);\n  }\n\n  exec #burn(token_id: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.tokens[token_id]? { fail! UnknownToken(); }\n    let token = $state.tokens[token_id];\n    if $info.sender != token.owner { fail! OwnerOnly(); }\n    $state.tokens[token_id].remove!();\n    $state.count -= 1;\n  }\n\n  query #owner_of(token_id: String) -> Token { return $state.tokens[token_id]; }\n\n  query #num_tokens() -> U64 { return $state.count; }\n\n  query #contract_info() -> Collection { return $state.collection; }\n}\n\ncontract PrintCollection extends Cw721Base {\n  query #uri(token_id: String) -> String {\n    let print = $state.tokens[token_id];\n    return print.token_uri;\n  }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "access-roles",
+      "version": "0.1.0",
+      "description": "Grant and revoke named permissions for individual accounts.",
+      "dependencies": {
+        "ownership": "^0.1.0"
+      },
+      "files": {
+        "src/lib.cws": "import { Ownership } from \"ownership\";\n\ncontract AccessRoles extends Ownership {\n  state { grants[[Addr, String]]: Bool }\n\n  error MissingRole()\n\n  exec #grant(account: String, role: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if role.is_empty() { fail! \"Empty role\"; }\n    let member = Addr.validate!(account);\n    $state.grants[[member, role]] = true;\n  }\n\n  exec #revoke(account: String, role: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    let member = Addr.validate!(account);\n    $state.grants[[member, role]].remove!();\n  }\n\n  query #has_role(account: String, role: String) -> Bool {\n    let member = Addr.validate!(account);\n    return $state.grants[[member, role]] ?? false;\n  }\n}\n",
+        "README.md": "The owner grants a role with #grant(account, role). Each account can hold several roles. Role names are case sensitive. A missing grant counts as false.\n\nIn the bulletin, only accounts with the editor role can change the headline. Even the owner needs that grant to write. A transfer of ownership preserves existing grants.\n",
+        "example.cws": "import { AccessRoles } from \"access-roles\";\n\ncontract Bulletin extends AccessRoles {\n  state { headline: String }\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.headline = \"\";\n  }\n\n  exec #write(text: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let editor = $state.grants[[$info.sender, \"editor\"]] ?? false;\n    if not editor { fail! MissingRole(); }\n    $state.headline = text;\n  }\n\n  query #headline() -> String { return $state.headline; }\n}\n"
+      }
+    },
+    "sha256": "7d1bebc23831caaf1d478d2eae49fdcf26a82dae94f5100ebb9a74d67ec69966",
+    "api": [
+      "#instantiate()",
+      "exec #propose(account: String)",
+      "exec #cancel()",
+      "exec #accept()",
+      "query #owner() -> Addr",
+      "query #pending() -> Bool",
+      "exec #grant(account: String, role: String)",
+      "exec #revoke(account: String, role: String)",
+      "query #has_role(account: String, role: String) -> Bool"
+    ],
+    "tests": [
+      "roles_are_independent_and_revocable"
+    ],
+    "studio": "contract Ownership {\n  state {\n    owner: Addr\n    nominee: Addr\n  }\n\n  error OwnerOnly()\n  error NoOffer()\n  error NomineeOnly()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n  }\n\n  exec #propose(account: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee = Addr.validate!(account);\n  }\n\n  exec #cancel() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee.remove!();\n  }\n\n  exec #accept() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.nominee? { fail! NoOffer(); }\n    if $info.sender != $state.nominee { fail! NomineeOnly(); }\n    $state.owner = $info.sender;\n    $state.nominee.remove!();\n  }\n\n  query #owner() -> Addr { return $state.owner; }\n\n  query #pending() -> Bool { return $state.nominee?; }\n}\n\ncontract AccessRoles extends Ownership {\n  state { grants[[Addr, String]]: Bool }\n\n  error MissingRole()\n\n  exec #grant(account: String, role: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if role.is_empty() { fail! \"Empty role\"; }\n    let member = Addr.validate!(account);\n    $state.grants[[member, role]] = true;\n  }\n\n  exec #revoke(account: String, role: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    let member = Addr.validate!(account);\n    $state.grants[[member, role]].remove!();\n  }\n\n  query #has_role(account: String, role: String) -> Bool {\n    let member = Addr.validate!(account);\n    return $state.grants[[member, role]] ?? false;\n  }\n}\n\ncontract Bulletin extends AccessRoles {\n  state { headline: String }\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.headline = \"\";\n  }\n\n  exec #write(text: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let editor = $state.grants[[$info.sender, \"editor\"]] ?? false;\n    if not editor { fail! MissingRole(); }\n    $state.headline = text;\n  }\n\n  query #headline() -> String { return $state.headline; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "ownership",
+      "version": "0.1.0",
+      "description": "Transfer control in two steps. Only the proposed owner can accept.",
+      "dependencies": {},
+      "files": {
+        "src/lib.cws": "contract Ownership {\n  state {\n    owner: Addr\n    nominee: Addr\n  }\n\n  error OwnerOnly()\n  error NoOffer()\n  error NomineeOnly()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n  }\n\n  exec #propose(account: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee = Addr.validate!(account);\n  }\n\n  exec #cancel() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee.remove!();\n  }\n\n  exec #accept() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.nominee? { fail! NoOffer(); }\n    if $info.sender != $state.nominee { fail! NomineeOnly(); }\n    $state.owner = $info.sender;\n    $state.nominee.remove!();\n  }\n\n  query #owner() -> Addr { return $state.owner; }\n\n  query #pending() -> Bool { return $state.nominee?; }\n}\n",
+        "README.md": "The account that creates the contract becomes its first owner. The owner can nominate a replacement with #propose and withdraw that offer with #cancel. A new proposal replaces the old one.\n\nThe nominee calls #accept to take control. Until that transaction succeeds, the current owner keeps every permission. The meter below uses the inherited owner field to guard a reset.\n\nThe initializer takes an empty object. If a child replaces it, the child must set $state.owner.\n",
+        "example.cws": "import { Ownership } from \"ownership\";\n\ncontract OwnedMeter extends Ownership {\n  state { reading: U32 }\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.reading = 0;\n  }\n\n  exec #reset(value: U32) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.reading = value;\n  }\n\n  query #reading() -> U32 { return $state.reading; }\n}\n"
+      }
+    },
+    "sha256": "f025498bf3878e16f64f5e0db18530bd0f1cdc0c0e354d568ec6e300db58114f",
+    "api": [
+      "#instantiate()",
+      "exec #propose(account: String)",
+      "exec #cancel()",
+      "exec #accept()",
+      "query #owner() -> Addr",
+      "query #pending() -> Bool"
+    ],
+    "tests": [
+      "cancellation_invalidates_the_offer",
+      "only_the_nominee_can_accept"
+    ],
+    "studio": "contract Ownership {\n  state {\n    owner: Addr\n    nominee: Addr\n  }\n\n  error OwnerOnly()\n  error NoOffer()\n  error NomineeOnly()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n  }\n\n  exec #propose(account: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee = Addr.validate!(account);\n  }\n\n  exec #cancel() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee.remove!();\n  }\n\n  exec #accept() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.nominee? { fail! NoOffer(); }\n    if $info.sender != $state.nominee { fail! NomineeOnly(); }\n    $state.owner = $info.sender;\n    $state.nominee.remove!();\n  }\n\n  query #owner() -> Addr { return $state.owner; }\n\n  query #pending() -> Bool { return $state.nominee?; }\n}\n\ncontract OwnedMeter extends Ownership {\n  state { reading: U32 }\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.reading = 0;\n  }\n\n  exec #reset(value: U32) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.reading = value;\n  }\n\n  query #reading() -> U32 { return $state.reading; }\n}\n"
+  },
+  {
+    "archive": {
+      "name": "pausable",
+      "version": "0.1.0",
+      "description": "Let the owner suspend selected operations while queries stay available.",
+      "dependencies": {
+        "ownership": "^0.1.0"
+      },
+      "files": {
+        "src/lib.cws": "import { Ownership } from \"ownership\";\n\ncontract Pausable extends Ownership {\n  state { halted: Bool }\n\n  error Paused()\n  error AlreadyActive()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.halted = false;\n  }\n\n  exec #pause() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if $state.halted { fail! Paused(); }\n    $state.halted = true;\n  }\n\n  exec #resume() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if not $state.halted { fail! AlreadyActive(); }\n    $state.halted = false;\n  }\n\n  query #paused() -> Bool { return $state.halted; }\n}\n",
+        "README.md": "The press starts active. The owner sends #pause to stop printing and #resume to allow it again. The #paused query works in either state.\n\nA child chooses which operations to suspend. The first line of #print checks the inherited flag. Ownership transfers stay available during a pause.\n",
+        "example.cws": "import { Pausable } from \"pausable\";\n\ncontract PrintingPress extends Pausable {\n  state { copies: U128 }\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.halted = false;\n    $state.copies = 0;\n  }\n\n  exec #print() {\n    if $state.halted { fail! Paused(); }\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let count = $state.copies;\n    $state.copies = count.add!(U128(1));\n  }\n\n  query #copies() -> U128 { return $state.copies; }\n}\n"
+      }
+    },
+    "sha256": "baffef993cf22081996a1b3cc0b24c86bcbe7bb8d48f2892910f79c119728959",
+    "api": [
+      "#instantiate()",
+      "exec #propose(account: String)",
+      "exec #cancel()",
+      "exec #accept()",
+      "query #owner() -> Addr",
+      "query #pending() -> Bool",
+      "exec #pause()",
+      "exec #resume()",
+      "query #paused() -> Bool"
+    ],
+    "tests": [
+      "pause_preserves_the_count_and_queries"
+    ],
+    "studio": "contract Ownership {\n  state {\n    owner: Addr\n    nominee: Addr\n  }\n\n  error OwnerOnly()\n  error NoOffer()\n  error NomineeOnly()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n  }\n\n  exec #propose(account: String) {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee = Addr.validate!(account);\n  }\n\n  exec #cancel() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    $state.nominee.remove!();\n  }\n\n  exec #accept() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if not $state.nominee? { fail! NoOffer(); }\n    if $info.sender != $state.nominee { fail! NomineeOnly(); }\n    $state.owner = $info.sender;\n    $state.nominee.remove!();\n  }\n\n  query #owner() -> Addr { return $state.owner; }\n\n  query #pending() -> Bool { return $state.nominee?; }\n}\n\ncontract Pausable extends Ownership {\n  state { halted: Bool }\n\n  error Paused()\n  error AlreadyActive()\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.halted = false;\n  }\n\n  exec #pause() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if $state.halted { fail! Paused(); }\n    $state.halted = true;\n  }\n\n  exec #resume() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    if $info.sender != $state.owner { fail! OwnerOnly(); }\n    if not $state.halted { fail! AlreadyActive(); }\n    $state.halted = false;\n  }\n\n  query #paused() -> Bool { return $state.halted; }\n}\n\ncontract PrintingPress extends Pausable {\n  state { copies: U128 }\n\n  #instantiate() {\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    $state.owner = $info.sender;\n    $state.halted = false;\n    $state.copies = 0;\n  }\n\n  exec #print() {\n    if $state.halted { fail! Paused(); }\n    if not $info.funds.is_empty() { fail! \"Unexpected funds\"; }\n    let count = $state.copies;\n    $state.copies = count.add!(U128(1));\n  }\n\n  query #copies() -> U128 { return $state.copies; }\n}\n"
+  }
+]

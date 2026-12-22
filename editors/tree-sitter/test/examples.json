@@ -1,0 +1,230 @@
+{
+  "atomic-swap/src/AtomicSwap.cws": {
+    "contract": 1,
+    "state_field": 2,
+    "struct": 2,
+    "handler": 5
+  },
+  "counter/src/Counter.cws": {
+    "contract": 1,
+    "state_field": 2,
+    "handler": 6
+  },
+  "cw20-token/src/CW20Token.cws": {
+    "contract": 1,
+    "state_field": 3,
+    "struct": 1,
+    "handler": 6
+  },
+  "cw721-nft/src/CW721Nft.cws": {
+    "struct": 2,
+    "contract": 1,
+    "state_field": 4,
+    "handler": 7
+  },
+  "kitchen-sink/src/KitchenSink.cws": {
+    "contract": 1,
+    "state_field": 4,
+    "struct": 8,
+    "handler": 7,
+    "enum": 1,
+    "function": 8
+  },
+  "kitchen-sink/src/TerraswapPair.cws": {
+    "struct": 2,
+    "enum": 1,
+    "contract": 1,
+    "state_field": 1,
+    "handler": 9,
+    "function": 8
+  },
+  "kitchen-sink/src/TerraswapToken.cws": {
+    "interface": 1,
+    "contract": 2,
+    "handler": 20,
+    "function": 5,
+    "enum": 1,
+    "state_field": 1
+  },
+  "lang-features/src/Annotations.cws": {
+    "contract": 1,
+    "state_field": 2,
+    "handler": 2,
+    "reply_handler": 2
+  },
+  "lang-features/src/Constants.cws": {
+    "contract": 1,
+    "state_field": 3,
+    "handler": 3
+  },
+  "lang-features/src/ContextVars.cws": {
+    "contract": 1,
+    "state_field": 2,
+    "handler": 3,
+    "function": 4
+  },
+  "lang-features/src/ControlFlow.cws": {
+    "contract": 1,
+    "state_field": 1,
+    "struct": 1,
+    "handler": 4,
+    "function": 1
+  },
+  "lang-features/src/CrossContract.cws": {
+    "contract": 1,
+    "state_field": 2,
+    "enum": 1,
+    "struct": 1,
+    "handler": 8
+  },
+  "lang-features/src/Entrypoints.cws": {
+    "contract": 1,
+    "state_field": 3,
+    "struct": 2,
+    "enum": 1,
+    "handler": 10
+  },
+  "lang-features/src/Enums.cws": {
+    "enum": 5,
+    "contract": 1,
+    "state_field": 1,
+    "handler": 2
+  },
+  "lang-features/src/ErrorHandling.cws": {
+    "contract": 1,
+    "state_field": 1,
+    "handler": 2,
+    "function": 2
+  },
+  "lang-features/src/ErrorsEvents.cws": {
+    "contract": 1,
+    "state_field": 1,
+    "handler": 2
+  },
+  "lang-features/src/Expressions.cws": {
+    "contract": 1,
+    "state_field": 1,
+    "enum": 1,
+    "struct": 1,
+    "handler": 2
+  },
+  "lang-features/src/Functions.cws": {
+    "contract": 1,
+    "state_field": 1,
+    "handler": 1,
+    "function": 8
+  },
+  "lang-features/src/ImplBlocks.cws": {
+    "struct": 2,
+    "function": 3,
+    "contract": 1,
+    "state_field": 1,
+    "handler": 2
+  },
+  "lang-features/src/Imports.cws": {
+    "import_statement": 6,
+    "contract": 1,
+    "state_field": 1,
+    "handler": 2
+  },
+  "lang-features/src/ImportsLib.cws": {
+    "struct": 2,
+    "enum": 1,
+    "function": 1
+  },
+  "lang-features/src/Inheritance.cws": {
+    "interface": 3,
+    "handler": 13,
+    "contract": 2,
+    "state_field": 3,
+    "function": 2
+  },
+  "lang-features/src/Interfaces.cws": {
+    "contract": 1,
+    "state_field": 1,
+    "handler": 16,
+    "struct": 8,
+    "interface": 4
+  },
+  "lang-features/src/Replies.cws": {
+    "contract": 1,
+    "state_field": 3,
+    "handler": 4,
+    "enum": 2,
+    "reply_handler": 2
+  },
+  "lang-features/src/StateBlocks.cws": {
+    "contract": 1,
+    "state_field": 7,
+    "struct": 3,
+    "handler": 5
+  },
+  "lang-features/src/Structs.cws": {
+    "struct": 6,
+    "contract": 1,
+    "state_field": 1,
+    "handler": 2
+  },
+  "lang-features/src/TuplesUnits.cws": {
+    "contract": 1,
+    "state_field": 1,
+    "handler": 2
+  },
+  "lang-features/src/Types.cws": {
+    "struct": 1,
+    "contract": 1,
+    "state_field": 22,
+    "handler": 3,
+    "function": 1
+  },
+  "lang-features/src/Utilities.cws": {
+    "contract": 1,
+    "state_field": 2,
+    "handler": 2
+  },
+  "nameservice/src/Nameservice.cws": {
+    "struct": 2,
+    "contract": 1,
+    "state_field": 2,
+    "handler": 5
+  },
+  "terraswap/src/TerraswapFactory.cws": {
+    "import_statement": 1,
+    "contract": 1,
+    "struct": 1,
+    "enum": 1,
+    "state_field": 3,
+    "handler": 7,
+    "function": 2,
+    "reply_handler": 1
+  },
+  "terraswap/src/TerraswapPair.cws": {
+    "import_statement": 1,
+    "contract": 1,
+    "state_field": 2,
+    "struct": 3,
+    "enum": 1,
+    "handler": 9,
+    "reply_handler": 1,
+    "function": 4
+  },
+  "terraswap/src/TerraswapToken.cws": {
+    "interface": 1,
+    "handler": 19,
+    "contract": 1,
+    "struct": 3,
+    "enum": 1,
+    "state_field": 4,
+    "function": 1
+  },
+  "terraswap/src/common.cws": {
+    "enum": 1,
+    "struct": 4
+  },
+  "whitelist/src/CW1Whitelist.cws": {
+    "contract": 1,
+    "state_field": 2,
+    "struct": 1,
+    "handler": 6
+  }
+}

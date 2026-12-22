@@ -1,0 +1,17 @@
+enum Gate {
+  #Closed,
+  #Open(until: U64)
+}
+
+contract Access {
+  state { gate: Gate }
+
+  #instantiate(deadline: U64) {
+    $state.gate = Gate.#Open(deadline);
+  }
+
+  query #closed() -> Bool {
+    let gate = $state.gate;
+    return gate is Gate.#Closed;
+  }
+}

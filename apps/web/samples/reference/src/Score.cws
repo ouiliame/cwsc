@@ -1,0 +1,9 @@
+contract Score {
+  #instantiate() {}
+
+  query #passes(minimum: U64) -> Bool {
+    let score = 2 * 3 ** 2 + 1;
+    let bonus = 2 ** 3 ** 2;
+    return score >= minimum and bonus == 512;
+  }
+}

@@ -1,0 +1,36 @@
+---
+title: "Methods and operators"
+description: "An impl block attaches functions to a type. A small set of method names also supplies arithmetic operators."
+label: "Impl blocks"
+order: 20
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## A receiver
+
+The type name after `impl` needs brackets, even when the parameter list is empty. A method with `self` first can refer to the receiver’s fields. The example adds two offsets and computes the squared length of the result, 25.
+
+<Sample name="Vectors" />
+
+## Generated methods
+
+An ordinary receiver method here borrows the value. The operator method instead supplies the implementation of Rust’s addition trait.
+
+<Sample rust="vectors.method" />
+
+<Sample rust="vectors" />
+
+## Supported operators
+
+<ApiTable caption="Methods that implement Rust traits"
+  columns={["Method", "Symbol", "Rust trait"]}
+  rows={[
+    ["__add__", "+", "Add"],
+    ["__sub__", "-", "Sub"],
+    ["__mul__", "*", "Mul"],
+    ["__div__", "/", "Div"],
+    ["__rem__", "%", "Rem"]
+  ]} />
+
+Other method names have no special operator meaning. A generic implementation lists its [type parameters](/language/generics/) in the brackets. The generator adds a clone bound to those parameters. Cargo still checks the receiver and operand types.

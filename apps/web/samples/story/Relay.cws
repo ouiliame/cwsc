@@ -1,0 +1,19 @@
+contract Relay {
+  state { token: String }
+
+  #instantiate(token: String) {
+    $state.token = token;
+  }
+
+  exec #inspect() {
+    let info = query! Cw20($state.token).#token_info();
+    delegate_exec! #record(info.name);
+  }
+
+  exec #record(name: String) {
+    if $info.sender != $env.contract.address {
+      fail! "Only the relay can record";
+    }
+    emit event(name=name);
+  }
+}

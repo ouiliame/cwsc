@@ -1,0 +1,37 @@
+---
+title: "Bindings and assignment"
+description: "A let statement introduces local names. Assignment changes a local value or writes through a storage path."
+label: "Bindings"
+order: 22
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Local names
+
+A binding consists of `let`, a name or pattern, an optional type after `:` and an initializer after `=`. A field pattern selects members by name. The keyword `as` chooses a different local name.
+
+<Sample name="Bounds" />
+
+The two local names hold copies. A change to `min` would leave the input record unchanged.
+
+<Sample rust="bounds" />
+
+## Patterns
+
+<ApiTable caption="Local binding patterns"
+  columns={["Pattern", "What it selects"]}
+  rows={[
+    ["name", "The whole value"],
+    ["[first, second]", "Two elements in order"],
+    ["{ low, high }", "Fields with the same local names"],
+    ["{ low as min }", "One field with a new name"]
+  ]} />
+
+A field pattern against `$state` loads the selected items. A later assignment to the local copy does not save it. A persistent change needs a write through [state](/language/state/).
+
+## Assignment statements
+
+The operators `=`, `+=`, `-=`, `*=`, `/=` and `%=` can follow a name, member or index. The generator makes local bindings mutable. The `mut` modifier in a [function parameter](/language/functions/) has a separate role in the choice of context.
+
+Assignment is a statement. It cannot supply the value of another expression. State writes inside [queries](/language/query/) cause a diagnostic.

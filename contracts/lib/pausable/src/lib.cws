@@ -1,0 +1,30 @@
+import { Ownership } from "ownership";
+
+contract Pausable extends Ownership {
+  state { halted: Bool }
+
+  error Paused()
+  error AlreadyActive()
+
+  #instantiate() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    $state.owner = $info.sender;
+    $state.halted = false;
+  }
+
+  exec #pause() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $info.sender != $state.owner { fail! OwnerOnly(); }
+    if $state.halted { fail! Paused(); }
+    $state.halted = true;
+  }
+
+  exec #resume() {
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    if $info.sender != $state.owner { fail! OwnerOnly(); }
+    if not $state.halted { fail! AlreadyActive(); }
+    $state.halted = false;
+  }
+
+  query #paused() -> Bool { return $state.halted; }
+}

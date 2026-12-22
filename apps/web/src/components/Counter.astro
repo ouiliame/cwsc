@@ -1,0 +1,62 @@
+---
+import { source, rust, fullRust } from '@/generated/site.json';
+import { asset, playground } from '@/utils/site';
+import Code from './Code.astro';
+import Icon from './Icon.astro';
+import Tabs from './Tabs.astro';
+import Copy from './Copy.astro';
+import { Code as Highlight } from 'astro:components';
+import { grammar, themes } from '@cwscript/grammar';
+import type { LanguageRegistration, ThemeRegistration } from 'shiki';
+const labels = ['State', 'Instantiate', 'Increment', 'Count'];
+if (fullRust) labels.push('All');
+const names = ['state', '#instantiate', 'exec #increment', 'query #count'];
+const lines = source.split('\n');
+const ranges = names.map(name => {
+  const start = lines.findIndex(line => line.trim().startsWith(name));
+  const end = lines.findIndex((line, i) => i >= start && line.includes('}'));
+  return [start, end];
+});
+---
+<section class="counter" aria-label="Counter contract and generated Rust" data-ranges={JSON.stringify(ranges)}>
+  <div class="code-frame counter-source">
+    <div class="code-bar">
+      <img src={asset('source')} alt="" width="24" height="17"/>
+      <span class="filename">Counter.cws</span>
+      {asset('bundle') && <a href={playground(source)} class="run"><Icon name="play" size={13}/>Open in playground</a>}
+      <Copy/>
+    </div>
+    <Highlight code={source} lang={grammar as LanguageRegistration} themes={themes as Record<string, ThemeRegistration>} defaultColor="dark" />
+  </div>
+  <div class="output">
+    <div class="code-bar"><Icon name="code"/><span class="filename">lib.rs</span><span class="muted">Generated Rust</span></div>
+    <Tabs name="Rust excerpts" labels={labels} selected={2}>
+      <Code slot="panel0" lang="rust" {...rust[0]} title="Storage item"/>
+      <Code slot="panel1" lang="rust" {...rust[1]} title="Initialization"/>
+      <Code slot="panel2" lang="rust" {...rust[2]} title="Execute handler"/>
+      <Code slot="panel3" lang="rust" {...rust[3]} title="Query handler"/>
+      <Code slot="panel4" lang="rust" code={fullRust} title="Complete Rust file"/>
+    </Tabs>
+  </div>
+</section>
+<script>
+  for (const demo of document.querySelectorAll<HTMLElement>('.counter')) {
+    const ranges = JSON.parse(demo.dataset.ranges!) as [number, number][];
+    const lines = demo.querySelectorAll('.counter-source .line');
+    const tabs = demo.querySelectorAll<HTMLButtonElement>('[role=tab]');
+    const paint = (index: number) => {
+      const [from, to] = ranges[index] ?? [-1, -1];
+      lines.forEach((line, i) => line.classList.toggle('active', i >= from && i <= to));
+    };
+    demo.querySelector('.tabs')!.addEventListener('tabselect', event => paint((event as CustomEvent).detail));
+    paint([...tabs].findIndex(tab => tab.ariaSelected === 'true'));
+    lines.forEach((line, i) => {
+      const index = ranges.findIndex(([from, to]) => i >= from && i <= to);
+      if (index < 0) return;
+      line.classList.add('linked');
+      line.addEventListener('click', () => {
+        if (!window.getSelection()?.toString()) tabs[index].click();
+      });
+    });
+  }
+</script>

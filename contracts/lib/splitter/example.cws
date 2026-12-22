@@ -1,0 +1,5 @@
+import { Splitter } from "splitter";
+
+contract Royalties extends Splitter {
+  query #basis_points() -> U128 { return $state.bps; }
+}

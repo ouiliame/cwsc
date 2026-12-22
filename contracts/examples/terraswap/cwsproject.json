@@ -1,0 +1,5 @@
+{
+  "name": "terraswap",
+  "version": "1.0.0",
+  "description": "Constant product pools with a factory and a liquidity token"
+}

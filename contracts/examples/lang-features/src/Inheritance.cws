@@ -1,0 +1,70 @@
+// The parent owns a counter. The child sets a different starting value
+// and changes how much each inherited #advance call adds.
+interface Readable {
+  query #base_value() -> U32
+}
+
+interface Adjustable extends Readable {
+  exec #advance()
+}
+
+interface Pingable {
+  exec #ping()
+  exec #pong()
+}
+
+contract InhParent implements Readable {
+  state {
+    base_value: U32
+    calls[Addr]: U32
+  }
+
+  error NoCalls()
+  event Advanced(by: Addr, value: U32)
+
+  #instantiate() {
+    $state.base_value = 1;
+  }
+
+  fn step() -> U32 { return 1; }
+
+  exec #advance() {
+    $state.base_value += step();
+    $state.calls[$info.sender] += 1;
+    emit Advanced($info.sender, $state.base_value);
+  }
+
+  exec #reset() {
+    $state.base_value = 1;
+  }
+
+  query #base_value() -> U32 {
+    return $state.base_value;
+  }
+}
+
+export contract Inheritance extends InhParent implements Adjustable, Pingable {
+  state { extra: U32 }
+
+  #instantiate() {
+    $state.base_value = 10;
+    $state.extra = 0;
+  }
+
+  fn step() -> U32 { return 2; }
+
+  exec #reset() {
+    let calls = $state.calls[$info.sender] ?? 0;
+    if calls == 0 { fail! NoCalls(); }
+    $state.base_value = 10;
+  }
+
+  exec #ping() { $state.extra += 1; }
+
+  exec #pong() {
+    if $state.extra == 0 { fail! NoCalls(); }
+    $state.extra -= 1;
+  }
+
+  query #extra() -> U32 { return $state.extra; }
+}

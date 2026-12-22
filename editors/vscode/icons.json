@@ -1,0 +1,10 @@
+{
+  "iconDefinitions": {
+    "source": { "iconPath": "./dist/cws_source.svg" },
+    "project": { "iconPath": "./dist/cwsproject.svg" },
+    "file": { "iconPath": "./dist/cwsfile.svg" }
+  },
+  "fileExtensions": { "cws": "source" },
+  "fileNames": { "cwsproject.json": "project", "cws.lock": "file" },
+  "languageIds": { "cwscript": "source" }
+}

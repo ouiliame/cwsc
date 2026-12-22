@@ -1,0 +1,26 @@
+---
+title: "Query"
+description: "A query receives read-only access to storage and returns a JSON value to its caller."
+order: 7
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Input and result
+
+The form `query #name(parameters) -> Type` declares a read operation. A client can send `{"above":{"limit":5}}`. If the stored value is 8, the result is the JSON Boolean `true`.
+
+<Sample name="Reading" />
+
+## Result encoding
+
+The generated entry point has a common binary return type. The implementation loads the item and serializes the comparison with `to_json_binary`.
+
+<Sample rust="reading" />
+
+The argument `limit` is a message field. [Block height](/language/context/) comes from `$env`. A query has no `$info`. A query for a particular account needs an address in its input or a value it can read from state.
+
+## Type checks
+
+A contract query can omit its result annotation. A typed [interface](/language/interfaces/) requires the matching declaration. The compiler catches selected mismatches in direct returns. Some queries serialize inferred values directly, so the declared type alone cannot prove what clients decode.
+
+A query cannot assign to state. The [diagnostic examples](/language/diagnostics/) show how the compiler reports a reference to the sender.

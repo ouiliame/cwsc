@@ -1,0 +1,36 @@
+---
+title: "Collections"
+description: "Brackets can describe a fixed array, a variable-length list or a storage key. The position of the brackets decides which."
+label: "Collections"
+order: 11
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Values and keys
+
+The `Bins` contract stores a map as a single value under `tags`. The last declaration, `counts`, gives each pair of numbers its own entry.
+
+<Sample name="Bins" />
+
+## Generated storage
+
+<Sample rust="bins" />
+
+<ApiTable caption="Type forms and generated Rust"
+  columns={["Type form", "Rust representation"]}
+  rows={[
+    ["[T; N]", "Fixed array [T; N] with an integer literal length"],
+    ["List[T], Vec[T], T[]", "Growable Vec<T>"],
+    ["#{K => V}", "HashMap<K, V>"],
+    ["(A, B) or [A, B]", "Tuple for different types"],
+    ["(T, T)", "Two-element array in value position, tuple in a storage key"]
+  ]} />
+
+## Construction and access
+
+An expression in square brackets supplies values in order. Its expected type helps the compiler select an array, tuple or vector. A map literal separates keys and values with `=>`.
+
+Indexes start at zero. A direct array or vector access can panic outside the valid range. An item containing a hash map must be read and saved as a whole. For independent updates a [storage map](/language/maps/) uses `name[K]: V` and requires a key type that the storage library supports.
+
+The parser accepts a default expression inside a map type. The generated hash map type carries no such default. Code that handles a missing storage key can specify a fallback at the read.

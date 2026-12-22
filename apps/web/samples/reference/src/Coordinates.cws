@@ -1,0 +1,13 @@
+struct Point { x: Int, y: Int }
+
+contract Coordinates {
+  state { origin: Point }
+
+  #instantiate(x: Int, y: Int) {
+    $state.origin = Point { x, y };
+  }
+
+  query #origin() -> Point {
+    return $state.origin;
+  }
+}

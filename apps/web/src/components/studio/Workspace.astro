@@ -1,0 +1,68 @@
+---
+import Shell from '@/layouts/Shell.astro';
+import { asset, href } from '@/utils/site';
+import { grammar } from '@cwscript/grammar';
+import cube from '../../../../../packages/brand/original/terran-one.png?url';
+import { tools } from './config';
+import './studio.css';
+
+interface Props { page: 'studio' | 'explorer' }
+const { page } = Astro.props;
+const description = page === 'studio'
+  ? 'Edit a CWScript contract and step through each change to its storage on a simulated chain.'
+  : 'Inspect blocks and transactions on the simulated chains in this tab. Any block can start a new branch.';
+---
+<Shell title={tools[page] + ' · CWScript'} description={description}>
+  <main id="main" class="studio" data-page={page} data-grammar={JSON.stringify(grammar.patterns)}
+    data-compiler={asset('bundle')} data-source={asset('source')} data-pagefind-body>
+    <div class="st-head">
+      <h1><img src={cube} alt="Terran One" width="32" height="32"/>{tools[page]}</h1>
+      <nav aria-label="Workspace">
+        <a href={href('studio/')} id="visual" aria-current={page === 'studio' && 'page'}>{page === 'studio' ? 'Visualizer' : tools.studio}</a>
+        <a href={href('studio/')} id="pipeline-link">Pipeline</a>
+        <a href={href('explorer/')} aria-current={page === 'explorer' && 'page'}>{tools.explorer}</a>
+      </nav>
+      <div class="st-actions">
+        <span id="save-label"></span>
+        <button data-act="session">Session</button>
+        <button data-act="share" title="Share all files and chains"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 15l6-6M8 10l-3 3a4.3 4.3 0 0 0 6 6l3-3M10 8l3-3a4.3 4.3 0 0 1 6 6l-3 3"/></svg>Share</button>
+      </div>
+    </div>
+    <div class="st-context"><span class="st-live">Simulated chains run in this tab.</span><div id="chains"></div></div>
+    <div id="notice" role="alert"></div>
+    <div id="boot" role="status">Loading the local chain…</div>
+    <noscript>JavaScript runs the compiler and the simulated chain in this tab.</noscript>
+    <div id="desk" data-pagefind-ignore hidden>
+      <div id="mobile-call"></div><div id="workspace">
+        <section class="st-source">
+          <div id="filebar" class="st-bar"></div>
+          <div id="origin" hidden></div>
+          <div id="source-view"></div>
+          <div id="source-status"><span id="diagnostic" role="status"></span><span id="position"></span></div>
+        </section>
+        <section id="trace" aria-label="Transaction visualizer"></section>
+        <section id="panel" aria-label={tools.chain}></section>
+        <section id="pipeline" aria-label="Compiler pipeline" hidden>
+          <div id="tree"></div>
+          <div id="model"></div>
+          <div id="rust"><div class="st-bar">src/lib.rs <span>Generated Rust</span></div><div id="output"></div></div>
+        </section>
+      </div>
+      <section id="timeline" aria-label="Block timeline"></section>
+      <div id="ledger"></div>
+    </div>
+    <div class="st-foot">
+      <div><img src={asset('cosmwasm')} alt="" width="18" height="18"/>Target <a href={href('status/')}>cosmwasm-std 1.5</a></div>
+      <details><summary>What changed in 2.x?</summary>
+        <p>CosmWasm 2.0 added <code>payload</code> to <code>SubMsg</code> and <code>Reply</code>. Tests that validate addresses now need Bech32 addresses. This workspace uses the older 1.5 API.</p>
+        <a href="https://github.com/CosmWasm/cosmwasm/blob/v2.0.0/MIGRATING.md#15x---200">Official migration notes ↗</a>
+      </details>
+      <a href={href('studio/NOTICE.txt')}>Simulator licenses</a>
+    </div>
+    <dialog id="session" aria-labelledby="session-title"></dialog>
+    <input type="file" hidden accept=".json,application/json" id="upload" />
+  </main>
+  <script>
+    import './main';
+  </script>
+</Shell>

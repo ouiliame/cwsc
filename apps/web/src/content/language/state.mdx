@@ -1,0 +1,32 @@
+---
+title: "State"
+description: "A state block declares the keys and types that a contract instance uses in persistent storage."
+order: 3
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Single values
+
+Each `name: Type` field describes one item. A field declaration reserves a place to store a value. The first assignment writes it.
+
+<Sample name="Meter" />
+
+The name `readings` supplies the storage key. The Rust constant holds a typed handle to that key. The number belongs to the individual instance.
+
+<Sample rust="meter" />
+
+## Reads and updates
+
+A read of `$state.readings` loads and decodes the item. An assignment with `=` saves a replacement. A compound assignment such as `+=` reads the old value, applies the change and saves the result.
+
+<Sample rust="meter.update" />
+
+The first `#record` needs a stored number to update. Without the assignment in `#instantiate`, the load would fail. For a nonoptional item, a trailing `?` tests whether a value exists.
+
+The `.remove()` method deletes the item without loading it. A later assignment can create it again.
+
+## Storage layout
+
+An item can contain a [struct](/language/structs/). An assignment to a field of that stored record can update the entire item. For independently addressable entries the state syntax has a separate [map form](/language/maps/).
+
+The storage key survives a code upgrade. A [migration](/language/migrate/) that changes the name or representation needs a way to read the previous value.

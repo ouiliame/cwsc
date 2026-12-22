@@ -1,0 +1,11 @@
+contract Clock {
+  state {
+    owner: Addr;
+    start: U64;
+  }
+
+  #instantiate(start: U64?) {
+    $state.owner = $info.sender;
+    $state.start = start ?? $env.block.height;
+  }
+}

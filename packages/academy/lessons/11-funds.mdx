@@ -1,0 +1,19 @@
+The simulated chain has a bank that tracks balances by address. It transfers the coins attached to a call before the handler runs. If the call fails, it reverses that transfer.
+
+The message is `{"deposit":{}}`. The payment travels separately in `$info.funds`. Each entry has a denomination, the name of the asset, and an amount. Here `uink` stands for ink. Each amount travels as a string.
+
+```json
+[{"denom":"uink","amount":"7"}]
+```
+
+## Task
+
+A deposit must have exactly one entry. Both an empty payment and a payment in two different assets should return `OneCoin`. A payment of 7 `uink` counts as one deposit.
+
+## Hint
+
+`len()` counts entries, much like `.length` on a JavaScript array. The current comparison lets zero entries through.
+
+## What Rust sees
+
+`MessageInfo.funds` is a `Vec<Coin>`, a list of coins. The guard checks its length before the contract has to read any particular coin.

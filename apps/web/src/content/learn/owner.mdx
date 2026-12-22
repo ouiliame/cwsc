@@ -1,0 +1,42 @@
+---
+title: "2. An owner-only reset"
+label: "2. Owner checks"
+order: 5
+description: Bob can increment Alice's counter. Only Alice can reset it, even if both send identical JSON.
+---
+import Trace from '../../../samples/learn/Trace.astro'
+import Code from '../../../samples/learn/Block.astro'
+import Contract from '../../../samples/learn/Contract.astro'
+
+## A second state field
+
+The [scaffolded counter](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/counter/src/Counter.cws) stores an address alongside the count. Its initialization field is now `count`, so Alice creates this version with `{"count":7}`.
+
+<Contract file="examples/Counter" focus="exec #reset" />
+
+The initializer defaults the owner to `$info.sender`. Alice omits the optional owner field, which makes her the owner. The host supplies this address through the [execution context](/language/context/), separately from the message body.
+
+Alice could also choose a different owner when she creates the instance. An `Addr` field alone does not validate an address supplied by a caller. The [1.5 address documentation](https://github.com/CosmWasm/cosmwasm/blob/v1.5.11/packages/std/src/addresses.rs#L19-L26) explains why an application should validate external strings before trusting them.
+
+## The same request from two senders
+
+When Bob calls `#reset`, `fail!` returns a [contract error](/language/errors/) before the assignment. When Alice calls it, execution reaches `count ?? 0`. An omitted number then resets the count to zero.
+
+<Trace caption="Messages to one counter" columns={['Sender', 'Message', 'Result']} rows={[
+  ['Bob', '{"increment":{}}', 'The count rises from 7 to 8.'],
+  ['Bob', '{"reset":{}}', 'Unauthorized leaves 8 in storage.'],
+  ['Alice', '{"reset":{}}', 'The count becomes 0.'],
+  ['Bob', '{"decrement":{}}', 'CountIsZeroError'],
+]} />
+
+## The local test
+
+<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs owner" />
+
+The two errors below are expected. The runner checks the stored count immediately after Bob's failed reset, before Alice sends hers.
+
+<Code lang="text" title="Simulator" code={`Unauthorized
+CountIsZeroError
+count = 0`} />
+
+The [full Counter example](/examples/counter/) explains how the optional number appears in the message type. In [part 3](/learn/escrow/), the owner check protects a deposit.

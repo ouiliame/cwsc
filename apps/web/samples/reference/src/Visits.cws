@@ -1,0 +1,23 @@
+contract Visits {
+  state { visits[Addr]: U32 }
+
+  #instantiate() {}
+
+  exec #check_in() {
+    $state.visits[$info.sender] += 1;
+  }
+
+  exec #forget() {
+    $state.visits[$info.sender].remove();
+  }
+
+  query #seen(who: String) -> Bool {
+    let key = Addr.validate!(who);
+    return key in $state.visits;
+  }
+
+  query #visits(who: String) -> U32 {
+    let key = Addr.validate!(who);
+    return $state.visits[key] ?? 0;
+  }
+}

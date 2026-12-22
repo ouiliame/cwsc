@@ -1,0 +1,6 @@
+[target.wasm32-unknown-unknown]
+rustflags = [ "-C", "link-arg=--import-undefined" ]
+
+[alias]
+unit-test = "test --lib"
+wasm = "build --release --lib --target wasm32-unknown-unknown"

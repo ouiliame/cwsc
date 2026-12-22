@@ -1,0 +1,17 @@
+interface Readable {
+  query #value() -> U32
+}
+
+interface Adjustable extends Readable {
+  exec #set(value: U32)
+}
+
+contract Display implements Adjustable {
+  state { value: U32 }
+
+  #instantiate() { $state.value = 0; }
+
+  exec #set(value: U32) { $state.value = value; }
+
+  query #value() -> U32 { return $state.value; }
+}

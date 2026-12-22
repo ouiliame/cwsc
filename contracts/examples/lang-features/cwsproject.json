@@ -1,0 +1,14 @@
+{
+  "name": "lang-features",
+  "version": "0.0.1",
+  "description": "Spec-coverage test suite: one contract per docs/language.md feature area",
+  "sourceDir": "src",
+  "buildDir": "build",
+  "cwsc": {
+    "allowPlaceholders": [
+      "Annotations.cws",
+      "CrossContract.cws",
+      "Utilities.cws"
+    ]
+  }
+}

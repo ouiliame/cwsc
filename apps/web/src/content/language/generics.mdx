@@ -1,0 +1,29 @@
+---
+title: "Type parameters"
+description: "A generic declaration gives a type a local name beginning with %. The caller or a field type supplies the concrete type."
+label: "Generics"
+order: 18
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Declaration and use
+
+Square brackets after the name introduce type parameters. `Pair` has two independent parameters. In the state field they become `U32` and `String`. A repeated `%T` would require the same type in both positions.
+
+<Sample name="Pairs" />
+
+## Generated Rust
+
+The generator drops the percent sign and uses angle brackets. The parameter names on a function are local to that function.
+
+<Sample rust="pairs" />
+
+<Sample rust="pairs.fn" />
+
+The identity function can return its input without inspecting its type. A fallible generic function puts `!` immediately after the function name and before the type parameter list.
+
+## Inference limits
+
+The generator collects type variables from field and function types. An unused parameter may disappear. Calls often rely on Rust inference. The parser accepts type arguments in square brackets, but a helper call need not preserve those arguments explicitly.
+
+There is no general syntax for declaring Rust trait bounds. Operations such as addition or cloning can introduce requirements the generated signature fails to express. The [CLI](/language/cli/) leaves the final type check to Cargo.

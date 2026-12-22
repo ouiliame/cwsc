@@ -1,0 +1,46 @@
+---
+title: Language design
+label: Overview
+order: 1
+description: CWScript makes some choices that a Rust contract author would usually make by hand. Each choice changes what the author has to check.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+A CosmWasm contract accepts messages. A Rust author can define them in one module and put the code that handles them in another. CWScript gives each operation a single declaration.
+
+In Counter, the query for the stored count has no arguments and returns an unsigned integer. The generated function has to produce bytes. The compiler loads the number and encodes it as JSON.
+
+<Pair id="count"/>
+
+The tabs pair each source excerpt with the Rust that `cwsc` actually emits for `cosmwasm-std` 1.5. **Full file** opens the complete input, including the parts that give the excerpt its meaning. The Rust line numbers refer to that file’s generated `src/lib.rs`.
+
+## The public contract
+
+- [Messages and handlers](/design/messages/) explains why a rename can break a client.
+- [Execution context](/design/context/) separates values supplied by the caller from values supplied by the chain.
+- [Persistent state](/design/state/) follows a field access into storage and counts the reads.
+- [Optional values](/design/optionals/) separates an absent key from a stored false value.
+
+## Types and notation
+
+- [Integer types](/design/types/) follows two numbers into different JSON representations.
+- [Enum variants](/design/variants/) explains why a message and a data constructor share `#`.
+- [Struct constructors](/design/records/) compares positional and named fields of the same type.
+- [Type parameters](/design/generics/) shows where the lexer has to choose between a prefix and an operator.
+
+## Failure and message order
+
+- [String interpolation](/design/strings/) distinguishes a formatted failure from a typed error.
+- [Fallible calls](/design/errors/) shows which failures carry an explicit mark at the call site.
+- [Recovery](/design/recovery/) compares the two meanings of `else` in generated matches.
+- [Named events](/design/events/) follows typed fields into text attributes.
+- [Outbound messages](/design/calls/) traces a query followed by a message to the same contract.
+- [Reply handlers](/design/replies/) connects a named callback to a numeric ID.
+
+## Composition and output
+
+- [Interfaces](/design/interfaces/) describes which changes a shared signature can catch.
+- [Inheritance](/design/inheritance/) follows a parent’s call into a child’s helper.
+- [The Rust target](/design/rust/) explains which checks can wait for Cargo and why a port to 2.x would change the generator.
+
+The [original introduction](https://github.com/ouiliame/cwscript-docs/blob/573e705/docs/intro.md) and [design notes](https://github.com/ouiliame/cwsc/blob/HEAD/docs/design.md) describe the goals. The examples here follow the implementation, including places where it differs from the proposal.

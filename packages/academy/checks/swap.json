@@ -1,0 +1,108 @@
+{
+  "21-stock": {
+    "accounts": {"alice": [{"denom": "uprint", "amount": "12"}], "bob": [{"denom": "uink", "amount": "10"}, {"denom": "upaper", "amount": "2"}], "eve": [{"denom": "uink", "amount": "4"}]},
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {"rate": "2"}, "funds": [{"denom": "uprint", "amount": "12"}], "expect": {"address": "contract0"}},
+      {"execute": "contract0", "sender": "bob", "msg": {"swap": {"buyer": "bob"}}, "funds": [{"denom": "uink", "amount": "7"}], "expect": {"error": "SoldOut"}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "12"}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "10"}},
+      {"execute": "contract0", "sender": "bob", "msg": {"swap": {"buyer": "bob"}}, "funds": [{"denom": "uink", "amount": "2"}], "expect": {"ok": true}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "8"}},
+      {"execute": "contract0", "sender": "bob", "msg": {"swap": {"buyer": "bob"}}, "funds": [{"denom": "uink", "amount": "4"}], "expect": {"ok": true}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "0"}},
+      {"balance": "bob", "denom": "uprint", "expect": {"amount": "12"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "6"}},
+      {"execute": "contract0", "sender": "bob", "msg": {"swap": {"buyer": "bob"}}, "funds": [{"denom": "uink", "amount": "1"}], "expect": {"error": "SoldOut"}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "4"}}
+    ]
+  },
+  "22-forward": {
+    "accounts": {"alice": [{"denom": "uprint", "amount": "12"}], "bob": [{"denom": "uink", "amount": "10"}, {"denom": "upaper", "amount": "2"}], "eve": [{"denom": "uink", "amount": "4"}]},
+    "steps": [
+      {"instantiate": "press", "sender": "alice", "msg": {"rate": "2"}, "funds": [{"denom": "uprint", "amount": "12"}], "expect": {"address": "contract0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"press": "contract0"}, "expect": {"address": "contract1"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"buy": {}}, "funds": [{"denom": "uink", "amount": "3"}], "expect": {"ok": true}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "7"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "3"}},
+      {"balance": "contract1", "denom": "uink", "expect": {"amount": "0"}},
+      {"balance": "bob", "denom": "uprint", "expect": {"amount": "6"}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "6"}},
+      {"balance": "contract1", "denom": "uprint", "expect": {"amount": "0"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"buy": {}}, "funds": [{"denom": "upaper", "amount": "1"}], "expect": {"error": "BadPayment"}},
+      {"balance": "bob", "denom": "upaper", "expect": {"amount": "2"}},
+      {"balance": "contract1", "denom": "upaper", "expect": {"amount": "0"}}
+    ]
+  },
+  "23-buyer": {
+    "accounts": {"alice": [{"denom": "uprint", "amount": "12"}], "bob": [{"denom": "uink", "amount": "10"}, {"denom": "upaper", "amount": "2"}], "eve": [{"denom": "uink", "amount": "4"}]},
+    "steps": [
+      {"instantiate": "press", "sender": "alice", "msg": {"rate": "3"}, "funds": [{"denom": "uprint", "amount": "12"}], "expect": {"address": "contract0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"press": "contract0"}, "expect": {"address": "contract1"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"buy": {}}, "funds": [{"denom": "uink", "amount": "2"}], "expect": {"ok": true}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "8"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "2"}},
+      {"balance": "contract1", "denom": "uink", "expect": {"amount": "0"}},
+      {"balance": "bob", "denom": "uprint", "expect": {"amount": "6"}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "6"}},
+      {"balance": "contract1", "denom": "uprint", "expect": {"amount": "0"}},
+      {"execute": "contract1", "sender": "eve", "msg": {"buy": {}}, "funds": [{"denom": "uink", "amount": "1"}], "expect": {"ok": true}},
+      {"balance": "eve", "denom": "uprint", "expect": {"amount": "3"}},
+      {"balance": "eve", "denom": "uink", "expect": {"amount": "3"}},
+      {"balance": "contract1", "denom": "uprint", "expect": {"amount": "0"}},
+      {"balance": "bob", "denom": "uprint", "expect": {"amount": "6"}}
+    ]
+  },
+  "24-minimum": {
+    "accounts": {"alice": [{"denom": "uprint", "amount": "12"}], "bob": [{"denom": "uink", "amount": "10"}, {"denom": "upaper", "amount": "2"}], "eve": [{"denom": "uink", "amount": "4"}]},
+    "steps": [
+      {"instantiate": "press", "sender": "alice", "msg": {"rate": "2"}, "funds": [{"denom": "uprint", "amount": "12"}], "expect": {"address": "contract0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"press": "contract0"}, "expect": {"address": "contract1"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"buy": {"minimum": "7"}}, "funds": [{"denom": "uink", "amount": "3"}], "expect": {"error": "BelowMinimum"}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "10"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "0"}},
+      {"balance": "contract1", "denom": "uink", "expect": {"amount": "0"}},
+      {"balance": "bob", "denom": "uprint", "expect": {"amount": "0"}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "12"}},
+      {"balance": "contract1", "denom": "uprint", "expect": {"amount": "0"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"buy": {"minimum": "6"}}, "funds": [{"denom": "uink", "amount": "3"}], "expect": {"ok": true}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "7"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "3"}},
+      {"balance": "contract1", "denom": "uink", "expect": {"amount": "0"}},
+      {"balance": "bob", "denom": "uprint", "expect": {"amount": "6"}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "6"}},
+      {"balance": "contract1", "denom": "uprint", "expect": {"amount": "0"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"buy": {"minimum": "3"}}, "funds": [{"denom": "uink", "amount": "2"}], "expect": {"ok": true}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "5"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "5"}},
+      {"balance": "contract1", "denom": "uink", "expect": {"amount": "0"}},
+      {"balance": "bob", "denom": "uprint", "expect": {"amount": "10"}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "2"}},
+      {"balance": "contract1", "denom": "uprint", "expect": {"amount": "0"}}
+    ]
+  },
+  "25-atomic": {
+    "accounts": {"alice": [{"denom": "uprint", "amount": "12"}], "bob": [{"denom": "uink", "amount": "10"}, {"denom": "upaper", "amount": "2"}], "eve": [{"denom": "uink", "amount": "4"}]},
+    "steps": [
+      {"instantiate": "press", "sender": "alice", "msg": {"rate": "2"}, "funds": [{"denom": "uprint", "amount": "12"}], "expect": {"address": "contract0"}},
+      {"instantiate": "main", "sender": "alice", "msg": {"press": "contract0"}, "expect": {"address": "contract1"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"buy": {"minimum": "4"}}, "funds": [{"denom": "uink", "amount": "2"}], "expect": {"ok": true}},
+      {"query": "contract1", "msg": {"orders": {}}, "expect": {"data": 1}},
+      {"execute": "contract1", "sender": "bob", "msg": {"buy": {"minimum": "10"}}, "funds": [{"denom": "uink", "amount": "5"}], "expect": {"error": "SwapFailed"}},
+      {"query": "contract1", "msg": {"orders": {}}, "expect": {"data": 1}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "8"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "2"}},
+      {"balance": "contract1", "denom": "uink", "expect": {"amount": "0"}},
+      {"balance": "bob", "denom": "uprint", "expect": {"amount": "4"}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "8"}},
+      {"balance": "contract1", "denom": "uprint", "expect": {"amount": "0"}},
+      {"execute": "contract1", "sender": "bob", "msg": {"buy": {"minimum": "8"}}, "funds": [{"denom": "uink", "amount": "4"}], "expect": {"ok": true}},
+      {"query": "contract1", "msg": {"orders": {}}, "expect": {"data": 2}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "4"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "6"}},
+      {"balance": "contract1", "denom": "uink", "expect": {"amount": "0"}},
+      {"balance": "bob", "denom": "uprint", "expect": {"amount": "12"}},
+      {"balance": "contract0", "denom": "uprint", "expect": {"amount": "0"}},
+      {"balance": "contract1", "denom": "uprint", "expect": {"amount": "0"}}
+    ]
+  }
+}

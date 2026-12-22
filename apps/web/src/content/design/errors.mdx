@@ -1,0 +1,29 @@
+---
+title: Fallible calls
+label: Fallible calls
+order: 11
+description: The exclamation mark on a helper tells the reader that a call can return a contract error. A second mark at the call site makes the exit visible.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+## A named failure
+
+Recovery accepts an unsigned integer. Its helper rejects zero with `Bad` and one with `Other`. For any larger input the helper returns the number.
+
+<Pair id="check"/>
+
+The generated function returns a Rust `Result`. Both failure branches construct variants of one `ContractError`. A new helper can use the same variants without an error conversion at each call.
+
+## The early return
+
+The strict handler saves the number only when the helper succeeds.
+
+<Pair id="strict"/>
+
+Rust’s propagation operator appears immediately after the call. If the helper returns an error, execution leaves the handler before the storage write. The [earlier errors guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/errors.mdx) describes this preference for local handling or immediate propagation.
+
+## What the mark leaves implicit
+
+There is another propagation operator on the generated save. A storage operation can fail even though the assignment contains no exclamation mark. The count of visible marks in a handler therefore gives a poor estimate of its failure paths.
+
+The shared error type also gives a caller less information than a separate error type for each operation. A caller can see the full set of contract errors in Rust. To learn which ones `check` actually returns requires its body or its tests. The [recovery example](/design/recovery/) uses both of its errors.

@@ -1,0 +1,14 @@
+---
+interface Props { labels: string[]; name: string; selected?: number }
+const { labels, name, selected = 0 } = Astro.props;
+const id = 'tabs-' + crypto.randomUUID();
+const content = await Promise.all(labels.map((_, i) => Astro.slots.render('panel' + i)));
+---
+<div class="tabs" data-tabs>
+  <div role="tablist" aria-label={name}>
+    {labels.map((label, i) => (
+      <button role="tab" id={id+'-'+i} aria-controls={id+'-panel'+i} aria-selected={i === selected ? 'true' : 'false'} tabindex={i === selected ? 0 : -1}>{label}</button>
+    ))}
+  </div>
+  {content.map((html, i) => <div role="tabpanel" tabindex="0" id={id+'-panel'+i} aria-labelledby={id+'-'+i} hidden={i !== selected} set:html={html}/>)}
+</div>

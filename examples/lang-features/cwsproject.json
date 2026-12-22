@@ -1,7 +1,0 @@
-{
-  "name": "lang-features",
-  "version": "0.0.1",
-  "description": "Spec-coverage test suite: one contract per DOCS/language.md feature area",
-  "sourceDir": "src",
-  "buildDir": "build"
-}

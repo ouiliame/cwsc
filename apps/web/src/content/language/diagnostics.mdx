@@ -1,0 +1,48 @@
+---
+title: "Diagnostics"
+description: "A compiler diagnostic identifies a file, a one-based line and column, a severity and a message."
+order: 39
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## A valid query
+
+This query reads the block height. The two diagnostics below come from separate edits to its return statement.
+
+<Sample name="Echo" />
+
+<Sample rust="echo" />
+
+## Syntax errors
+
+Removing the expression after `return` leaves the semicolon where the parser expects a value. The CLI places a caret beneath the token where parsing failed.
+
+<Sample error="syntax" />
+
+A missing delimiter can also cause an error at the following token. The parser collects syntax errors before the compiler attempts to generate a crate.
+
+## Invalid context
+
+Replacing the height with `$info.sender` gives a syntactically valid expression. The [query](/language/query/) has no transaction sender, so static analysis rejects the reference.
+
+<Sample error="sender" />
+
+A query about an account can take an address parameter. A handler that needs to authorize the immediate caller belongs on the [execute](/language/execute/) path.
+
+## Other failures
+
+<ApiTable caption="Where to look after an error"
+  columns={["Stage", "What to inspect"]}
+  rows={[
+    ["Declaration checks", "Duplicate names, missing handler prefixes and positional arguments after named arguments"],
+    ["Contract composition", "The required interface signature or the inherited field layout"],
+    ["Generation", "An unresolved local import or an operation that would leave incomplete Rust"],
+    ["Cargo", "The inferred Rust type, ownership or trait requirement at the reported line in src/lib.rs"]
+  ]} />
+
+A [CLI](/language/cli/) error exits with status 1. The browser returns diagnostics and no generated files on error. A warning can accompany generated output.
+
+## Partial translations
+
+The default compiler treats a detected placeholder as an error. Some historical examples opt into warnings with `cwsc.allowPlaceholders`, a list of file paths relative to the source directory. It does not suppress interface mismatches or syntax errors. The [status page](/status/) lists the affected files.

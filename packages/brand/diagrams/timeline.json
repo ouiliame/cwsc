@@ -1,0 +1,122 @@
+[
+  {
+    "date": "2021-12-05",
+    "commit": "7d1fee7",
+    "title": "Python and Lark",
+    "detail": "The reset handler checks ownership.",
+    "author": "William Chen",
+    "source": "https://github.com/Terran-One/.CWScript-old/blob/7d1fee703d9b3a3dafe727c45336bb903525f7f0/cwscript/test_contract.cws"
+  },
+  {
+    "date": "2021-12-11",
+    "commit": "3cf5b54",
+    "title": "The first CW20 interface",
+    "detail": "A signature can stand without a body.",
+    "author": "William Chen",
+    "source": "https://github.com/Terran-One/.CWScript-old/commit/3cf5b54ef24095f4204c0ea9aaf6f65cfc5020bc"
+  },
+  {
+    "date": "2022-02-21",
+    "commit": "aeb24f9",
+    "title": "A TypeScript compiler",
+    "detail": "Syntax nodes keep source positions.",
+    "author": "William Chen",
+    "source": "https://github.com/Terran-One/.cwsc-old/commit/aeb24f9632c84d84f252ccf3181da911abcec0cb"
+  },
+  {
+    "date": "2022-03-25",
+    "commit": "0fa8b65",
+    "title": "CW20Base in Rust",
+    "detail": "A match arm routes each message.",
+    "author": "William Chen",
+    "source": "https://github.com/Terran-One/.cwsc-old/commit/0fa8b653c89ea9561bde7a06b291826018d4a825"
+  },
+  {
+    "date": "2022-05-09",
+    "commit": "c102c3c",
+    "title": "The compile command",
+    "detail": "The CLI takes a file and a name.",
+    "author": "Marco Cecconi (sklivvz)",
+    "source": "https://github.com/Terran-One/.cwsc-old/commit/c102c3cf6104dfcfe16a9958b6765d98735d6f7e"
+  },
+  {
+    "date": "2023-03-21",
+    "commit": "2ef0546",
+    "title": "Parser tools",
+    "detail": "Kiruse moves the parser to cwsc.ts.",
+    "author": "Kiruse",
+    "source": "https://github.com/Terran-One/cwsc.ts/commit/2ef0546d36b8ef6a68fc5794344438068a9581b1"
+  },
+  {
+    "date": "2023-03-30",
+    "commit": "ce28da8",
+    "title": "The cwscript-v0 prototype",
+    "detail": "Bunchhieng pairs Python with ANTLR.",
+    "author": "Bunchhieng",
+    "source": "https://github.com/Terran-One/cwscript-v0/commit/ce28da8274cac2ce7c6149a39948edcdb3929ddc"
+  },
+  {
+    "date": "2023-04-17",
+    "commit": "a824b3a",
+    "title": "A TypeScript interpreter",
+    "detail": "The team can inspect definitions.",
+    "author": "William Chen",
+    "source": "https://github.com/hyperweb-io/cwsc/commit/a824b3ab65c0b44d5a0e68cee86a20f7ed62f084"
+  },
+  {
+    "date": "2023-11-20",
+    "commit": "0956012",
+    "title": "The Rust renderer",
+    "detail": "A TypeScript class prints a module.",
+    "author": "William Chen",
+    "source": "https://github.com/ouiliame/cwsc/commit/0956012d0c766ff443b46cb4ca035166c3bce6cf"
+  },
+  {
+    "date": "2023-11-23",
+    "commit": "8604dc5",
+    "title": "The parser returns",
+    "detail": "Chen adds the parser to this repo.",
+    "author": "William Chen",
+    "source": "https://github.com/ouiliame/cwsc/commit/8604dc5035278602a074234ec741f285a69f4718"
+  },
+  {
+    "date": "2023-12-05",
+    "commit": "fc7b057",
+    "title": "Type inference",
+    "detail": "mconcat tests state type resolution.",
+    "author": "mconcat",
+    "source": "https://github.com/ouiliame/cwsc/commit/fc7b057dfb6c72688b2b6a7ecd45a7e97e0f3ee4"
+  },
+  {
+    "date": "2024-03-11",
+    "commit": "fd3901c",
+    "title": "The Monaco playground",
+    "detail": "The docs gain a Monaco editor.",
+    "author": "William Chen",
+    "source": "https://github.com/ouiliame/cwscript-docs/commit/fd3901cfe43f69d3ce6de495d215905d4fb01b15"
+  },
+  {
+    "date": "2026-02-12",
+    "commit": "26fae2c",
+    "title": "The block visitor",
+    "detail": "The cwsfmt branch supplies codegen.",
+    "author": "William Chen, Claude Opus 4.6 (co-author)",
+    "source": "https://github.com/ouiliame/cwsc/commit/26fae2c064bbc4f26cadd846318be51e43e68c48"
+  },
+  {
+    "date": "2026-02-13",
+    "commit": "1af7c5f",
+    "title": "CW20 and CW721 examples",
+    "detail": "Both define a transfer handler.",
+    "author": "William Chen, Claude Opus 4.6 (co-author)",
+    "source": "https://github.com/ouiliame/cwsc/commit/1af7c5fcc81ace9ceb384f7d93ff8c6b32a5e72c"
+  },
+  {
+    "date": "2026-07-07",
+    "commit": "825a7e2",
+    "title": "The spec runner",
+    "detail": "Cargo checks the generated crates.",
+    "author": "William Chen, Claude Opus 4.8 (co-author)",
+    "source": "https://github.com/ouiliame/cwsc/commit/825a7e2bbb739f53d77bc44574a63e2cdf84016c"
+  }
+]

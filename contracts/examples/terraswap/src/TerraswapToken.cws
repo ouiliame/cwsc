@@ -1,0 +1,116 @@
+// The pair is the sole minter of its liquidity token. A holder can send
+// shares back to the pair with a withdrawal request in the hook message.
+interface LiquidityToken {
+  #instantiate(name: String, symbol: String, decimals: U8, minter: String)
+  exec #mint(recipient: String, amount: U128)
+  exec #transfer(recipient: String, amount: U128)
+  exec #burn(amount: U128)
+  exec #send(contract: String, amount: U128, msg: Binary)
+  query #balance(address: String) -> TokenBalance
+  query #token_info() -> TokenInfo
+}
+
+contract TerraswapToken implements LiquidityToken {
+  struct TokenInfo(name: String, symbol: String, decimals: U8, total_supply: U128)
+  struct TokenBalance(balance: U128)
+  struct Minter(minter: String, cap: U128?)
+  enum Receiver { #Receive(sender: String, amount: U128, msg: Binary) }
+
+  state {
+    token_info: TokenInfo
+    minter: Addr
+    balances[Addr]: U128
+    allowances[[Addr, Addr]]: U128
+  }
+
+  error Unauthorized()
+  error InvalidZeroAmount()
+  error InsufficientFunds()
+  error InsufficientAllowance()
+  event Transfer(from: Addr, to: Addr, amount: U128)
+  event Mint(to: Addr, amount: U128)
+  event Burn(from: Addr, amount: U128)
+
+  #instantiate(name: String, symbol: String, decimals: U8, minter: String) {
+    $state.token_info = TokenInfo(name, symbol, decimals, 0);
+    $state.minter = Addr.validate!(minter);
+  }
+
+  fn debit!(mut $state, owner: Addr, amount: U128) {
+    if amount == 0 { fail! InvalidZeroAmount(); }
+    let balance = $state.balances[owner] ?? 0;
+    if amount > balance { fail! InsufficientFunds(); }
+    $state.balances[owner] = balance - amount;
+  }
+
+  exec #mint(recipient: String, amount: U128) {
+    if $state.minter != $info.sender { fail! Unauthorized(); }
+    if amount == 0 { fail! InvalidZeroAmount(); }
+    let account = Addr.validate!(recipient);
+    let supply = $state.token_info.total_supply;
+    $state.token_info.total_supply = supply.add!(amount);
+    $state.balances[account] += amount;
+    emit Mint(account, amount);
+  }
+
+  exec #burn(amount: U128) {
+    $.debit!($info.sender, amount);
+    $state.token_info.total_supply -= amount;
+    emit Burn($info.sender, amount);
+  }
+
+  exec #transfer(recipient: String, amount: U128) {
+    let account = Addr.validate!(recipient);
+    $.debit!($info.sender, amount);
+    $state.balances[account] += amount;
+    emit Transfer($info.sender, account, amount);
+  }
+
+  exec #send(contract: String, amount: U128, msg: Binary) {
+    let account = Addr.validate!(contract);
+    $.debit!($info.sender, amount);
+    $state.balances[account] += amount;
+    let hook = Receiver.#Receive(String($info.sender), amount, msg);
+    exec! Wasm.#execute(account, serialize!(hook));
+    emit Transfer($info.sender, account, amount);
+  }
+
+  exec #increase_allowance(spender: String, amount: U128) {
+    let account = Addr.validate!(spender);
+    let limit = $state.allowances[[$info.sender, account]] ?? 0;
+    $state.allowances[[$info.sender, account]] = limit.add!(amount);
+  }
+
+  exec #decrease_allowance(spender: String, amount: U128) {
+    let account = Addr.validate!(spender);
+    let limit = $state.allowances[[$info.sender, account]] ?? 0;
+    $state.allowances[[$info.sender, account]] = limit.saturating_sub(amount);
+  }
+
+  exec #transfer_from(owner: String, recipient: String, amount: U128) {
+    let from = Addr.validate!(owner);
+    let account = Addr.validate!(recipient);
+    let limit = $state.allowances[[from, $info.sender]] ?? 0;
+    if amount > limit { fail! InsufficientAllowance(); }
+    $state.allowances[[from, $info.sender]] = limit - amount;
+    $.debit!(from, amount);
+    $state.balances[account] += amount;
+    emit Transfer(from, account, amount);
+  }
+
+  query #allowance(owner: String, spender: String) -> U128 {
+    let from = Addr.validate!(owner);
+    let account = Addr.validate!(spender);
+    return $state.allowances[[from, account]] ?? 0;
+  }
+
+  query #balance(address: String) -> TokenBalance {
+    let account = Addr.validate!(address);
+    let amount = $state.balances[account] ?? 0;
+    return TokenBalance(amount);
+  }
+
+  query #token_info() -> TokenInfo { return $state.token_info; }
+
+  query #minter() -> Minter { return Minter(String($state.minter), None); }
+}

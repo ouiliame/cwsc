@@ -1,0 +1,29 @@
+struct Point(x: Int, y: Int)
+
+enum Fix {
+  #Missing,
+  #Located(point: Point)
+}
+
+contract Reading {
+  state { latest: Fix }
+
+  #instantiate() {
+    $state.latest = Fix.#Missing;
+  }
+
+  exec #record() {
+    let p = Point(3, 8);
+    let q = Point { x: 3, y: 8 };
+    let same = p == q;
+    $state.latest = Fix.#Located(p);
+  }
+
+  fn identity[%T](value: %T) -> %T {
+    return value;
+  }
+
+  query #latest() -> Fix {
+    return $state.latest;
+  }
+}

@@ -1,0 +1,4 @@
+/target/
+/*/packages/.cwsc/
+/*/cws.lock
+/*/build/

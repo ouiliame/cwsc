@@ -1,0 +1,63 @@
+/* CWScript. The host supplies the font faces. */
+:root {
+  --cws-mono: "Berkeley Mono", ui-monospace, monospace;
+  --cws-body: "Figtree Variable", "Figtree", system-ui, sans-serif;
+  --cws-orange: #ff7700;
+  --cws-on-orange: #1b1b1b;
+  --cws-rule: 1px solid var(--cws-line);
+  --cws-radius: 0;
+  --cws-unit: 0.25rem;
+  --cws-measure: 68ch;
+  --cws-fail-weight: 700;
+  --cws-special-call-weight: 700;
+  --cws-function-style: italic;
+  --cws-comment-style: italic;
+}
+
+:root, [data-theme="dark"] {
+  --cws-page: #1b1b1b;
+  --cws-code: #262626;
+  --cws-line: #3a3a3a;
+  --cws-text: #f4f4f4;
+  --cws-muted: #aeaeae;
+  --cws-active-text: var(--cws-orange);
+
+  --cws-keyword: #ff7428;
+  --cws-operator: #e9aa16;
+  --cws-fail: #ff4128;
+  --cws-special-call: #ff6128;
+  --cws-property: #97ccff;
+  --cws-constant: #75ccff;
+  --cws-type: #ffec76;
+  --cws-string: #aaff33;
+  --cws-function: #bf88ef;
+  --cws-comment: #727272;
+  --cws-punctuation: #aeaeae;
+  /* Alternate values for small type on the dark code background. */
+  --cws-comment-aa: #929292;
+  --cws-fail-aa: #ff5c46;
+}
+
+[data-theme="light"] {
+  --cws-page: #ffffff;
+  --cws-code: #f6f6f6;
+  --cws-line: #d6d6d6;
+  --cws-text: #262626;
+  --cws-muted: #616161;
+  --cws-active-text: #b25300;
+
+  /* Same HSL hues, reduced lightness. Minimum 4.7:1 on the code surface. */
+  --cws-keyword: #c14400;
+  --cws-operator: #8e670d;
+  --cws-fail: #da1900;
+  --cws-special-call: #cd3600;
+  --cws-property: #006cd4;
+  --cws-constant: #0073b6;
+  --cws-type: #7f6e00;
+  --cws-string: #487b00;
+  --cws-function: #973de5;
+  --cws-comment: #6e6e6e;
+  --cws-punctuation: #565656;
+  --cws-comment-aa: var(--cws-comment);
+  --cws-fail-aa: var(--cws-fail);
+}

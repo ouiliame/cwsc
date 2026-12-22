@@ -1,0 +1,9 @@
+import { Title as Book } from "./Catalog.cws";
+
+contract Library {
+  state { latest: Book }
+
+  #instantiate(first: Book) {
+    $state.latest = first;
+  }
+}

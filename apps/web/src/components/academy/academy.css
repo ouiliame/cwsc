@@ -1,0 +1,208 @@
+.academy {
+  --ok:#a3dba2;
+  --bad:#ff9580;
+  --gap:clamp(16px,1.5vw,26px);
+  width:min(94%,1512px);
+  margin:0 auto 28px;
+}
+[data-theme=light] .academy { --ok:#226630; --bad:#ae341c }
+.ac-header, .ac-bar, .ac-header button, .ac-actions, .ac-actions :is(a,button),
+.ac-info, .ac-strip, .ac-strip span, .ac-rust div, .ac-report, .ac-receipt summary, .ac-jump {
+  display:flex; align-items:center;
+}
+.ac-header { padding:24px 0; gap:26px }
+.ac-header .eyebrow { display:flex; gap:9px; align-items:center; width:fit-content; font-weight:500; margin-bottom:6px; color:var(--accent) }
+.ac-header .eyebrow::before { content:""; background:var(--orange); width:9px; height:9px }
+.ac-header h1 { font-size:clamp(21px,2.1vw,32px) }
+.ac-progress { margin-left:auto; font:12px/1.5 var(--mono); color:var(--dim) }
+.ac-strip { gap:7px; margin-top:7px }
+.ac-strip span { gap:2px }
+.ac-strip i { width:clamp(5px,.57vw,9px); height:10px; background:var(--cws-line) }
+.ac-strip .passed { background:var(--ok) }
+.ac-strip .here { outline:1px solid var(--orange); outline-offset:1px; background:var(--orange) }
+.ac-strip .here.passed { background:var(--ok) }
+.ac-map { border:var(--rule); height:42px; padding-inline:15px; font:13px var(--mono); gap:11px }
+.ac-map:hover { border-color:currentColor }
+.ac-jump { display:none }
+.ac-desk {
+  display:grid; grid-template-columns:30fr 41fr 29fr;
+  height:clamp(534px,calc(100dvh - var(--bar) - 182px),860px);
+  border:var(--rule);
+}
+.ac-desk > section { display:flex; flex-direction:column; min-width:0; min-height:0; outline-offset:-2px }
+.ac-desk > section + section { border-left:var(--rule) }
+.ac-bar, .ac-actions, .ac-report, .ac-info { gap:12px; font:13px/1.4 var(--mono) }
+.ac-bar { border-bottom:var(--rule); padding:0 var(--gap); min-height:48px }
+.ac-bar :is(button,.ac-local,.ac-chapter), .ac-actions button:not(.primary), .ac-info { color:var(--dim) }
+.ac-index { white-space:nowrap }
+.ac-chapter { font-size:12px; text-align:right; margin-left:auto; text-wrap:balance }
+.ac-actions { border-top:var(--rule); min-height:60px; padding:0 var(--gap); justify-content:space-between }
+.ac-actions :is(a,button) { gap:9px; min-height:40px }
+.ac-actions [rel=prev] svg { transform:rotate(180deg) }
+.ac-actions [rel=next], .ac-actions [data-dialog=map] { margin-left:auto }
+.ac-actions :is(a:hover,button:hover:not(:disabled)), .ac-bar button:hover, .ac-dialog p a { color:var(--accent) }
+.ac-actions .primary { height:40px; padding-inline:16px; font-size:13px }
+.ac-actions .primary:hover:not(:disabled) { color:var(--cws-on-orange) }
+.ac-actions kbd { width:auto; border:0; font:12px var(--mono); margin-left:12px; display:inline }
+.ac-actions #position { color:var(--dim); font-size:11px; margin-right:auto }
+.ac-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--dim) transparent }
+.ac-plate { width:100%; height:clamp(85px,13.5dvh,175px); object-fit:cover; object-position:50% 58% }
+.ac-reading { padding:var(--gap); font:16px/1.48 var(--body); overflow-wrap:anywhere }
+.ac-reading h2 { font-size:clamp(20px,1.65vw,26px); margin-bottom:16px }
+.ac-reading p, .ac-rust p { margin:0 0 .83em }
+.ac-reading p:last-child, .ac-rust p:last-child { margin-bottom:0 }
+.academy p code { font: .86em/1.5 var(--mono); color:var(--cws-property); overflow-wrap:anywhere }
+.ac-reading pre { margin:12px 0; padding:12px; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere }
+.ac-task { padding-block:15px; border-top:var(--rule); max-height:38%; overflow:auto }
+#lesson article:focus-visible { outline-offset:-2px }
+#read-on { float:right; font:11px/1.4 var(--mono); text-decoration:underline; text-underline-offset:3px }
+.ac-task h3 { margin-bottom:8px; color:var(--accent) }
+.ac-desk #editor { background:var(--surface); border-right:0 }
+#editor .ac-bar, #editor .ac-actions { background:var(--paper); padding-right:12px }
+#editor .ac-bar .icon-button { margin-left:auto }
+#editor .ac-bar [data-dialog] { font-size:12px; padding:8px }
+#editor [data-copy]:disabled, .ac-actions #restore:disabled { opacity:.45 }
+#ac-code { flex:1; min-height:0; overflow:hidden }
+.academy #editor .cm-editor { font-size:clamp(13px,1.04vw,16px); line-height:1.7 }
+.academy #editor .cm-content { padding-top:18px }
+.ac-rust { border-top:var(--rule); padding:18px var(--gap); font:15px/1.5 var(--body); background:var(--paper); max-height:42%; overflow:auto }
+.ac-rust div { justify-content:space-between; margin:0 0 10px }
+.ac-rust h3 { font-size:14px; letter-spacing:-.02em }
+.ac-rust button { font:12px var(--mono); text-decoration:underline; text-underline-offset:4px }
+.ac-rust p { color:var(--dim) }
+.ac-io button + button { margin-left:18px }
+.ac-rust a, .ac-dialog p a { text-decoration:underline; text-underline-offset:3px }
+.ac-local { margin-left:auto; font-size:11px; text-align:right; text-wrap:balance }
+.ac-live { width:8px; height:8px; background:var(--ok) }
+.ac-report { flex:none; justify-content:space-between; padding:13px var(--gap); background:var(--surface); border-bottom:var(--rule) }
+.ac-report strong { font-size:13px; font-weight:400 }
+.ac-report button { font-size:11px; text-align:right; color:var(--dim) }
+.ac-report button:hover { color:var(--ink) }
+.academy[data-state=passed] :is(.ac-report strong,[rel=next]) { color:var(--ok) }
+.academy[data-state=error] .ac-report strong { color:var(--bad) }
+#receipts { position:relative; overflow-wrap:anywhere }
+#receipts > p { margin:var(--gap); font-size:16px }
+#receipts > button { margin-inline:var(--gap); font-size:13px; color:var(--accent) }
+.ac-receipt { border-bottom:var(--rule) }
+.ac-receipt summary { gap:12px; padding:13px var(--gap); font:13px/1.45 var(--mono); outline-offset:-3px }
+.ac-receipt summary b { font-weight:400; color:var(--cws-property) }
+.ac-verdict { flex:none; color:var(--ok); border:1px solid currentColor; font:15px/16px var(--mono); width:18px; height:18px; text-align:center }
+[data-pass=false] .ac-verdict { color:var(--bad) }
+.ac-chevron { margin-left:auto; width:7px; height:7px; border:solid var(--dim); border-width:0 1px 1px 0; transform:rotate(-45deg); flex:none }
+[open] .ac-chevron { transform:rotate(45deg) }
+.ac-io { font:clamp(12px,.91vw,14px)/1.52 var(--mono); margin:0 var(--gap) 16px; padding-left:18px; border-left:var(--rule) }
+.ac-pair { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; margin:6px 0 }
+.ac-pair span { color:var(--dim) }
+.ac-pair b { color:var(--ok); font-weight:400 }
+.ac-io h4 { margin-top:14px; font:12px/1.4 var(--mono) }
+.ac-io button { margin:8px 0 0; min-height:28px; color:var(--dim); text-decoration:underline; text-underline-offset:4px }
+.ac-io button:hover { color:var(--accent) }
+.ac-receipt[data-pass=false] .ac-pair:has(+.ac-expected) code { color:var(--bad) }
+.ac-expected code { color:var(--ok) }
+.ac-info { min-height:54px; font-size:12px; flex-wrap:wrap }
+.ac-info .target { margin-left:auto }
+#saving { border-left:var(--rule); padding-left:14px; font:14px/1.4 var(--body) }
+.ac-dialog { width:min(510px,94vw); max-height:90dvh; overscroll-behavior:contain; overflow-wrap:anywhere }
+.ac-dialog .ac-bar { position:sticky; top:0; background:var(--paper); z-index:4; justify-content:space-between; padding-right:12px }
+.ac-dialog h2 { font-size:17px }
+.ac-dialog .ac-actions { border-top:0; border-bottom:var(--rule); font-size:12px; color:var(--dim) }
+.ac-dialog p, .ac-dialog dl { margin:20px var(--gap); white-space:pre-line }
+.ac-dialog p:empty { display:none }
+.ac-dialog dl { display:grid; grid-template-columns:1fr 1fr; gap:15px; font-size:15px }
+.ac-dialog dt { font-family:var(--mono); font-size:14px }
+.ac-dialog dd { margin:0 }
+#map { width:min(1120px,95vw) }
+.ac-map-body { display:grid; grid-template-columns:repeat(3,1fr); gap:30px 26px; padding:24px }
+.ac-map-body h3 { font-size:15px; margin-bottom:10px; line-height:1.4 }
+.ac-map-body a { display:flex; align-items:center; gap:10px; border-top:var(--rule); font:13px/1.5 var(--mono); min-height:41px; padding-block:6px }
+.ac-map-body a:focus-visible { outline-offset:1px }
+.ac-map-body a[aria-current=page] { color:var(--accent) }
+.ac-map-body :is(a,h3) > span:first-child { color:var(--dim); font:12px var(--mono) }
+.ac-done { margin-left:auto; color:var(--ok) }
+#map-report { border-top:var(--rule); margin:0; padding:16px var(--gap); color:var(--dim); font:13px/1.5 var(--mono) }
+#answer,#companion,#generated,#visualizer { width:min(760px,94vw) }
+.ac-view { background:var(--surface); height:min(58dvh,640px) }
+#jump-rust { font:13px var(--mono); max-width:80%; background:var(--paper); padding:6px; color:var(--ink); border:var(--rule) }
+#ac-line { background:var(--surface); padding:15px var(--gap); font:13px/1.6 var(--mono); color:var(--cws-property); white-space:pre-wrap }
+@media (max-width:1200px) {
+  .ac-desk { grid-template-columns:31fr 39fr 30fr }
+  .ac-reading { font-size:15px }
+  .ac-bar, .ac-actions, .ac-report strong { font-size:12px }
+  .ac-actions #position, .ac-actions kbd, .ac-report svg { display:none }
+  .ac-bar { gap:8px }
+  .ac-io { padding-left:12px }
+  .ac-map-body { grid-template-columns:1fr 1fr }
+}
+@media (max-width:960px) {
+  .ac-header { padding:20px 0; gap:16px }
+  .ac-header h1 { font-size:21px }
+  .ac-progress { font-size:11px }
+  .ac-strip i { width:3px }
+  .ac-strip { gap:4px }
+  .academy { width:min(94%,740px) }
+  .ac-desk { height:auto; display:block; border-top:0 }
+  .ac-desk > section { scroll-margin-top:22px }
+  .ac-desk > section + section { border-left:0; border-top:var(--rule) }
+  .ac-jump { display:flex; position:sticky; top:var(--bar); z-index:6; background:var(--paper); border:var(--rule) }
+  .ac-jump button { flex:1; padding:11px 0; font-size:13px }
+  .ac-jump button + button { border-left:var(--rule) }
+  .ac-bar, .ac-actions { font-size:13px }
+  .ac-plate { height:clamp(115px,28vw,200px) }
+  .ac-reading { font-size:16px }
+  .ac-desk article { overflow:visible }
+  .ac-actions { min-height:52px }
+  #ac-code { flex:none; height:clamp(260px,42dvh,500px) }
+  .academy #editor .cm-editor { font-size:16px }
+  .ac-rust { max-height:none }
+  #receipts { flex:none; max-height:60dvh }
+  .ac-io button { min-height:38px }
+  .ac-info { margin-top:12px }
+  #saving { flex-basis:100%; order:1; border-left:0; padding:0 }
+  .ac-dialog .ac-actions { padding-block:9px }
+  .ac-dialog .ac-actions button { flex:none }
+  .ac-map-body { padding:18px }
+  .ac-map-body a { scroll-margin-top:50px; min-height:44px }
+}
+@media(max-width:720px) {
+  .ac-header { display:grid; grid-template-columns:1fr auto; gap:12px 8px }
+  .ac-header > div:first-child { grid-column:1/-1 }
+  .ac-header h1 { max-width:22ch; font-size:24px; line-height:1.18; text-wrap:wrap }
+  .ac-progress { margin:0 }
+  .ac-map { height:40px; padding:0 10px; font-size:12px; gap:8px }
+  .ac-map-body { grid-template-columns:1fr }
+  .ac-actions { font-size:12px }
+  .ac-info, .ac-info .target { font-size:11px }
+  .ac-actions #position { display:none }
+  .ac-actions .primary { font-size:12px; padding-inline:12px }
+  .ac-chapter { font-size:11px }
+  .ac-local { max-width:48% }
+  .ac-dialog dl { font-size:14px }
+  .ac-dialog dt { font-size:12px }
+}
+@media(max-width:350px) {
+  .ac-strip { display:none }
+  .ac-map { padding-inline:6px }
+  .ac-actions, .ac-bar { gap:5px; font-size:12px; padding-inline:10px }
+  .ac-rust h3 { font-size:13px }
+}
+@media(max-height:790px) and (min-width:961px) {
+  .ac-header { padding:12px 0 }
+  .ac-desk { height:clamp(450px,calc(100dvh - var(--bar) - 140px),680px) }
+  .ac-plate { height:80px }
+  .ac-reading { font-size:15px; padding:15px 18px }
+  .ac-reading p { margin-bottom:.7em }
+  .ac-task { padding-block:12px }
+}
+#visualizer #trace { width:100%; border:0 }
+
+@media (max-width:1300px) and (min-width:961px) {
+  .ac-rust { font-size:14px; padding-block:14px }
+  .ac-reading { font-size:15px; padding:15px 17px }
+}
+@media (max-height:820px) and (min-width:961px) {
+  .ac-io { margin-bottom:8px }
+  .ac-receipt summary { padding-block:10px }
+  .ac-io button { margin-top:0 }
+  .ac-pair { margin:3px 0 }
+  .ac-io h4 { margin-top:7px }
+}

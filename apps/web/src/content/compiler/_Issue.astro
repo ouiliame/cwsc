@@ -1,0 +1,7 @@
+---
+import Diagnostic from '@/components/Diagnostic.astro';
+import { errors } from './_evidence.json';
+interface Props { id: keyof typeof errors }
+const { id } = Astro.props;
+---
+<Diagnostic {...errors[id]} severity="error"/>

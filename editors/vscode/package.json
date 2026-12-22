@@ -1,0 +1,144 @@
+{
+  "name": "cwscript",
+  "displayName": "CWScript",
+  "description": "CWScript contracts for CosmWasm 1.5 with compiler diagnostics and generated Rust on hover.",
+  "publisher": "ouiliame",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ouiliame/cwsc.git",
+    "directory": "editors/vscode"
+  },
+  "homepage": "https://cwscript.com/",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Themes",
+    "Formatters"
+  ],
+  "keywords": [
+    "cwscript",
+    "cosmwasm",
+    "cws"
+  ],
+  "icon": "dist/cwscript.png",
+  "main": "./src/extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode the compiler analyzes only the current buffer. Disk builds and imports require workspace trust."
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "cwscript",
+        "extensions": [
+          ".cws"
+        ],
+        "aliases": [
+          "CWScript",
+          "cwscript"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./dist/cws_source.svg",
+          "dark": "./dist/cws_source.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "cwscript",
+        "scopeName": "source.cwscript",
+        "path": "./dist/cwscript.tmLanguage.json"
+      }
+    ],
+    "themes": [
+      {
+        "label": "CWScript Dark",
+        "uiTheme": "vs-dark",
+        "path": "./dist/cwscript-dark.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "cwscript",
+        "label": "CWScript",
+        "path": "./icons.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[cwscript]": {
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true
+      }
+    },
+    "commands": [
+      {
+        "command": "cwscript.check",
+        "category": "CWScript",
+        "title": "Check Contract",
+        "enablement": "editorLangId == cwscript"
+      },
+      {
+        "command": "cwscript.build",
+        "category": "CWScript",
+        "title": "Build Rust Crate",
+        "enablement": "editorLangId == cwscript && isWorkspaceTrusted && resourceScheme == file"
+      },
+      {
+        "command": "cwscript.studio",
+        "category": "CWScript",
+        "title": "Open in Online Studio",
+        "enablement": "editorLangId == cwscript"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "cwscript.check",
+          "when": "editorLangId == cwscript"
+        },
+        {
+          "command": "cwscript.build",
+          "when": "editorLangId == cwscript"
+        },
+        {
+          "command": "cwscript.studio",
+          "when": "editorLangId == cwscript"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "vscode:prepublish": "bun run build",
+    "test": "node --test test/service.test.mjs",
+    "test:electron": "bun run build && node test/launch.mjs",
+    "package": "vsce package --no-dependencies --baseImagesUrl https://raw.githubusercontent.com/ouiliame/cwsc/HEAD/editors/vscode/ --out cwscript.vsix",
+    "test:vsix": "bun run package && node test/launch.mjs --vsix",
+    "lint": "oxlint src test build.mjs"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "2.5.2",
+    "@vscode/vsce": "3.6.2",
+    "esbuild": "0.25.12",
+    "semver": "7.8.6",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.2.0",
+    "@cwscript/brand": "workspace:*",
+    "cwsc": "workspace:*",
+    "@cwscript/grammar": "workspace:*",
+    "@cwscript/registry": "workspace:*",
+    "@dprint/rustfmt": "0.7.1",
+    "antlr4ts": "^0.5.0-alpha.4"
+  }
+}

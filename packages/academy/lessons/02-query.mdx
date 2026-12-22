@@ -1,0 +1,17 @@
+The shop sends `{"start":7}` to create a counter. The function that handles this message, `#instantiate`, receives 7 as its `start` argument. The `U32` after the colon means a nonnegative 32-bit integer.
+
+A query reads the current state without asking the chain to change it. In `{"count":{}}` the outer key selects the handler `query #count`. The inner object is empty because the handler takes no arguments.
+
+The arrow in `-> U32` tells us what type of value the handler returns.
+
+## Task
+
+The starter always answers 0. Each query should return the stored value. The checks ask twice at 7 and once on a counter initialized to 13.
+
+## Hint
+
+The name `start` belongs to the initializer. The value it saved lives in `$state.count`.
+
+## What Rust sees
+
+The query receives `Deps`, which provides read-only storage. `COUNT.load(ctx.deps.storage)?` reads the value and passes any storage error back to the caller.

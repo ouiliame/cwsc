@@ -1,0 +1,76 @@
+{
+  "11-funds": {
+    "accounts": {"alice": [{"denom": "uink", "amount": "10"}, {"denom": "upaper", "amount": "6"}]},
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "expect": {"error": "OneCoin"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "2"}, {"denom": "upaper", "amount": "1"}], "expect": {"error": "OneCoin"}},
+      {"query": "contract0", "msg": {"deposits": {}}, "expect": {"data": 0}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "7"}], "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"deposits": {}}, "expect": {"data": 1}},
+      {"balance": "alice", "denom": "uink", "expect": {"amount": "3"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "7"}}
+    ]
+  },
+  "12-denom": {
+    "accounts": {"alice": [{"denom": "uink", "amount": "10"}, {"denom": "upaper", "amount": "6"}]},
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "funds": [{"denom": "upaper", "amount": "5"}], "expect": {"error": "WrongDenom"}},
+      {"query": "contract0", "msg": {"total": {}}, "expect": {"data": "0"}},
+      {"balance": "alice", "denom": "upaper", "expect": {"amount": "6"}},
+      {"balance": "contract0", "denom": "upaper", "expect": {"amount": "0"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "5"}], "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"total": {}}, "expect": {"data": "5"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "5"}}
+    ]
+  },
+  "13-amount": {
+    "accounts": {"alice": [{"denom": "uink", "amount": "9007199254740995"}]},
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "9007199254740993"}], "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"total": {}}, "expect": {"data": "9007199254740993"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "2"}], "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"total": {}}, "expect": {"data": "9007199254740995"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "9007199254740995"}}
+    ]
+  },
+  "14-bank": {
+    "accounts": {"alice": [{"denom": "uink", "amount": "10"}], "bob": [{"denom": "uink", "amount": "8"}]},
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "6"}], "expect": {"ok": true}},
+      {"execute": "contract0", "sender": "bob", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "3"}], "expect": {"ok": true}},
+      {"balance": "alice", "denom": "uink", "expect": {"amount": "4"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "9"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"refund": {}}, "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"credit": {"customer": "alice"}}, "expect": {"data": "0"}},
+      {"balance": "alice", "denom": "uink", "expect": {"amount": "10"}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "5"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "3"}},
+      {"execute": "contract0", "sender": "bob", "msg": {"refund": {}}, "expect": {"ok": true}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "8"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "0"}}
+    ]
+  },
+  "15-replay": {
+    "accounts": {"alice": [{"denom": "uink", "amount": "10"}], "bob": [{"denom": "uink", "amount": "8"}]},
+    "steps": [
+      {"instantiate": "main", "sender": "alice", "msg": {}, "expect": {"address": "contract0"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "2"}], "expect": {"ok": true}},
+      {"execute": "contract0", "sender": "alice", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "1"}], "expect": {"ok": true}},
+      {"execute": "contract0", "sender": "bob", "msg": {"deposit": {}}, "funds": [{"denom": "uink", "amount": "8"}], "expect": {"ok": true}},
+      {"query": "contract0", "msg": {"credit": {"customer": "alice"}}, "expect": {"data": "3"}},
+      {"execute": "contract0", "sender": "alice", "msg": {"refund": {}}, "expect": {"ok": true}},
+      {"execute": "contract0", "sender": "alice", "msg": {"refund": {}}, "expect": {"error": "NoCredit"}},
+      {"query": "contract0", "msg": {"credit": {"customer": "alice"}}, "expect": {"data": "0"}},
+      {"query": "contract0", "msg": {"credit": {"customer": "bob"}}, "expect": {"data": "8"}},
+      {"balance": "alice", "denom": "uink", "expect": {"amount": "10"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "8"}},
+      {"execute": "contract0", "sender": "bob", "msg": {"refund": {}}, "expect": {"ok": true}},
+      {"balance": "bob", "denom": "uink", "expect": {"amount": "8"}},
+      {"balance": "contract0", "denom": "uink", "expect": {"amount": "0"}}
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+---
+title: "Cross-contract calls"
+description: "A query returns a value during the current call. An outgoing execute message asks the chain to do work after the handler returns."
+label: "External calls"
+order: 30
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## A bank query and a refund
+
+The contract asks the bank module for its own balance in one denomination. The refund handler sends back only the coins attached to that particular call.
+
+<Sample name="Relay" />
+
+A `query!` expression obtains a result through the querier. A bank balance is a `Coin` containing the denomination and the amount.
+
+<Sample rust="relay.query" />
+
+An `exec!` statement adds a message to the response. Returning that response lets the host process the transfer.
+
+<Sample rust="relay" />
+
+## A token query
+
+For the built-in CW20 calls the address comes before the member name. The following query decodes the token information record and returns one of its fields.
+
+<Sample name="TokenView" />
+
+<Sample rust="token-view" />
+
+## Built-in targets
+
+<ApiTable caption="Available module and token calls"
+  columns={["Target", "Operations recognized by the generator"]}
+  rows={[
+    ["Bank", "The balance query and send or burn messages"],
+    ["Wasm", "A typed smart query and instantiate or execute messages"],
+    ["Cw20", "Queries for token_info, balance and minter"],
+    ["Cw20", "Messages for transfer, transfer_from, burn, mint and send"]
+  ]} />
+
+The [generator](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) has specific translations for these targets. Defining an [interface](/language/interfaces/) does not install another remote client. Other contracts can use an [explicit Wasm message](/language/messages/).
+
+A later execution error cannot reach the caller through the local `query!` path. [Replies](/language/reply/) handle that outcome.

@@ -1,0 +1,59 @@
+---
+title: "Types and Rust mapping"
+description: "A type after a colon describes a field, parameter or binding. An arrow introduces a result type."
+label: "Types"
+order: 10
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## A record and an alias
+
+The alias `Quantity` gives `U128` a local name. A batch can use it wherever a weight is expected. The alias adds no conversion or range check.
+
+<Sample name="Inventory" />
+
+The Rust record keeps the alias. The compiler translates the other field types recursively.
+
+<Sample rust="inventory" />
+
+<Sample rust="inventory.alias" />
+
+## Primitive types
+
+<ApiTable caption="Types in declarations"
+  columns={["CWScript", "Rust", "Meaning"]}
+  rows={[
+    ["U8, U16, U32, U64", "u8, u16, u32, u64", "Unsigned integers of the indicated width"],
+    ["Int", "i64", "Signed 64-bit integer"],
+    ["U128, U256", "Uint128, Uint256", "CosmWasm unsigned wrappers"],
+    ["Dec", "Decimal", "Fixed-point decimal"],
+    ["Bool", "bool", "A truth value"],
+    ["String", "String", "Owned UTF-8 text"],
+    ["Addr, Address, address", "Addr", "Account or contract address"],
+    ["Binary", "Binary", "Bytes, represented as base64 in JSON"],
+    ["Coin", "Coin", "Denomination and Uint128 amount"],
+    ["None in type position", "()", "Rust unit type"]
+  ]} />
+
+The value `None` also denotes an absent [optional](/language/optionals/). Composite types include [collections](/language/collections/), named [structs](/language/structs/) and [enums](/language/enums/).
+
+## Qualified names
+
+A type declared inside an interface can appear with its enclosing name, as in [`IfCw20.Coin`](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/lang-features/src/Interfaces.cws). The parser accepts both `.` and `::` between type names. Qualification distinguishes the interface record from the built-in `Coin`.
+
+## Numbers and conversions
+
+Integer literals acquire a type from their use. A `U128` field uses the CosmWasm wrapper, which encodes the integer as a decimal string in JSON. A `U32` field uses a JSON number.
+
+<Sample name="Ratio" />
+
+The query `{"share":{"part":"7","total":"2"}}` returns `"3.5"`. Converting that decimal back to an unsigned integer rounds down, so `{"whole":{"value":"3.5"}}` returns `"3"`.
+
+<Sample rust="ratio" />
+
+<Sample rust="ratio.whole" />
+
+The decimal helpers include `Dec.zero`, `Dec.one` and `Dec.permille`. The checked form `Dec.ratio!` propagates an error if the denominator is zero. A plain ratio can panic on a zero denominator.
+
+The [declaration mapper](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/contract-to-cg.ts) preserves `U256` storage. Some [expression paths](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/src/e2e-helpers/block-to-cg.ts) use `Uint128` for wide numeric constructors. A declaration alone gives no guarantee of 256-bit intermediate arithmetic.

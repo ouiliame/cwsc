@@ -1,0 +1,31 @@
+---
+import { Code as Highlight } from 'astro:components';
+import { grammar, themes } from '@cwscript/grammar';
+import examples from '@/generated/examples.json';
+import { playground, asset } from '@/utils/site';
+import Copy from './Copy.astro';
+import Icon from './Icon.astro';
+import type { LanguageRegistration, ThemeRegistration } from 'shiki';
+interface Props {
+  code: string;
+  lang?: 'cws' | 'rust' | 'bash' | 'toml' | 'json' | 'ts' | 'text';
+  title?: string;
+  open?: boolean;
+  example?: string;
+  line?: number;
+}
+const { code, example, lang = 'cws', title, open = lang === 'cws', line = 1 } = Astro.props;
+const complete = example ? (examples as Record<string, string>)[example] : code;
+const canRun = open && complete && asset('bundle');
+---
+<div class="code-frame" style={`--start:${line - 1}`}>
+  <div class="code-bar" data-pagefind-ignore>
+    <span class="filename">{title || (lang === 'cws' ? 'CWScript' : lang === 'rust' ? 'Rust' : lang)}</span>
+    {canRun && <a class="run" href={playground(complete)} aria-label="Open in playground" title="Open in playground">
+      <Icon name="play" size={13}/><span>Open in playground</span>
+    </a>}
+    <Copy/>
+  </div>
+  <Highlight lang={lang === 'cws' ? grammar as LanguageRegistration : lang}
+    code={code} themes={themes as Record<string, ThemeRegistration>} defaultColor="dark" />
+</div>

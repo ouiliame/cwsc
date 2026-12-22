@@ -1,0 +1,15 @@
+Bob will spend 3 units of ink only if he gets at least 7 prints. The press offers 6. The desk can query the press and enforce Bob’s minimum before it forwards any payment.
+
+Bob includes the minimum in his message, `{"buy":{"minimum":"7"}}`. His 3 units of ink arrive separately in `$info.funds`.
+
+## Task
+
+An offer of 6 prints must fail with `BelowMinimum` when Bob requires 7. A minimum of exactly 6 should pass. A later offer of 4 should pass a minimum of 3.
+
+## Hint
+
+The variable `prints` already holds the quoted output. A guard can call `fail! BelowMinimum();` before the desk sends the order. A strict less-than comparison rejects only offers below the requested minimum.
+
+## What Rust sees
+
+`query_wasm_smart::<Uint128>` returns a value before the handler builds its outgoing message. The rejection branch can return `Err` without queuing a transfer.

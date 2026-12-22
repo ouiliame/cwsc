@@ -1,0 +1,9 @@
+tuple Entry([U32, String]);
+
+contract Records {
+  state { last: Entry }
+
+  #instantiate(id: U32, label: String) {
+    $state.last = Entry(id, label);
+  }
+}

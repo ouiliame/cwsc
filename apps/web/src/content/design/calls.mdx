@@ -1,0 +1,31 @@
+---
+title: Outbound messages
+label: Outbound messages
+order: 14
+description: A smart query returns a value during the current call. An execute message goes into a response for the host to process later.
+---
+import Pair from '@/content/compiler/_Pair.astro'
+
+## A query followed by a send
+
+Relay knows the address of a token contract. Its inspect handler asks the token for its name and sends that name back to Relay in a second message.
+
+<Pair id="relay"/>
+
+The first line produces a call through CosmWasm’s querier. It has to finish before the name is available. The second line serializes a `Record` message and appends it to the response with no attached funds. The [CosmWasm execution model](https://book.cosmwasm.com/actor-model/contract-as-actor.html) gives control back to the host before that message runs.
+
+An ordinary helper could record the same value with less work. The example uses a second message because it changes who the receiving handler sees.
+
+## The next sender
+
+The caller of `inspect` can be an external account. The sender of the queued message is Relay itself. The second handler checks the sender against the address of the current instance.
+
+<Pair id="guard"/>
+
+A direct call to `record` from the original account fails this check. A local helper called from `inspect` would still see the original account. The extra message therefore changes behavior as well as cost.
+
+## A failure after return
+
+A local error handler can deal with a failed query. It cannot catch a later failure by the recipient once the original invocation has returned. A [submessage with a reply policy](/design/replies/) gives the contract a new invocation for that result.
+
+The [earlier execution guide](https://github.com/ouiliame/cwscript-docs/blob/fd3901c/docs/lang/execute.mdx) proposed a separate `defer` form for some sends. The active [statement grammar](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptParser.g4) omits that modifier. The timing here comes from the host processing the response.

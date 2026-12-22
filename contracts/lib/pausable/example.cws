@@ -1,0 +1,14 @@
+import { Pausable } from "pausable";
+
+contract PrintingPress extends Pausable {
+  state { copies: U128 }
+
+  exec #print() {
+    if $state.halted { fail! Paused(); }
+    if not $info.funds.is_empty() { fail! "Unexpected funds"; }
+    let count = $state.copies ?? 0;
+    $state.copies = count.add!(U128(1));
+  }
+
+  query #copies() -> U128 { return $state.copies ?? 0; }
+}

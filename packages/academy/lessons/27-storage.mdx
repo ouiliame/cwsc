@@ -1,0 +1,27 @@
+Alice gives Bob 4 copies. The contract validates Bob’s address and stores it in `account`. The update that follows still credits Alice.
+
+In this Rust call, `|v| { ... }` is a function of one argument, like `v => { ... }` in JavaScript. The arrow before `StdResult` gives its return type.
+
+```rust
+GIFTS.update(
+    ctx.deps.storage,
+    (ctx.info.sender.clone()).clone(),
+    |v| -> StdResult<_> {
+        let mut c = v.unwrap_or_default();
+        c += copies;
+        Ok(c)
+    },
+)?;
+```
+
+## Task
+
+Each gift should credit its recipient. Alice and Eve give Bob 4 and 3 copies respectively. Bob then gives Alice 1. Their gift totals should be 7 for Bob and 1 for Alice.
+
+## Hint
+
+The second argument to `GIFTS.update` selects the map entry. It comes from the expression between square brackets in CWScript.
+
+## What Rust sees
+
+`clone()` copies an address value without changing who it identifies. The function receives the old value at that address. Its default is zero when the entry is missing.

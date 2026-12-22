@@ -1,0 +1,36 @@
+---
+title: "Execute"
+description: "Each exec handler adds one message that can change the state of an existing instance."
+order: 6
+---
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Named fields
+
+The form `exec #name(parameters)` gives the client a message name and its fields. The JSON `{"set_note":{"text":"reserved"}}` replaces the current note.
+
+<Sample name="Notebook" />
+
+## Dispatch
+
+The compiler converts `#set_note` to `SetNote` for Rust. The serialized message uses snake case. The match arm passes both the execution context and the supplied text to the implementation.
+
+<Sample rust="notebook" />
+
+<Sample rust="notebook.dispatch" />
+
+A successful handler returns a response. It can include [events](/language/events/) or [messages](/language/calls/). A failed handler returns a [contract error](/language/errors/).
+
+## Tuple parameters
+
+Inside the parentheses, brackets select the tuple form of a handler signature. The compiler distinguishes this form when it checks [interfaces](/language/interfaces/). The generated message still has a named field.
+
+<Sample name="Position" />
+
+<Sample rust="position" />
+
+For this handler the JSON is `{"move_by":{"delta":2}}`. A positional JSON array would have a different shape.
+
+## Caller permissions
+
+Both examples allow any sender to write. A private operation needs an explicit check against `$info.sender` before the write. The [Counter example](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/counter/src/Counter.cws) checks its stored owner before a reset.

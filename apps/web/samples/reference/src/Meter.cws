@@ -1,0 +1,11 @@
+contract Meter {
+  state { readings: U64 }
+
+  #instantiate() {
+    $state.readings = 0;
+  }
+
+  exec #record() {
+    $state.readings += 1;
+  }
+}

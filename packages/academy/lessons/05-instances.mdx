@@ -1,0 +1,15 @@
+The shop has two presses. The chain can store the program once and create two instances from it. Each instance gets its own address, which tells the chain where to deliver a message.
+
+The simulation calls the counters `contract0` and `contract1`. Each has its own `count`. The `?` in `start: U32?` makes the starting count optional.
+
+## Task
+
+The first press omits `start` and prints 4 sheets. The second starts at 12 and prints one sheet. Their counts should be 4 and 13.
+
+## Hint
+
+`U32?` allows the caller to omit `start`. In `value ?? fallback`, the right side supplies the default when the value is missing.
+
+## What Rust sees
+
+`start` becomes `Option<u32>`. That type can hold either a number or no value. The same `COUNT` key works in both instances because the chain supplies storage for the address it called.

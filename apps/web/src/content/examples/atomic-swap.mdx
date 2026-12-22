@@ -1,0 +1,41 @@
+---
+title: AtomicSwap
+order: 5
+description: The repository's AtomicSwap contract holds one deposit. Its owner can send the funds back to the depositor.
+---
+import Code from '../../../samples/learn/Block.astro'
+import Contract from '../../../samples/learn/Contract.astro'
+
+[AtomicSwap.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/atomic-swap/src/AtomicSwap.cws) demonstrates the deposit and refund side of an exchange. The [two-party swap](/learn/atomic-swap/) in the tutorial adds a second asset and a buyer.
+
+## One pending deposit
+
+The creator supplies `{"allowed_denom":"uatom"}` and becomes the owner. Alice sends `{"deposit":{}}` with 37 uatom attached. The handler checks that exactly one coin arrived, that the denomination matches and that the amount is positive.
+
+A single state entry called `cache` holds both the sender and the coin. The `{"cache":{}}` query now returns this record.
+
+<Code lang="json" title="Pending deposit" code={`{
+  "sender_address": "alice",
+  "deposited_amount": { "denom": "uatom", "amount": "37" }
+}`} />
+
+The next deposit encounters `DepositPending`. The contract has one slot for the entire instance, so a new sender would need to wait too.
+
+## Authority and destination
+
+<Contract file="examples/AtomicSwap" focus="exec #withdraw" />
+
+The owner decides **when** to refund. The saved address determines **who** receives it. The withdrawal message has no recipient field. Alice cannot release the funds herself unless she also owns the contract.
+
+The handler removes the record before it adds the bank message to the response. After a successful refund the next withdrawal sees an empty slot and returns `NoDeposit`.
+
+## A refund in the simulator
+
+<Code lang="bash" title="Repository root" code="bun apps/web/samples/learn/run.mjs refund" />
+
+Alice starts with 100 uatom. The runner checks her balance at 63 after the deposit and again at 100 after the owner calls `{"withdraw":{}}`.
+
+<Code lang="text" title="Simulator" code={`DepositPending
+Unauthorized
+alice: 100 uatom
+NoDeposit`} />

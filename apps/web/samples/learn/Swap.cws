@@ -1,0 +1,65 @@
+contract Swap {
+  state {
+    offer: struct Offer {
+      maker: Addr,
+      give: Coin,
+      want: Coin
+    }
+  }
+
+  error InvalidOffer()
+  error Closed()
+  error Unauthorized()
+  error WrongPayment()
+
+  #instantiate(want: Coin) {
+    if $info.funds.len() != 1 {
+      fail! InvalidOffer()
+    }
+    let give = $info.funds[0]
+    if give.amount == 0 or want.amount == 0 or give.denom == want.denom {
+      fail! InvalidOffer()
+    }
+    $state.offer = Offer { maker: $info.sender, give, want }
+  }
+
+  exec #cancel() {
+    if not $state.offer? {
+      fail! Closed()
+    }
+    let offer = $state.offer
+    if $info.sender != offer.maker or not $info.funds.is_empty() {
+      fail! Unauthorized()
+    }
+    $state.offer.remove!()
+    exec! Bank.#send(offer.maker, [offer.give])
+  }
+
+  exec #take() {
+    if not $state.offer? {
+      fail! Closed()
+    }
+    let offer = $state.offer
+    if $info.sender == offer.maker {
+      fail! Unauthorized()
+    }
+    if $info.funds.len() != 1 {
+      fail! WrongPayment()
+    }
+    let payment = $info.funds[0]
+    if payment.denom != offer.want.denom or payment.amount != offer.want.amount {
+      fail! WrongPayment()
+    }
+    $state.offer.remove!()
+    exec! Bank.#send(offer.maker, [payment])
+    exec! Bank.#send($info.sender, [offer.give])
+  }
+
+  query #open() -> Bool {
+    return $state.offer?
+  }
+
+  query #terms() -> Offer {
+    return $state.offer
+  }
+}

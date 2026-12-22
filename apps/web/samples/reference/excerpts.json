@@ -1,0 +1,299 @@
+{
+  "tally": {
+    "line": 40,
+    "code": "#[cw_serde]\npub struct InstantiateMsg {}\n#[cw_serde]\npub enum ExecuteMsg {\n    Increment {},\n}"
+  },
+  "tally.dispatch": {
+    "line": 83,
+    "code": "match msg {\n    ExecuteMsg::Increment {} => exec_increment_impl(ctx),\n}"
+  },
+  "tally.read": {
+    "line": 120,
+    "code": "pub fn query_count_impl(mut ctx: QueryCtx) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(&(COUNT.load(ctx.deps.storage)?))?);\n}"
+  },
+  "meter": {
+    "line": 22,
+    "code": "pub const READINGS: Item<u64> = Item::new(\"readings\");"
+  },
+  "meter.update": {
+    "line": 110,
+    "code": "READINGS.update(ctx.deps.storage, |mut c| -> StdResult<_> {\n    c += 1;\n    Ok(c)\n})?;"
+  },
+  "visits": {
+    "line": 22,
+    "code": "pub const VISITS: Map<Addr, u32> = Map::new(\"visits\");"
+  },
+  "visits.update": {
+    "line": 118,
+    "code": "VISITS.update(\n    ctx.deps.storage,\n    (ctx.info.sender.clone()).clone(),\n    |v| -> StdResult<_> {\n        let mut c = v.unwrap_or_default();\n        c += 1;\n        Ok(c)\n    },\n)?;"
+  },
+  "visits.read": {
+    "line": 140,
+    "code": "pub fn query_visits_impl(mut ctx: QueryCtx, who: String) -> Result<Binary, ContractError> {\n    let mut key = ctx.deps.api.addr_validate((who).as_str())?;\n    return Ok(to_json_binary(\n        &(VISITS\n            .may_load(ctx.deps.storage, (key).clone())?\n            .unwrap_or(0)),\n    )?);\n}"
+  },
+  "visits.seen": {
+    "line": 134,
+    "code": "pub fn query_seen_impl(mut ctx: QueryCtx, who: String) -> Result<Binary, ContractError> {\n    let mut key = ctx.deps.api.addr_validate((who).as_str())?;\n    return Ok(to_json_binary(\n        &(VISITS.has(ctx.deps.storage, (key).clone())),\n    )?);\n}"
+  },
+  "visits.remove": {
+    "line": 131,
+    "code": "VISITS.remove(ctx.deps.storage, (ctx.info.sender.clone()).clone());"
+  },
+  "clock": {
+    "line": 41,
+    "code": "#[cw_serde]\npub struct InstantiateMsg {\n    pub start: Option<u64>,\n}"
+  },
+  "clock.save": {
+    "line": 107,
+    "code": "OWNER.save(ctx.deps.storage, &(ctx.info.sender.clone()))?;\nSTART.save(\n    ctx.deps.storage,\n    &(match start.clone() {\n        Some(v) => v,\n        None => ctx.env.block.height.clone(),\n    }),\n)?;"
+  },
+  "notebook": {
+    "line": 42,
+    "code": "#[cw_serde]\npub enum ExecuteMsg {\n    SetNote { text: String },\n}"
+  },
+  "notebook.dispatch": {
+    "line": 81,
+    "code": "match msg {\n    ExecuteMsg::SetNote { text } => exec_set_note_impl(ctx, text),\n}"
+  },
+  "position": {
+    "line": 43,
+    "code": "pub enum ExecuteMsg {\n    MoveBy { delta: i64 },\n}"
+  },
+  "reading": {
+    "line": 113,
+    "code": "pub fn query_above_impl(mut ctx: QueryCtx, limit: u32) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(&(VALUE.load(ctx.deps.storage)? > limit))?);\n}"
+  },
+  "revision": {
+    "line": 96,
+    "code": "pub fn migrate(\n    deps: DepsMut,\n    env: Env,\n    msg: MigrateMsg,\n) -> Result<Response, ContractError> {\n    let ctx = MigrateCtx { deps, env };\n    migrate_impl(ctx, msg.previous)\n}"
+  },
+  "receipt": {
+    "line": 124,
+    "code": "pub struct ExecuteCtx<'a> {\n    pub deps: DepsMut<'a>,\n    pub env: Env,\n    pub info: MessageInfo,\n}"
+  },
+  "receipt.query": {
+    "line": 130,
+    "code": "pub struct QueryCtx<'a> {\n    pub deps: Deps<'a>,\n    pub env: Env,\n}"
+  },
+  "names": {
+    "line": 111,
+    "code": "let mut group_size: u32 = 1_000;\nreturn Ok(to_json_binary(&(item_count / group_size))?);"
+  },
+  "inventory": {
+    "line": 115,
+    "code": "#[cw_serde]\npub struct Batch {\n    pub id: u64,\n    pub weight: Quantity,\n    pub tags: Vec<String>,\n    pub code: [u8; 2],\n    pub memo: Option<String>,\n}"
+  },
+  "inventory.alias": {
+    "line": 124,
+    "code": "pub type Quantity = Uint128;"
+  },
+  "ratio": {
+    "line": 109,
+    "code": "pub fn query_share_impl(\n    mut ctx: QueryCtx,\n    part: Uint128,\n    total: Uint128,\n) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(\n        &(Decimal::checked_from_ratio(part, total)\n            .map_err(|e| StdError::generic_err(e.to_string()))?),\n    )?);\n}"
+  },
+  "ratio.whole": {
+    "line": 119,
+    "code": "pub fn query_whole_impl(\n    mut ctx: QueryCtx,\n    value: Decimal,\n) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(&((value).to_uint_floor()))?);\n}"
+  },
+  "bins": {
+    "line": 22,
+    "code": "pub const TAGS: Item<HashMap<String, u32>> = Item::new(\"tags\");\npub const RATINGS: Item<[u8; 2]> = Item::new(\"ratings\");\npub const LABELS: Item<Vec<String>> = Item::new(\"labels\");\npub const PAIR: Item<(u32, String)> = Item::new(\"pair\");\npub const COUNTS: Map<(u32, u32), u64> = Map::new(\"counts\");"
+  },
+  "addresses": {
+    "line": 105,
+    "code": "pub fn instantiate_impl(\n    mut ctx: InstantiateCtx,\n    owner: String,\n) -> Result<Response, ContractError> {\n    let mut _response = Response::new();\n    {\n        let __value = ctx.deps.api.addr_validate((owner).as_str())?;\n        OWNER.save(ctx.deps.storage, &(__value))?;\n    }\n    Ok(_response)\n}"
+  },
+  "limit": {
+    "line": 107,
+    "code": "EXPLICIT.save(ctx.deps.storage, &(limit.is_some()))?;\nLIMIT.save(ctx.deps.storage, &(limit.clone().unwrap_or(10)))?;"
+  },
+  "defaults": {
+    "line": 114,
+    "code": "let mut result = (match nonzero(a.clone()).ok() {\n    Some(v) => Some(v),\n    None => nonzero(b.clone()).ok(),\n})\n.unwrap_or(1);"
+  },
+  "coordinates": {
+    "line": 130,
+    "code": "#[cw_serde]\npub struct Point {\n    pub x: i64,\n    pub y: i64,\n}"
+  },
+  "coordinates.save": {
+    "line": 112,
+    "code": "ORIGIN.save(\n    ctx.deps.storage,\n    &(Point {\n        x: x.clone(),\n        y: y.clone(),\n    }),\n)?;"
+  },
+  "access": {
+    "line": 128,
+    "code": "#[cw_serde]\npub enum Gate {\n    Closed,\n    Open { until: u64 },\n}"
+  },
+  "access.test": {
+    "line": 119,
+    "code": "let mut gate = GATE.load(ctx.deps.storage)?;\nreturn Ok(to_json_binary(&(matches!(gate, Gate::Closed { .. })))?);"
+  },
+  "records": {
+    "line": 117,
+    "code": "#[cw_serde]\npub struct Entry(pub u32, pub String);"
+  },
+  "markers": {
+    "line": 110,
+    "code": "#[cw_serde]\npub struct Ready;"
+  },
+  "pairs": {
+    "line": 126,
+    "code": "#[cw_serde]\npub struct Pair<T, U> {\n    pub first: T,\n    pub second: U,\n}"
+  },
+  "pairs.fn": {
+    "line": 117,
+    "code": "pub fn identity<T>(x: T) -> T {\n    return x;\n}"
+  },
+  "quota": {
+    "line": 111,
+    "code": "pub fn positive(x: u32) -> Result<u32, ContractError> {\n    if x == 0 {\n        return Err(ContractError::Message(String::from(\n            \"Limit must be positive\",\n        )));\n    }\n    return Ok(x);\n}"
+  },
+  "quota.call": {
+    "line": 108,
+    "code": "LIMIT.save(ctx.deps.storage, &(positive(limit.clone())?))?;"
+  },
+  "steps": {
+    "line": 125,
+    "code": "pub fn bump(by: u32, ctx: &mut ExecuteCtx) -> Result<(), ContractError> {\n    N.update(ctx.deps.storage, |mut c| -> StdResult<_> {\n        c += by;\n        Ok(c)\n    })?;\n    Ok(())\n}"
+  },
+  "steps.read": {
+    "line": 132,
+    "code": "pub fn current(ctx: &QueryCtx) -> Result<u32, ContractError> {\n    return Ok(N.load(ctx.deps.storage)?);\n}"
+  },
+  "vectors": {
+    "line": 123,
+    "code": "impl std::ops::Add for Offset {\n    type Output = Offset;\n    fn add(self, other: Offset) -> Offset {\n        return Offset {\n            x: self.x + other.x,\n            y: self.y + other.y,\n        };\n    }\n}"
+  },
+  "vectors.method": {
+    "line": 132,
+    "code": "impl Offset {\n    pub fn squared(&self) -> i64 {\n        return self.x * self.x + self.y * self.y;\n    }\n}"
+  },
+  "capacity": {
+    "line": 99,
+    "code": "pub const MAX_SLOTS: u32 = 64;\npub const EDITION: &str = \"winter\";"
+  },
+  "score": {
+    "line": 108,
+    "code": "let mut score = 2 * (3u64).pow((2) as u32) + 1;\nlet mut bonus = (2u64).pow(((3u64).pow((2) as u32)) as u32);\nreturn Ok(to_json_binary(&(score >= minimum && bonus == 512))?);"
+  },
+  "labels": {
+    "line": 105,
+    "code": "PATTERN.save(ctx.deps.storage, &(String::from(\"shelf {number}\")))?;"
+  },
+  "labels.format": {
+    "line": 109,
+    "code": "return Ok(to_json_binary(&(format!(\"shelf {}\", number)))?);"
+  },
+  "bounds": {
+    "line": 112,
+    "code": "let mut min = span.low.clone();\nlet mut max = span.high.clone();\nreturn Ok(to_json_binary(&(min <= n && n <= max))?);"
+  },
+  "votes": {
+    "line": 111,
+    "code": "let mut count: u32 = 0;\nfor mut vote in votes.clone() {\n    if vote {\n        count += 1;\n    }\n}\nreturn Ok(to_json_binary(&(count))?);"
+  },
+  "scale": {
+    "line": 108,
+    "code": "let mut items = [1, 2, 3];\nlet mut doubled = items\n    .clone()\n    .into_iter()\n    .map(|x| {\n        let x = x.clone();\n        x * 2\n    })\n    .collect::<Vec<_>>();\nreturn Ok(to_json_binary(&(doubled))?);"
+  },
+  "threshold": {
+    "line": 27,
+    "code": "#[derive(Error, Debug)]\npub enum ContractError {\n    #[error(\"StdError\")]\n    StdError(#[from] StdError),\n    #[error(\"TooLow\")]\n    TooLow { minimum: u32 },\n}"
+  },
+  "threshold.fail": {
+    "line": 107,
+    "code": "if value < 5 {\n    return Err(ContractError::TooLow { minimum: 5 });\n}"
+  },
+  "recovery": {
+    "line": 112,
+    "code": "match check(n.clone()) {\n    Err(ContractError::Zero { .. }) => {\n        ACCEPTED.save(ctx.deps.storage, &(false))?;\n    }\n    Err(__e) => {\n        return Err(__e);\n    }\n    Ok(_) => {\n        ACCEPTED.save(ctx.deps.storage, &(true))?;\n    }\n}"
+  },
+  "recovery.value": {
+    "line": 126,
+    "code": "let mut value = match check(n.clone()) {\n    Ok(__v) => __v,\n    Err(_) => 1,\n};"
+  },
+  "attendance": {
+    "line": 109,
+    "code": "_response = _response.add_event(\n    Event::new(\"checked_in\")\n        .add_attribute(\"visitor\", (ctx.info.sender.clone()).to_string())\n        .add_attribute(\"seat\", (seat).to_string()),\n);\n_response = _response.add_attribute(\"action\", (String::from(\"arrive\")).to_string());"
+  },
+  "relay": {
+    "line": 118,
+    "code": "_response = _response.add_message(CosmosMsg::Bank(BankMsg::Send {\n    to_address: (ctx.info.sender.clone()).to_string(),\n    amount: (ctx.info.funds.clone()).into(),\n}));"
+  },
+  "relay.query": {
+    "line": 128,
+    "code": "let mut here = ctx.env.contract.address.clone();\nreturn Ok(to_json_binary(\n    &(ctx.deps.querier.query_balance(here, denom)?),\n)?);"
+  },
+  "token-view": {
+    "line": 117,
+    "code": "let mut info = ctx\n    .deps\n    .querier\n    .query_wasm_smart::<cw20::TokenInfoResponse>(\n        (TOKEN.load(ctx.deps.storage)?).clone(),\n        &cw20::Cw20QueryMsg::TokenInfo {},\n    )?;\nreturn Ok(to_json_binary(&(info.total_supply))?);"
+  },
+  "remote": {
+    "line": 122,
+    "code": "let mut msg = to_json_binary(&(Write::Increment {}))?;\n_response = _response.add_message(CosmosMsg::Wasm(WasmMsg::Execute {\n    contract_addr: (TALLY.load(ctx.deps.storage)?).to_string(),\n    msg: (msg).clone(),\n    funds: vec![],\n}));"
+  },
+  "remote.read": {
+    "line": 131,
+    "code": "let mut msg = Read::Count {};\nreturn Ok(to_json_binary(\n    &(ctx.deps.querier.query_wasm_smart::<u32>(\n        (TALLY.load(ctx.deps.storage)?).to_string(),\n        &(msg),\n    )?),\n)?);"
+  },
+  "envelope": {
+    "line": 112,
+    "code": "_response = _response.add_message(CosmosMsg::Wasm(WasmMsg::Execute {\n    contract_addr: ctx.env.contract.address.to_string(),\n    msg: to_json_binary(&ExecuteMsg::Record { text: text })?,\n    funds: vec![],\n}));"
+  },
+  "factory": {
+    "line": 119,
+    "code": "_response = _response.add_submessage(SubMsg {\n    id: (1) as u64,\n    msg: CosmosMsg::Wasm(WasmMsg::Instantiate {\n        admin: None,\n        code_id: code_id,\n        msg: (init).clone(),\n        funds: vec![],\n        label: (String::from(\"child\")).to_string(),\n    }),\n    gas_limit: Some((5000000) as u64),\n    reply_on: ReplyOn::Success,\n});"
+  },
+  "factory.parse": {
+    "line": 138,
+    "code": "let mut result = cw_utils::parse_reply_instantiate_data(msg.clone())\n    .map_err(|e| StdError::generic_err(e.to_string()))?;\nCHILD.save(ctx.deps.storage, &(result.contract_address))?;"
+  },
+  "callback": {
+    "line": 95,
+    "code": "match msg.id {\n    1u64 => reply_error_rejected_impl(ctx, msg),\n    _ => Err(ContractError::StdError(StdError::generic_err(format!(\n        \"unknown reply id: {}\",\n        msg.id\n    )))),\n}"
+  },
+  "callback.send": {
+    "line": 120,
+    "code": "_response = _response.add_submessage(SubMsg {\n    id: (1) as u64,\n    msg: CosmosMsg::Wasm(WasmMsg::Execute {\n        contract_addr: (target).to_string(),\n        msg: (request).clone(),\n        funds: vec![],\n    }),\n    gas_limit: None,\n    reply_on: ReplyOn::Error,\n});"
+  },
+  "callback.error": {
+    "line": 137,
+    "code": "LAST_ERROR.save(ctx.deps.storage, &(msg.result.clone().unwrap_err()))?;"
+  },
+  "dispatch": {
+    "line": 120,
+    "code": "_response = _response.add_submessage(SubMsg {\n    id: (1) as u64,\n    msg: CosmosMsg::Wasm(WasmMsg::Execute {\n        contract_addr: (target).to_string(),\n        msg: (request).clone(),\n        funds: vec![],\n    }),\n    gas_limit: None,\n    reply_on: ReplyOn::Success,\n});"
+  },
+  "dispatch.inline": {
+    "line": 132,
+    "code": "pub fn reply_inline_1_impl(\n    mut ctx: ReplyCtx,\n    msg: Reply,\n) -> Result<Response, ContractError> {\n    let mut _response = Response::new();\n    DELIVERED.save(ctx.deps.storage, &(true))?;\n    Ok(_response)\n}"
+  },
+  "display": {
+    "line": 117,
+    "code": "pub fn query_value_impl(mut ctx: QueryCtx) -> Result<Binary, ContractError> {\n    let result: u32 = VALUE.load(ctx.deps.storage)?;\n    return Ok(to_json_binary(&result)?);\n}"
+  },
+  "even": {
+    "line": 114,
+    "code": "COUNT.update(ctx.deps.storage, |mut c| -> StdResult<_> {\n    c += step();\n    Ok(c)\n})?;"
+  },
+  "even.step": {
+    "line": 123,
+    "code": "pub fn step() -> u32 {\n    return 2;\n}"
+  },
+  "library": {
+    "line": 115,
+    "code": "#[cw_serde]\npub struct Book {\n    pub name: String,\n}"
+  },
+  "echo": {
+    "line": 107,
+    "code": "pub fn query_height_impl(mut ctx: QueryCtx) -> Result<Binary, ContractError> {\n    return Ok(to_json_binary(&(ctx.env.block.height.clone()))?);\n}"
+  },
+  "sender": {
+    "code": "Echo.cws:5:12: error: Queries have no sender or funds ($info). Pass an address as a query parameter or read $info inside an exec handler.\n    return $info.sender;\n           ^"
+  },
+  "syntax": {
+    "code": "Echo.cws:5:12: error: SyntaxError: Missing return value. Write return followed by an expression, for example return 0;\n    return ;\n           ^"
+  },
+  "missing": {
+    "code": "Display.cws:9:29: error: Display is missing exec #set from interface Adjustable. Add a handler with the same signature.\ncontract Display implements Adjustable {\n                            ^"
+  }
+}

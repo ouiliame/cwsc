@@ -1,0 +1,101 @@
+---
+import Icon from './Icon.astro';
+import { href } from '@/utils/site';
+import type { NavItem } from '@/utils/nav';
+interface Props { items: NavItem[] }
+---
+<button id="search-open" class="icon-button" aria-label="Search documentation" aria-haspopup="dialog">
+  <Icon name="search"/><span>Search</span><kbd>/</kbd>
+</button>
+<dialog id="search" aria-label="Search documentation" data-root={href()} data-index={import.meta.env.PROD}>
+  <div class="search-form">
+    <Icon name="search" />
+    <input type="search" placeholder="Search documentation" aria-label="Search documentation" autocomplete="off" />
+    <form method="dialog"><button class="icon-button" aria-label="Close search"><Icon name="close"/></button></form>
+  </div>
+  <p class="eyebrow" aria-live="polite">Quick links</p>
+  <div class="results">
+    {Astro.props.items.filter(item => ['learn/overview','learn/install','language/contracts','examples','status'].includes(item.path))
+      .map(item => <a href={item.url}>{item.label}<Icon name="arrow" size={15}/></a>)}
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#search')!;
+  const input = dialog.querySelector('input')!;
+  const results = dialog.querySelector<HTMLElement>('.results')!;
+  const quickLinks = Array.from(results.children);
+  const status = dialog.querySelector('p')!;
+  const open = () => {
+    dialog.showModal();
+    input.focus();
+    input.select();
+  };
+  document.querySelector('#search-open')!.addEventListener('click', open);
+  document.addEventListener('keydown', event => {
+    if (event.target instanceof HTMLElement && (event.target.matches('input,textarea,select') || event.target.isContentEditable)) return;
+    if (event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key === 'k')) {
+      event.preventDefault();
+      open();
+    }
+  });
+  dialog.addEventListener('keydown', event => {
+    const links = [input, ...results.querySelectorAll('a')];
+    const pos = links.findIndex(node => node === document.activeElement);
+    if (event.key === 'Enter' && pos === 0) links[1]?.click();
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      links[(pos + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length].focus();
+    }
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog || (event.target as Element).closest('a')) dialog.close();
+  });
+  const root = dialog.dataset.root!;
+  const moduleUrl = root + 'pagefind/pagefind.js';
+  type Hit = { url: string; meta: { title: string }; excerpt: string };
+  let engine: Promise<{search: (s: string) => Promise<{ results: { data: () => Promise<Hit> }[] }> }> | undefined;
+  let serial = 0;
+  input.addEventListener('input', async () => {
+    const request = ++serial;
+    const term = input.value.trim();
+    results.replaceChildren();
+    if (!term) {
+      results.append(...quickLinks);
+      status.textContent = 'Quick links';
+      return;
+    }
+    status.textContent = 'Searching…';
+    try {
+      if (!dialog.dataset.index) {
+        const links = document.querySelectorAll<HTMLAnchorElement>('#mobile .sidebar a');
+        for (const link of links) if (link.textContent?.toLowerCase().includes(term.toLowerCase())) results.append(link.cloneNode(true));
+        status.textContent = 'Preview · titles only';
+        return;
+      }
+      engine ??= import(/* @vite-ignore */ moduleUrl);
+      const hits = (await (await engine).search(term)).results;
+      const pages = await Promise.all(hits.slice(0, 10).map(hit => hit.data()));
+      if (request !== serial) return;
+      status.textContent = hits.length > 10 ? 'First 10 of ' + hits.length : hits.length + (hits.length === 1 ? ' result' : ' results');
+      for (const page of pages) {
+        const a = document.createElement('a');
+        const url = new URL(page.url, location.origin);
+        a.href = url.pathname.startsWith(root) ? url.href : root + url.pathname.slice(1) + url.hash;
+        a.textContent = page.meta.title;
+        const snippet = document.createElement('small');
+        // Pagefind excerpts include escaped text and <mark> tags.
+        const parsed = new DOMParser().parseFromString(page.excerpt, 'text/html');
+        for (const part of parsed.body.childNodes) {
+          const node = document.createElement(part.nodeName === 'MARK' ? 'mark' : 'span');
+          node.textContent = part.textContent;
+          snippet.append(node);
+        }
+        a.append(snippet);
+        results.append(a);
+      }
+    } catch {
+      if (serial === request) status.textContent = 'Search unavailable. The navigation lists every page.';
+      engine = undefined;
+    }
+  });
+</script>

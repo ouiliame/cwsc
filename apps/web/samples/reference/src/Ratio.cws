@@ -1,0 +1,11 @@
+contract Ratio {
+  #instantiate() {}
+
+  query #share(part: U128, total: U128) -> Dec {
+    return Dec.ratio!(part, total);
+  }
+
+  query #whole(value: Dec) -> U128 {
+    return U128(value);
+  }
+}

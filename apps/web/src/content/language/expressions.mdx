@@ -1,0 +1,49 @@
+---
+title: "Expressions and precedence"
+description: "Operators bind in the order below. Parentheses around an expression override that order."
+label: "Expressions"
+order: 24
+---
+import ApiTable from '@/components/ApiTable.astro'
+import Sample from '../../../samples/reference/Sample.astro'
+
+## Arithmetic
+
+The expression for `score` yields 19 because power binds more tightly than multiplication. The second yields 512 because `2 ** 3 ** 2` groups as `2 ** (3 ** 2)`. A minimum of 19 passes.
+
+<Sample name="Score" />
+
+<Sample rust="score" />
+
+## Precedence
+
+The table follows the [expression rule](https://github.com/ouiliame/cwsc/blob/HEAD/packages/compiler/grammar/CWScriptParser.g4) from tightest to loosest. Binary operators of equal precedence group left, except for power. Postfix operations chain on the expression to their left.
+
+<ApiTable caption="Highest precedence first"
+  columns={["Operator", "Role"]}
+  rows={[
+    [".", "Member or variant selection"],
+    ["(…), !(…)", "Call, optionally with type arguments before the parentheses"],
+    ["[…]", "Index"],
+    ["?", "Presence test or call propagation"],
+    ["not", "Boolean negation"],
+    ["**", "Power, right associative"],
+    ["*, /, %", "Product, quotient, remainder"],
+    ["+, -", "Addition and subtraction"],
+    ["<, >, <=, >=", "Ordering"],
+    ["query!", "Prefix query request"],
+    ["??", "Fallback"],
+    ["in, not in", "Membership"],
+    ["is, is not", "Type or variant pattern"],
+    ["==, !=", "Equality and inequality"],
+    ["and", "Logical conjunction"],
+    ["or", "Logical disjunction"]
+  ]} />
+
+A membership test on a list uses the collection’s `contains` operation. A [variant test](/language/enums/) takes a type pattern on its right. An [assignment](/language/bindings/) has no place in the table because it forms a statement.
+
+## Grouping limits
+
+The operand of `query!` can absorb an arithmetic or ordering expression. A local binding for the result keeps the call separate from a comparison. A pair of comparisons joined by `and` expresses a range test. A chain of comparison symbols can generate invalid Rust.
+
+The generator casts a power’s exponent to `u32`. The parser has no unary minus. [Lexical rules](/language/lexical/) also explain why spaces around `%` can change the parse.
