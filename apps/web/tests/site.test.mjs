@@ -135,11 +135,11 @@ test('Each CWFiddle and Rust playground link passes a complete source file to cw
   }
 });
 
-test('Berkeley Mono stays local to the reader', () => {
+test('Only the four licensed web font files can enter the build', () => {
   const fonts = readdirSync('dist', { recursive: true }).filter(file => /berkeley/i.test(file));
-  assert.deepEqual(fonts, []);
-  const ignored = readFileSync('.gitignore', 'utf8');
-  assert.match(ignored, /public\/fonts\/berkeleymono-\*/);
+  for (const file of fonts) assert.match(file, /^fonts\/berkeleymono-(regular|bold|italic|bolditalic)-webfont\.woff2$/);
+  if (existsSync('public/fonts/berkeleymono-regular-webfont.woff2')) assert.equal(fonts.length, 4);
+  assert.match(readFileSync('.gitignore', 'utf8'), /public\/fonts\/berkeleymono-\*/);
 });
 
 test('Every tab and the web manifest use the CWS square at the advertised dimensions', () => {

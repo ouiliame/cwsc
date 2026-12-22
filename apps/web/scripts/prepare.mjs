@@ -31,10 +31,15 @@ export async function prepare() {
       copyFileSync('public/' + name, root + '/' + name);
     }
   }
-  const fonts = root + '/fonts';
-  if (existsSync(fonts)) {
-    for (const name of readdirSync(fonts))
-      if (/^berkeleymono-.*\.woff2$/.test(name)) unlinkSync(fonts + '/' + name);
+  // The site is licensed to serve Berkeley Mono. The files stay out of Git, and
+  // a build without them falls back to a system font.
+  if (existsSync('public/fonts')) {
+    mkdirSync(root + '/fonts', { recursive: true });
+    for (const name of readdirSync('public/fonts')) {
+      if (/^berkeleymono-(?:regular|bold|italic|bolditalic)-webfont\.woff2$/.test(name)) {
+        copyFileSync('public/fonts/' + name, root + '/fonts/' + name);
+      }
+    }
   }
   mkdirSync('src/generated', { recursive: true });
   execFileSync('bun', ['src/components/fiddle/build.mjs']);

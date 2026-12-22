@@ -51,3 +51,7 @@ The series covers the home page, section openings, key design decisions and the 
 The crew represents people of different ages, backgrounds and builds at every rank. Faces stay small. The country is fictional. National stereotypes and familiar blockchain imagery such as coins, chains and glowing networks have no role here.
 
 Captions are a single dry sentence set in live type. The humor belongs in the pictures and occasional empty states. Tutorials and compiler errors explain exactly what happened. Any counts of rules, tests or historical revisions need a reproducible method. The history pages draw on the public record.
+
+## Berkeley Mono licence
+
+Berkeley Mono is licensed for this site, including web use. The deployed site must serve the four web font files. They stay out of Git. A build without them uses a system font.

@@ -1,3 +1,7 @@
+@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-regular-webfont.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap }
+@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-bold-webfont.woff2') format('woff2'); font-weight:700; font-style:normal; font-display:swap }
+@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-italic-webfont.woff2') format('woff2'); font-weight:400; font-style:italic; font-display:swap }
+@font-face { font-family:'Berkeley Mono'; src:url('/fonts/berkeleymono-bolditalic-webfont.woff2') format('woff2'); font-weight:700; font-style:italic; font-display:swap }
 * { box-sizing:border-box }
 :root {
   --mono:var(--cws-mono); --body:var(--cws-body);
