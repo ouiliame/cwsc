@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import Guide from '@/components/ports/Guide.astro';
 import Code from '@/components/Code.astro';
 import Dao from '@/components/ports/Dao.astro';
+import Assets from '@/components/ports/Assets.astro';
+import Multisig from '@/components/ports/Multisig.astro';
 import Run from '@/components/ports/Run.astro';
 import { ports, type Port } from '@/components/ports/catalog';
 import { chainUrl, chains, groups, checked } from '@/components/chains/survey';
@@ -36,6 +38,8 @@ const study = slug === 'credit' ? 'mars' : slug === 'terraswap-router' ? 'terras
 const casebook = existsSync('src/content/casebook/' + study + '.mdx') && href('casebook/' + study + '/');
 ---
 <Guide section="ports" title={port.title + ' in CWScript'} description={port.description}>
+  <Assets slug={slug}/>
+  {slug === 'cw3' && <Multisig/>}
   <p><strong>Run in simulator</strong> · {slug === 'dao-dao' ? 'This recording comes from a local run of the downloadable voting session.' : port.scenarios ? 'The timeline opens with a recorded run. Editing the source or changing a parameter runs the interpreter in your browser.' : 'The CWScript interpreter runs this example in your browser without sending transactions to a network.'} The compiler targets the older <code>cosmwasm-std 1.5</code> library.</p>
   <p>{port.coverage}</p>
   {slug === 'dao-dao' ? <Dao/> : <Run id={slug} scenarios={port.scenarios}/>}

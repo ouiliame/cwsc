@@ -1,4 +1,5 @@
 ---
+import ProjectMark from '@/components/ProjectMark.astro';
 import Machine from './Machine.astro';
 import { getCollection } from 'astro:content';
 import { href } from '@/utils/site';
@@ -24,9 +25,9 @@ const cases = (await getCollection('casebook', entry => !entry.data.draft))
   </figure>
 </div>
 <nav aria-label="Application case studies">
-  {cases.map(({id, data}, i) =>
+  {cases.map(({id, data}) =>
     <a class="case-link" href={href('casebook/' + id + '/')}>
-      <span>{String(i + 1).padStart(2, '0')}</span>
+      <ProjectMark id={id}/>
       <div><strong>{data.title}</strong><small>{subjects[id]}</small>{id==='astroport' && <Machine/>}</div>
       <span aria-hidden="true">↗</span>
     </a>
@@ -37,7 +38,7 @@ const cases = (await getCollection('casebook', entry => !entry.data.draft))
   .intro .illustration { margin:0; width:114px; font:12px/1.4 var(--mono); color:var(--dim) }
   .intro img { margin:0 auto 8px; width:auto }
   nav { margin-top:24px; border-top:var(--rule) }
-  nav a.case-link { border-bottom:var(--rule); display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:clamp(12px,2vw,24px); align-items:baseline; padding:18px 0; line-height:1.4; font-size:16px; text-decoration:none }
+  nav a.case-link { border-bottom:var(--rule); display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:clamp(12px,2vw,24px); align-items:start; padding:18px 0; line-height:1.4; font-size:16px; text-decoration:none }
   nav span { color:var(--accent); font-size:14px }
   nav small { display:block; margin-top:5px; color:var(--dim); font:17px/1.45 var(--body) }
   @media (max-width:540px) {

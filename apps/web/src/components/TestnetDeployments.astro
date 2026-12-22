@@ -1,6 +1,8 @@
 ---
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { platforms, shortAnswer } from '../../../../packages/viz/blocks/testnets';
+import './casebook/blocks.css';
 import networks from '../../../../tools/testnet/networks.json';
 
 type Instance = {
@@ -21,44 +23,65 @@ const rows = Object.entries(networks).map(([id, net]) => {
   if (record && record.chainId !== id) throw Error('Wrong testnet deployment file');
   return { id, net, record };
 });
+const chains = rows.filter(r=>r.record).map(({id,net,record})=>({id,name:net.name,contracts:Object.keys(record!.contracts)}));
 ---
-<div class="testnets">
-  <button type="button" disabled>Refresh live state</button>
-  <noscript>Live queries require JavaScript. The node links work without it.</noscript>
-  {rows.map(({ id, net, record }) =>
-    <section data-network={id} data-rest={net.rest} data-height={record?.transactions.at(-1)?.height ?? 0}>
-      <h3>{net.name} testnet contracts</h3>
-      <a class="node" href={net.rest + '/cosmos/base/tendermint/v1beta1/blocks/latest'}>{id}</a>
-      <div role="status" data-block>Waiting for the public node.</div>
-      {!record && <p>No deployment receipts recorded for this testnet.</p>}
-      {record && Object.entries(record.contracts).map(([name, entry]) =>
-        <article data-instance={JSON.stringify(entry)}>
-          <strong>{name}</strong> · Code ID {entry.codeId}
-          <a class="address" href={net.explorer + entry.address}>{entry.address}</a>
-          <dl>
-            <dt>Query</dt><dd>{JSON.stringify(entry.query.msg)}</dd>
-            <dt>At deployment</dt><dd>{JSON.stringify(entry.query.value)}</dd>
-            <dt>Live result</dt><dd role="status" data-live>Waiting for the public node.</dd>
-          </dl>
-          <details>
-            <summary>Wasm checksum and transaction receipts</summary>
-            <code>SHA-256 {entry.sha256}</code>
-            <ul>{record.transactions.filter(t => t.name === name || t.hash === entry.instantiate).map(tx =>
-              <li><a href={net.rest + '/cosmos/tx/v1beta1/txs/' + tx.hash}>{tx.action} in block {tx.height}</a> · {tx.date}</li>
-            )}</ul>
-          </details>
-        </article>
-      )}
+<div class="testnets" id="testnets" data-chains={JSON.stringify(chains)}>
+  <figure class="block-sheet">
+    <figcaption><strong>Deployed contracts</strong><span>Public testnets</span></figcaption>
+    <div class="map">
+      <div data-platforms set:html={platforms(chains,'')}/>
+      <div class="choices" hidden>
+        {chains.map(c=><button data-select={c.id} type="button" aria-controls={c.id}>{c.name}</button>)}
+      </div>
+    </div>
+    <div class="tools" hidden>
+      <button data-refresh type="button">Refresh</button>
+      <button data-copy type="button">Copy link</button>
+      <button data-export type="button">Save SVG ↓</button>
+    </div>
+  </figure>
+  <noscript>The tables show the deployment records. Live queries require JavaScript.</noscript>
+  {rows.map(({id,net,record})=>record && (
+    <section id={id} data-network={id} data-rest={net.rest} data-height={Math.max(...record.transactions.map(t=>t.height))}>
+      <div class="network"><a href={net.rest + '/cosmos/base/tendermint/v1beta1/blocks/latest'}>{id}</a>
+      <span role="status" data-block></span></div>
+      <table aria-label={net.name + ' deployments and queries'}>
+        <thead><tr><th scope="col">Contract and address</th><th scope="col">Recorded</th><th scope="col">Live</th></tr></thead>
+        <tbody>{Object.entries(record.contracts).map(([name,entry])=>(
+          <tr data-contract={name} data-instance={JSON.stringify(entry)}>
+            <th scope="row">
+              <strong>{name}</strong> · {entry.codeId}
+              <a class="address" href={net.explorer+entry.address} title={entry.address}>{entry.address}</a>
+              <details>
+                <summary>Receipts</summary>
+                <div>{entry.address}</div>
+                <div>Query {JSON.stringify(entry.query.msg)}</div>
+                {entry.query.path.length>0 && <div>Field {entry.query.path.join('.')}</div>}
+                <div>Recorded {JSON.stringify(entry.query.value)}</div>
+                <div>Live <span data-answer>Pending</span></div>
+                <div>SHA-256 {entry.sha256}</div>
+                {record.transactions.filter(t=>t.name===name||t.hash===entry.instantiate).map(tx=>
+                  <a href={net.rest+'/cosmos/tx/v1beta1/txs/'+tx.hash} title={tx.hash}>{tx.hash===entry.instantiate?'instantiate':tx.action} · {tx.height}</a>
+                )}
+              </details>
+            </th>
+            <td>{shortAnswer(entry.query.value)}</td>
+            <td data-live>Pending</td>
+          </tr>
+        ))}</tbody>
+      </table>
     </section>
-  )}
+  ))}
+  {rows.map(({id,net,record})=>!record && <p><a href={net.rest+'/cosmos/base/tendermint/v1beta1/blocks/latest'}>{id}</a> has no recorded deployments.</p>)}
 </div>
 <script>
+  import { platforms, shortAnswer } from '../../../../packages/viz/blocks/testnets';
   const reset = 'The network or contract has changed. The testnet may have reset.';
   const unavailable = 'Public node unavailable. Try again later.';
-  async function refresh(section: HTMLElement) {
+  async function refresh(section: HTMLElement, signal: AbortSignal) {
     const status = section.querySelector<HTMLElement>('[data-block]')!;
     const instances = [...section.querySelectorAll<HTMLElement>('[data-instance]')];
-    const signal = AbortSignal.timeout(15000);
+
     async function read(path: string, contract = false) {
       const r = await fetch(section.dataset.rest + path, { signal, cache: 'no-store', credentials: 'omit' });
       if (contract && r.status === 404) throw Error(reset);
@@ -69,16 +92,21 @@ const rows = Object.entries(networks).map(([id, net]) => {
       return error instanceof Error && error.message === reset ? reset : unavailable;
     }
     status.textContent = 'Checking the public node…';
-    for (const item of instances) item.querySelector('[data-live]')!.textContent = 'Checking…';
+    function display(item:HTMLElement,text:string,raw=text){
+      item.querySelector('[data-live]')!.textContent=text;
+      item.querySelector('[data-answer]')!.textContent=raw;
+    }
+    for (const item of instances) display(item,'Checking…');
     try {
       const { block: { header } } = await read('/cosmos/base/tendermint/v1beta1/blocks/latest');
       if (header.chain_id !== section.dataset.network || Number(header.height) < Number(section.dataset.height))
         throw Error(reset);
-      const { params } = await read('/cosmwasm/wasm/v1/codes/params');
-      const access = params.code_upload_access.permission === 'Everybody' ? 'Public uploads' : 'Restricted uploads';
+      const params = await read('/cosmwasm/wasm/v1/codes/params').then(r=>r.params).catch(()=>null);
+      if (signal.aborted && signal.reason?.name==='AbortError') return;
+      const access = !params ? 'Upload rules unavailable' : params.code_upload_access.permission === 'Everybody' ? 'Public uploads' : 'Restricted uploads';
       status.textContent = 'Block ' + Number(header.height).toLocaleString() + ' · ' + access;
       await Promise.all(instances.map(async item => {
-        const output = item.querySelector('[data-live]')!;
+
         const { address, codeId, sha256, query } = JSON.parse(item.dataset.instance!);
         const path = '/cosmwasm/wasm/v1/contract/' + encodeURIComponent(address);
         try {
@@ -89,37 +117,109 @@ const rows = Object.entries(networks).map(([id, net]) => {
           const encoded = btoa(JSON.stringify(query.msg));
           const { data } = await read(path + '/smart/' + encodeURIComponent(encoded), true);
           const value = query.path.reduce((v: any, field: string) => v[field], data);
-          output.textContent = JSON.stringify(value) ?? 'The query returned no result.';
-        } catch (error) { output.textContent = failure(error); }
+          if (!signal.aborted) display(item,shortAnswer(value),JSON.stringify(value));
+        } catch (error) { if (signal.reason?.name!=='AbortError') display(item,failure(error)); }
       }));
     } catch (error) {
+      if(signal.reason?.name==='AbortError') return;
       status.textContent = failure(error);
-      for (const item of instances) item.querySelector('[data-live]')!.textContent = failure(error);
+      for (const item of instances) display(item,failure(error));
     }
   }
   document.querySelectorAll<HTMLElement>('.testnets').forEach(panel => {
-    const button = panel.querySelector('button')!;
-    async function update() {
-      button.disabled = true;
-      await Promise.all([...panel.querySelectorAll<HTMLElement>('[data-network]')].map(refresh));
-      button.disabled = false;
+    const chains=JSON.parse(panel.dataset.chains!);
+    if (!chains.length) return;
+    const graphic=panel.querySelector<HTMLElement>('[data-platforms]')!;
+    const buttons=[...panel.querySelectorAll<HTMLButtonElement>('[data-select]')];
+    const sections=[...panel.querySelectorAll<HTMLElement>('[data-network]')];
+    const link=new URL(location.href);
+    let controller:AbortController;
+    let selected='';
+    for(const row of panel.querySelectorAll<HTMLElement>('[data-contract]')){
+      const mark=(active:boolean)=>{
+        const target=graphic.querySelector<SVGGElement>('[data-building="'+row.dataset.contract+'"][data-current]');
+        target?.classList.toggle('marked',active);
+      };
+      row.onpointerenter=()=>mark(true);
+      row.addEventListener('focusin',()=>mark(true));
+      row.onpointerleave=()=>mark(false);
+      row.addEventListener('focusout',()=>mark(false));
     }
-    button.addEventListener('click', update);
-    void update();
+    function select(id:string) {
+      selected=id;
+      controller?.abort();
+      controller=new AbortController();
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(id===b.dataset.select)));
+      sections.forEach(section=>section.hidden=section.dataset.network!==id);
+      graphic.innerHTML=platforms(chains,id);
+      const current=sections.find(s=>!s.hidden)!;
+      const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]);
+      current.setAttribute('aria-busy','true');
+      void refresh(current,signal).finally(()=>{
+        if(signal.reason?.name!=='AbortError')current.setAttribute('aria-busy','false');
+      });
+    }
+    panel.querySelectorAll<HTMLElement>('.choices,.tools').forEach(el=>el.hidden=false);
+    buttons.forEach(b=>b.onclick=()=>{
+      select(b.dataset.select!);
+      link.searchParams.set('chain',selected);
+      link.hash=location.hash;
+      history.replaceState(history.state,'',link);
+    });
+    select(buttons.find(b=>b.dataset.select===link.searchParams.get('chain'))?.dataset.select??buttons[0].dataset.select!);
+    panel.querySelector<HTMLButtonElement>('[data-refresh]')!.onclick=()=>select(selected);
+    const copy=panel.querySelector<HTMLButtonElement>('[data-copy]')!;
+    copy.onclick=async()=>{
+      link.searchParams.set('chain',selected);
+      link.hash='testnets';
+      try {
+        await navigator.clipboard.writeText(link.href);
+        copy.textContent='Copied';
+        setTimeout(()=>copy.textContent='Copy link',1400);
+      } catch { window.prompt('Link to this chain',link.href); }
+    };
+    panel.querySelector<HTMLButtonElement>('[data-export]')!.onclick=()=>{
+      const svg=graphic.querySelector('svg')!.cloneNode(true) as SVGSVGElement;
+      const styles=getComputedStyle(graphic);
+      for(const key of new Set(svg.outerHTML.match(/--[a-z-]+/g)??[]))svg.style.setProperty(key,styles.getPropertyValue(key));
+      const a=document.createElement('a');
+      a.download=selected+'.svg';
+      a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    };
   });
 </script>
 <style>
-  button { background:var(--orange);color:#1b1b1b;font:600 14px var(--mono);padding:10px 14px;cursor:pointer }
-  button:disabled { opacity:.65;cursor:wait }
-  section { border-bottom:var(--rule);padding:20px 0 }
-  .testnets h3 { margin:0 0 4px;font-size:18px }
-  .node,.address,[role=status],dd { font:14px/1.6 var(--mono);overflow-wrap:anywhere }
-  [data-block] { color:var(--dim) }
-  .testnets p { margin:6px 0 0;font-size:16px }
-  article { margin-top:20px }
-  .address { display:block }
-  dl { display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;font-size:15px }
-  dd { margin:0 }
-  summary { cursor:pointer;font-size:16px }
-  @media(max-width:540px) { dl { display:block } dd { margin-bottom:10px } }
+  .testnets {scroll-margin-top:30px}
+  .testnets [hidden] {display:none}
+  .map {position:relative}
+  .choices {position:absolute;inset:0;display:flex}
+  .choices button {flex:1;background:transparent;color:transparent;border:0;border-bottom:3px solid transparent}
+  .choices button[aria-pressed=true],.choices button:hover {border-color:var(--accent)}
+  .choices button:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+  .tools,.network {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:8px;gap:4px}
+  .tools {border-top:var(--rule)}
+  .tools button {font-size:12px;border:0}
+  .network, .testnets table {font:13px/1.55 var(--mono);overflow-wrap:anywhere}
+  .testnets table {table-layout:fixed;margin:0;width:100%}
+  th,td {padding:8px;vertical-align:top;text-align:left}
+  td {white-space:pre-line}
+  @media (prefers-reduced-motion:no-preference) {
+    .map :global([data-current]) {animation:select-contract 480ms ease-out}
+    @keyframes select-contract {from {transform:translateY(-9px)} to {transform:translateY(0)}}
+  }
+  .map :global(.marked path) {stroke:var(--accent);stroke-width:1.5}
+  tbody tr:focus-within,tbody tr:hover {background:var(--surface)}
+  th:first-child {width:42%}
+  tbody th {font-weight:400}
+  .address {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  summary {cursor:pointer;color:var(--dim)}
+  details div,details a {display:block;margin:6px 0}
+  .testnets p {font-size:15px}
+  @media(max-width:540px) {
+    .testnets table {font-size:11px}
+    th,td {padding:6px 3px}
+    .tools button {padding:4px}
+  }
 </style>

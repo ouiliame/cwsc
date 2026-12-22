@@ -1,0 +1,62 @@
+---
+import { href } from '@/utils/site';
+import { panels } from './prerender';
+import { sourceFor } from './experiments';
+import { settings, fmt } from '../../../../../packages/viz/blocks/experiment';
+import './blocks.css';
+
+interface Props { id: string; opening?: boolean }
+const { id, opening }=Astro.props;
+const source=sourceFor(id);
+const panel=(await panels(source))[id];
+const f=panel.run(settings(panel));
+---
+<figure class="block-sheet" data-experiment={id} data-opening={opening} id={id} aria-label={panel.title} data-base={href()} data-pagefind-ignore>
+  <figcaption><strong>{panel.title}</strong><span>{source==='terraswap'?'Release Wasm':'Local simulation'}</span></figcaption>
+  <div class="drawing" set:html={f.svg}/>
+  <div class="reading" role="status">{f.description}</div>
+  <div class="controls" hidden>
+    {Object.entries(panel.controls).map(([key,c])=>c.options ?
+      <div class="steps" role="group" aria-label={c.label} data-choice={key}>
+        {c.options.map((option,i)=><button type="button" data-value={i} aria-pressed={c.value===i}>{option}</button>)}
+      </div> :
+      <label class="range"><span>{c.label}</span>
+        <input type="range" min={c.min} max={c.max} step={c.step} value={c.value} name={key} aria-label={c.label} data-unit={c.unit}/>
+        <b>{fmt(c.value)} {c.unit}</b>
+      </label>)}
+    {id==='mirror-burn' && <button type="button" data-max>Burn all</button>}
+    <button type="button" data-play>Replay</button>
+  </div>
+  <div class="notice" role="alert" hidden></div>
+  <div class="utilities-row">
+    <details>
+      <summary>Data table</summary>
+      <table aria-label={panel.title}>
+        <thead><tr>{f.head.map(cell=><th scope="col">{cell}</th>)}</tr></thead>
+        <tbody>{f.rows.map(([name,...cells])=><tr><th scope="row">{name}</th>{cells.map(cell=><td>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </details>
+    <div class="exports" hidden>
+      <button type="button" data-copy-url>Copy link</button>
+      <button type="button" data-svg>Save SVG ↓</button>
+    </div>
+  </div>
+  <noscript>JavaScript enables changes and downloads. The table shows the initial contract results.</noscript>
+</figure>
+<script>
+  import './contract-figure';
+</script>
+<style>
+  .block-sheet .controls[hidden],.block-sheet .exports[hidden],.block-sheet .notice[hidden],.block-sheet button[hidden]{display:none}
+  .block-sheet table{overflow-wrap:anywhere}
+  .block-sheet b{white-space:nowrap}
+  .block-sheet [data-play] { margin-left: auto }
+  @container (width < 490px) {
+    .block-sheet .steps:has(button:nth-child(4):last-child) button { flex-basis: 50% }
+    .block-sheet .controls:has([data-max]) .range { flex-basis: 100% }
+  }
+  @container (width >= 490px) {
+    .block-sheet .range { grid-template-columns: 16ch minmax(0,1fr) 14ch }
+    .block-sheet .steps:last-of-type { flex: 1 1 75% }
+  }
+</style>

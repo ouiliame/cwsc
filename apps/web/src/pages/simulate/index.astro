@@ -1,4 +1,5 @@
 ---
+import ProjectMark from '@/components/ProjectMark.astro';
 import {resolve} from 'node:path';
 import Shell from '@/layouts/Shell.astro';
 import {asset, href, migration, github} from '@/utils/site';
@@ -8,7 +9,6 @@ import '@/components/simulate/style.css';
 const description='CWSimulate opens a recorded history of a local chain. Change an input to run the contracts in your browser and compare the results.';
 const scenarios=catalog(resolve('../..')).map(b=>b.scenario);
 const glyphs:Record<string,string>={
-  terraswap:'M3 3v18h18M6 4Q6 18 20 18M10 13h4v4h-4z',
   counter:'M2 20h5v-5h5v-5h5V5h5M3 5h6M6 2v6',
   'atomic-swap':'M5 7h15l-4-4m4 4-4 4M19 17H4l4-4m-4 4 4 4',
   cw20:'M3 3h7v7H3zM14 14h7v7h-7zM14 6h4v4M6 14v4h4',
@@ -28,15 +28,16 @@ const glyphs:Record<string,string>={
       <button id="cv-share">Copy link</button>
     </div>
     <p class="cv-intro">{description}</p>
+    <ProjectMark notice/>
     <noscript>Enable JavaScript to run the local chain.</noscript>
     <div class="cv-layout">
       <aside class="cv-gallery">
         <h2 class="eyebrow">Scenarios</h2>
         <nav aria-label="Scenario gallery">
-          {scenarios.map(s=><a href={href('simulate/?scenario='+s.id)} data-scenario={s.id}>
-            <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          {scenarios.map(s=><a href={href('simulate/?scenario='+s.id)} data-scenario={s.id} aria-label={s.title}>
+            <ProjectMark id={s.id} size={32}><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <path d={glyphs[s.id] || 'M3 3h18v18H3zM8 8h8v8H8z'}/>
-            </svg><span>{s.title}</span><small title="Transactions">{s.steps.length} tx</small>
+            </svg></ProjectMark><span>{s.title}</span><small title="Transactions">{s.steps.length} tx</small>
           </a>)}
         </nav>
         <label>Scenario<select id="cv-choice">{scenarios.map(s=><option value={s.id}>{s.title}</option>)}</select></label>
@@ -97,3 +98,14 @@ const glyphs:Record<string,string>={
 <script>
   import '@/components/simulate/client';
 </script>
+<style>
+  @media (max-width:800px) {
+    .cv-gallery { display:flex; align-items:center; gap:10px; margin-bottom:14px }
+    .cv-gallery label { flex:1; min-width:0; margin:0 }
+    .cv-gallery select { min-width:0 }
+    .cv-gallery nav:has([aria-current=true] img) { display:block; flex:none }
+    .cv-gallery nav a { display:none }
+    .cv-gallery nav a[aria-current=true] { display:flex; padding:0; border:none; min-height:0 }
+    .cv-gallery nav span, .cv-gallery nav small { display:none }
+  }
+</style>

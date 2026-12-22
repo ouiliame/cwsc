@@ -2,6 +2,7 @@
 title: Contract ports
 description: A port reimplements part of an existing contract in CWScript. You can run the port in your browser and compare a specific operation with the original Rust code.
 ---
+import ProjectMark from '@/components/ProjectMark.astro'
 import Directory from '@/components/ports/Directory.astro'
 import Run from '@/components/ports/Run.astro'
 
@@ -15,7 +16,9 @@ Each bar represents one transaction in the recorded run. A short bar marks a rej
 
 <Directory group="markets" />
 
-These independent ports target the older **cosmwasm-std 1.5** library. Each page identifies the original revision and explains which behavior the tests cover. Inclusion here implies no endorsement or adoption by the original project.
+These independent ports target the older **cosmwasm-std 1.5** library. Each page identifies the original revision and explains which behavior the tests cover.
+
+<ProjectMark notice/>
 
 **Run in simulator** means the example ran locally. The interpreter can supply a network response, such as a price or an account balance, from test data. The [chain checks](/chains/) cover compiled files and upload rules separately.
 
@@ -23,7 +26,7 @@ These independent ports target the older **cosmwasm-std 1.5** library. Each page
 
 ## DAO DAO voting history
 
-In the [DAO DAO port](/ports/dao-dao/), members vote on actions a shared account can take. One vote replaces Alice with Carol. Another vote was already open, so Alice can still cast that ballot. In transactions 10 and 11 the two members try to vote on the same proposal.
+<ProjectMark id="dao-dao"/> In the [DAO DAO port](/ports/dao-dao/), members vote on actions a shared account can take. One vote replaces Alice with Carol. Another vote was already open, so Alice can still cast that ballot. In transactions 10 and 11 the two members try to vote on the same proposal.
 
 <Run id="dao-dao" />
 

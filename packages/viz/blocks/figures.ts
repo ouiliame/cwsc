@@ -64,7 +64,7 @@ function exchange() {
     contract(39, 13) + place(-14, -26, stack(12, 33, 'hot', 8)) + place(14, -26, stack(12, 24, 'white', 8))
   );
 }
-function switchboard() {
+function switchboard(opening = false) {
   const edge = 22;
   const [x, y] = corner(-edge, 0, 24 + edge);
   const [, rise] = corner(0, edge, 0);
@@ -72,7 +72,8 @@ function switchboard() {
     contract(30, 15) +
     slab(edge, edge, 24, 'dark') +
     tile(13, 46, accent) +
-    `<g transform="matrix(${edge} ${rise} 0 ${2 * rise} ${x} ${y})"><!--mark--></g>`
+    `<g transform="matrix(${edge} ${rise} 0 ${2 * rise} ${x} ${y})"><!--mark--></g>` +
+    (opening ? `<g transform="matrix(${edge} ${-rise} 0 ${2 * rise} 0 ${y + rise})"><!--astroport--></g>` : '')
   );
 }
 function account(full: boolean) {
@@ -104,7 +105,7 @@ function machine(r: Payment) {
     place(240, 78, factory()) +
     place(...xyk, exchange()) +
     place(...stable, exchange()) +
-    place(...router, switchboard()) +
+    place(...router, switchboard(true)) +
     place(...carol, account(true)) +
     place(...bob, account(true));
   const labels =

@@ -3,8 +3,10 @@ title: AtomicSwap deposit refunds
 order: 5
 description: The repository's AtomicSwap contract holds one deposit. Its owner can send the funds back to the depositor.
 ---
-import Code from '../../../samples/learn/Block.astro'
+import Figure from '@/components/casebook/ContractFigure.astro'
 import Contract from '../../../samples/learn/Contract.astro'
+
+<Figure id="atomic-safe" opening/>
 
 [AtomicSwap.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/atomic-swap/src/AtomicSwap.cws) demonstrates the deposit and refund side of an exchange. The [two-party swap](/learn/atomic-swap/) in the tutorial adds a second asset and a buyer.
 
@@ -12,34 +14,23 @@ import Contract from '../../../samples/learn/Contract.astro'
 
 ## Pending deposit limit
 
-The creator supplies `{"allowed_denom":"uatom"}` and becomes the owner. Alice sends `{"deposit":{}}` with 37 uatom attached. The handler checks that exactly one coin arrived, that the denomination matches and that the amount is positive.
+The creator chooses `uatom` as the only coin the contract accepts. Alice has both `uatom` and `uosmo` in this simulation, so she can try either.
 
-A single state entry called `cache` holds both the sender and the coin. The `{"cache":{}}` query now returns this record.
+<Figure id="atomic-deposit"/>
 
-<Code lang="json" title="Pending deposit" code={`{
-  "sender_address": "alice",
-  "deposited_amount": { "denom": "uatom", "amount": "37" }
-}`} />
-
-The next deposit encounters `DepositPending`. The contract has one slot for the entire instance, so a new sender would need to wait too.
+The contract has one slot for all depositors. Once it fills, the next deposit fails with `DepositPending`, even if a different account sends it.
 
 <span id="authority-and-destination" class="heading-alias" />
 
 ## Refund authorization and recipient
 
+Only the owner can authorize a refund. The withdrawal message has no recipient field, so the bank pays the address saved in the deposit record.
+
+<Figure id="atomic-refund"/>
+
 <Contract file="examples/AtomicSwap" focus="exec #withdraw" />
 
-Only the owner can authorize the refund. Because the withdrawal message has no recipient field, the bank always pays the address saved with the deposit. Alice cannot release the funds herself unless she also owns the contract.
+<span id="a-refund-in-the-simulator" class="heading-alias" />
+<span id="simulated-refund-and-bank-balance" class="heading-alias" />
 
 The handler removes the record before it adds the bank message to the response. After a successful refund the next withdrawal sees an empty slot and returns `NoDeposit`.
-
-<span id="a-refund-in-the-simulator" class="heading-alias" />
-
-## Simulated refund and bank balance
-
-Alice starts with 100 uatom. The runner checks her balance at 63 after the deposit and again at 100 after the owner calls `{"withdraw":{}}`.
-
-<Code lang="text" title="Simulator" code={`DepositPending
-Unauthorized
-alice: 100 uatom
-NoDeposit`} />

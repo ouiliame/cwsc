@@ -1,46 +1,37 @@
 ---
 title: Mirror synthetic tokens and collateral
 label: Mirror
-description: Mirror let people trade tokens designed to follow the price of an asset such as a share of stock. Someone who bought the token could gain or lose as its market price changed without owning the stock.
+description: Mirror issued tokens designed to track the price of an asset such as a share of stock. Alice creates tokens by locking a deposit in a contract. To recover her full deposit, she owes the same number of tokens.
 order: 5
 ---
 import Record from '@/components/casebook/Record.astro'
 import Replay from '@/components/casebook/Replay.astro'
+import ContractFigure from '@/components/casebook/ContractFigure.astro'
 
 <Record port="classics/mirror"/>
 
-Mirror called these [synthetic tokens](https://github.com/Mirror-Protocol/docs/blob/master/protocol/mirrored-assets-massets.md) **mAssets**. To create one, a person locked assets called collateral in a contract called the **mint**. The mint recorded how many tokens the person owed and asked a separate token contract to issue them.
+<ContractFigure id="mirror-press" opening/>
 
-The person who created the tokens could then sell them. The buyer acquired a token balance. The debt stayed with the person who opened the position, the mint’s record of the collateral and the amount owed.
+Mirror called its [synthetic tokens](https://github.com/Mirror-Protocol/docs/blob/master/protocol/mirrored-assets-massets.md) **mAssets**. The mint keeps a record called a **position** that ties Alice’s deposit, or collateral, to her debt. If she sells the tokens, the buyer gets the tokens and Alice still owes the debt.
 
-## Collateral ratio and token issuance
+## Minimum collateral ratio for synthetic tokens
 
-The **collateral ratio** divides the value of the collateral by the value of the tokens owed. A minimum of 1.5 requires at least 150 units of collateral value for every 100 units of debt.
+The **collateral ratio** is the value of the deposit divided by the value of the debt. Mirror’s [mint](https://github.com/Mirror-Protocol/mirror-contracts/blob/56cc6946b9457293ede6aa0feb296ee1d16f6974/contracts/mirror_mint/src/positions.rs#L36-L113) looked up both prices through contracts called oracles.
 
-Mirror’s [position handler](https://github.com/Mirror-Protocol/mirror-contracts/blob/56cc6946b9457293ede6aa0feb296ee1d16f6974/contracts/mirror_mint/src/positions.rs#L36-L113) looked up prices from contracts called oracles. A reference price let the mint value a debt even if the token traded at a different price on an exchange. The mint could limit issuance, but it could not make a buyer pay the reference price.
+<ContractFigure id="mirror-ratio"/>
 
-The replay uses a sample token called SYN and fixes both prices at one. Alice sends 1,000,000 units of collateral, called `uusd`, to the mint. Her first request specifies a ratio of 1.4. It fails the minimum in [Mirror’s test case](https://github.com/Mirror-Protocol/mirror-contracts/blob/56cc6946b9457293ede6aa0feb296ee1d16f6974/contracts/mirror_mint/src/testing/positions_test.rs), so Alice keeps her funds.
+The [CWScript port](/ports/mirror/) fixes both prices at one. For a given deposit, a higher ratio buys more backing per token and leaves Alice with fewer tokens. The mint rounds issuance down to whole units.
 
-At 1.5 the mint divides the collateral by the ratio and rounds down to **666,666**. It opens position 1 and asks the token contract to issue Alice that many units of SYN. She keeps them for the repayment below.
+## Token burns and collateral withdrawals
 
-## Token repayment transaction
+Alice repays by sending SYN to the mint with a message identifying her position. The token contract calls the mint’s `receive` handler. Once the mint verifies which contract delivered the tokens, it reduces Alice’s debt and asks the token contract to **burn** them, removing them from circulation.
 
-Alice repays by **burning** tokens, which removes them from circulation. She sends SYN to the mint through the token contract. The transfer carries a message identifying position 1.
+<ContractFigure id="mirror-burn"/>
 
-The token contract first debits Alice and credits the mint. It then calls the mint’s `receive` handler. The handler checks that the caller is the registered token contract before trusting the amount. In this call `$info.sender` identifies the contract delivering the tokens. The separate `sender` field names Alice.
+Each withdrawal requests the whole deposit. Even one unit of debt requires collateral. After the last burn, the position still exists with zero debt. Withdrawing the deposit removes the record.
 
-Choose **Mint** and then **Withdraw early**. Alice still has every SYN she received, but the mint has no record of repayment. Compare **Burn** with **Withdraw** to see when her collateral becomes available.
+## Mirror mint source and transaction history
+
+The replay separates the burn from the final withdrawal. In the table, **Absent** means the position query can no longer find a record.
 
 <Replay scenario="mirror-mint"/>
-
-In the burn transaction, the mint subtracts the amount from the debt and asks the token contract to destroy the SYN it just received. A failure in that last call would undo both the transfer and the reduction in debt.
-
-After the burn, the position exists with a debt of zero. The final withdrawal sends the collateral back to Alice and removes the position. **Absent** means the query can no longer find position 1. This is why a balance of zero and a missing record give different results.
-
-## Mirror auction discounts and oracle contracts
-
-A change to either price could push a position below the required ratio. Mirror let other people return synthetic tokens in exchange for discounted collateral in an auction. An excessive discount could use up the small margin on a position with a low minimum ratio.
-
-On [February 27, 2022](https://github.com/Mirror-Protocol/mirror-contracts/commit/70253e214fe37db22d1494ae20e465cb9615228e), Mirror capped the auction discount at the minimum ratio minus one. For an asset with a minimum ratio of 1.1 the [auction code](https://github.com/Mirror-Protocol/mirror-contracts/blob/56cc6946b9457293ede6aa0feb296ee1d16f6974/contracts/mirror_mint/src/positions.rs#L755-L775) would cap the discount at 10%.
-
-[Version 2.2.0, April 1, 2022](https://github.com/Mirror-Protocol/mirror-contracts/releases/tag/v2.2.0) integrated new oracle contracts. The replay follows the mint in the [May 14 revision](https://github.com/Mirror-Protocol/mirror-contracts/commit/56cc6946b9457293ede6aa0feb296ee1d16f6974) with a simplified, fee-free repayment. It omits auctions and changing prices. The [Mars simulation](/casebook/mars/) lets you change an oracle price and run a liquidation.

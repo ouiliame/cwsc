@@ -10,6 +10,20 @@ A station has an integer origin on a 480-unit sheet. In its local plan, a point 
 
 The dark sheet uses `#1b1b1b` paper. Orange `#ff7700` marks the current input, selected path or moving payment. The other faces use neutral inks. On white paper, small orange labels use the darker accent in [tokens.css](tokens.css). Labels use Berkeley Mono with a system monospace fallback. The drawing retains its meaning in grayscale.
 
+## Project logos on block faces
+
+The [Astroport router](../viz/blocks/figures.ts) carries the CWScript square on the left and an Astroport plaque on the right. The [plaque helper](projects/marks.ts) returns a unit square with a plain backing and an embedded SVG. Its ten percent inset keeps the artwork clear of the edges. Theme changes affect the housing and leave the logo colors intact.
+
+For a right face with edge length `edge` and base height `z`, the front corner of the top is the origin. The first column of the matrix follows the top edge toward the right. The second runs down the face.
+
+```ts
+const [x, y] = corner(0, edge, z + edge);
+const [, rise] = corner(0, edge, 0);
+const face = `<g transform="matrix(${edge} ${-rise} 0 ${2 * rise} ${x} ${y})">${plaque('astroport')}</g>`;
+```
+
+The web renderer imports `plaque` from `packages/brand/projects/marks.ts`. For figures that also run outside Vite, a placeholder inside the group keeps SVG imports out of the simulation. The [stamp function](../../apps/web/src/components/casebook/mark.ts) fills it for the initial drawing, interactive updates and SVG downloads. The [source list](projects/SOURCES.md) records the original files and licenses.
+
 ## Contract and account symbols
 
 | Shape | Meaning | Reading the shape |

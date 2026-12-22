@@ -5,43 +5,46 @@ description: Mars let people borrow coins against other assets they deposited. I
 order: 4
 ---
 import Record from '@/components/casebook/Record.astro'
+import ContractFigure from '@/components/casebook/ContractFigure.astro'
 import Replay from '@/components/casebook/Replay.astro'
 
 <Record port="credit"/>
 
-Alice uses the Credit Manager, a contract that holds an account for her, to deposit 1,000 `uosmo` in a lending pool called Red Bank. She borrows 6,000 `uusdc` from the pool. These names refer to the smallest units of the two coins in the simulation. Alice’s deposit serves as **collateral**, the assets available to cover her loan.
+<ContractFigure id="mars-bank" opening/>
 
-The bank asks an **oracle**, a contract that supplies prices, how much the collateral is worth. At 10 `uusdc` per `uosmo`, Alice has deposited 10,000 `uusdc` worth of collateral.
+Alice uses the **Credit Manager** to lend one coin to a pool called **Red Bank** and borrow another. Her deposit serves as collateral for the loan. The simulation counts the two coins in their smallest units, `uosmo` for the deposit and `uusdc` for the loan.
 
-## Collateral value and liquidation threshold
+## Deposit value and borrowing limit
 
-Red Bank reads two limits from its parameters contract. Alice can borrow up to 70% of her collateral value. Her loan becomes eligible for liquidation only once her debt exceeds 80% of that value.
+Red Bank gets the price of Alice’s deposit from a contract called an **oracle**. She can borrow up to 70% of the deposit’s value. Her first loan goes to her wallet. She asks to keep a second loan in the credit account.
 
-An attempt to borrow another 1,100 fails because 7,100 exceeds the borrowing limit of 7,000. The failed request leaves the original loan in place. A borrower who has reached the limit can still withstand a small fall in price before anyone can claim the collateral.
+<ContractFigure id="mars-borrow"/>
 
-The **health factor** divides the collateral value at the liquidation threshold by the outstanding debt. A result below 1 allows a sale. After half a simulated year the debt has grown to 6,132 with interest. At a new price of 7, the bank counts 80% of 7,000, or 5,600. The health factor is now about 0.913.
+The base of each stack represents the first loan. If the orange addition would put the account over the limit, the chain reverses the Credit Manager’s entry for the second loan.
 
-## Liquidation transaction and refund
+## Liquidation threshold and health factor query
 
-Bob sends 6,500 `uusdc` to Red Bank with a `liquidate` message naming Alice’s credit account. The bank checks the new price and reads the target health factor of 1.2. It limits Bob’s payment to the amount needed to bring the account back to roughly that level.
+Red Bank permits liquidation once debt exceeds 80% of the collateral value. Between the borrowing limit and this threshold, Alice can keep her loan even though she can’t borrow more.
 
-The **Price 7** recording shows the sale. **Price 8** shows the same payment with a different oracle reading.
+Red Bank’s account query reports a **health factor**, the threshold divided by the debt. It falls when the oracle reports a lower price or when interest increases the debt. Each month here is one twelfth of a simulated year.
+
+<ContractFigure id="mars-health"/>
+
+At a price of 7.5 with no time elapsed, the threshold equals the debt. Red Bank rejects the sale. A month of interest puts the same account below a health factor of 1.
+
+## Liquidation payments and refunds
+
+Bob offers to repay Alice’s debt after half a year at a price of 7. Red Bank limits the payment to what would bring her health factor back to about 1.2. Each unit Bob repays also removes collateral from Alice’s account, so the bank has to allow for the drop in her threshold.
+
+<ContractFigure id="mars-refund"/>
+
+Bob earns a bonus on the debt he repays. The protocol collects a fee on that bonus. Red Bank credits both recipients with shares in the collateral pool. Bob gets coins in his wallet only when he withdraws his shares.
+
+## Red Bank source and transaction history
+
+The [Mars port](/ports/credit/) uses a single credit account. The replay separates Bob’s payment from his withdrawal and includes a second price at which the sale fails.
 
 <Replay scenario="mars-credit"/>
-
-At 7 the bank takes **5,493** of the 6,500 units and refunds **1,007**. Bob started with 7,000 and kept 500 in his wallet when he sent the payment. The refund leaves him with 1,507.
-
-Alice gives up 863 `uosmo`. Red Bank credits Bob with shares worth 862 `uosmo` and the fee collector with one unit. **Withdraw at 7** shows the next transaction, when Bob exchanges those shares for coins in his wallet.
-
-At 8 the threshold value is 6,400. It covers the debt of 6,132, so the bank rejects the sale. Bob keeps the entire payment.
-
-## Maximum liquidation payment
-
-Each unit Bob repays reduces Alice’s debt, but also removes collateral. With the 10% bonus in this example, paying one unit removes 1.1 units of collateral value. Only 80% counted toward the threshold, so the amount the bank can count falls by 0.88.
-
-At the target of 1.2, reducing debt by one unit lowers the required coverage by 1.2. After allowing for the collateral Bob receives, each unit he repays closes the gap by `1.2 − 0.88 = 0.32`.
-
-The bank rounds `6,132 × 1.2` down to 7,358 and subtracts 5,600. Dividing the gap of 1,758 by 0.32 and rounding down gives the 5,493 payment limit. With 137 `uosmo` left and debt of 639, Alice’s health factor is about 1.2003. Whole coins account for the small difference.
 
 ## Red Bank contract revisions
 

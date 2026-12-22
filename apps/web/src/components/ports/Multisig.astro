@@ -1,0 +1,12 @@
+---
+import ContractFigure from '../casebook/ContractFigure.astro';
+---
+<ContractFigure id="cw3-treasury" opening/>
+<h2 id="approval">CW3 voting weights and payment approval</h2>
+<p>Alice proposes a payment for printing field manuals. The multisig counts her own vote immediately. Each voter has a fixed weight, so Bob can supply the remaining weight with one ballot.</p>
+<ContractFigure id="cw3-votes"/>
+<h2 id="payment">Insufficient funds and payment retries</h2>
+<p>Carol asks the multisig to execute the approved proposal. The contract marks it executed and sends a payment instruction to the bank. If the bank rejects the transfer, the change in status rolls back with it.</p>
+<ContractFigure id="cw3-payment"/>
+<p>Bob can fund the account without another vote. Carol can then retry the same proposal. If the first payment succeeded, the contract refuses to pay twice.</p>
+<h2 id="history">CW3 transaction history</h2>

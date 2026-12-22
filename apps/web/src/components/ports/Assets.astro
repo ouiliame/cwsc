@@ -1,0 +1,40 @@
+---
+import Figure from '../casebook/ContractFigure.astro';
+const { slug } = Astro.props;
+---
+{slug === 'hub' && <>
+  <Figure id="hub-tower" opening/>
+  <h2 id="rate">Liquid staking token exchange rate</h2>
+  <p>A BOND receipt represents a share of the hub’s coins. A donation stands in for staking rewards. It adds coins without issuing receipts, so each existing receipt buys back more uluna.</p>
+  <Figure id="hub-rate"/>
+  <h2 id="transfer">BOND token transfers</h2>
+  <p>The first holder can give someone else the right to withdraw coins by sending BOND. In this larger pool, the token contract keeps track of the holders and the hub keeps the coins.</p>
+  <Figure id="hub-transfer"/>
+  <h2 id="delay">Unbonding period and claim payment</h2>
+  <p>The new holder sends receipts back to the hub. The hub fixes the payout at that block’s exchange rate and sets the coins aside. The waiting period applies only to collecting them.</p>
+  <Figure id="hub-delay"/>
+  <h2 id="history">Liquid staking transaction history</h2>
+</>}
+{slug === 'market' && <>
+  <Figure id="nft-sale" opening/>
+  <h2 id="custody">NFT ownership during escrow</h2>
+  <p>The certificate contract records the marketplace as the owner. The marketplace keeps a separate record of the seller, which lets it reject a purchase from that address.</p>
+  <Figure id="nft-custody"/>
+  <h2 id="fee">NFT purchase price and seller payment</h2>
+  <p>The asking price is a minimum. If the buyer sends more, the market splits the entire payment. It rounds the seller’s share down to whole units of earth and keeps the remainder.</p>
+  <Figure id="nft-fee"/>
+  <h2 id="withdraw">NFT withdrawal from the escrow contract</h2>
+  <p>The seller needs an open listing to get the certificate back. The sale removes that listing in the same transaction that changes ownership.</p>
+  <Figure id="nft-withdraw"/>
+  <h2 id="history">Marketplace transaction history</h2>
+</>}
+{slug === 'stream' && <>
+  <Figure id="stream-days" opening/>
+  <h2 id="earned">Vested balance and withdrawals</h2>
+  <p>The sender pays for a week of work up front. Each step represents a day. The contract calculates how much the recipient has earned from the elapsed seconds and rounds down to whole units of uwork.</p>
+  <Figure id="stream-earned"/>
+  <h2 id="recipient">Payment recipient and distribution calls</h2>
+  <p>The sender names the recipient when the stream starts. Anyone can call <code>distribute</code> without specifying an amount. That releases the entire available balance to the same recipient.</p>
+  <Figure id="stream-caller"/>
+  <h2 id="history">Payment stream transaction history</h2>
+</>}

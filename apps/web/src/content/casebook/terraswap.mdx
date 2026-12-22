@@ -1,49 +1,47 @@
 ---
-title: TerraSwap routes and minimum payouts
+title: TerraSwap pools and minimum payouts
 label: TerraSwap
-description: TerraSwap let a trader exchange one asset for another even when no single market traded the two together. The trader could specify the least they would accept for the whole trade.
+description: Carol has coin A and wants to pay Bob in C. TerraSwap can trade A for B and then B for C in a single transaction.
 order: 2
 ---
 import Record from '@/components/casebook/Record.astro'
 import Replay from '@/components/casebook/Replay.astro'
+import ContractFigure from '@/components/casebook/ContractFigure.astro'
 
 <Record port="amm/terraswap"/>
 
-A **liquidity pool** holds deposits of two assets. Traders add one asset and receive some of the other. The contract that keeps the two balances, called reserves, is the **pair**. Depositors own shares of the pool and earn a share of the fees that stay in it.
+<ContractFigure id="terra-locks" opening/>
 
-Suppose Carol has coin A and wants to pay Bob in coin C. One pair trades A for B. A second trades B for C. If Carol sends two separate transactions, the price of C can change after she has already bought B. She could end up holding a coin she never meant to keep.
+Each **pool** holds two coins. Carol sends her order to a **router**, which looks up the pools in a directory called the factory. The router spends the B it receives from the first pool and asks the second pool to pay Bob directly.
 
-## Swap routing transaction
+## Swap spread limits
 
-The **router** is a contract that can execute both trades in a single transaction. Carol sends it 1,000 units of A, names Bob as the recipient and sets his minimum payout to 992 units of C. The example uses `uaaa`, `ubbb` and `uccc` as the names of the three coins.
+A small order barely changes the ratio between the balances in a pool. A larger order takes more of the available B, so each A buys less. The **spread** measures how far the payout before fees falls below what the starting ratio would have bought.
 
-Before either swap, the router checks Bob’s balance of C. He has 10,000. The router queues a message to itself for each swap and a final message to check how much Bob received. The chain processes these in order, finishing the calls made by each message before moving on.
+<ContractFigure id="terra-spread"/>
 
-- The router looks up the first pair in a directory called the factory. It sends the pair Carol’s 1,000 A and receives 996 B.
-- The second call can now read the router’s B balance. It sends all 996 B to the second pair and asks that pair to pay Bob directly. Bob’s balance rises to 10,992 C.
+Bob trades against the same starting balances under each limit. This [compiled example](/simulate/?scenario=terraswap) uses a single pool. Its pair contract tests the spread against the expected payout and deducts a separate fee from a successful swap.
 
-## Minimum payout and rollback
+## Unequal liquidity deposits and refunds
 
-The final handler subtracts Bob’s original balance. A test of his total balance would have passed even if he received nothing. The subtraction makes the test depend on what this transaction delivered.
+A depositor gets shares in the pool. In the [routed pair](/ports/terraswap/), both reserves start equal, so every A that Bob deposits needs one B. The pair can return the extra B.
 
-Run **Minimum 992**, then **Minimum 993**. Both runs start from the same reserves.
+<ContractFigure id="terra-deposit"/>
+
+Bob’s **slippage tolerance** limits the fraction of each coin the pair may return. If he offers twice as much B as A, the pool needs to refund half his B. A tolerance below 50% cancels the whole deposit.
+
+## Minimum payout and swap rollback
+
+Carol can set a minimum for the entire route. Bob already has C, so the router saves his balance before either swap. It queues a [final message](https://github.com/terraswap/terraswap/blob/0765e9144ebf20da97387a20c9f87d754dc17a34/contracts/terraswap_router/src/contract.rs#L155-L212) to subtract that balance from the amount he holds after both swaps.
+
+<ContractFigure id="terra-minimum"/>
+
+The minimum applies to that increase. If the payment falls short, the transaction reverses even the first swap, so Carol gets her A back.
+
+## TerraSwap router source and transaction history
+
+In the trace, A, B and C appear as `uaaa`, `ubbb` and `uccc`. The failed transaction still shows both attempted swaps. The balance table shows the amounts each account kept.
 
 <Replay scenario="terraswap-route"/>
 
-At 993 the transaction fails after the second pair has sent the coins. In **Transaction message and contract calls**, both `swap` calls still appear. The table shows the balances the chain kept. Each pool has its original coins, Bob has 10,000 C and Carol keeps her A.
-
-The [original router](https://github.com/terraswap/terraswap/blob/0765e9144ebf20da97387a20c9f87d754dc17a34/contracts/terraswap_router/src/contract.rs#L155-L212) made that final check optional. A route without `minimum_receive` omitted the last message altogether.
-
-## Pool pricing and swap fees
-
-Each pool holds 1,000,000 units of each coin before the trade. A **constant product** pool prices a swap so the product of its two reserves stays the same before fees and rounding. Putting 1,000 A into the first pool raises its A reserve to 1,001,000. The B reserve can fall by about 999 units while keeping the product constant.
-
-The [pair contract](https://github.com/terraswap/terraswap/tree/0765e9144ebf20da97387a20c9f87d754dc17a34/contracts/terraswap_pair) rounds the output down to whole units. Its 0.3% commission costs three units on each leg here. The first pair pays 999 less 3. The next pair prices an offer of 996 B, which gives 995 C before commission and 992 after it. A quote of one for one at the starting balances applies only to a trade small enough to leave the price nearly unchanged.
-
-## TerraSwap router releases
-
-[Version 2.5.0, April 15, 2022](https://github.com/terraswap/terraswap/releases/tag/v2.5.0) added a reverse simulation to the router. A trader could start with the payout Bob needed and estimate how much A to send. Another trade could still move the reserves before Carol’s order arrived.
-
-[Version 2.9.0, July 28, 2023](https://github.com/terraswap/terraswap/releases/tag/v2.9.0), the revision used here, added deadlines to swaps and minimum amounts to liquidity withdrawals. A deadline limits how long the order can wait. The minimum payout limits the price Carol accepts while the order is valid.
-
-[Astroport](/casebook/astroport/) also checked the recipient’s balance, but its router could combine pools that price trades differently.
+[Astroport](/casebook/astroport/) checks the recipient’s balance in a reply handler and can route an order through pools with different pricing rules.

@@ -4,6 +4,7 @@ label: Application case studies
 description: Follow a transaction through the contracts of six CosmWasm applications. Each replay shows the changes the chain kept and the calls it rejected.
 order: 0
 ---
+import ProjectMark from '@/components/ProjectMark.astro'
 import Register from '@/components/casebook/Register.astro'
 import Target from '@/components/Target.astro'
 
@@ -21,7 +22,9 @@ Each example uses a **port**, a CWScript implementation of selected operations f
 
 The table compares the state the chain kept before and after the selected transaction. Open **Transaction message and contract calls** to see the request and the order in which the contracts ran. Even a call whose changes were undone can appear in that list.
 
-The balances belong to local simulations. Each study links to a dated version of the project’s code so you can see which rules it used. The [port catalog](/ports/) describes the differences and the tests behind each comparison. These independent examples carry no endorsement from the original projects.
+The balances belong to local simulations. Each study links to a dated version of the project’s code so you can see which rules it used. The [port catalog](/ports/) describes the differences and the tests behind each comparison.
+
+<ProjectMark notice/>
 
 ## CosmWasm version
 

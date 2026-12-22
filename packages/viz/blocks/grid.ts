@@ -154,3 +154,42 @@ export function sheet(height: number, title: string, description: string, body: 
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="${height * 2}" viewBox="0 0 480 ${height}" role="img" aria-label="${escapeXML(title + '. ' + description)}" font-family="'Berkeley Mono',ui-monospace,monospace" stroke-width=".8" stroke-linejoin="round"><title>${escapeXML(title)}</title><desc>${escapeXML(description)}</desc><rect width="480" height="${height}" fill="${paper}"/>${corners}${body}</svg>`;
 }
+
+// A rectangular beam centered on a station. The long and short edges follow
+// the same two plan axes as a square slab.
+export function beam(width: number, depth: number, height: number, z = 0, finish: Finish = 'steel') {
+  const [top, left, right, edge] = faces[finish];
+  const corners = (level: number) =>
+    [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) =>
+      project(x * width / 2, y * depth / 2, level),
+    );
+  const [l, f, r] = corners(z);
+  const [a, b, c, d] = corners(z + height);
+  return line([l, f, b, a], edge, left) + line([f, r, c, b], edge, right) + line([a, b, c, d], edge, top);
+}
+
+// Start and end are fractions of a single replay, including any return trip.
+export function shipment(points: Point[], start = 0, end = 1, cargo = coin(11)) {
+  return `<g data-journey="${points.join(' ')}" data-window="${start},${end}" opacity="0">${cargo}</g>`;
+}
+
+// Keep the base fixed while interpolating between exact balance readings.
+export function layers(side: number, height: number, finish: 'hot' | 'white', pitch: number) {
+  return `<g data-column="${side},${height},${finish},${pitch}">${stack(side, height, finish, pitch)}</g>`;
+}
+
+export function lattice(x: number, y: number, columns: number, rows: number) {
+  const dots = repeat(rows, i => repeat(columns, j =>
+    'M' + (j * 28 + (i % 2) * 14) + ',' + n(i * 14 * slope) + 'h1.3',
+  ));
+  return place(x, y, path(dots, rule, 'none', 'opacity=".6"'));
+}
+
+// A two-line legend leaves room for larger type on a narrow sheet.
+export function legend(x: number, y: number, name: string, value: string, color = accent) {
+  return label(x, y, name, dim) + label(x, y + 21, value, color, 14);
+}
+
+export function belt(points: Point[], width = 11) {
+  return points.slice(1).map((p, i) => conveyor(points[i], p, width)).join('');
+}

@@ -10,13 +10,15 @@ These are public test networks. The tokens have no value. None of the contracts 
 
 ## Testnet blocks and contract addresses
 
-The browser asks each node for its latest block and its rules for uploading Wasm. A network can accept uploads even when there are no CWScript contracts recorded here.
+Each building represents a deployed contract. Selecting a platform asks that chain’s public node for its latest block and the current answers to the recorded queries.
 
 <Testnets />
 
 ## Contract queries and deployment receipts
 
-A code ID identifies the Wasm on one chain. Each instance of that code has its own address and storage. A query for the count needs the address, since two counters can start at different values.
+The number beside each contract is its code ID on that chain. Each instance of that code has its own address and storage. A query for the count needs the address, since two counters can start at different values.
+
+The browser checks the chain ID, contract address, code ID and Wasm checksum before it displays a live answer. Each **Receipts** entry includes the full address and both query results.
 
 The [deployment records](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/deployments) keep the answer from the test run alongside the transaction hashes. A later call to `increment` can change the live answer. If the operator resets the testnet, even the code ID can refer to a different program.
 

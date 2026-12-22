@@ -4,13 +4,17 @@ order: 3
 description: CW20 defines operations for interchangeable tokens. This example tracks how many tokens each address owns, so a transfer can move units between accounts without changing the total supply.
 ---
 import Contract from '../../../samples/learn/Contract.astro'
-import Trace from '../../../samples/learn/Trace.astro'
+import Figure from '@/components/casebook/ContractFigure.astro'
+
+<Figure id="cw20-ledger" opening/>
 
 <span id="a-transfer-between-two-keys" class="heading-alias" />
 
 ## Balance updates on transfer
 
 [CW20Token.cws](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/examples/cw20-token/src/CW20Token.cws) gives the initial supply to the account that creates the contract. This account also becomes the minter, the only account allowed to issue new tokens.
+
+<Figure id="cw20-transfer"/>
 
 <Contract file="examples/CW20Token" focus="exec #transfer" />
 
@@ -22,17 +26,13 @@ A missing entry in the [balance map](/language/maps/) defaults to zero. Once the
 
 ## Token transfers to the sender
 
-The local test starts with 100 units. Alice receives 30 and then another 12. When she sends 9 to herself, the debit leaves 33 and the credit restores her balance to 42. Adding 9 to the original balance would give her 51.
+When Alice sends tokens to herself, both updates use the same key. The credit restores exactly what the debit took away.
 
-<Trace caption="Balances in base units" numeric columns={['Operation', 'Creator', 'Alice', 'Supply']} rows={[
-  ['Creation', '100', '0', '100'],
-  ['Transfers of 30 and 12 to Alice', '58', '42', '100'],
-  ['Alice transfers 9 to herself', '58', '42', '100'],
-  ['Creator mints 5 to Alice', '58', '47', '105'],
-  ['Alice burns 10', '58', '37', '95'],
-]} />
+## Token supply after minting and burning
 
-The runner reads `{"balance":{"address":"alice"}}` and `{"token_info":{}}`. Its final line is `alice: 37 supply: 95`.
+As the minter, Alice can issue new INK to Bob. Bob can burn up to his balance. Each operation changes the total supply by the same amount as Bob’s balance.
+
+<Figure id="cw20-supply"/>
 
 <span id="client-compatibility" class="heading-alias" />
 

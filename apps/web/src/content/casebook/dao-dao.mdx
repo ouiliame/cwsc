@@ -1,52 +1,47 @@
 ---
 title: DAO DAO voting power and proposal execution
 label: DAO DAO
-description: DAO DAO let members of a group vote on actions for a shared account. A member could propose changing the group’s rules and, once the vote passed, ask the account to carry out the change.
+description: Workshop members vote on when to meet. Alice leaves the group while the vote is open. Her replacement, Carol, wants to vote on the same proposal.
 order: 6
 ---
 import Record from '@/components/casebook/Record.astro'
 import Replay from '@/components/casebook/Replay.astro'
+import ContractFigure from '@/components/casebook/ContractFigure.astro'
 
 <Record port="dao-dao"/>
 
-A **decentralized autonomous organization**, or DAO, is a group whose decisions can take effect through software. In DAO DAO, a contract called the **core** controls the shared account. The core accepts instructions from a proposal contract that records votes and decides whether a proposal has passed.
+<ContractFigure id="dao-chamber" opening/>
 
-In the example, a group called Workshop uses that account to store its meeting day and administer its member list. Alice has a voting weight of two and Bob has one. The rules require more than half the eligible weight to vote yes when nobody abstains.
+DAO DAO lets a group make decisions about a shared account. A proposal specifies the instructions the account will carry out if the vote passes. Workshop uses the account to store its meeting day.
 
-## DAO DAO membership changes during a vote
+## Membership snapshots at the opening block
 
-A **block** groups transactions together. Its **height** is its position in the chain. Bob opens two proposals in block 101. The first replaces Alice with Carol, who will have weight five. The second sets the meeting day to Tuesday.
+Bob proposes both the membership change and the Tuesday meeting in the same **block**, a group of transactions. Alice votes to admit Carol in her place. Bob executes the change while the vote on Tuesday is still open.
 
-Alice casts one yes ballot with weight two. That passes the membership change. Bob executes it later in the same block. The current member list now gives Carol five votes and Bob one. The proposal to meet on Tuesday is still open.
+<ContractFigure id="dao-members"/>
 
-If the proposal kept its original total of three but looked up current weights, Carol could cast five votes on a proposal with only three eligible votes. Recomputing the total would change the number of votes needed for a decision after voting began.
+The member contract preserves the list as it stood at the start of each block. The Tuesday proposal saves its opening block number and the total voting weight at that point. A proposal opened in the next block can use Carol’s weight.
 
-## Voting power at the opening block
+## DAO DAO ballot eligibility and voting power
 
-DAO DAO records the opening height and the total weight at that height. For each ballot it asks for the member’s weight at the same height. The group contract keeps a **snapshot**, a way to retrieve the list as it stood at the start of a block. A later change within block 101 leaves that snapshot intact.
+For each ballot, the proposal contract asks the voting module for the voter’s weight at the opening block. With no abstentions, Workshop requires more than half of the eligible weight to vote yes.
 
-In block 102 Carol sends a yes vote for Tuesday. The proposal contract asks the core for Carol’s power at 101. The core forwards the query to the voting module, which reads the member list at that height. Carol had no weight then. Alice had two.
+<ContractFigure id="dao-ballot"/>
 
-Choose **Carol votes** and **Alice votes** to compare their ballots. Each button shows the recorded result of one vote. The meeting day is still unset after Alice’s ballot.
+Each ballot here starts from the same open proposal. Bob proposed Tuesday, but the act of proposing it gave him no yes vote. The [CW3 multisig](/ports/cw3/) counts the proposer’s vote automatically.
+
+## Proposal execution and rollback
+
+Workshop also limits who can execute a proposal. Alice qualifies because the contract [checks membership at the opening block](https://github.com/DA0-DA0/dao-contracts/blob/92c44e593e6a0677a437e028514ce207efbd4d66/contracts/proposal/dao-proposal-single/src/contract.rs#L376-L404). Once she asks to execute the Tuesday proposal, the **core**, the contract that controls the account, writes the new day.
+
+<ContractFigure id="dao-execute"/>
+
+Carol later approves a proposal to move the meeting to Monday and remove a setting that doesn’t exist. Both instructions run in one transaction. Workshop lets the error undo that transaction, including the change in proposal status. The earlier vote survives because it ran separately.
+
+A DAO can also record execution failures. The [port comparison](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/ports/dao-dao/tests/comparison.rs) tests both settings for `close_proposal_on_execution_failure`.
+
+## DAO DAO contract source and vote history
+
+The [CWScript port](/ports/dao-dao/) uses direct member weights. The downloadable [CWFiddle](/studio/) session preserves the block boundaries, so the voting module can retrieve the same membership snapshots during replay.
 
 <Replay scenario="dao-dao"/>
-
-## Proposal execution transaction
-
-**Execute** runs transaction 12. Alice asks the proposal contract to execute proposal 2. The group has restricted execution to members, so the contract [checks Alice’s power again at the opening height](https://github.com/DA0-DA0/dao-contracts/blob/92c44e593e6a0677a437e028514ce207efbd4d66/contracts/proposal/dao-proposal-single/src/contract.rs#L376-L404). She is eligible even though she no longer appears on the current list.
-
-The proposal contract marks the proposal executed and sends the approved messages to the core. The core checks the address of the proposal contract and sends itself a `set_item` message. The handler sees the shared account as the sender and records Tuesday. Sending that message directly as Alice would give the handler a different sender.
-
-## Error rollback in a proposal
-
-A later proposal opens after Carol joins. She votes to change the day to Monday and remove another setting. The second setting does not exist.
-
-Select **Failed batch** and expand the calls. The first instruction writes Monday. The second returns `Missing key`. Both actions and the change to the proposal’s execution status belong to one transaction, so all three changes roll back. The earlier vote survives. The day remains Tuesday and proposal 4 remains passed.
-
-This DAO sets `close_proposal_on_execution_failure` to `false`. A DAO configured to catch an execution error can instead record an execution failure. The [port comparison](https://github.com/ouiliame/cwsc/blob/HEAD/contracts/ports/dao-dao/tests/comparison.rs) covers both settings.
-
-## DAO DAO voting module releases
-
-[DAO DAO 2.7.0, April 14, 2025](https://github.com/DA0-DA0/dao-contracts/releases/tag/v2.7.0) added vote delegation, allowing members to assign voting power to others. The [single-choice voting handler](https://github.com/DA0-DA0/dao-contracts/blob/92c44e593e6a0677a437e028514ce207efbd4d66/contracts/proposal/dao-proposal-single/src/contract.rs#L490-L532) still passes the proposal’s opening height into the power lookup.
-
-The [June 20, 2025 release](https://github.com/DA0-DA0/dao-contracts/releases/tag/v2.7.1) supplies the source for the port. Workshop uses direct member weights and omits delegation. The downloadable session contains all four contracts and the original block boundaries. In [CWFiddle](/studio/), importing that session in a fresh tab lets you inspect the member list alongside the votes.
