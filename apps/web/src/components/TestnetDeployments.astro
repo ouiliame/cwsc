@@ -1,0 +1,125 @@
+---
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import networks from '../../../../tools/testnet/networks.json';
+
+type Instance = {
+  address: string;
+  instantiate: string;
+  codeId: number;
+  sha256: string;
+  query: { msg: object; path: string[]; value: unknown };
+};
+type RecordFile = {
+  chainId: string;
+  contracts: Record<string, Instance>;
+  transactions: { date: string; height: number; hash: string; name: string; action: string }[];
+};
+const rows = Object.entries(networks).map(([id, net]) => {
+  const file = resolve('../../contracts/deployments', id + '.json');
+  const record: RecordFile | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  if (record && record.chainId !== id) throw Error('Wrong testnet deployment file');
+  return { id, net, record };
+});
+---
+<div class="testnets">
+  <button type="button" disabled>Refresh live state</button>
+  <noscript>Live queries require JavaScript. The node links work without it.</noscript>
+  {rows.map(({ id, net, record }) =>
+    <section data-network={id} data-rest={net.rest} data-height={record?.transactions.at(-1)?.height ?? 0}>
+      <h3>{net.name} testnet contracts</h3>
+      <a class="node" href={net.rest + '/cosmos/base/tendermint/v1beta1/blocks/latest'}>{id}</a>
+      <div role="status" data-block>Waiting for the public node.</div>
+      {!record && <p>No deployment receipts recorded for this testnet.</p>}
+      {record && Object.entries(record.contracts).map(([name, entry]) =>
+        <article data-instance={JSON.stringify(entry)}>
+          <strong>{name}</strong> · Code ID {entry.codeId}
+          <a class="address" href={net.explorer + entry.address}>{entry.address}</a>
+          <dl>
+            <dt>Query</dt><dd>{JSON.stringify(entry.query.msg)}</dd>
+            <dt>At deployment</dt><dd>{JSON.stringify(entry.query.value)}</dd>
+            <dt>Live result</dt><dd role="status" data-live>Waiting for the public node.</dd>
+          </dl>
+          <details>
+            <summary>Wasm checksum and transaction receipts</summary>
+            <code>SHA-256 {entry.sha256}</code>
+            <ul>{record.transactions.filter(t => t.name === name || t.hash === entry.instantiate).map(tx =>
+              <li><a href={net.rest + '/cosmos/tx/v1beta1/txs/' + tx.hash}>{tx.action} in block {tx.height}</a> · {tx.date}</li>
+            )}</ul>
+          </details>
+        </article>
+      )}
+    </section>
+  )}
+</div>
+<script>
+  const reset = 'The network or contract has changed. The testnet may have reset.';
+  const unavailable = 'Public node unavailable. Try again later.';
+  async function refresh(section: HTMLElement) {
+    const status = section.querySelector<HTMLElement>('[data-block]')!;
+    const instances = [...section.querySelectorAll<HTMLElement>('[data-instance]')];
+    const signal = AbortSignal.timeout(15000);
+    async function read(path: string, contract = false) {
+      const r = await fetch(section.dataset.rest + path, { signal, cache: 'no-store', credentials: 'omit' });
+      if (contract && r.status === 404) throw Error(reset);
+      if (!r.ok) throw Error(unavailable);
+      return r.json();
+    }
+    function failure(error: unknown) {
+      return error instanceof Error && error.message === reset ? reset : unavailable;
+    }
+    status.textContent = 'Checking the public node…';
+    for (const item of instances) item.querySelector('[data-live]')!.textContent = 'Checking…';
+    try {
+      const { block: { header } } = await read('/cosmos/base/tendermint/v1beta1/blocks/latest');
+      if (header.chain_id !== section.dataset.network || Number(header.height) < Number(section.dataset.height))
+        throw Error(reset);
+      const { params } = await read('/cosmwasm/wasm/v1/codes/params');
+      const access = params.code_upload_access.permission === 'Everybody' ? 'Public uploads' : 'Restricted uploads';
+      status.textContent = 'Block ' + Number(header.height).toLocaleString() + ' · ' + access;
+      await Promise.all(instances.map(async item => {
+        const output = item.querySelector('[data-live]')!;
+        const { address, codeId, sha256, query } = JSON.parse(item.dataset.instance!);
+        const path = '/cosmwasm/wasm/v1/contract/' + encodeURIComponent(address);
+        try {
+          const info = await read(path, true);
+          if (info.address !== address || String(info.contract_info.code_id) !== String(codeId)) throw Error(reset);
+          const stored = await read('/cosmwasm/wasm/v1/code/' + codeId, true);
+          if (stored.code_info.data_hash.toLowerCase() !== sha256) throw Error(reset);
+          const encoded = btoa(JSON.stringify(query.msg));
+          const { data } = await read(path + '/smart/' + encodeURIComponent(encoded), true);
+          const value = query.path.reduce((v: any, field: string) => v[field], data);
+          output.textContent = JSON.stringify(value) ?? 'The query returned no result.';
+        } catch (error) { output.textContent = failure(error); }
+      }));
+    } catch (error) {
+      status.textContent = failure(error);
+      for (const item of instances) item.querySelector('[data-live]')!.textContent = failure(error);
+    }
+  }
+  document.querySelectorAll<HTMLElement>('.testnets').forEach(panel => {
+    const button = panel.querySelector('button')!;
+    async function update() {
+      button.disabled = true;
+      await Promise.all([...panel.querySelectorAll<HTMLElement>('[data-network]')].map(refresh));
+      button.disabled = false;
+    }
+    button.addEventListener('click', update);
+    void update();
+  });
+</script>
+<style>
+  button { background:var(--orange);color:#1b1b1b;font:600 14px var(--mono);padding:10px 14px;cursor:pointer }
+  button:disabled { opacity:.65;cursor:wait }
+  section { border-bottom:var(--rule);padding:20px 0 }
+  .testnets h3 { margin:0 0 4px;font-size:18px }
+  .node,.address,[role=status],dd { font:14px/1.6 var(--mono);overflow-wrap:anywhere }
+  [data-block] { color:var(--dim) }
+  .testnets p { margin:6px 0 0;font-size:16px }
+  article { margin-top:20px }
+  .address { display:block }
+  dl { display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;font-size:15px }
+  dd { margin:0 }
+  summary { cursor:pointer;font-size:16px }
+  @media(max-width:540px) { dl { display:block } dd { margin-bottom:10px } }
+</style>

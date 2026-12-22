@@ -1,0 +1,42 @@
+{
+  "osmo-test-5": {
+    "name": "Osmosis",
+    "prefix": "osmo",
+    "rest": "https://lcd.testnet.osmosis.zone",
+    "rpc": "https://rpc.testnet.osmosis.zone",
+    "gas": "0.04uosmo",
+    "explorer": "https://www.mintscan.io/osmosis-testnet/address/",
+    "faucet": "https://faucet.testnet.osmosis.zone/"
+  },
+  "coreum-testnet-1": {
+    "name": "TX (Coreum)",
+    "prefix": "testcore",
+    "rest": "https://rest.testnet-1.tx.org",
+    "rpc": "https://rpc.testnet-1.tx.org",
+    "gas": "0.0625utestcore",
+    "explorer": "https://explorer.testnet-1.tx.org/tx/accounts/",
+    "faucet": "https://docs.tx.org/docs/next/tools-and-ecosystem/faucet",
+    "claim": "https://faucet.testnet-1.tx.org/api/faucet/v1/fund"
+  },
+  "woofnet-6": {
+    "name": "Chihuahua",
+    "prefix": "chihuahua",
+    "rest": "https://testnet-api.chihuahua.wtf",
+    "rpc": "https://testnet-rpc.chihuahua.wtf",
+    "gas": "500uhuahua",
+    "explorer": "https://testnet-api.chihuahua.wtf/cosmwasm/wasm/v1/contract/",
+    "faucet": "https://testnet-faucet.chihuahua.wtf/",
+    "claim": "https://testnet-faucet.chihuahua.wtf/api/claim",
+    "assets": ["uhuahua", "ibc/5FA12AB6B23F7FC00BFBA3B26E320C91226BF88CC17DA5E088013252C91AEAD1"]
+  },
+  "mantra-dukong-1": {
+    "name": "MANTRA Dukong",
+    "prefix": "mantra",
+    "rest": "https://api.dukong.mantrachain.io",
+    "rpc": "https://rpc.dukong.mantrachain.io",
+    "gas": "0.002uom",
+    "explorer": "https://mantrascan.io/dukong/address/",
+    "faucet": "https://faucet.dukong.mantrachain.io/",
+    "claim": "https://faucet.dukong.mantrachain.io/send/mantra-dukong-1/"
+  }
+}

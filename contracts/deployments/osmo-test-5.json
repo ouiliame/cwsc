@@ -1,0 +1,249 @@
+{
+  "chainId": "osmo-test-5",
+  "source": "409c444ee589e1e285a054c410c665512615a446",
+  "sender": "osmo1uuxfp7z5k47t8e7l6f2ekakgw97ymqgazhduyw",
+  "contracts": {
+    "counter": {
+      "codeId": 13413,
+      "sha256": "d305b403cfa2b325f13fc330ff5eddf70b37e489c9458070caa98a8ddfb9c6a6",
+      "address": "osmo1mqeays3m5u7ux7pw6yct3mjs8tsddgntfhxgeckvxuhu7qmygcfshqxdsx",
+      "instantiate": "2F9B1DE60CEED3C6FC7F4CC53B887DC11F5296278DB2AAD849647E60A1F60C71",
+      "query": {
+        "msg": {
+          "count": {}
+        },
+        "path": [],
+        "value": 8,
+        "simulated": 8
+      }
+    },
+    "cw20-token": {
+      "codeId": 13414,
+      "sha256": "902c0cf01d889cb0016860565c12ac76ee1dd2894790179e07335cebed5b9592",
+      "address": "osmo19rka6era6la4jnd4a8e79yy35m020043kuqnplp6q449va5a2cssn96ngt",
+      "instantiate": "C7BF311E1C9ABCDBC3D5A3EB99CC221364D4478E558F0345B4B7FC2B7E2A94AE",
+      "query": {
+        "msg": {
+          "balance": {
+            "address": "osmo1uuxfp7z5k47t8e7l6f2ekakgw97ymqgazhduyw"
+          }
+        },
+        "path": [],
+        "value": 90,
+        "simulated": 90
+      }
+    },
+    "member-group": {
+      "codeId": 13415,
+      "sha256": "b0b747989299294490958c961ffc142afc275d50056371b5ac2b3ad7834b29e6",
+      "address": "osmo17pt3eezps0ueyrwuygcnqs4wt22f64q8s2c5q0wfdwmf7fjvd96qytve2d",
+      "instantiate": "03F0E0AE80D59B0396C8F1C545C28DC57957D4F9713989D8BFD81DC244A80300",
+      "query": {
+        "msg": {
+          "total_weight": {}
+        },
+        "path": [],
+        "value": {
+          "weight": 1
+        },
+        "simulated": {
+          "weight": 1
+        }
+      }
+    },
+    "group-voting": {
+      "codeId": 13416,
+      "sha256": "180d6dca9398e4434dcf6ff2933fc14e9cc53e99ef51dff6c9b19ffaf8a49419",
+      "address": "osmo1xklxqvawgl2gs5xn3hnaumudkwnwjjmh5m3prkqdkmwsxjyulczqsut23u",
+      "instantiate": "03F0E0AE80D59B0396C8F1C545C28DC57957D4F9713989D8BFD81DC244A80300",
+      "query": {
+        "msg": {
+          "dao": {}
+        },
+        "path": [],
+        "value": "osmo1mm0grvej6g0vtkjmjjuwhlsy0wfq2qzsxrpg94k84v9y7ww0vvns6lcst5",
+        "simulated": "osmo1mm0grvej6g0vtkjmjjuwhlsy0wfq2qzsxrpg94k84v9y7ww0vvns6lcst5"
+      }
+    },
+    "single-choice": {
+      "codeId": 13417,
+      "sha256": "2abd0c83637d210a678badee4289aadacf58775f65d38687d2b95a4afde83c7b",
+      "address": "osmo17m9n2cs2r5ta7fn45h60w369p3ucmgktwfrll5dfkne2d5mdupxs8l5s72",
+      "instantiate": "03F0E0AE80D59B0396C8F1C545C28DC57957D4F9713989D8BFD81DC244A80300",
+      "query": {
+        "msg": {
+          "proposal": {
+            "proposal_id": 1
+          }
+        },
+        "path": [
+          "proposal",
+          "status"
+        ],
+        "value": "executed",
+        "simulated": "executed"
+      }
+    },
+    "dao-core": {
+      "codeId": 13418,
+      "sha256": "5edb3f83e3c581dca797866a62f5b5a01d898263c6b9d39fbc9b1890602771ad",
+      "address": "osmo1mm0grvej6g0vtkjmjjuwhlsy0wfq2qzsxrpg94k84v9y7ww0vvns6lcst5",
+      "instantiate": "03F0E0AE80D59B0396C8F1C545C28DC57957D4F9713989D8BFD81DC244A80300",
+      "query": {
+        "msg": {
+          "get_item": {
+            "key": "meeting"
+          }
+        },
+        "path": [],
+        "value": {
+          "item": "Tuesday"
+        },
+        "simulated": {
+          "item": "Tuesday"
+        }
+      }
+    }
+  },
+  "transactions": [
+    {
+      "action": "store",
+      "name": "counter",
+      "hash": "2D35DD598B88B0184C6F198D54281071B09B5A530DF0C97CCD97A8BADF039A7F",
+      "height": 84764302,
+      "date": "2026-12-22T20:00:04Z"
+    },
+    {
+      "action": "instantiate",
+      "name": "counter",
+      "hash": "2F9B1DE60CEED3C6FC7F4CC53B887DC11F5296278DB2AAD849647E60A1F60C71",
+      "height": 84764312,
+      "date": "2026-12-22T20:00:11Z"
+    },
+    {
+      "action": "execute",
+      "name": "counter",
+      "hash": "F90863572FB6B16AEF3434DA80672CBF513E924228D3A4B29F3CC104A4A54566",
+      "height": 84764317,
+      "date": "2026-12-22T20:00:15Z",
+      "msg": {
+        "increment": {}
+      },
+      "funds": []
+    },
+    {
+      "action": "store",
+      "name": "cw20-token",
+      "hash": "2E3024BA745E9B30BEBC143466F70B3C6B9EFB678FAD4084734C48899DDC9EE3",
+      "height": 84764324,
+      "date": "2026-12-22T20:00:20Z"
+    },
+    {
+      "action": "instantiate",
+      "name": "cw20-token",
+      "hash": "C7BF311E1C9ABCDBC3D5A3EB99CC221364D4478E558F0345B4B7FC2B7E2A94AE",
+      "height": 84764333,
+      "date": "2026-12-22T20:00:26Z"
+    },
+    {
+      "action": "execute",
+      "name": "cw20-token",
+      "hash": "B5FB253277C22ACEAAAFE075019F3D42EF8B1D8A313EC3EA4B527FFD4EB369C1",
+      "height": 84764342,
+      "date": "2026-12-22T20:00:32Z",
+      "msg": {
+        "burn": {
+          "amount": 10
+        }
+      },
+      "funds": []
+    },
+    {
+      "action": "store",
+      "name": "member-group",
+      "hash": "66E4C75328FB0C1324E0E84F7420F202BA4E4A6F7D9C39746528C874AC7363C8",
+      "height": 84764359,
+      "date": "2026-12-22T20:00:44Z"
+    },
+    {
+      "action": "store",
+      "name": "group-voting",
+      "hash": "DBA98DFC14803FEF31A214C666BFDEC97B0BC70143330C4BEC542A5C208600BE",
+      "height": 84764370,
+      "date": "2026-12-22T20:00:51Z"
+    },
+    {
+      "action": "store",
+      "name": "single-choice",
+      "hash": "8C9EEEC0D7100B47530E5BF528BBB349ED38CB90A0DDCE0078FDB3A9C698B0B2",
+      "height": 84764381,
+      "date": "2026-12-22T20:00:59Z"
+    },
+    {
+      "action": "store",
+      "name": "dao-core",
+      "hash": "6BAF4A264747516BDDED265D82170D35AEB062346691C54AC66D0BB0071E1AF5",
+      "height": 84764393,
+      "date": "2026-12-22T20:01:08Z"
+    },
+    {
+      "action": "instantiate",
+      "name": "dao-core",
+      "hash": "03F0E0AE80D59B0396C8F1C545C28DC57957D4F9713989D8BFD81DC244A80300",
+      "height": 84764403,
+      "date": "2026-12-22T20:01:15Z"
+    },
+    {
+      "action": "execute",
+      "name": "single-choice",
+      "hash": "40C8F2F8BBCB16BC6EE3A958787E601E46EC8A38C7337E55CBC080A3E759634A",
+      "height": 84764409,
+      "date": "2026-12-22T20:01:20Z",
+      "msg": {
+        "propose": {
+          "title": "Set the meeting day",
+          "description": "Meet on Tuesday.",
+          "msgs": [
+            {
+              "wasm": {
+                "execute": {
+                  "contract_addr": "osmo1mm0grvej6g0vtkjmjjuwhlsy0wfq2qzsxrpg94k84v9y7ww0vvns6lcst5",
+                  "msg": "eyJzZXRfaXRlbSI6eyJrZXkiOiJtZWV0aW5nIiwidmFsdWUiOiJUdWVzZGF5In19",
+                  "funds": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      "funds": []
+    },
+    {
+      "action": "execute",
+      "name": "single-choice",
+      "hash": "0AE9FF3F7A610B23BF707A795601B26AE6A000EC2CE7851BA61AE0D3D4E6A395",
+      "height": 84764416,
+      "date": "2026-12-22T20:01:24Z",
+      "msg": {
+        "vote": {
+          "proposal_id": 1,
+          "vote": "yes"
+        }
+      },
+      "funds": []
+    },
+    {
+      "action": "execute",
+      "name": "single-choice",
+      "hash": "B24032F13E09CE614137B5F40AEB70F24F513D4603ABFB8537C56AF3DEAB1076",
+      "height": 84764422,
+      "date": "2026-12-22T20:01:29Z",
+      "msg": {
+        "execute": {
+          "proposal_id": 1
+        }
+      },
+      "funds": []
+    }
+  ]
+}

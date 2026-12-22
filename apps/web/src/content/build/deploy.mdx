@@ -3,6 +3,8 @@ title: Deploy a contract to a testnet
 order: 6
 description: On a testnet you can verify that a network accepts your compiled contract and runs it at a new address. The browser simulation leaves no record on that network.
 ---
+import Code from "../../../samples/learn/Block.astro"
+
 <span id="before-uploading" class="heading-alias" />
 
 ## Check upload permissions and Wasm compatibility
@@ -20,3 +22,38 @@ Build a release and check the finished WebAssembly (Wasm) file against the netwo
 3. Send `{"increment":{}}` to that address. After the transaction succeeds, query `{"count":{}}` at the same address. With no other writes, the expected result is `8`.
 
 Save the chain ID, file digest and transaction identifiers with the query result and block height. These records connect an observed result to a particular build. The [local explorer](/explorer/) shows the equivalent records for the simulation only.
+
+## Testnet release builds and CWSimulate
+
+The [testnet runner](https://github.com/ouiliame/cwsc/tree/HEAD/tools/testnet) builds the contracts from the current Git commit. It checks each Wasm file separately. Osmosis, TX and Chihuahua have testnet profiles. For MANTRA Dukong, the runner uses the MANTRA mainnet profile for an offline comparison only.
+
+The commands below assume the [compiler prerequisites](/learn/install/), Node.js 24 and Bash with GNU coreutils. The first loop installs the checker versions in separate directories so each profile can select its own version.
+
+<Code lang="bash" title="Repository root" code={`export CWSC_CHECKERS="$PWD/tools/testnet/.cache/checkers"
+for version in 2.2.12 2.3.7 3.0.12
+do
+  cargo install cosmwasm-check --locked --version "$version" --root "$CWSC_CHECKERS/$version"
+done
+npm --prefix tools/testnet ci --ignore-scripts
+bash tools/testnet/build.sh
+bun tools/testnet/simulate.mjs
+node tools/testnet/run.mjs status woofnet-6`} />
+
+In CWSimulate, Counter returns 8 after one increment. The CW20 example burns 10 of its initial 100 units. The TerraSwap pair pays 36,254 units for an offer of 10,000. The DAO DAO example passes and executes a proposal to set the meeting day to Tuesday. The runner enables the VM’s storage iterators for the DAO’s membership queries.
+
+## Testnet faucet and contract transactions
+
+The runner accepts only the four IDs on the [testnet deployments page](/build/testnet-deployments/). These contracts are unaudited and the tokens have no value. The key command creates one disposable key and refuses to overwrite it. Only the public address goes to the faucet. The Osmosis faucet requires manual verification.
+
+<Code lang="bash" title="Chihuahua testnet" code={`node tools/testnet/key.mjs
+node tools/testnet/run.mjs address woofnet-6
+node tools/testnet/run.mjs fund woofnet-6`} />
+
+Once the faucet transfer appears in the account, the following commands submit public transactions. The basic run covers Counter and CW20. The swap requires both assets from the Chihuahua faucet. The DAO run creates four contracts.
+
+<Code lang="bash" title="Public testnet transactions" code={`node tools/testnet/run.mjs deploy woofnet-6 basic
+node tools/testnet/run.mjs deploy woofnet-6 swap
+node tools/testnet/run.mjs deploy woofnet-6 dao
+node tools/testnet/verify.mjs`} />
+
+The verifier needs no key. It downloads the stored Wasm and checks its SHA-256 against the release digest. It also checks the transaction receipts and repeats the recorded queries. A later transaction can change the query result without changing the code.

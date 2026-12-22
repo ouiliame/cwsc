@@ -1,0 +1,23 @@
+---
+title: Testnet deployments of CWScript contracts
+label: Testnet deployments
+order: 7
+description: Check which CWScript contracts have public deployment receipts and read their current state directly from a testnet node.
+---
+import Testnets from '@/components/TestnetDeployments.astro'
+
+These are public test networks. The tokens have no value. None of the contracts has been audited.
+
+## Testnet blocks and contract addresses
+
+The browser asks each node for its latest block and its rules for uploading Wasm. A network can accept uploads even when there are no CWScript contracts recorded here.
+
+<Testnets />
+
+## Contract queries and deployment receipts
+
+A code ID identifies the Wasm on one chain. Each instance of that code has its own address and storage. A query for the count needs the address, since two counters can start at different values.
+
+The [deployment records](https://github.com/ouiliame/cwsc/tree/HEAD/contracts/deployments) keep the answer from the test run alongside the transaction hashes. A later call to `increment` can change the live answer. If the operator resets the testnet, even the code ID can refer to a different program.
+
+The [deployment guide](/build/deploy/) explains how to check the release file and repeat the queries. The [local explorer](/explorer/) shows only your simulation.
